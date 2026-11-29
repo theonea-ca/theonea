@@ -220,7 +220,7 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 <div id="s-book" class="wrap hidden">
   <div class="top"><button class="btn ghost sm" id="book-back">← 客人列表</button><div class="eyebrow">预约 · Bookings</div></div>
   <h1>预约</h1>
-  <p class="sub">新预约会先保留 1 小时等订金，超时自动释放。收到 EMT 后点「确认已收订金」：这个时段就永久锁定，客人也会自动收到确认邮件。只有登录后台的你能确认。</p>
+  <p class="sub">新预约会先保留 1 小时等定金，超时自动释放。收到 EMT 后点「确认已收定金」：这个时段就永久锁定，客人也会自动收到确认邮件。只有登录后台的你能确认。</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
     <button class="btn solid sm" id="bk-addblock">＋ 占用时间</button>
     <button class="btn ghost sm" id="bk-toggle">显示已取消 / 过期</button>
@@ -305,7 +305,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
   renderBkCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
-  const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认订金」按钮
+  const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
     history.replaceState(null, "", location.pathname);
     const b = bookings.find(x => x.ref === m[1].toUpperCase());
@@ -905,7 +905,7 @@ function renderPerks(){
         <div class="field"><label class="l">日期</label><input type="date" id="pe-date" value="${esc(f.visit_date)}"></div>
         <div class="field"><label class="l">状态</label><select id="pe-status">${["booked","done"].map(k=>`<option value="${k}" ${f.status===k?"selected":""}>${SE[k]}</option>`).join("")}</select></div>
         <div class="field"><label class="l">价格</label><select id="pe-member"><option value="1" ${f.member_price?"selected":""}>会员价 $${CFG.shelfEditMemberPrice||29}</option><option value="0" ${!f.member_price?"selected":""}>原价 $${CFG.shelfEditPrice||49}</option></select></div></div>
-      <div class="field"><label class="l">备注（只有你看得到）</label><input id="pe-note" placeholder="例：订金 $30 已抵扣"></div>
+      <div class="field"><label class="l">备注（只有你看得到）</label><input id="pe-note" placeholder="例：定金 $30 已抵扣"></div>
       <div style="display:flex;gap:8px"><button type="button" class="btn solid sm" data-pk="esave">保存记录</button><button type="button" class="btn ghost sm" data-pk="ecancel">取消</button></div></div>` : ""}
     ${erows || (!f ? `<p class="sub">还没有 Shelf Edit 记录。每季度一次，不累积，不顺延。</p>` : "")}`;
 }
@@ -1238,7 +1238,7 @@ const bkItems = b => (b.items||[]).map(i=>i.zh).join(" + ");
 function bkStatus(b){
   if (b.status==="pending") {
     const left = Math.round((Date.parse(b.deposit_due)-Date.now())/60000);
-    return left>0 ? `<span class="st pending">待付订金 · 剩 ${left} 分钟</span>` : `<span class="st pending">订金已超时</span>`;
+    return left>0 ? `<span class="st pending">待付定金 · 剩 ${left} 分钟</span>` : `<span class="st pending">定金已超时</span>`;
   }
   return {confirmed:`<span class="st confirmed">已确认</span>`, cancelled:`<span class="st">已取消</span>`, expired:`<span class="st">已过期释放</span>`, blocked:`<span class="st">占用</span>`}[b.status] || "";
 }
@@ -1250,7 +1250,7 @@ function renderBkCard(){
   const pend = alive.filter(b=>b.status==="pending"), today = alive.filter(b=>dayKey(Date.parse(b.start_at))===dayKey(now));
   const next = alive[0];
   box.innerHTML = `<div class="card" style="margin:4px 0 14px;cursor:pointer" id="bk-open">
-    <div class="sec-head"><h2>预约 <span class="sub">${pend.length?`· <span style="color:var(--warn)">${pend.length} 个待确认订金</span>`:""} · 今天 ${today.length} 个</span></h2><span class="btn ghost sm">打开 →</span></div>
+    <div class="sec-head"><h2>预约 <span class="sub">${pend.length?`· <span style="color:var(--warn)">${pend.length} 个待确认定金</span>`:""} · 今天 ${today.length} 个</span></h2><span class="btn ghost sm">打开 →</span></div>
     <p class="sub" style="margin-top:6px">${next ? `下一个：${dayLabel(Date.parse(next.start_at))} ${hm(Date.parse(next.start_at))} · ${esc(next.name)} · ${esc(bkItems(next))}` : "暂时没有即将到来的预约。"}</p>
   </div>`;
 }
@@ -1260,7 +1260,7 @@ $("#bk-toggle").onclick = () => { showDeadBk = !showDeadBk; $("#bk-toggle").text
 
 function confirmMsg(b){
   const s = Date.parse(b.start_at), p = tParts(s);
-  const zh = `${b.name} 您好，已收到订金，您的预约已确认 ✨\n预约号：${b.ref}\n时间：${p.m}月${p.d}日 ${WDZ[p.wd]} ${hm(s)}（约 ${b.total_min} 分钟）\n项目：${bkItems(b)}\n地址：171 Queens Ave（正门进入，一楼大堂左手边）\n停车：旁边 Municipal Lot 5（HONK app 缴费）\n到店指南：https://theonea.ca/guide/\n到店前问卷：https://theonea.ca/intake.html\n如需改期请提前 24 小时告知，期待见到你。`;
+  const zh = `${b.name} 您好，已收到定金，您的预约已确认 ✨\n预约号：${b.ref}\n时间：${p.m}月${p.d}日 ${WDZ[p.wd]} ${hm(s)}（约 ${b.total_min} 分钟）\n项目：${bkItems(b)}\n地址：171 Queens Ave（正门进入，一楼大堂左手边）\n停车：旁边 Municipal Lot 5（HONK app 缴费）\n到店指南：https://theonea.ca/guide/\n到店前问卷：https://theonea.ca/intake.html\n如需改期请提前 24 小时告知，期待见到你。`;
   const en = `Hi ${b.name}, we've received your deposit — your booking is confirmed ✨\nBooking: ${b.ref}\nTime: ${new Date(s).toLocaleDateString("en-CA",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"})}, ${hm(s)} (about ${b.total_min} min)\nTreatment: ${(b.items||[]).map(i=>i.en).join(" + ")}\nAddress: 171 Queens Ave (main doors, ground-floor lobby on your left)\nParking: Municipal Lot 5 next door (pay with HONK)\nVisit guide: https://theonea.ca/guide/\nPre-visit form: https://theonea.ca/intake.html\nPlease give 24 hours' notice to reschedule. See you soon!`;
   return zh + "\n\n" + en;   // 对客人的消息一律中英双语
 }
@@ -1285,7 +1285,7 @@ function renderBookings(){
            <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}</div>`}
       ${open ? `<div class="bk-acts">
         ${b.status==="blocked" ? `<button type="button" class="btn warn sm" data-act="del">删除占用</button>` : `
-          ${["pending","expired"].includes(b.status) ? `<button type="button" class="btn solid sm" data-act="confirm">确认已收订金</button>` : ""}
+          ${["pending","expired"].includes(b.status) ? `<button type="button" class="btn solid sm" data-act="confirm">确认已收定金</button>` : ""}
           ${b.status==="confirmed" ? `<button type="button" class="btn solid sm" data-act="copy">复制确认消息</button>` : ""}
           ${c && b.status==="confirmed" ? `<button type="button" class="btn ghost sm" data-act="paybal">用余额付款</button>` : ""}
           <button type="button" class="btn ghost sm" data-act="client">${c?"打开档案":"建立档案"}</button>
@@ -1314,7 +1314,7 @@ $("#bk-list").onclick = async e => {
     }
     if (act === "copy") await copyText(confirmMsg(b));
     if (act === "cancel") {
-      if (!(await ask("取消这个预约？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}。取消后这个时段马上重新开放给别人预约${b.email?"，客人会收到取消邮件":""}。订金是否退还请按你的规则另行处理。`, "确定取消"))) return;
+      if (!(await ask("取消这个预约？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}。取消后这个时段马上重新开放给别人预约${b.email?"，客人会收到取消邮件":""}。定金是否退还请按你的规则另行处理。`, "确定取消"))) return;
       Object.assign(b, await DB.updateBooking(b.id, { status:"cancelled" })); openBk = null; renderBookings(); renderBkCard(); toast("已取消，时段已释放");
     }
     if (act === "move") { moveBk = moveBk === b.id ? null : b.id; renderBookings(); return; }

@@ -143,7 +143,7 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
     <div class="f"><label><span class="zh">微信号（选填）</span><span class="en">WeChat ID (optional)</span></label><input id="i-wechat"></div>
     <div class="f"><label><span class="zh">备注（选填）</span><span class="en">Notes (optional)</span></label><textarea id="i-note"></textarea></div>
     <div class="policy" id="policy"></div>
-    <label class="agree"><input type="checkbox" id="i-agree"><span><span class="zh">我已了解订金与改期规则。</span><span class="en">I understand the deposit and cancellation policy.</span></span></label>
+    <label class="agree"><input type="checkbox" id="i-agree"><span><span class="zh">我已了解定金与改期规则。</span><span class="en">I understand the deposit and cancellation policy.</span></span></label>
     <p class="err" id="err3"></p>
   </div>
 
@@ -152,7 +152,7 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
     <div class="done">
       <div style="font:400 11px var(--sans);letter-spacing:.3em;color:var(--mute)">BOOKING NUMBER</div>
       <div class="ref" id="ref"></div>
-      <p class="lead" style="margin:0"><span class="zh">时段已为你保留，付完订金即完成预约。</span><span class="en">Your time is on hold — pay the deposit to complete your booking.</span></p>
+      <p class="lead" style="margin:0"><span class="zh">时段已为你保留，付完定金即完成预约。</span><span class="en">Your time is on hold — pay the deposit to complete your booking.</span></p>
     </div>
     <div class="pay" id="pay"></div>
     <div class="summary" id="sum4"></div>
@@ -182,10 +182,10 @@ const DEPOSIT = CFG.depositAmount || 30;
 const CATS = [
   {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
   {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon"], note:{zh:"可单独预约；搭配面部护理每项立减 $10。",en:"Book on its own, or add to any facial for $10 off each."}},
-  {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"先评估再护理，可安排肤测试。第一次做建议先预约「新客皮肤初见」。时长为参考时间，实际通常更短。",en:"Assessment first; patch test available. First-timers, consider the First Visit ritual. Times are estimates — sessions are usually shorter."}},
+  {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"先评估再护理，可先做皮肤测试。第一次做建议先预约「新客皮肤初见」。时长为参考时间，实际通常更短。",en:"Assessment first; patch test available. First-timers, consider the First Visit ritual. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。6 次疗程买 5 送 1，请到店咨询。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter. 6-session series (buy 5, get 1) — ask in studio."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
-  {k:"shelf", zh:"Shelf Edit", en:"Shelf Edit", cats:["shelf"], note:{zh:"预约前请先在 app「护肤柜」上传正在用的产品（正面 + 成分表）。原价 $49，会员 $29，到店按会员身份结算；$30 订金可抵扣。",en:"Before booking, add the products you use to My Shelf in the app (front + ingredient list). $49, or $29 for members, settled at the studio; your $30 deposit is applied to it."}},
+  {k:"shelf", zh:"Shelf Edit", en:"Shelf Edit", cats:["shelf"], note:{zh:"预约前请先在 app「护肤柜」上传正在用的产品（正面 + 成分表）。原价 $49，会员 $29，到店按会员身份结算；$30 定金可抵扣。",en:"Before booking, add the products you use to My Shelf in the app (front + ingredient list). $49, or $29 for members, settled at the studio; your $30 deposit is applied to it."}},
 ];
 
 const $ = s => document.querySelector(s);
@@ -326,7 +326,7 @@ function summaryHTML(){
 function renderStep3(){
   $("#sum3").innerHTML = summaryHTML();
   $("#policy").innerHTML = bi(
-    `预约需支付 $${DEPOSIT} 订金，可抵扣当次护理费用。提交后请在 <b>1 小时内</b>通过 Interac e-Transfer 付款，否则时段会自动释放。取消或改期请提前 24 小时告知，否则订金不退、不可转让。`,
+    `预约需支付 $${DEPOSIT} 定金，可抵扣当次护理费用。提交后请在 <b>1 小时内</b>通过 Interac e-Transfer 付款，否则时段会自动释放。取消或改期请提前 24 小时告知，否则定金不退、不可转让。`,
     `A $${DEPOSIT} deposit secures your booking and is applied to your treatment. Please send it by Interac e-Transfer <b>within 1 hour</b>, or the time will be released. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.`);
 }
 function readForm(){
@@ -335,7 +335,7 @@ function readForm(){
   const ok = { name: !!v("#i-name"), phone: digits.length>=10, email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("#i-email")) };
   document.querySelectorAll("#s3 .f[data-k]").forEach(f => f.classList.toggle("bad", !ok[f.dataset.k]));
   if (!ok.name || !ok.phone || !ok.email) { $("#err3").innerHTML = bi("请填写姓名、手机号和正确的邮箱。","Please enter your name, phone number and a valid email."); return null; }
-  if (!$("#i-agree").checked) { $("#err3").innerHTML = bi("请勾选同意订金与改期规则。","Please confirm the deposit policy."); return null; }
+  if (!$("#i-agree").checked) { $("#err3").innerHTML = bi("请勾选同意定金与改期规则。","Please confirm the deposit policy."); return null; }
   $("#err3").textContent = "";
   return { p_items: state.sel, p_start: new Date(state.start).toISOString(), p_name: v("#i-name"), p_phone: v("#i-phone"),
            p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L, p_note: v("#i-note")||null };
@@ -355,7 +355,7 @@ async function submit(){
       taken:["这个时间刚刚被约走了，请重新选择时间。","That time was just taken — please pick another."],
       time:["这个时间不能预约，请重新选择。","That time isn't available — please pick another."],
       closed:["这天休息，请选其他日期。","We're closed that day — please pick another."],
-      too_many:["这个手机号已有待付订金的预约，请先完成付款或联系我们。","This phone number already has bookings awaiting a deposit. Please pay or contact us."],
+      too_many:["这个手机号已有待付定金的预约，请先完成付款或联系我们。","This phone number already has bookings awaiting a deposit. Please pay or contact us."],
       phone:["请检查手机号。","Please check your phone number."],
       email:["请检查邮箱地址。","Please check your email address."],
     }[r && r.error] || ["预约没有成功，请再试一次或微信联系我们。","Something went wrong — please try again or message us."];
@@ -371,14 +371,14 @@ function renderDone(){
   const r = state.booking, due = Date.parse(r.deposit_due), dp = parts(due), dueT = `${pad(dp.H)}:${pad(dp.M)}`;
   $("#ref").textContent = r.ref;
   $("#pay").innerHTML = `
-    <h3>${bi("付订金完成预约","Pay your deposit")}</h3>
+    <h3>${bi("付定金完成预约","Pay your deposit")}</h3>
     <div class="amt">$${DEPOSIT}</div>
     <div class="kv"><span>${bi("方式","Method")}</span><b>Interac e-Transfer</b></div>
     <div class="kv"><span>${bi("收款邮箱","Send to")}</span><b>${esc(CFG.emtEmail||"")}</b><button class="btn o sm" type="button" data-copy="${esc(CFG.emtEmail||"")}">${bi("复制","Copy")}</button></div>
     <div class="kv"><span>${bi("备注填写","Message")}</span><b>${esc(r.ref)}</b><button class="btn o sm" type="button" data-copy="${esc(r.ref)}">${bi("复制","Copy")}</button></div>
     ${CFG.depositPayUrl ? `<div class="paycard"><span>${bi("或用银行卡付款","Or pay by card")}</span><a class="btn sm" href="${esc(CFG.depositPayUrl)}" target="_blank" rel="noopener">${bi(`刷卡付 $${DEPOSIT} →`,`Pay $${DEPOSIT} by card →`)}</a><small>${bi(`付款时请填写和预约相同的姓名和邮箱，方便我们核对（预约号 ${esc(r.ref)}）。`,`Please use the same name and email as your booking so we can match it (booking ${esc(r.ref)}).`)}</small></div>` : ""}
     <div class="due">${bi(`请在 ${dueT} 前付款（1 小时内），超时时段会自动释放。`,`Please send it by ${dueT} (within 1 hour), or the time will be released.`)}</div>
-    <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi(`付款方式也已发到你的邮箱 ${esc(state.email)}（没收到请看垃圾邮件）。收到订金后会再发一封确认邮件。`,`We've also emailed these details to ${esc(state.email)} (check spam if you don't see it). You'll get a confirmation email once the deposit arrives.`)}</p>`;
+    <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi(`付款方式也已发到你的邮箱 ${esc(state.email)}（没收到请看垃圾邮件）。收到定金后会再发一封确认邮件。`,`We've also emailed these details to ${esc(state.email)} (check spam if you don't see it). You'll get a confirmation email once the deposit arrives.`)}</p>`;
   $("#sum4").innerHTML = summaryHTML();
 }
 document.addEventListener("click", async e => {
