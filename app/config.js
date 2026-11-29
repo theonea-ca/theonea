@@ -20,18 +20,18 @@ window.ONEA_CONFIG = {
   visitGuideUrl: "https://theonea.ca/guide/",
   websiteUrl: "https://theonea.ca",
 
-  // 预约订金：客人用 Interac e-Transfer 发到这个邮箱
+  // 预约定金：客人用 Interac e-Transfer 发到这个邮箱
   emtEmail: "wyran0319@gmail.com",
   wechatId: "_yyy1r",
   contactEmail: "hello@theonea.ca",   // 没有微信的客人用邮件联系     // 客人联系开通 Shelf Edit 等
   depositAmount: 30,
   // Square 收款链接（留空 = 不显示刷卡按钮）。在 Square 后台 → 在线 → 付款链接里创建，复制链接粘贴到这里
-  // 预约订金 $30：显示在预约成功页，和 e-Transfer 并列
+  // 预约定金 $30：显示在预约成功页，和 e-Transfer 并列
   depositPayUrl: "",
-  // Shelf Edit：会员 $29 / 非会员 $49 各建一个链接，护肤柜页面会按客人身份显示对应的那个
+  // （已停用）Shelf Edit 现在由你在后台开通，客人不在 app 里付款
   shelfEditPayUrl: { member: "", regular: "" },
 
-  // 护肤柜页面「预约 Shelf Edit」按钮：预约系统里 Shelf Edit 项目的 id
+  // 预约系统里 Shelf Edit 项目的 id（价目表页读取它的价格）
   shelfEditService: "shelf_edit",
 
   // 发给客人的登录链接
