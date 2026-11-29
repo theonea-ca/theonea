@@ -72,7 +72,6 @@ window.ONEA_CONFIG = {
     { zh: "余额可转给家人或朋友使用，请联系我们办理。", en: "Your balance can be transferred to a family member or friend. Please contact us to arrange this." },
     { zh: "预约定金按定金政策单独处理，与余额分开。", en: "Booking deposits follow our deposit policy and are separate from your balance." },
     { zh: "您可以随时在 App 中查看余额和每一笔记录。", en: "You can check your balance and every transaction in the app at any time." },
-    { zh: "如 The ONEA 停止营业，我们会提前通知并退还所有未使用的储值金额。", en: "If The ONEA closes, we will give advance notice and refund all unused Prepaid amounts." },
     { zh: "条款如有更新，不影响您已有的余额。", en: "Any future changes to these terms will not affect your existing balance." }
   ]
 };
