@@ -123,7 +123,7 @@ section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
     <div class="h">DEPOSIT &amp; CANCELLATION<span>定金与改期</span></div>
     <p>预约需支付 $30 定金，可抵扣当次护理费用。取消或改期请提前 24 小时告知，否则定金不退、不可转让。</p>
     <p class="e">A $30 deposit secures your booking and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.</p>
-    <p>每次到店可使用一项优惠，优惠之间不叠加。 <span class="e" style="font-family:var(--en)">One offer per visit; offers can't be combined.</span></p>
+    <p>每次到店可使用一项优惠，优惠之间不叠加。加选护理搭配面部护理减 $10 属于搭配价，不算优惠。 <span class="e" style="font-family:var(--en)">One offer per visit; offers can't be combined. The $10 add-on pairing price isn't an offer.</span></p>
   </div>
 </div>
 
@@ -201,7 +201,7 @@ function render(rows){
   const addons = by("addon"), shelf = by("shelf");
   if (addons.length || shelf.length){
     html += `<section>${head(num(),"The Details","加选护理","Refined add-ons for a complete ritual")}`;
-    html += gnote("加选护理需搭配一项护理预约，搭配面部护理每项立减 $10。","Add-ons are booked with a treatment — $10 off each when added to a facial.");
+    html += gnote("加选护理需搭配一项护理预约，搭配面部护理每项立减 $10（搭配价，不算优惠）。","Add-ons are booked with a treatment — $10 off each when added to a facial (a pairing price, not an offer).");
     const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
     if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
     if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
