@@ -43,13 +43,14 @@ window.ONEA_CONFIG = {
   // 会员福利（客人端显示，中英双语）
   memberPerks: [
     { zh: "每季度一次 Shelf Edit 护肤柜整理，会员价 $29", en: "One Shelf Edit each season at the member price, $29" },
-    { zh: "每季度一张 $10 护理代金券（有效期三个月）", en: "A $10 treatment credit each season, valid for 3 months" },
+    { zh: "生日月 $20 护理额度（当月有效）", en: "A $20 treatment credit in your birthday month" },
     { zh: "优先预约热门时段", en: "Priority booking for popular times" }
   ],
 
-  // ---------- 季度代金券 Seasonal credit ----------
-  voucherAmount: 10,     // 每张金额（加元）
-  voucherMonths: 3,      // 有效期（从发券当天起算几个月）
+  // ---------- 代金券 Credits ----------
+  birthdayCredit: 20,    // 会员生日月额度（加元），当月底到期
+  referralCredit: 10,    // 介绍奖励：给介绍人的代金券（加元）
+  referralMonths: 6,     // 介绍奖励有效期（从发券当天起算几个月）
   // 季度结束前几天开始在 app 里提醒（下季度 Shelf Edit、代金券到期）
   reminderDays: 21,
   shelfEditMemberPrice: 29,
@@ -58,8 +59,7 @@ window.ONEA_CONFIG = {
   // ---------- 储值 Prepaid balance ----------
   // 充值档位（单位：加元）。改这里即可，不用改代码
   topupTiers: [
-    { paid: 500, bonus: 20 },
-    { paid: 1000, bonus: 50 }
+    { paid: 500, bonus: 20 }
   ],
   // 储值条款（客人端显示，中英双语）
   balanceTerms: [
@@ -68,11 +68,10 @@ window.ONEA_CONFIG = {
     { zh: "余额分为“储值金额”（您支付的金额）和“赠送额度”（充值时赠送）。付款时优先使用赠送额度。", en: "Your balance has two parts: Prepaid (the amount you paid) and Bonus (credit added when you top up). Bonus is used first when you pay." },
     { zh: "赠送额度不可兑换现金。", en: "Bonus credit has no cash value." },
     { zh: "未使用的储值金额不退还。", en: "Unused Prepaid amounts are non-refundable." },
-    { zh: "使用余额付款时，仍可使用当次适用的一项优惠。充值赠送不与其他充值活动叠加。", en: "You may still use one eligible promotion per visit when paying with your balance. Top-up bonuses cannot be combined with other top-up offers." },
+    { zh: "充值赠送不算优惠，使用余额付款时，当次仍可使用一项优惠。", en: "The top-up bonus isn't an offer, so you can still use one offer per visit when paying with your balance." },
     { zh: "余额可转给家人或朋友使用，请联系我们办理。", en: "Your balance can be transferred to a family member or friend. Please contact us to arrange this." },
     { zh: "预约定金按定金政策单独处理，与余额分开。", en: "Booking deposits follow our deposit policy and are separate from your balance." },
     { zh: "您可以随时在 App 中查看余额和每一笔记录。", en: "You can check your balance and every transaction in the app at any time." },
-    { zh: "如 The ONEA 停止营业，我们会提前通知并退还所有未使用的储值金额。", en: "If The ONEA closes, we will give advance notice and refund all unused Prepaid amounts." },
     { zh: "条款如有更新，不影响您已有的余额。", en: "Any future changes to these terms will not affect your existing balance." }
   ]
 };

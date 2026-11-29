@@ -381,7 +381,7 @@ const T = {
     delAsk:"确定从护肤柜删除「{n}」吗？用完或扔掉了都可以删除。",
     sSaved:"已放进护肤柜", sUpdated:"已更新", sDeleted:"已删除",
     eNameReq:"请填写产品名称", ePhoto:"照片太大，请换一张再试", eTooMany:"护肤柜最多放 20 件", eSave:"没有保存成功，请稍后再试",
-    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于任意护理（不适用于 Shelf Edit），算作当次的一项优惠，不与其他优惠叠加。",
+    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券",
     seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已预约 · {a}", seNotYet:"还没用", seBookLink:"预约 →",
     remTitle:"季度提醒", remNext:"下季度（{s}）的 Shelf Edit 从 {a} 起可以预约。", remNotUsed:"本季的 Shelf Edit 还没用，{a} 前有效，不顺延。", remVoucher:"你的 ${n} 代金券 {a} 到期，到店时记得用。",
     rcTitle:"我的 Routine Card", rcAm:"早 AM", rcPm:"晚 PM", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
@@ -438,7 +438,7 @@ const T = {
     delAsk:"Remove “{n}” from your shelf? You can remove products you've finished or thrown away.",
     sSaved:"Added to your shelf", sUpdated:"Updated", sDeleted:"Removed",
     eNameReq:"Please enter the product name", ePhoto:"That photo is too large — please try another", eTooMany:"Your shelf can hold up to 20 products", eSave:"Couldn't save — please try again",
-    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any treatment (not Shelf Edit). It counts as your one promotion for that visit and can't be combined with other offers.",
+    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit",
     seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Booked · {a}", seNotYet:"Not used yet", seBookLink:"Book →",
     remTitle:"Seasonal reminder", remNext:"Your Shelf Edit for next season ({s}) can be booked from {a}.", remNotUsed:"You haven't used this season's Shelf Edit yet — it's valid until {a} and doesn't carry over.", remVoucher:"Your ${n} credit expires {a} — remember to use it at your next visit.",
     rcTitle:"My Routine Card", rcAm:"AM", rcPm:"PM", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your therapist {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
@@ -710,7 +710,7 @@ function voucherCard(){
   const vs = (perks && perks.vouchers) || []; if (!vs.length) return "";
   const lab = { open: "vOpen", used: "vUsed", expired: "vExpired" };
   return `<section><div class="sec-head"><h2>${t("vTitle")}</h2><span class="eyebrow">Credits</span></div>
-    <div class="card">${vs.map(v => { const st = vSt(v); return `<div class="vrow ${st}"><div><div class="vamt">${money0(v.amount_cents)}</div>
+    <div class="card">${vs.map(v => { const st = vSt(v); return `<div class="vrow ${st}"><div><div class="vamt">${money0(v.amount_cents)}${v.season_key ? ` <small style="font-size:12px;opacity:.7">· ${t(/-birthday$/.test(v.season_key) ? "vBd" : /^ref-/.test(v.season_key) ? "vRef" : "vSea")}</small>` : ""}</div>
       <small>${st === "used" ? t("vUsedOn", { a: fmt(String(v.used_at).slice(0,10)) }) : t("vUntil", { a: fmt(v.expires_on) })}</small></div>
       <span class="vpill ${st === "open" ? "keep" : "wait"}">${t(lab[st])}</span></div>`; }).join("")}
       <p class="sub" style="font-size:11.5px;margin-top:10px">${t("vRule")}</p></div></section>`;
