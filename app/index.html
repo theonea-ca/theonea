@@ -844,7 +844,7 @@ function renderShelf(){
   if (!editable && !items.length) { box.innerHTML = head + routineCard() + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`; const m0 = $("#rc-more"); if (m0) m0.onclick = () => { rcOpen = !rcOpen; renderShelf(); }; return; }
   let body = `<div class="shelf-sum"><div class="n"><b>${t("shelfCount",{n:items.length,m:lim})}</b><br>${items.length ? (waiting ? t("shelfWaiting",{n:waiting}) : t("shelfAllSeen")) : ""}</div>
     ${editable ? `<button class="btn solid" id="shelf-add" ${full?"disabled":""}>${t("shelfAdd")}</button>` : ""}</div>`;
-  if (!editable) body += `<p class="sub" style="margin-top:8px">${t(st === "submitted" ? "seLocked" : "seClosed")}</p>`;
+  if (st === "submitted" || st === "closed") body += `<p class="sub" style="margin-top:8px">${t(st === "submitted" ? "seLocked" : "seClosed")}</p>`;
   if (full && editable) body += `<p class="sub" style="margin-top:8px">${t("shelfFull",{m:lim})}</p>`;
   if (shelfErr) body += `<p class="sub" style="margin-top:10px;color:#A0563F">${t(shelfErr)}</p>`;
   if (!items.length) body += `<section><div class="card"><p class="sub">${t("shelfEmpty")}</p></div></section>`;
