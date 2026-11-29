@@ -200,6 +200,7 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
   <p class="sub" id="list-count"></p>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div id="bkcard"></div>
+  <div id="sreq"></div>
   <div id="vcard"></div>
   <div id="inbox"></div>
   <div class="search"><input id="q" placeholder="搜索名字或手机号"></div>
@@ -304,6 +305,7 @@ async function openList(){
   $("#demo-banner").classList.toggle("hidden", LIVE);
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
+  loadSReq();
   renderBkCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -838,6 +840,43 @@ const newReferral = cid => { const t = todayStr(); return { client_id: cid, seas
 const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" : "open";
 let allVouchers = [], vErr = false;
 
+/* ---------- Shelf Edit：本季已开通的客人；从客人提交那天起 5 天内完成 ---------- */
+let sReqs = [], sReqErr = false;
+const SE_DAYS = Number(CFG.shelfEditDays) || 5;
+async function loadSReq(){
+  try { const k = seasonOf(todayStr()).key; sReqs = (await DB.shelfRequestsOpen()).filter(r => r.season_key === k); sReqErr = false; }
+  catch(e){ sReqs = []; sReqErr = true; }
+  renderSReq();
+}
+function renderSReq(){
+  const box = $("#sreq"); if (!box) return;
+  if (sReqErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">Shelf Edit 读取失败。如果是第一次用，请先在 Supabase 运行 shelf-request.sql。</p></div>`; return; }
+  if (!sReqs.length) { box.innerHTML = ""; return; }
+  const t = todayStr(), sub = sReqs.filter(r => r.submitted_at), wait = sReqs.filter(r => !r.submitted_at);
+  sub.sort((a,b) => String(a.submitted_at).localeCompare(String(b.submitted_at)));
+  const nameOf = r => { const c = clients.find(x => x.id === r.client_id); return c ? (c.name || "客人") : "客人"; };
+  const rowSub = r => { const d = String(r.submitted_at).slice(0,10), due = addDays(d, SE_DAYS), late = due < t;
+    return `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button><button type="button" class="btn solid sm" data-sr="done" data-id="${esc(r.id)}">完成</button></div></div>`; };
+  const rowWait = r => `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">开通 ${fmtDay(r.paid_on || r.visit_date)} · 等客人上传提交</div></div>
+      <div><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button></div></div>`;
+  box.innerHTML = `<div class="card" style="margin:0 0 14px">
+    <div class="sec-head"><h2>Shelf Edit <span class="sub">· 待完成 ${sub.length} · 等提交 ${wait.length}</span></h2><span class="eyebrow">This season</span></div>
+    <p class="sub" style="margin-top:6px">客人提交后从当天起 ${SE_DAYS} 天内完成：打开档案给产品打标签、发布 Routine Card，再点「完成」。</p>
+    <div style="margin-top:10px">${sub.map(rowSub).join("")}${wait.map(rowWait).join("")}</div></div>`;
+}
+$("#sreq").addEventListener("click", async e => {
+  const b = e.target.closest("[data-sr]"); if (!b) return;
+  const r = sReqs.find(x => x.id === b.dataset.id); if (!r) return;
+  const c = clients.find(x => x.id === r.client_id);
+  if (b.dataset.sr === "open") { if (c) openEdit(c); return; }
+  if (b.dataset.sr === "done") {
+    if (!(await ask("标记为已完成？", "请确认产品标签和 Routine Card 都已经发布给客人。", "完成"))) return;
+    try { await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, status: "done" }); sReqs = sReqs.filter(x => x.id !== r.id); renderSReq(); toast("已完成"); }
+    catch(err) { toast("操作失败：" + (err.message || "")); }
+  }
+});
+
 function renderVCard(){
   const box = $("#vcard"); if (!box) return;
   const t = todayStr(), mon = +t.slice(5,7), members = clients.filter(c => membership(c.data).status === "member");
@@ -888,9 +927,9 @@ function renderPerks(){
         ${st==="open" ? `<button type="button" class="btn ghost sm" data-pk="vmsg" data-id="${esc(v.id)}">复制消息</button><button type="button" class="btn solid sm" data-pk="use" data-id="${esc(v.id)}">核销</button>` : ""}
         ${v.used_at ? `<button type="button" class="btn ghost sm" data-pk="unuse" data-id="${esc(v.id)}">撤销</button>` : ""}
         ${!v.used_at ? `<button type="button" class="icon" data-pk="vdel" data-id="${esc(v.id)}" title="删除">✕</button>` : ""}</div></div></div>`; }).join("");
-  const SE = { booked: "已预约", done: "已完成", cancelled: "已取消" };
+  const SE = { booked: "已开通", done: "已完成", cancelled: "已取消" };
   const erows = cEdits.map(e => `<div class="bal-row"><div><div>${esc(seasonFromKey(e.season_key).zh)} · ${fmtDay(e.visit_date)}</div>
-      <div class="meta">${e.member_price ? "会员价" : "原价"}${e.price_cents != null ? ` $${e.price_cents/100}` : ""}${e.note ? ` · ${esc(e.note)}` : ""}</div></div>
+      <div class="meta">${e.member_price ? "会员价" : "原价"}${e.price_cents != null ? ` $${e.price_cents/100}` : ""}${e.submitted_at ? ` · 客人已提交 ${fmtDay(String(e.submitted_at).slice(0,10))}` : e.status === "booked" ? " · 等客人提交" : ""}${e.note ? ` · ${esc(e.note)}` : ""}</div></div>
       <div class="amt"><select data-pk="estatus" data-id="${esc(e.id)}" style="width:auto;padding:6px 10px;font-size:12.5px">${Object.entries(SE).map(([k,l])=>`<option value="${k}" ${e.status===k?"selected":""}>${l}</option>`).join("")}</select>
         <button type="button" class="icon" data-pk="edel" data-id="${esc(e.id)}" title="删除">✕</button></div></div>`).join("");
   const thisEdit = cEdits.find(e => e.season_key === sea.key && e.status !== "cancelled");
@@ -899,8 +938,8 @@ function renderPerks(){
     <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? "会员" : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button></span></div>
     ${vrows || `<p class="sub">还没有代金券。</p>`}
-    <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>` : "还没做"}</span>
-      ${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 记录一次 Shelf Edit</button>` : ""}</div>
+    <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"}</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
     ${f ? `<div class="bal-form" style="margin-top:6px"><div class="grid3">
         <div class="field"><label class="l">日期</label><input type="date" id="pe-date" value="${esc(f.visit_date)}"></div>
         <div class="field"><label class="l">状态</label><select id="pe-status">${["booked","done"].map(k=>`<option value="${k}" ${f.status===k?"selected":""}>${SE[k]}</option>`).join("")}</select></div>
@@ -912,7 +951,7 @@ function renderPerks(){
 $("#editor").addEventListener("change", async e => {
   const el = e.target; if (el.dataset.pk !== "estatus") return;
   const r = cEdits.find(x => x.id === el.dataset.id);
-  try { Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, status: el.value })); renderPerks(); toast("已更新"); }
+  try { Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, status: el.value })); renderPerks(); loadSReq(); toast("已更新"); }
   catch(err) { toast("更新失败：" + (err.message || "")); renderPerks(); }
 });
 $("#editor").addEventListener("click", async e => {
@@ -934,6 +973,18 @@ $("#editor").addEventListener("click", async e => {
     if (a === "vdel") { if (!(await ask("删除这张代金券？", "客人那边也会看不到。", "删除"))) return; await DB.voucherDelete(id); cVouchers = cVouchers.filter(x => x.id !== id); allVouchers = allVouchers.filter(x => x.id !== id); renderPerks(); toast("已删除"); return; }
     if (a === "eadd") { editForm = { visit_date: todayStr(), status: "done", member_price: membership(cur.data).status === "member" }; renderPerks(); return; }
     if (a === "ecancel") { editForm = null; renderPerks(); return; }
+    if (a === "eopen") {
+      const mem = membership(cur.data).status === "member", amt = mem ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49);
+      if (!(await ask("开通本季 Shelf Edit？", `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
+      const t0 = todayStr();
+      const r = await DB.shelfEditSave({ client_id: cur.id, season_key: seasonOf(t0).key, visit_date: t0, status: "booked", member_price: mem, price_cents: Math.round(amt*100), paid_on: t0 });
+      cEdits.unshift(r); renderPerks(); loadSReq(); toast("已开通，可以告诉客人去 app 上传了"); return;
+    }
+    if (a === "eunlock") {
+      if (!(await ask("退回让客人修改？", "客人可以重新增删产品，改好后需要再提交一次，5 天从新的提交日重新计算。", "退回"))) return;
+      const r = cEdits.find(x => x.id === id); Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, submitted_at: null }));
+      renderPerks(); loadSReq(); toast("已退回"); return;
+    }
     if (a === "esave") {
       const d = $("#pe-date").value; if (!d) return toast("请选择日期");
       const mem = $("#pe-member").value === "1";

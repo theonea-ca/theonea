@@ -519,6 +519,25 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    async shelfEditStatus(phone, code) {   // 客人：本季 Shelf Edit 状态 closed / open / submitted / done
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status !== "cancelled") || null;
+        return { ok: true, season: k, state: !e ? "closed" : e.status === "done" ? "done" : e.submitted_at ? "submitted" : "open", edit: e }; }
+      return shelfRpc("shelf_edit_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfEditSubmit(phone, code) {   // 客人：提交，提交后锁定
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status === "booked");
+        if (!e) return { ok: false, error: "not_open" }; if (e.submitted_at) return { ok: false, error: "already" };
+        return { ok: true, state: "submitted", edit: perkDemo.update("e", e.id, { submitted_at: new Date().toISOString() }) }; }
+      return shelfRpc("shelf_edit_submit", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfRequestsOpen() {   // 后台：所有处理中的 Shelf Edit 申请
+      if (!LIVE) return perkDemo.all("e").filter(x => x.status === "booked");
+      const db = await sb();
+      const { data, error } = await db.from("shelf_edits").select("*").eq("status", "booked").order("visit_date", { ascending: true });
+      if (error) throw error; return data;
+    },
     async vouchersAll() {   // 后台：所有券（只要 client_id / season_key / used_at）
       if (!LIVE) return perkDemo.all("v");
       const db = await sb();
@@ -646,7 +665,7 @@
     try {
       const db = await sb();
       const { data, error } = await db.rpc(fn, args);
-      if (error) return { ok: false, error: /function|schema cache/.test(String(error.message || "")) ? "not_ready" : "network" };
+      if (error) return { ok: false, error: /shelf_locked/.test(String(error.message || "")) ? "locked" : /function|schema cache/.test(String(error.message || "")) ? "not_ready" : "network" };
       return data;
     } catch (e) { return { ok: false, error: "network" }; }
   }
