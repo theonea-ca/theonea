@@ -55,6 +55,7 @@ window.ONEA_CONFIG = {
   reminderDays: 21,
   shelfEditMemberPrice: 29,
   shelfEditPrice: 49,
+  shelfEditDays: 5,      // Shelf Edit：收到付款后几天内完成
 
   // ---------- 储值 Prepaid balance ----------
   // 充值档位（单位：加元）。改这里即可，不用改代码

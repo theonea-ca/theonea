@@ -519,6 +519,19 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    async shelfEditRequest(phone, code, member) {   // 客人：在 app 里申请本季 Shelf Edit
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+        try { const e = perkDemo.saveEdit({ client_id: c.id, season_key: seasonOf(iso).key, visit_date: iso, status: "booked", member_price: !!member, price_cents: member ? 2900 : 4900, requested_at: t.toISOString(), paid_on: null }); return { ok: true, edit: e }; }
+        catch (e) { return { ok: false, error: "already" }; } }
+      return shelfRpc("shelf_edit_request", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_member: !!member });
+    },
+    async shelfRequestsOpen() {   // 后台：所有处理中的 Shelf Edit 申请
+      if (!LIVE) return perkDemo.all("e").filter(x => x.status === "booked");
+      const db = await sb();
+      const { data, error } = await db.from("shelf_edits").select("*").eq("status", "booked").order("visit_date", { ascending: true });
+      if (error) throw error; return data;
+    },
     async vouchersAll() {   // 后台：所有券（只要 client_id / season_key / used_at）
       if (!LIVE) return perkDemo.all("v");
       const db = await sb();

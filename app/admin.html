@@ -200,6 +200,7 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
   <p class="sub" id="list-count"></p>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div id="bkcard"></div>
+  <div id="sreq"></div>
   <div id="vcard"></div>
   <div id="inbox"></div>
   <div class="search"><input id="q" placeholder="搜索名字或手机号"></div>
@@ -304,6 +305,7 @@ async function openList(){
   $("#demo-banner").classList.toggle("hidden", LIVE);
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
+  loadSReq();
   renderBkCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -838,6 +840,49 @@ const newReferral = cid => { const t = todayStr(); return { client_id: cid, seas
 const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" : "open";
 let allVouchers = [], vErr = false;
 
+/* ---------- Shelf Edit 线上申请：收到付款后 5 天内完成 ---------- */
+let sReqs = [], sReqErr = false;
+const SE_DAYS = Number(CFG.shelfEditDays) || 5;
+async function loadSReq(){ try { sReqs = await DB.shelfRequestsOpen(); sReqErr = false; } catch(e){ sReqs = []; sReqErr = true; } renderSReq(); }
+function renderSReq(){
+  const box = $("#sreq"); if (!box) return;
+  if (sReqErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">Shelf Edit 申请读取失败。如果是第一次用，请先在 Supabase 运行 shelf-request.sql。</p></div>`; return; }
+  if (!sReqs.length) { box.innerHTML = ""; return; }
+  const t = todayStr();
+  const rows = sReqs.map(r => {
+    const c = clients.find(x => x.id === r.client_id), name = c ? (c.name || "客人") : "客人", amt = r.price_cents ? r.price_cents/100 : (r.member_price ? 29 : 49);
+    const due = r.paid_on ? addDays(r.paid_on, SE_DAYS) : null, late = due && due < t;
+    const st = !r.paid_on ? `<span style="color:var(--warn)">待付款 $${amt}</span>` : `已收款 ${fmtDay(r.paid_on)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b>`;
+    return `<div class="bal-row"><div><div>${esc(name)} · ${r.member_price ? "会员" : "非会员"}</div><div class="sub" style="font-size:12px">申请 ${fmtDay(r.visit_date)} · ${st}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        ${!r.paid_on ? `<button type="button" class="btn ghost sm" data-sr="paid" data-id="${esc(r.id)}">已收款</button>` : ""}
+        ${c ? `<button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button>` : ""}
+        ${r.paid_on ? `<button type="button" class="btn solid sm" data-sr="done" data-id="${esc(r.id)}">完成</button>` : ""}
+      </div></div>`; }).join("");
+  box.innerHTML = `<div class="card" style="margin:0 0 14px">
+    <div class="sec-head"><h2>Shelf Edit 申请 <span class="sub">· ${sReqs.length} 个处理中</span></h2><span class="eyebrow">Requests</span></div>
+    <p class="sub" style="margin-top:6px">收到付款后点「已收款」，从那天起 ${SE_DAYS} 天内完成。打开档案给产品打标签、发布 Routine Card，最后点「完成」。</p>
+    <div style="margin-top:10px">${rows}</div></div>`;
+}
+$("#sreq").addEventListener("click", async e => {
+  const b = e.target.closest("[data-sr]"); if (!b) return;
+  const r = sReqs.find(x => x.id === b.dataset.id); if (!r) return;
+  const c = clients.find(x => x.id === r.client_id);
+  if (b.dataset.sr === "open") { if (c) openEdit(c); return; }
+  try {
+    if (b.dataset.sr === "paid") {
+      if (!(await ask("确认已收款？", `${c ? c.name : "客人"} · $${r.price_cents ? r.price_cents/100 : ""}。从今天起 ${SE_DAYS} 天内完成。`, "已收款"))) return;
+      Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, paid_on: todayStr() }));
+      renderSReq(); toast("已记录收款"); return;
+    }
+    if (b.dataset.sr === "done") {
+      if (!(await ask("标记为已完成？", "请确认产品标签和 Routine Card 都已经发布给客人。", "完成"))) return;
+      await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, status: "done" });
+      sReqs = sReqs.filter(x => x.id !== r.id); renderSReq(); toast("已完成"); return;
+    }
+  } catch(err) { toast("操作失败：" + (err.message || "")); }
+});
+
 function renderVCard(){
   const box = $("#vcard"); if (!box) return;
   const t = todayStr(), mon = +t.slice(5,7), members = clients.filter(c => membership(c.data).status === "member");
@@ -888,7 +933,7 @@ function renderPerks(){
         ${st==="open" ? `<button type="button" class="btn ghost sm" data-pk="vmsg" data-id="${esc(v.id)}">复制消息</button><button type="button" class="btn solid sm" data-pk="use" data-id="${esc(v.id)}">核销</button>` : ""}
         ${v.used_at ? `<button type="button" class="btn ghost sm" data-pk="unuse" data-id="${esc(v.id)}">撤销</button>` : ""}
         ${!v.used_at ? `<button type="button" class="icon" data-pk="vdel" data-id="${esc(v.id)}" title="删除">✕</button>` : ""}</div></div></div>`; }).join("");
-  const SE = { booked: "已预约", done: "已完成", cancelled: "已取消" };
+  const SE = { booked: "处理中", done: "已完成", cancelled: "已取消" };
   const erows = cEdits.map(e => `<div class="bal-row"><div><div>${esc(seasonFromKey(e.season_key).zh)} · ${fmtDay(e.visit_date)}</div>
       <div class="meta">${e.member_price ? "会员价" : "原价"}${e.price_cents != null ? ` $${e.price_cents/100}` : ""}${e.note ? ` · ${esc(e.note)}` : ""}</div></div>
       <div class="amt"><select data-pk="estatus" data-id="${esc(e.id)}" style="width:auto;padding:6px 10px;font-size:12.5px">${Object.entries(SE).map(([k,l])=>`<option value="${k}" ${e.status===k?"selected":""}>${l}</option>`).join("")}</select>
