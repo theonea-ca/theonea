@@ -1003,13 +1003,13 @@ function balFormHtml(s){
   }
   if (balMode === "adjust") {
     return `<div class="bal-form">
-      <div class="field"><label class="l">类型</label><select id="b-type"><option value="adjust">调整（记错冲回、补偿等）</option><option value="refund">停业退款（清空余额）</option></select></div>
+      <div class="field"><label class="l">类型</label><select id="b-type"><option value="adjust">调整（记错冲回、补偿等）</option><option value="refund">退款（特殊情况）（清空余额）</option></select></div>
       <div class="grid2">
         <div class="field"><label class="l">储值金额变动（减少填负数）</label><input id="b-paid" inputmode="decimal" placeholder="例：-169 或 30"></div>
         <div class="field"><label class="l">赠送额度变动（减少填负数）</label><input id="b-bonus" inputmode="decimal" placeholder="0"></div>
       </div>
       <div class="field"><label class="l">原因（必填，只有你看得到）</label><input id="b-note" placeholder="例：12/18 扣款金额填错"></div>
-      <p class="sub" style="margin-bottom:10px">按储值条款，储值金额不退还；只有停业时才用「停业退款」。</p>
+      <p class="sub" style="margin-bottom:10px">按储值条款，储值金额不退还；只在特殊情况下（你决定退款时）才用「退款」。</p>
       <div style="display:flex;gap:8px"><button type="button" class="btn solid sm" data-bal="do-adjust">确认</button><button type="button" class="btn ghost sm" data-bal="close">取消</button></div>
     </div>`;
   }
@@ -1106,7 +1106,7 @@ $("#editor").addEventListener("click", async e => {
       const type = $("#b-type").value, p = toCents($("#b-paid").value), b = toCents($("#b-bonus").value), note = $("#b-note").value.trim();
       if (!p && !b) { toast("请填写变动金额"); return; }
       if (!note) { toast("请填写原因"); return; }
-      if (!(await ask(type==="refund"?"确认停业退款？":"确认调整？", `${cur.name}：储值 ${signed(p)} · 赠送 ${signed(b)}。原因：${note}`, "确认"))) return;
+      if (!(await ask(type==="refund"?"确认退款？":"确认调整？", `${cur.name}：储值 ${signed(p)} · 赠送 ${signed(b)}。原因：${note}`, "确认"))) return;
       const r = await DB.balanceAdjust(cur.id, type, p, b, note);
       await balAfter("adjust", r); toast("已更新 ✓");
     }
