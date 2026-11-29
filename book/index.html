@@ -182,7 +182,7 @@ const HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["1
 const DEPOSIT = CFG.depositAmount || 30;
 const CATS = [
   {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
-  {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon"], note:{zh:"可单独预约；搭配面部护理每项立减 $10。",en:"Book on its own, or add to any facial for $10 off each."}},
+  {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon"], note:{zh:"加选护理需搭配一项护理预约，不能单独预约。搭配面部护理每项立减 $10。",en:"Add-ons are booked together with a treatment, not on their own. With a facial, each add-on is $10 off."}},
   {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"先评估再护理，可先做皮肤测试。第一次做建议先预约「新客皮肤初见」。时长为参考时间，实际通常更短。",en:"Assessment first; patch test available. First-timers, consider the First Visit ritual. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。6 次疗程买 5 送 1，请到店咨询。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter. 6-session series (buy 5, get 1) — ask in studio."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
@@ -228,7 +228,7 @@ const state = { step:1, services:[], sel:[], tab:"facial", busy:[], day:null, st
 const hasFacial = () => state.sel.some(id => ["first","facial"].includes(svc(id).cat));
 const hasShelf = () => state.sel.some(id => svc(id).cat === "shelf");
 const hasMain = () => state.sel.some(id => !["shelf","addon"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
-const shelfAlone = () => hasShelf() && !hasMain();
+const shelfAlone = () => state.sel.length>0 && !hasMain();   // 只选了 Shelf Edit / 加选护理
 const svc = id => state.services.find(s=>s.id===id);
 const priceOf = s => s.cat==="addon" && hasFacial() ? Number(s.price)-10 : Number(s.price);
 const totals = () => state.sel.reduce((a,id)=>{ const s=svc(id); a.min+=s.minutes; a.price+=priceOf(s); a.from = a.from || s.price_from; return a; }, {min:0,price:0,from:false});
@@ -400,7 +400,7 @@ function renderBar(){
   $("#barinfo").innerHTML = !t ? bi("请选择护理项目","Choose a treatment")
     : `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${state.step>=2 && state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : bi(`已选 ${state.sel.length} 项`,`${state.sel.length} selected`)}`;
   const can = state.step===1 ? state.sel.length>0 && !shelfAlone() : state.step===2 ? !!state.start : true;
-  if (state.step===1 && shelfAlone()) $("#barinfo").innerHTML = bi("Shelf Edit 需搭配一项护理，请再选一项","Add a treatment to book with your Shelf Edit");
+  if (state.step===1 && shelfAlone()) $("#barinfo").innerHTML = bi("加选护理和 Shelf Edit 需搭配一项护理，请再选一项","Add-ons and Shelf Edit need a treatment — please choose one");
   $("#next").disabled = !can;
   $("#next").innerHTML = state.step===3 ? bi("提交预约","Book now") : bi("下一步","Next");
 }
@@ -426,7 +426,7 @@ setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"z
 api("services?select=*&active=eq.true&order=sort").then(rows => {
   state.services = rows || [];
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
-  if (pre && svc(pre)) { state.sel=[pre]; state.tab = svc(pre).cat==="shelf" ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
+  if (pre && svc(pre)) { state.sel=[pre]; state.tab = ["shelf","addon"].includes(svc(pre).cat) ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
   renderTabs(); renderSvcs(); renderBar();
 }).catch(() => { $("#svcs").innerHTML = `<div class="empty">${bi("暂时无法读取项目，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load treatments. Please try again later or message us.")}</div>`; });
 })();
