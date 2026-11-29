@@ -434,6 +434,7 @@ function renderEditor(){
     <div class="grid2">
       <div class="field"><label class="l">建档前的到店次数（app 记录之前来过几次）</label><input type="number" min="0" step="1" data-int data-p="data.member.priorVisits" value="${esc(d.member.priorVisits || 0)}"></div>
       <div class="field"><label class="l">储值会员</label><label class="check" style="padding:10px 0"><input type="checkbox" data-p="data.member.prepaid" ${d.member.prepaid?"checked":""}>已储值（储值当天即成为会员）</label></div>
+      <div class="field"><label class="l">生日月份（会员生日月送 $${CFG.birthdayCredit || 20} 额度）</label><select data-int data-p="data.member.birthMonth"><option value="0">— 未填 —</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${Number(d.member.birthMonth)===i+1?"selected":""}>${i+1} 月</option>`).join("")}</select></div>
       <div class="field" ${d.member.prepaid?"":"hidden"} id="prepaid-date"><label class="l">储值日期</label><input type="date" data-p="data.member.prepaidSince" value="${esc(d.member.prepaidSince)}"></div>
     </div>
     <p class="sub">到店次数按下方「护理记录」里不重复的日期自动计算。满 ${CFG.memberVisits || 3} 次自动成为会员；最近一次到店后 ${CFG.memberActiveDays || 365} 天内有效，过期只是暂停，下次到店自动恢复。</p>
@@ -820,40 +821,49 @@ $("#editor").addEventListener("click", async e => {
   }
 });
 
-/* ========== 季度代金券 + Shelf Edit 记录 ========== */
+/* ========== 代金券（生日月额度 / 介绍奖励）+ Shelf Edit 记录 ========== */
 const seasonFromKey = k => { const [y, s] = String(k||"").split("-"); const m = { winter: "12", spring: "03", summer: "06", autumn: "09" }[s]; return m ? seasonOf(`${y}-${m}-01`) : { zh: k, en: k }; };
 const addMonths = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setMonth(d.getMonth() + n); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
-const vAmount = () => Math.round((Number(CFG.voucherAmount) || 10) * 100);
-const newVoucher = cid => { const t = todayStr(); return { client_id: cid, season_key: seasonOf(t).key, amount_cents: vAmount(), issued_on: t, expires_on: addMonths(t, Number(CFG.voucherMonths) || 3) }; };
+const monthEnd = iso => { const y = +iso.slice(0,4), m = +iso.slice(5,7); return `${y}-${String(m).padStart(2,"0")}-${String(new Date(y, m, 0).getDate()).padStart(2,"0")}`; };
+const cents = n => Math.round(Number(n) * 100);
+const bdAmt = () => cents(CFG.birthdayCredit || 20), refAmt = () => cents(CFG.referralCredit || 10);
+// 券的种类看 season_key：2026-birthday = 生日月额度；ref-xxxx = 介绍奖励；2026-winter 等 = 以前的季度券
+const vKind = k => /-birthday$/.test(k||"") ? "birthday" : /^ref-/.test(k||"") ? "referral" : "season";
+const vLabel = v => { const k = vKind(v.season_key); return k === "birthday" ? `生日月额度 ${String(v.season_key).slice(0,4)}` : k === "referral" ? "介绍奖励" : `${seasonFromKey(v.season_key).zh} 季度券`; };
+const bdKey = t => `${(t || todayStr()).slice(0,4)}-birthday`;
+const birthMonth = c => Number(c?.data?.member?.birthMonth) || 0;
+const isBdMonth = c => birthMonth(c) === +todayStr().slice(5,7);
+const newBirthday = cid => { const t = todayStr(); return { client_id: cid, season_key: bdKey(t), amount_cents: bdAmt(), issued_on: t, expires_on: monthEnd(t) }; };
+const newReferral = cid => { const t = todayStr(); return { client_id: cid, season_key: `ref-${Date.now().toString(36)}`, amount_cents: refAmt(), issued_on: t, expires_on: addMonths(t, Number(CFG.referralMonths) || 6) }; };
 const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" : "open";
 let allVouchers = [], vErr = false;
 
 function renderVCard(){
   const box = $("#vcard"); if (!box) return;
-  const sea = seasonOf(), members = clients.filter(c => membership(c.data).status === "member");
+  const t = todayStr(), mon = +t.slice(5,7), members = clients.filter(c => membership(c.data).status === "member");
   if (vErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">代金券读取失败。如果是第一次用，请先在 Supabase 运行 perks.sql。</p></div>`; return; }
-  const got = new Set(allVouchers.filter(v => v.season_key === sea.key).map(v => v.client_id));
-  const todo = members.filter(c => !got.has(c.id)), used = allVouchers.filter(v => v.season_key === sea.key && v.used_at).length;
-  const ex = newVoucher("");
+  const bd = members.filter(isBdMonth), noBd = members.filter(c => !birthMonth(c)).length;
+  const got = new Set(allVouchers.filter(v => v.season_key === bdKey(t)).map(v => v.client_id));
+  const todo = bd.filter(c => !got.has(c.id)), done = bd.filter(c => got.has(c.id));
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
-    <div class="sec-head"><h2>季度代金券 <span class="sub">· ${esc(sea.zh)}</span></h2><span class="eyebrow">Seasonal credit</span></div>
-    <p class="sub" style="margin-top:6px">会员 ${members.length} 位 · 本季已发 ${got.size} 张 · 已使用 ${used} 张</p>
+    <div class="sec-head"><h2>生日月额度 <span class="sub">· ${mon} 月</span></h2><span class="eyebrow">Birthday credit</span></div>
+    <p class="sub" style="margin-top:6px">本月生日会员 ${bd.length} 位 · 已发 ${done.length} 张${noBd ? ` · 还有 ${noBd} 位会员没填生日月份` : ""}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      ${todo.length ? `<button type="button" class="btn solid sm" id="v-issue">给 ${todo.length} 位会员发本季代金券（$${vAmount()/100}，有效至 ${fmtDay(ex.expires_on)}）</button>` : `<span class="sub">本季所有会员都已发券 ✓</span>`}
-      ${got.size ? `<button type="button" class="btn ghost sm" id="v-msg">复制群发消息</button>` : ""}
+      ${todo.length ? `<button type="button" class="btn solid sm" id="v-issue">给 ${todo.length} 位本月生日会员发 $${bdAmt()/100} 额度（有效至 ${fmtDay(monthEnd(t))}）</button>` : bd.length ? `<span class="sub">本月生日会员都已发 ✓</span>` : `<span class="sub">本月没有生日会员</span>`}
     </div></div>`;
   const ib = $("#v-issue");
   if (ib) ib.onclick = async () => {
-    if (!(await ask("发本季代金券？", `给 ${todo.length} 位会员各发一张 $${vAmount()/100} 代金券，有效至 ${fmtDay(ex.expires_on)}。已经有本季券的会员会自动跳过。`, "发券"))) return;
+    if (!(await ask("发生日月额度？", `给 ${todo.map(c => c.name || "客人").join("、")} 各发 $${bdAmt()/100}，有效至 ${fmtDay(monthEnd(t))}。今年已经发过的会自动跳过。`, "发券"))) return;
     ib.disabled = true;
-    try { const r = await DB.voucherIssue(todo.map(c => newVoucher(c.id))); allVouchers = await DB.vouchersAll(); renderVCard(); toast(`已发 ${r.length} 张。可以点「复制群发消息」通知会员`); }
+    try { const r = await DB.voucherIssue(todo.map(c => newBirthday(c.id))); allVouchers = await DB.vouchersAll(); renderVCard(); toast(`已发 ${r.length} 张。打开每位客人的档案，可以复制生日祝福消息`); }
     catch(e) { ib.disabled = false; toast("发券失败：" + (e.message || "网络问题")); }
   };
-  const mb = $("#v-msg"); if (mb) mb.onclick = () => copyText(voucherMsg(ex.expires_on));
 }
-function voucherMsg(exp, name){
-  const url = CFG.appUrl || "", n = name ? name + " " : "", amt = vAmount()/100, sea = seasonOf();
-  return `${n}您好，您的 THE ONEA ${sea.zh}会员代金券已经发放：$${amt}，可用于任意护理（不适用于 Shelf Edit），有效至 ${fmtDay(exp)}。代金券算作当次的一项优惠，不与其他优惠叠加。在 App「档案」页可以查看：${url}\n\nHi ${name||"there"}, your THE ONEA ${sea.en} member credit is here: $${amt} toward any treatment (not Shelf Edit), valid until ${fmtDay(exp)}. It counts as your one promotion for that visit and can't be combined with other offers. See it on the Profile page of the app: ${url}`;
+function voucherMsg(v, name){
+  const url = CFG.appUrl || "", n = name ? name + " " : "", amt = v.amount_cents/100, exp = fmtDay(v.expires_on);
+  if (vKind(v.season_key) === "birthday")
+    return `${n}生日快乐 🎂 THE ONEA 送您一份生日月护理额度：$${amt}，可用于正价护理（不适用于 Shelf Edit），有效至 ${exp}。算作当次的一项优惠。在 App「档案」页可以查看：${url}\n\nHappy birthday, ${name||"there"} 🎂 Here's a $${amt} birthday credit from THE ONEA toward any full-price treatment (not Shelf Edit), valid until ${exp}. It counts as your one offer for that visit. See it on the Profile page of the app: ${url}`;
+  return `${n}您好，谢谢您介绍朋友来 THE ONEA！送您一张 $${amt} 护理代金券，可用于正价护理（不适用于 Shelf Edit），有效至 ${exp}。算作当次的一项优惠。在 App「档案」页可以查看：${url}\n\nHi ${name||"there"}, thank you for introducing a friend to THE ONEA! Here's a $${amt} credit toward any full-price treatment (not Shelf Edit), valid until ${exp}. It counts as your one offer for that visit. See it on the Profile page of the app: ${url}`;
 }
 
 let cVouchers = [], cEdits = [], perkState = "ready", editForm = null;
@@ -870,12 +880,12 @@ function renderPerks(){
   if (!cur?.id) { box.innerHTML = `<p class="sub">保存档案后才能发券、记录 Shelf Edit。</p>`; return; }
   if (perkState === "loading") { box.innerHTML = `<p class="sub">读取中…</p>`; return; }
   if (perkState === "error") { box.innerHTML = `<p class="sub" style="color:var(--warn)">读取失败。如果是第一次用，请先在 Supabase 运行 perks.sql。</p>`; return; }
-  const sea = seasonOf(), isMember = membership(cur.data).status === "member", hasThis = cVouchers.some(v => v.season_key === sea.key);
+  const sea = seasonOf(), isMember = membership(cur.data).status === "member", hasBd = cVouchers.some(v => v.season_key === bdKey()), bm = birthMonth(cur), canBd = isMember && bm && isBdMonth(cur) && !hasBd;
   const ST = { open: "可用", used: "已使用", expired: "已过期" };
-  const vrows = cVouchers.map(v => { const st = vStatus(v); return `<div class="bal-row"><div><div>$${v.amount_cents/100} · ${esc(seasonFromKey(v.season_key).zh)}</div>
+  const vrows = cVouchers.map(v => { const st = vStatus(v); return `<div class="bal-row"><div><div>$${v.amount_cents/100} · ${esc(vLabel(v))}</div>
       <div class="meta">发券 ${fmtDay(v.issued_on)} · 有效至 ${fmtDay(v.expires_on)}${v.used_at ? ` · ${new Date(v.used_at).toLocaleDateString("zh-CN")} 使用` : ""}${v.used_note ? ` · ${esc(v.used_note)}` : ""}</div></div>
       <div class="amt"><span class="sh-st ${st==="open"?"new":"done"}">${ST[st]}</span><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">
-        ${st==="open" ? `<button type="button" class="btn solid sm" data-pk="use" data-id="${esc(v.id)}">核销</button>` : ""}
+        ${st==="open" ? `<button type="button" class="btn ghost sm" data-pk="vmsg" data-id="${esc(v.id)}">复制消息</button><button type="button" class="btn solid sm" data-pk="use" data-id="${esc(v.id)}">核销</button>` : ""}
         ${v.used_at ? `<button type="button" class="btn ghost sm" data-pk="unuse" data-id="${esc(v.id)}">撤销</button>` : ""}
         ${!v.used_at ? `<button type="button" class="icon" data-pk="vdel" data-id="${esc(v.id)}" title="删除">✕</button>` : ""}</div></div></div>`; }).join("");
   const SE = { booked: "已预约", done: "已完成", cancelled: "已取消" };
@@ -886,8 +896,8 @@ function renderPerks(){
   const thisEdit = cEdits.find(e => e.season_key === sea.key && e.status !== "cancelled");
   const f = editForm;
   box.innerHTML = `
-    <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? "会员" : "不是会员（也可以手动发）"}</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">${!hasThis ? `<button type="button" class="btn ghost sm" data-pk="issue">发本季代金券</button>` : ""}${cVouchers.some(v=>vStatus(v)==="open") ? `<button type="button" class="btn ghost sm" data-pk="vmsg">复制通知消息</button>` : ""}</span></div>
+    <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? "会员" : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button></span></div>
     ${vrows || `<p class="sub">还没有代金券。</p>`}
     <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>` : "还没做"}</span>
       ${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 记录一次 Shelf Edit</button>` : ""}</div>
@@ -909,8 +919,11 @@ $("#editor").addEventListener("click", async e => {
   const b = e.target.closest("[data-pk]"); if (!b || b.tagName === "SELECT") return;
   const a = b.dataset.pk, id = b.dataset.id;
   try {
-    if (a === "issue") { const r = await DB.voucherIssue([newVoucher(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); toast("已发券"); return; }
-    if (a === "vmsg") { const v = cVouchers.find(x => vStatus(x) === "open"); copyText(voucherMsg(v.expires_on, cur.name)); return; }
+    if (a === "issue-bd" || a === "issue-ref") {
+      const ref = a === "issue-ref";
+      if (ref && !(await ask("发介绍奖励？", `给 ${cur.name || "这位客人"} 发一张 $${refAmt()/100} 代金券，有效 ${Number(CFG.referralMonths) || 6} 个月。请在被介绍的朋友到店之后再发。`, "发券"))) return;
+      const r = await DB.voucherIssue([ref ? newReferral(cur.id) : newBirthday(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); renderVCard(); toast("已发券，可以点「复制消息」发给她"); return; }
+    if (a === "vmsg") { const v = cVouchers.find(x => x.id === id); if (v) copyText(voucherMsg(v, cur.name)); return; }
     if (a === "use") {
       const note = window.prompt("核销备注（可选，只有你看得到），例如：11/28 柔焦护理", "");
       if (note === null) return;
