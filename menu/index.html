@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F8F1E9">
+<title>The ONEA · 价目表 Menu</title>
+<link rel="icon" href="../app/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#F8F1E9;--pill:#EDDFD6;--line:#D9CFC3;--ink:#2B2522;--mute:#7A6F66;--warm:#8A7262;
+  --en:"Cormorant Garamond",Georgia,"Times New Roman",serif;--zh:"Noto Serif SC","Songti SC",serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--zh);-webkit-text-size-adjust:100%}
+.w{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 60px}
+a{color:inherit}
+
+/* header */
+.hd{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.hd img{width:150px;height:auto;display:block}
+.hd .tag{border-left:1px solid var(--line);padding-left:22px}
+.hd .k{font:400 13px/1.9 var(--en);letter-spacing:.32em;color:var(--warm);text-transform:uppercase}
+.hd .k::after{content:"";display:block;width:40px;height:1px;background:var(--warm);margin:10px 0}
+.hd .zh{font:400 17px/1.6 var(--zh)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.btn{display:inline-flex;align-items:center;gap:6px;font:500 14px var(--en);letter-spacing:.06em;text-decoration:none;border:1px solid var(--ink);border-radius:99px;padding:8px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.o{background:transparent;color:var(--ink)}
+.btn .z{font:400 13px var(--zh);letter-spacing:0}
+.hint{font:400 13px/1.7 var(--zh);color:var(--mute);margin:14px 0 0}
+.hint i{font:italic 400 14px var(--en)}
+
+/* sections */
+section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
+.sh{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;margin-bottom:14px}
+.num{font:italic 400 46px/1 var(--en);color:var(--warm);padding-right:16px;border-right:1px solid var(--warm)}
+.st{font:500 22px/1.15 var(--en);letter-spacing:.04em;text-transform:uppercase}
+.sz{font:400 17px/1.5 var(--zh)}
+.ss{font:400 12px/1.5 var(--en);letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.badge{display:inline-block;font:400 12.5px var(--zh);color:var(--warm);background:var(--pill);border-radius:99px;padding:3px 12px;margin-top:6px}
+.group{display:inline-flex;gap:8px;align-items:baseline;flex-wrap:wrap;background:var(--pill);border-radius:99px;padding:5px 16px;margin:12px 0 4px;color:var(--warm)}
+.group b{font:500 14px var(--en);letter-spacing:.06em;text-transform:uppercase}
+.group span{font:400 13.5px var(--zh)}
+.gnote{font:400 12.5px/1.6 var(--zh);color:var(--mute);margin:2px 0 6px}
+.gnote .e{font:400 13px var(--en)}
+
+/* items */
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.ne{font:500 18px/1.25 var(--en);letter-spacing:.03em}
+.nz{font:400 15.5px/1.5 var(--zh)}
+.dz{font:400 13px/1.6 var(--zh);color:var(--mute);margin-top:2px}
+.de{font:400 13.5px/1.45 var(--en);color:var(--mute)}
+.rt{text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pr{font:500 22px/1.1 var(--en)}
+.pr small{font-size:14px;color:var(--mute)}
+.mn{font:400 13px var(--en);color:var(--mute)}
+.only{font:400 11.5px/1.4 var(--zh);color:var(--warm)}
+.bk{font:500 12.5px var(--en);letter-spacing:.06em;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 11px;margin-top:4px;background:#fff8}
+.bk .z{font:400 12px var(--zh)}
+.bk:hover{border-color:var(--ink)}
+
+/* footer */
+.ft{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:24px 0 18px}
+.ft div{padding:0 14px;border-left:1px solid var(--line)}
+.ft div:first-child{border-left:0;padding-left:0}
+.ft .e{font:400 12.5px/1.5 var(--en);letter-spacing:.1em;text-transform:uppercase;color:var(--warm)}
+.ft .z{font:400 13px/1.6 var(--zh);color:var(--mute)}
+.dep{text-align:center;border-top:1px solid var(--line);padding-top:18px}
+.dep .h{font:400 14px var(--en);letter-spacing:.12em;color:var(--warm)}
+.dep .h span{font:400 15px var(--zh);letter-spacing:0;margin-left:10px}
+.dep p{margin:8px 0 0;font:400 13px/1.7 var(--zh);color:var(--mute)}
+.dep p.e{font:400 13.5px/1.5 var(--en);margin-top:4px}
+.msg{padding:40px 0;text-align:center;color:var(--mute)}
+.msg .e{font:400 15px var(--en)}
+
+@media (max-width:560px){
+  .hd{grid-template-columns:1fr;gap:14px}
+  .hd img{width:130px}
+  .hd .tag{border-left:0;padding-left:0}
+  .num{font-size:38px;padding-right:12px}
+  .st{font-size:19px}
+  .ft{grid-template-columns:1fr;gap:12px}
+  .ft div{border-left:0;padding:0}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .w{max-width:none;padding:0}
+  .tools,.hint,.bk{display:none!important}
+  section{break-inside:auto}
+  .it,.sh,.group{break-inside:avoid}
+  .sh{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="hd">
+    <img src="logo.png" alt="The ONEA · Facial & Skin Studio">
+    <div class="tag">
+      <div class="k">Skin first.<br>Treatment second.</div>
+      <div class="zh">在 The ONEA，<br>做脸不是从选项目开始的。</div>
+    </div>
+  </header>
+
+  <div class="tools">
+    <a class="btn" href="../book/"><span>Book online</span><span class="z">在线预约</span></a>
+    <button class="btn o" type="button" onclick="window.print()"><span>Save as PDF</span><span class="z">存为 PDF</span></button>
+  </div>
+  <p class="hint">不确定选哪一项？第一次来请选「新客皮肤初见」，我们先看皮肤再一起决定。<br><i>Not sure? Start with the First Visit — we'll look at your skin and choose with you.</i></p>
+
+  <main id="menu"><div class="msg">读取价目表… <span class="e">Loading menu…</span></div></main>
+
+  <div class="ft">
+    <div><div class="e">By appointment only</div><div class="z">预约制 · 仅限预约</div></div>
+    <div><div class="e">All facials include</div><div class="z">深层清洁 · 皮肤分析 · 头部按摩<br><span class="e" style="letter-spacing:0;text-transform:none;color:var(--mute)">Deep cleansing · skin analysis · head massage</span></div></div>
+    <div><div class="e">Prices in CAD</div><div class="z">价格以加元计<br>171 Queens Ave, London ON</div></div>
+  </div>
+  <div class="dep">
+    <div class="h">DEPOSIT &amp; CANCELLATION<span>定金与改期</span></div>
+    <p>预约需支付 $30 定金，可抵扣当次护理费用。取消或改期请提前 24 小时告知，否则定金不退、不可转让。</p>
+    <p class="e">A $30 deposit secures your booking and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.</p>
+    <p>每次到店可使用一项优惠，优惠之间不叠加。 <span class="e" style="font-family:var(--en)">One offer per visit; offers can't be combined.</span></p>
+  </div>
+</div>
+
+<script src="../app/config.js"></script>
+<script>
+(function(){
+const CFG = window.ONEA_CONFIG || window.CFG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s||"").toLowerCase().replace(/[^a-z]/g,"");
+const money = n => { const v = Number(n); return "$" + (Number.isInteger(v) ? v : v.toFixed(2)); };
+
+/* 面部护理分组（按英文名结尾匹配；没对上的放进「更多面部护理」） */
+const FACIAL_GROUPS = [
+  { e:"Skin reset", z:"净肤 · 毛孔清洁", s:"Deep cleanse · Purify", names:["The Clean Slate","The Clearing"] },
+  { e:"Calm & hydrate", z:"舒缓 · 补水修护", s:"Calm · Hydrate", names:["The Blue Room","The Water Study"] },
+  { e:"Refine & brighten", z:"细腻 · 匀亮肤色", s:"Refine texture · Even skin", names:["The Soft Focus","The Even Light"] },
+  { e:"Age well", z:"紧致 · 胶原管理", s:"Lift · Firm", names:["The Sculpture","Microneedling","POLA Black B.A. Signature Ritual"] },
+  { e:"Special moments", z:"场景护理", s:"Glow · Sculpt", names:["The Final Frame"] },
+];
+const groupOf = s => FACIAL_GROUPS.findIndex(g => g.names.some(n => norm(s.name_en).endsWith(norm(n))));
+
+/* 去掉「Super IPL · 」「DPL · 」这类分类前缀 */
+const clean = (s, lang) => {
+  let n = lang === "en" ? s.name_en : s.name_zh;
+  if (["ipl","dpl"].includes(s.cat) && /·/.test(n||"")) n = n.split("·").slice(1).join("·").trim();
+  return n || (lang === "en" ? s.name_zh : s.name_en) || "";
+};
+
+function item(s, opts = {}){
+  const approx = ["ipl","dpl"].includes(s.cat);
+  const priceHtml = s.cat === "shelf"
+    ? `${money(s.price)}<small> · 会员 member ${money(CFG.shelfEditMemberPrice || 29)}</small>`
+    : `${money(s.price)}${s.price_from ? "+" : ""}`;
+  return `<div class="it">
+    <div>
+      <div class="ne">${esc(clean(s,"en"))}</div>
+      <div class="nz">${esc(clean(s,"zh"))}</div>
+      ${s.desc_zh ? `<div class="dz">${esc(s.desc_zh)}</div>` : ""}
+      ${s.desc_en ? `<div class="de">${esc(s.desc_en)}</div>` : ""}
+      ${opts.only ? `<div class="only">${opts.only}</div>` : ""}
+    </div>
+    <div class="rt">
+      <div class="pr">${priceHtml}</div>
+      ${s.minutes ? `<div class="mn">${approx ? "~" : ""}${esc(s.minutes)} min</div>` : ""}
+      <a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">Book <span class="z">预约</span></a>
+    </div>
+  </div>`;
+}
+const head = (n, e, z, sub, badge) => `<div class="sh"><div class="num">${n}</div><div>
+  <div class="st">${e}</div><div class="sz">${z}</div>${sub ? `<div class="ss">${sub}</div>` : ""}${badge ? `<div class="badge">${badge}</div>` : ""}</div></div>`;
+const group = (e, z) => `<div class="group"><b>${e}</b><span>${z}</span></div>`;
+const gnote = (z, e) => `<div class="gnote">${z} <span class="e">${e}</span></div>`;
+
+function render(rows){
+  const by = c => rows.filter(s => s.cat === c);
+  let n = 0; const num = () => String(++n).padStart(2,"0");
+  let html = "";
+
+  // 面部护理
+  const first = by("first"), facials = by("facial");
+  if (first.length || facials.length){
+    html += `<section>${head(num(),"Facials","面部护理","Skin first. Treatment second.")}`;
+    if (first.length) html += group("First visit","初见 · 先看皮肤") + first.map(s => item(s,{only:"仅限首次到店新客 · New clients only"})).join("");
+    FACIAL_GROUPS.forEach((g,i) => {
+      const list = facials.filter(s => groupOf(s) === i);
+      if (list.length) html += group(g.e, g.z) + list.map(s => item(s)).join("");
+    });
+    const rest = facials.filter(s => groupOf(s) < 0);
+    if (rest.length) html += group("More facials","更多面部护理") + rest.map(s => item(s)).join("");
+    html += `</section>`;
+  }
+
+  // 加选护理 + Shelf Edit
+  const addons = by("addon"), shelf = by("shelf");
+  if (addons.length || shelf.length){
+    html += `<section>${head(num(),"The Details","加选护理","Refined add-ons for a complete ritual")}`;
+    html += gnote("加选护理需搭配一项护理预约，搭配面部护理每项立减 $10。","Add-ons are booked with a treatment — $10 off each when added to a facial.");
+    const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
+    if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
+    if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
+    if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("和护理一起预约；到店前请先在 app「护肤柜」上传正在用的产品。","Booked with a treatment; add your products to My Shelf in the app first.") + shelf.map(s => item(s)).join("");
+    html += `</section>`;
+  }
+
+  // 身体护理
+  const body = by("body");
+  if (body.length) html += `<section>${head(num(),"Body care","身体护理","Back care · Brighten · Renew","仅限女性客户 · Female only")}${body.map(s => item(s)).join("")}</section>`;
+
+  // 超光子
+  const ipl = by("ipl");
+  if (ipl.length) html += `<section>${head(num(),"Super IPL skin rituals","超光子嫩肤系列","Clearer skin · Brighter tone")}
+    ${gnote("先评估再护理，可先做皮肤测试。效果因人而异，通常建议做一个疗程。局部护理价格按区域面诊后确认。时长为参考。","Assessment first; patch test available. Results vary and a series is usually recommended. Targeted care is priced by area after consultation. Times are approximate.")}
+    ${ipl.map(s => item(s)).join("")}</section>`;
+
+  // DPL
+  const dpl = by("dpl");
+  if (dpl.length) html += `<section>${head(num(),"DPL hair removal","DPL 脱毛系列","Smoother skin")}
+    ${gnote("价格含双侧（如适用）。多数部位需多次护理，建议每 4–6 周一次。时长为参考。","Prices include both sides where applicable. Most areas need several sessions, every 4–6 weeks. Times are approximate.")}
+    ${dpl.map(s => item(s)).join("")}</section>`;
+
+  // 其他未知分类（防止新增分类后漏显示）
+  const known = ["first","facial","addon","shelf","body","ipl","dpl"];
+  const other = rows.filter(s => !known.includes(s.cat));
+  if (other.length) html += `<section>${head(num(),"More","更多项目","")}${other.map(s => item(s)).join("")}</section>`;
+
+  $("#menu").innerHTML = html || `<div class="msg">暂无项目 <span class="e">Nothing to show yet.</span></div>`;
+}
+
+const fail = () => { $("#menu").innerHTML = `<div class="msg">暂时无法读取价目表，请稍后再试或微信联系我们（_yyy1r）。<br><span class="e">Couldn't load the menu. Please try again later or message us.</span></div>`; };
+if (!CFG.supabaseUrl) return fail();
+fetch(CFG.supabaseUrl + "/rest/v1/services?select=*&active=eq.true&order=sort", { headers: { apikey: CFG.supabaseAnonKey } })
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rows => render(rows || []))
+  .catch(fail);
+})();
+</script>
+</body>
+</html>
