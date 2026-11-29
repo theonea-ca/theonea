@@ -22,6 +22,7 @@ window.ONEA_CONFIG = {
 
   // 预约订金：客人用 Interac e-Transfer 发到这个邮箱
   emtEmail: "wyran0319@gmail.com",
+  wechatId: "_yyy1r",     // 客人联系开通 Shelf Edit 等
   depositAmount: 30,
   // Square 收款链接（留空 = 不显示刷卡按钮）。在 Square 后台 → 在线 → 付款链接里创建，复制链接粘贴到这里
   // 预约订金 $30：显示在预约成功页，和 e-Transfer 并列

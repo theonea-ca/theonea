@@ -169,7 +169,7 @@ function item(s, opts = {}){
     <div class="rt">
       <div class="pr">${priceHtml}</div>
       ${s.minutes ? `<div class="mn">${approx ? "~" : ""}${esc(s.minutes)} min</div>` : ""}
-      ${s.cat === "shelf" ? `<a class="bk" href="../app/">In the app <span class="z">app 内申请</span></a>` : `<a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">Book <span class="z">预约</span></a>`}
+      ${s.cat === "shelf" ? `<a class="bk" href="../app/">In the app <span class="z">在 app 内</span></a>` : `<a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">Book <span class="z">预约</span></a>`}
     </div>
   </div>`;
 }
@@ -205,7 +205,7 @@ function render(rows){
     const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
     if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
     if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
-    if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("在 app「护肤柜」上传产品后线上申请，收到付款后 5 天内完成，下次到店再当面确认。","Request it in the app after adding your products to My Shelf — done within 5 days of payment, then confirmed in person at your next visit.") + shelf.map(s => item(s)).join("");
+    if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("付款后为你在 app 开通，上传产品并提交后 5 天内完成，下次到店再当面确认。每季度一次。","Once paid, we open it in your app — submit your products and we finish within 5 days, then confirm in person at your next visit. Once per season.") + shelf.map(s => item(s)).join("");
     html += `</section>`;
   }
 

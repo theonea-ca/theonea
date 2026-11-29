@@ -519,12 +519,18 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
-    async shelfEditRequest(phone, code, member) {   // 客人：在 app 里申请本季 Shelf Edit
+    async shelfEditStatus(phone, code) {   // 客人：本季 Shelf Edit 状态 closed / open / submitted / done
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
-        const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
-        try { const e = perkDemo.saveEdit({ client_id: c.id, season_key: seasonOf(iso).key, visit_date: iso, status: "booked", member_price: !!member, price_cents: member ? 2900 : 4900, requested_at: t.toISOString(), paid_on: null }); return { ok: true, edit: e }; }
-        catch (e) { return { ok: false, error: "already" }; } }
-      return shelfRpc("shelf_edit_request", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_member: !!member });
+        const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status !== "cancelled") || null;
+        return { ok: true, season: k, state: !e ? "closed" : e.status === "done" ? "done" : e.submitted_at ? "submitted" : "open", edit: e }; }
+      return shelfRpc("shelf_edit_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfEditSubmit(phone, code) {   // 客人：提交，提交后锁定
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status === "booked");
+        if (!e) return { ok: false, error: "not_open" }; if (e.submitted_at) return { ok: false, error: "already" };
+        return { ok: true, state: "submitted", edit: perkDemo.update("e", e.id, { submitted_at: new Date().toISOString() }) }; }
+      return shelfRpc("shelf_edit_submit", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
     async shelfRequestsOpen() {   // 后台：所有处理中的 Shelf Edit 申请
       if (!LIVE) return perkDemo.all("e").filter(x => x.status === "booked");
@@ -659,7 +665,7 @@
     try {
       const db = await sb();
       const { data, error } = await db.rpc(fn, args);
-      if (error) return { ok: false, error: /function|schema cache/.test(String(error.message || "")) ? "not_ready" : "network" };
+      if (error) return { ok: false, error: /shelf_locked/.test(String(error.message || "")) ? "locked" : /function|schema cache/.test(String(error.message || "")) ? "not_ready" : "network" };
       return data;
     } catch (e) { return { ok: false, error: "network" }; }
   }
