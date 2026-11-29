@@ -141,6 +141,7 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
     <div class="f" data-k="phone"><label><span class="zh">手机号</span><span class="en">Phone</span> <i>*</i></label><input id="i-phone" type="tel" autocomplete="tel" placeholder="519 555 0123"></div>
     <div class="f" data-k="email"><label><span class="zh">邮箱</span><span class="en">Email</span> <i>*</i> <span style="font-size:12px">· <span class="zh">预约确认会发到这里</span><span class="en">we'll send your confirmation here</span></span></label><input id="i-email" type="email" autocomplete="email" inputmode="email"></div>
     <div class="f"><label><span class="zh">微信号（选填）</span><span class="en">WeChat ID (optional)</span></label><input id="i-wechat"></div>
+    <div class="f"><label><span class="zh">介绍人（选填）</span><span class="en">Referred by (optional)</span> <span style="font-size:12px">· <span class="zh">朋友介绍来的，填上 TA 的名字</span><span class="en">your friend’s name, if someone sent you</span></span></label><input id="i-ref" autocomplete="off"></div>
     <div class="f"><label><span class="zh">备注（选填）</span><span class="en">Notes (optional)</span></label><textarea id="i-note"></textarea></div>
     <div class="policy" id="policy"></div>
     <label class="agree"><input type="checkbox" id="i-agree"><span><span class="zh">我已了解定金与改期规则。</span><span class="en">I understand the deposit and cancellation policy.</span></span></label>
@@ -185,7 +186,7 @@ const CATS = [
   {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"先评估再护理，可先做皮肤测试。第一次做建议先预约「新客皮肤初见」。时长为参考时间，实际通常更短。",en:"Assessment first; patch test available. First-timers, consider the First Visit ritual. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。6 次疗程买 5 送 1，请到店咨询。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter. 6-session series (buy 5, get 1) — ask in studio."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
-  {k:"shelf", zh:"Shelf Edit", en:"Shelf Edit", cats:["shelf"], note:{zh:"预约前请先在 app「护肤柜」上传正在用的产品（正面 + 成分表）。原价 $49，会员 $29，到店按会员身份结算；$30 定金可抵扣。",en:"Before booking, add the products you use to My Shelf in the app (front + ingredient list). $49, or $29 for members, settled at the studio; your $30 deposit is applied to it."}},
+  {k:"shelf", zh:"Shelf Edit", en:"Shelf Edit", cats:["shelf"], note:{zh:"Shelf Edit 需和一项护理一起预约，不能单独预约。预约前请先在 app「护肤柜」上传正在用的产品（正面 + 成分表）。原价 $49，会员 $29，到店按会员身份结算。",en:"Shelf Edit is booked together with a treatment, not on its own. Before booking, add the products you use to My Shelf in the app (front + ingredient list). $49, or $29 for members, settled at the studio."}},
 ];
 
 const $ = s => document.querySelector(s);
@@ -225,6 +226,9 @@ const state = { step:1, services:[], sel:[], tab:"facial", busy:[], day:null, st
 
 /* ---------- STEP 1 ---------- */
 const hasFacial = () => state.sel.some(id => ["first","facial"].includes(svc(id).cat));
+const hasShelf = () => state.sel.some(id => svc(id).cat === "shelf");
+const hasMain = () => state.sel.some(id => !["shelf","addon"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
+const shelfAlone = () => hasShelf() && !hasMain();
 const svc = id => state.services.find(s=>s.id===id);
 const priceOf = s => s.cat==="addon" && hasFacial() ? Number(s.price)-10 : Number(s.price);
 const totals = () => state.sel.reduce((a,id)=>{ const s=svc(id); a.min+=s.minutes; a.price+=priceOf(s); a.from = a.from || s.price_from; return a; }, {min:0,price:0,from:false});
@@ -338,7 +342,7 @@ function readForm(){
   if (!$("#i-agree").checked) { $("#err3").innerHTML = bi("请勾选同意定金与改期规则。","Please confirm the deposit policy."); return null; }
   $("#err3").textContent = "";
   return { p_items: state.sel, p_start: new Date(state.start).toISOString(), p_name: v("#i-name"), p_phone: v("#i-phone"),
-           p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L, p_note: v("#i-note")||null };
+           p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L, p_note: [v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
 }
 ["#i-name","#i-phone","#i-email","#i-agree"].forEach(s => $(s).addEventListener("input", () => { $(s).closest(".f")?.classList.remove("bad"); renderBar(); }));
 $("#i-agree").addEventListener("change", renderBar);
@@ -395,7 +399,8 @@ function renderBar(){
   $("#back").classList.toggle("hidden", state.step===1);
   $("#barinfo").innerHTML = !t ? bi("请选择护理项目","Choose a treatment")
     : `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${state.step>=2 && state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : bi(`已选 ${state.sel.length} 项`,`${state.sel.length} selected`)}`;
-  const can = state.step===1 ? state.sel.length>0 : state.step===2 ? !!state.start : true;
+  const can = state.step===1 ? state.sel.length>0 && !shelfAlone() : state.step===2 ? !!state.start : true;
+  if (state.step===1 && shelfAlone()) $("#barinfo").innerHTML = bi("Shelf Edit 需搭配一项护理，请再选一项","Add a treatment to book with your Shelf Edit");
   $("#next").disabled = !can;
   $("#next").innerHTML = state.step===3 ? bi("提交预约","Book now") : bi("下一步","Next");
 }
@@ -421,7 +426,7 @@ setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"z
 api("services?select=*&active=eq.true&order=sort").then(rows => {
   state.services = rows || [];
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
-  if (pre && svc(pre)) { state.sel=[pre]; state.tab = (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
+  if (pre && svc(pre)) { state.sel=[pre]; state.tab = svc(pre).cat==="shelf" ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
   renderTabs(); renderSvcs(); renderBar();
 }).catch(() => { $("#svcs").innerHTML = `<div class="empty">${bi("暂时无法读取项目，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load treatments. Please try again later or message us.")}</div>`; });
 })();
