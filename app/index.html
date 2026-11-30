@@ -550,23 +550,7 @@ function renderToday(){
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     <section><div class="stage">${stage}</div></section>
     ${reminderCard()}
-    <section>
-      <div class="sec-head"><h2>${t("ritual")}</h2>
-        <div class="seg" id="seg"><button data-r="am">${t("am")}</button><button data-r="pm">${t("pm")}</button></div></div>
-      <div class="card"><ul class="steps" id="steps"></ul>
-        <div class="ritual-foot"><span id="ritual-count"></span><span>${t("resets")}</span></div>
-        ${L(d.weekly) ? `<div class="pause">${esc(L(d.weekly))}</div>` : ""}
-      </div>
-    </section>
     <div class="foot">${t("footToday")}</div>`;
-  $("#seg").onclick = e => { const b=e.target.closest("button"); if(b){ ritualMode=b.dataset.r; renderRitual(); } };
-  $("#steps").onclick = e => {
-    const li=e.target.closest(".step"); if(!li) return;
-    const key=`ritual:${client.id}:${ymd(today)}`, done=store.get(key,{am:[],pm:[]}), arr=done[ritualMode], i=+li.dataset.i;
-    const p=arr.indexOf(i); p>-1?arr.splice(p,1):arr.push(i); store.set(key,done); renderRitual();
-    if (arr.length===(d.ritual?.[ritualMode]||[]).length) toast(t(ritualMode==="am"?"toastAm":"toastPm"));
-  };
-  renderRitual();
 }
 function renderRitual(){
   const list = client.data.ritual?.[ritualMode] || [];
