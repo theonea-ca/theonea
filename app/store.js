@@ -519,6 +519,21 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    /* ---------- 知情同意书（只有后台能读） ---------- */
+    async consentLinkCreate(cid) {
+      if (!LIVE) return { ok: true, token: "demo" + Math.random().toString(36).slice(2, 10) };
+      const db = await sb();
+      const { data, error } = await db.rpc("consent_link_create", { p_client: cid });
+      if (error) throw new Error(/function|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 consent.sql" : error.message);
+      return data;
+    },
+    async consentForms(cid) {
+      if (!LIVE) return [];
+      const db = await sb();
+      const { data, error } = await db.from("consent_forms").select("*").eq("client_id", cid).order("signed_at", { ascending: false });
+      if (error) throw new Error(/consent_forms|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 consent.sql" : error.message);
+      return data;
+    },
     async shelfEditStatus(phone, code) {   // 客人：本季 Shelf Edit 状态 closed / open / submitted / done
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
         const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status !== "cancelled") || null;

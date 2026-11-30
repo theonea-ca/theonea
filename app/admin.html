@@ -361,6 +361,7 @@ function openEdit(c, pre){
   loadShelfAdmin(cur.id);
   loadRoutine(cur.id);
   loadPerks(cur.id);
+  loadConsent(cur.id);
 }
 
 const biField = (path, obj, {area=false, ph=["中文","English（可选）"]}={}) => {
@@ -456,6 +457,10 @@ function renderEditor(){
 
   <div class="sec"><div class="sec-head"><h2>代金券 · Shelf Edit 记录</h2><span class="eyebrow">Credits &amp; Shelf Edits</span></div>
     <div class="card" id="perks-box"></div>
+  </div>
+
+  <div class="sec"><div class="sec-head"><h2>IPL / DPL 知情同意书</h2><span class="lock">🔒 仅你可见 · 客人端不显示</span></div>
+    <div class="card private" id="consent-box"></div>
   </div>
 
   <div class="sec"><div class="sec-head"><h2>顾客偏好档案</h2><span class="lock">🔒 仅你可见 · 客人端不显示</span></div>
@@ -904,6 +909,58 @@ function voucherMsg(v, name){
     return `${n}生日快乐 🎂 THE ONEA 送您一份生日月护理额度：$${amt}，可用于正价护理（不适用于 Shelf Edit），有效至 ${exp}。算作当次的一项优惠。在 App「档案」页可以查看：${url}\n\nHappy birthday, ${name||"there"} 🎂 Here's a $${amt} birthday credit from THE ONEA toward any full-price treatment (not Shelf Edit), valid until ${exp}. It counts as your one offer for that visit. See it on the Profile page of the app: ${url}`;
   return `${n}您好，谢谢您介绍朋友来 THE ONEA！送您一张 $${amt} 护理代金券，可用于正价护理（不适用于 Shelf Edit），有效至 ${exp}。算作当次的一项优惠。在 App「档案」页可以查看：${url}\n\nHi ${name||"there"}, thank you for introducing a friend to THE ONEA! Here's a $${amt} credit toward any full-price treatment (not Shelf Edit), valid until ${exp}. It counts as your one offer for that visit. See it on the Profile page of the app: ${url}`;
 }
+
+/* ---------- IPL / DPL 知情同意书 ---------- */
+const CQ = { pregnant:"怀孕 / 哺乳", isotretinoin:"6 个月内服异维 A 酸", photomeds:"光敏药物 / 补充剂", actives:"7 天内 A 醇 / 酸 / 去角质",
+  sun:"2 周内暴晒 / 美黑", photoderm:"光敏性疾病", seizure:"癫痫 / 光敏发作", skin:"部位感染 / 伤口 / 疱疹", keloid:"瘢痕体质",
+  tattoo:"部位纹身 / 痣", blood:"糖尿病 / 凝血 / 抗凝药", cancer:"皮肤癌 / 癌症治疗", procedures:"4 周内其他医美", plucking:"4 周内拔毛 / 蜜蜡", other:"其他过敏 / 健康状况" };
+const CPATCH = { agree:"同意先做测试", decline:"自愿放弃测试", done:"之前已测试" }, CPHOTO = { record:"仅护理记录", marketing:"可用于宣传（不露脸）", none:"不拍照" };
+let cForms = [], consentState = "ready", consentOpen = null;
+async function loadConsent(id){
+  cForms = []; consentOpen = null;
+  if (!id) { consentState = "ready"; return renderConsent(); }
+  consentState = "loading"; renderConsent();
+  try { const f = await DB.consentForms(id); if (!cur || cur.id !== id) return; cForms = f; consentState = "ready"; }
+  catch(err) { consentState = "error:" + (err.message || ""); }
+  renderConsent();
+}
+function consentMsg(url, name){
+  const n = name ? name + " " : "";
+  return `${n}您好，预约超光子 / DPL 前请先填写这份知情同意书并签名，大约 3 分钟：${url}\n（链接 7 天内有效，只能提交一次）\n\nHi ${name || "there"}, before your IPL / DPL appointment, please fill in and sign this consent form (about 3 minutes): ${url}\n(The link works for 7 days and can be submitted once.)`;
+}
+function renderConsent(){
+  const box = $("#consent-box"); if (!box) return;
+  if (!cur || !cur.id) { box.innerHTML = `<p class="sub">先保存客人档案，才能生成同意书链接。</p>`; return; }
+  if (consentState === "loading") { box.innerHTML = `<p class="sub">读取中…</p>`; return; }
+  if (consentState.startsWith("error")) { box.innerHTML = `<p class="sub" style="color:var(--warn)">${esc(consentState.slice(6) || "读取失败")}</p>`; return; }
+  const day = f => fmtDay(String(f.signed_at).slice(0,10)), svc = f => (f.services||[]).map(x => x === "ipl" ? "超光子" : "DPL").join(" + ");
+  const rows = cForms.map((f, i) => {
+    const yes = Object.entries(f.answers || {}).filter(([,a]) => a && a.v === "yes");
+    const head = `<div class="bal-row" data-cf="${esc(f.id)}" style="cursor:pointer"><div><div>${day(f)} · ${esc(svc(f))}${f.areas ? ` · ${esc(f.areas)}` : ""}</div>
+      <div class="meta">第 ${cForms.length - i} 次${f.changed === true ? " · 和上次相比<b style='font-weight:500'>有变化</b>" : f.changed === false ? " · 和上次一样" : " · 首次"}${yes.length ? ` · <span style="color:var(--warn)">${yes.length} 项答“是”</span>` : ""}</div></div>
+      <div class="amt">${consentOpen === f.id ? "收起" : "查看"}</div></div>`;
+    if (consentOpen !== f.id) return head;
+    const qa = Object.keys(CQ).map(k => { const a = (f.answers||{})[k] || {}; const y = a.v === "yes";
+      return `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;${y?"color:var(--warn)":""}"><span>${CQ[k]}${y && a.note ? `：${esc(a.note)}` : ""}</span><b style="font-weight:500">${y ? "是" : a.v === "no" ? "否" : "—"}</b></div>`; }).join("");
+    return head + `<div style="padding:8px 2px 14px;border-bottom:1px solid var(--line)">${qa}
+      <p class="sub" style="margin-top:8px">测试光斑：${CPATCH[f.patch] || "—"} · 照片：${CPHOTO[f.photo] || "—"}</p>
+      <p class="sub">签名人：${esc(f.signer_name)} · ${esc(new Date(f.signed_at).toLocaleString("zh-CN"))}</p>
+      <img src="${esc(f.signature)}" alt="签名" style="max-width:260px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:4px"></div>`;
+  }).join("");
+  box.innerHTML = `<div class="sh-sum"><span class="sub">共签署 <b style="font-weight:500;color:var(--ink)">${cForms.length}</b> 次${cForms[0] ? ` · 最近 ${day(cForms[0])}` : ""}</span>
+      <button type="button" class="btn solid sm" id="cf-link">生成同意书链接</button></div>
+    <p class="sub" style="margin-top:6px">每次做超光子 / DPL 前发给客人。链接 7 天有效，只能提交一次；第二次起会自动带出上次的答案，客人确认后重新签名。</p>
+    ${rows || `<p class="sub">还没有签署记录。</p>`}`;
+}
+$("#editor").addEventListener("click", async e => {
+  const cf = e.target.closest("[data-cf]"); if (cf) { consentOpen = consentOpen === cf.dataset.cf ? null : cf.dataset.cf; renderConsent(); return; }
+  const b = e.target.closest("#cf-link"); if (!b) return;
+  b.disabled = true;
+  try { const r = await DB.consentLinkCreate(cur.id); const url = (CFG.consentUrl || "https://theonea.ca/consent/") + "?t=" + r.token;
+    copyText(consentMsg(url, cur.name)); }
+  catch(err) { toast("生成失败：" + (err.message || "")); }
+  b.disabled = false;
+});
 
 let cVouchers = [], cEdits = [], perkState = "ready", editForm = null;
 async function loadPerks(id){
