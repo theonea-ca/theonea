@@ -64,9 +64,10 @@ window.ONEA_CONFIG = {
   memberActiveDays: 365,
   // 会员福利（客人端显示，中英双语）
   memberPerks: [
-    { zh: "每季度一次 Shelf Edit 护肤柜整理，会员价 $29", en: "One Shelf Edit each season at the member price, $29" },
+    { zh: "每季度一次免费 18 项皮肤检测（搭配护理时做）", en: "A free 18-point skin check each season, with any treatment" },
+    { zh: "成为会员后第一次 Shelf Edit 免费，之后每季会员价 $29", en: "Your first Shelf Edit as a member is free; after that, $29 each season" },
     { zh: "生日月 $20 护理额度（当月有效）", en: "A $20 treatment credit in your birthday month" },
-    { zh: "优先预约热门时段", en: "Priority booking for popular times" }
+    { zh: "可提前 6 周预约（非会员 4 周）", en: "Book up to 6 weeks ahead (4 weeks for non-members)" }
   ],
 
   // ---------- 代金券 Credits ----------
@@ -77,7 +78,10 @@ window.ONEA_CONFIG = {
   reminderDays: 21,
   shelfEditMemberPrice: 29,
   shelfEditPrice: 49,
-  shelfEditDays: 5,      // Shelf Edit：收到付款后几天内完成
+  shelfEditDays: 5,
+  publicDaysAhead: 28,   // 非会员最多提前几天预约
+  memberDaysAhead: 42,   // 会员最多提前几天预约
+  skinCheckPrice: 20,    // 18 项皮肤检测：新客首次（初见）和会员每季一次免费，其他 $20      // Shelf Edit：收到付款后几天内完成
 
   // ---------- 储值 Prepaid balance ----------
   // 充值档位（单位：加元）。改这里即可，不用改代码
