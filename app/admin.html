@@ -44,6 +44,11 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 .bi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:600px){.bi{grid-template-columns:1fr}}
 .bi .tagz{position:relative}
+.subnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:0 0 6px;background:var(--bg,#F7F6F2);border-bottom:1px solid var(--line)}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:none;font:400 12.5px var(--sans,system-ui);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.subnav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#editor .sec{scroll-margin-top:64px}
 .trbtn{position:absolute;right:8px;bottom:8px;font:500 11px var(--sans,system-ui);letter-spacing:.04em;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 9px;cursor:pointer;z-index:2}
 .trbtn:disabled{opacity:.5}
 .bi .tagz[data-l="EN"] input{padding-right:56px}
@@ -218,6 +223,7 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 <!-- EDIT -->
 <div id="s-edit" class="wrap hidden">
   <div class="top"><button class="btn ghost sm" id="back">← 客人列表</button><div class="eyebrow" id="edit-eyebrow"></div></div>
+  <nav class="subnav hidden" id="subnav" aria-label="跳到"></nav>
   <div id="editor"></div>
 </div>
 <!-- BOOKINGS -->
@@ -256,8 +262,8 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129e"></script>
-<script src="store.js?v=20261129e"></script>
+<script src="config.js?v=20261129f"></script>
+<script src="store.js?v=20261129f"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -1648,6 +1654,36 @@ start();
       .filter(en => en && !en.value.trim() && en.offsetParent !== null).map(en => [pairOf(en), en]).filter(([zh]) => zh && zh.value.trim());
     run(pairs, all);
   };
+})();
+
+/* ========== 客人档案顶部子菜单：点一下跳到对应部分 ========== */
+(function(){
+  const SHORT = [["基本信息","基本信息"],["会员","会员"],["储值","储值"],["护肤柜","护肤柜"],["Routine Card","Routine Card"],["代金券","代金券"],
+    ["知情同意书","同意书"],["顾客偏好","偏好"],["皮肤概况","皮肤概况"],["目前关注","关注"],["暂时避开","避开"],["皮肤检测","检测数据"],
+    ["Skin Journey","Skin Journey"],["居家仪式","居家仪式"],["护理师留言","留言"],["护理记录","护理记录"],["到店前问卷","问卷"]];
+  const nav = $("#subnav"), ed = $("#editor");
+  const label = t => (SHORT.find(([k]) => t.includes(k)) || [, t.slice(0, 6)])[1];
+  let secs = [];
+  function build(){
+    secs = [...ed.querySelectorAll(":scope > .sec, :scope .sec")].filter(x => x.querySelector(".sec-head h2"));
+    secs = secs.filter((x, i) => secs.indexOf(x) === i);
+    if (!secs.length) { nav.classList.add("hidden"); return; }
+    nav.innerHTML = `<button type="button" data-top>↑ 顶部</button>` + secs.map((x, i) => `<button type="button" data-sec="${i}">${esc(label(x.querySelector(".sec-head h2").textContent.trim()))}</button>`).join("");
+    nav.classList.remove("hidden"); spy();
+  }
+  nav.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-top")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    const x = secs[+b.dataset.sec]; if (x) x.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  function spy(){
+    if (nav.classList.contains("hidden")) return;
+    let cur = -1; secs.forEach((x, i) => { if (x.getBoundingClientRect().top < 90) cur = i; });
+    nav.querySelectorAll("[data-sec]").forEach(b => { const on = +b.dataset.sec === cur; b.classList.toggle("on", on); if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  }
+  let t = null; window.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(spy, 60); }, { passive: true });
+  new MutationObserver(() => { clearTimeout(build._t); build._t = setTimeout(build, 50); }).observe(ed, { childList: true, subtree: false });
+  build();
 })();
 </script>
 </body>
