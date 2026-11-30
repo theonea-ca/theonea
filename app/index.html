@@ -209,6 +209,10 @@ nav button.on{color:var(--ink)}
 .btx li:last-child{border-bottom:0}
 .btx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .btx .a{white-space:nowrap;font-family:var(--serif-en);font-size:15px}
+.mrules{margin-top:12px}
+.mrules-h{margin:14px 0 0;font-size:12.5px;color:var(--ink)}
+.mrules summary{font-size:13px;color:var(--ink);cursor:pointer;list-style:none}
+.mrules summary::-webkit-details-marker{display:none}
 .bcard details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .bcard summary{font-size:12.5px;color:var(--ink);cursor:pointer;list-style:none}
 .bcard summary::-webkit-details-marker{display:none}
@@ -323,7 +327,7 @@ nav button.on{color:var(--ink)}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129i"></script>
+<script src="config.js?v=20261129k"></script>
 <script src="store.js?v=20261129j"></script>
 <script>
 const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf } = window.ONEA;
@@ -364,7 +368,7 @@ const T = {
     memberUntil:"会员有效至 {a}", memberForever:"储值会员持续有效", visitsCount:"已到店 {n} 次",
     memberToGo:"再来 {n} 次，即成为会员", memberToGoOne:"再来 1 次，即成为会员", memberOr:"来满 {m} 次自动成为会员，也可以选择储值。",
     memberPaused:"会员暂停中", memberPausedSub:"距上次到店已超过一年，下次到店后自动恢复。",
-    memberPerks:"会员福利", memberPreview:"成为会员后可享", memberInfo:"会员说明", memberInfoSub:"如何成为会员，以及会员福利",
+    memberPerks:"会员福利", memberPreview:"成为会员后可享", memberInfo:"会员说明", memberInfoSub:"如何成为会员，以及会员福利", memberRules:"会员与优惠规则",
     balTitle:"我的余额", balSplit:"储值 {p} · 赠送 {b}", balNote:"余额长期有效，付款时优先使用赠送额度。",
     balHistory:"使用记录", balMore:"查看全部 {n} 笔记录", balTerms:"储值条款", balTypes:{topup:"储值充值",bonus:"充值赠送",redeem:"余额付款",refund:"余额退款",adjust:"余额调整"},
     navShelf:"护肤柜", shelfTitle:"我的护肤柜", shelfSub:"把家里正在用的护肤品放进来：每件拍正面和成分表两张照片。护理师会在 Shelf Edit 前先看一遍。",
@@ -381,7 +385,7 @@ const T = {
     sSaved:"已放进护肤柜", sUpdated:"已更新", sDeleted:"已删除",
     eNameReq:"请填写产品名称", ePhoto:"照片太大，请换一张再试", eTooMany:"护肤柜最多放 20 件", eSave:"没有保存成功，请稍后再试",
     vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券",
-    seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
+    ckThis:"本季免费皮肤检测", ckUsed:"已用 · {a}", ckNotYet:"还没用，下次护理时可以做", balTermsH:"储值条款", seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
     remTitle:"季度提醒", remNext:"下季度（{s}）的 Shelf Edit 从 {a} 起可以开通。", remNotUsed:"本季 Shelf Edit 已开通，还没提交产品，{a} 前有效，不顺延。", remVoucher:"你的 ${n} 代金券 {a} 到期，到店时记得用。",
     rcTitle:"我的 Routine Card", rcAm:"早 AM", rcPm:"晚 PM", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
     eNotReady:"护肤柜还在准备中，请稍后再来看看。", eLoad:"网络不稳定，护肤柜暂时打不开。", opened:"开封 {a}"
@@ -420,7 +424,7 @@ const T = {
     memberUntil:"Active until {a}", memberForever:"Prepaid membership stays active", visitsCount:"{n} visits so far",
     memberToGo:"{n} more visits to become a member", memberToGoOne:"One more visit to become a member", memberOr:"You become a member after {m} visits, or when you choose to prepay.",
     memberPaused:"Membership paused", memberPausedSub:"It's been over a year since your last visit. It resumes as soon as you come in.",
-    memberPerks:"Member benefits", memberPreview:"As a member, you'll enjoy", memberInfo:"Membership", memberInfoSub:"How it works and what members receive",
+    memberPerks:"Member benefits", memberPreview:"As a member, you'll enjoy", memberInfo:"Membership", memberInfoSub:"How it works and what members receive", memberRules:"Membership & offer rules",
     balTitle:"My Balance", balSplit:"Prepaid {p} · Bonus {b}", balNote:"Your balance never expires. Bonus is used first when you pay.",
     balHistory:"History", balMore:"See all {n} transactions", balTerms:"Balance terms", balTypes:{topup:"Top-up",bonus:"Bonus",redeem:"Paid from balance",refund:"Refund",adjust:"Adjustment"},
     navShelf:"Shelf", shelfTitle:"My Shelf", shelfSub:"Add the skincare you use at home — two photos of each: the front and the ingredient list. Your therapist will look through them before your Shelf Edit.",
@@ -437,7 +441,7 @@ const T = {
     sSaved:"Added to your shelf", sUpdated:"Updated", sDeleted:"Removed",
     eNameReq:"Please enter the product name", ePhoto:"That photo is too large — please try another", eTooMany:"Your shelf can hold up to 20 products", eSave:"Couldn't save — please try again",
     vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit",
-    seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
+    ckThis:"This season's free skin check", ckUsed:"Used · {a}", ckNotYet:"Not used yet — ask at your next treatment", balTermsH:"Balance terms", seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
     remTitle:"Seasonal reminder", remNext:"Your Shelf Edit for next season ({s}) can be opened from {a}.", remNotUsed:"Your Shelf Edit is open but you haven't submitted yet — it's valid until {a} and doesn't carry over.", remVoucher:"Your ${n} credit expires {a} — remember to use it at your next visit.",
     rcTitle:"My Routine Card", rcAm:"AM", rcPm:"PM", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your therapist {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
     eNotReady:"My Shelf is still being set up. Please check back soon.", eLoad:"Connection problem — your shelf can't be opened right now.", opened:"Opened {a}"
@@ -676,6 +680,11 @@ document.addEventListener("click", e => { if (e.target.id === "bal-more") { balA
 const money0 = c => "$" + (c % 100 ? (c/100).toFixed(2) : c/100);
 const vSt = v => v.used_at ? "used" : v.expires_on < ymd(today) ? "expired" : "open";
 function thisSeasonEdit(){ const k = seasonOf(ymd(today)).key; return ((perks && perks.shelf_edits) || []).find(e => e.season_key === k) || null; }
+function checkLine(d){
+  const sea = seasonOf(ymd(today));
+  const c = (d.checks||[]).map(x => x && x.date).filter(x => x && x >= sea.start && x <= sea.end).sort().pop();
+  return `<div class="se-line"><span>${t("ckThis")}</span><b>${c ? t("ckUsed", { a: fmt(c) }) : t("ckNotYet")}</b></div>`;
+}
 function shelfEditLine(){
   const e = thisSeasonEdit();
   const v = e ? t(e.status === "done" ? "seUsed" : "seBooked", { a: fmt(e.visit_date) }) : `${t("seNotYet")} · <a href="#" data-goshelf style="color:inherit">${t("seBookLink")}</a>`;
@@ -708,12 +717,18 @@ function reminderCard(){
 }
 
 function memberCard(d){
+  const rl = (CFG.memberRules||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
+  const bt = (CFG.balanceTerms||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
+  return memberCardMain(d) + (rl ? `<details class="card mrules" id="mrules"><summary>${t("memberRules")} →</summary><ol class="bterms">${rl}</ol>${bt?`<div class="mrules-h">${t("balTermsH")}</div><ol class="bterms">${bt}</ol>`:""}</details>` : "");
+}
+function memberCardMain(d){
   const m = memberOf(d, ymd(today));
   const perkList = (CFG.memberPerks||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
   if (m.status === "member") {
     const meta = [t("visitsCount",{n:m.visits}), m.since ? t("memberSince",{a:fmt(m.since)}) : "", m.prepaid ? t("memberForever") : m.until ? t("memberUntil",{a:fmt(m.until)}) : ""].filter(Boolean).join(" · ");
     return `<div class="card mcard on"><div class="mhead"><span class="mname">${t("memberTitle")}</span><span class="eyebrow">${m.prepaid?"Prepaid":"Member"}</span></div>
       <div class="mmeta">${meta}</div>
+      ${checkLine(d)}
       ${shelfEditLine()}
       ${perkList?`<ul class="perks"><small>${t("memberPerks")}</small>${perkList}</ul>`:""}</div>`;
   }
@@ -809,6 +824,7 @@ async function submitShelfEdit(btn){
 document.addEventListener("click", e => {
   const sb = e.target.closest("#se-submit"); if (sb) { submitShelfEdit(sb); return; }
   const wx = e.target.closest("[data-copywx]"); if (wx) { try { navigator.clipboard.writeText(CFG.wechatId || ""); toast(t("seCopied")); } catch (x) {} return; }
+  const gr = e.target.closest("[data-gorules]"); if (gr) { e.preventDefault(); const nb = document.querySelector('[data-v="profile"]'); if (nb) nb.click(); setTimeout(() => { const r = $("#mrules"); if (r) { r.open = true; r.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 60); return; }
   const gs = e.target.closest("[data-goshelf]"); if (gs) { e.preventDefault(); const nb = document.querySelector('[data-v="shelf"]'); if (nb) nb.click(); }
 });
 function renderShelf(){
@@ -930,7 +946,7 @@ function renderStudio(){
     <section><a class="btn solid" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">${t("book")}</a></section>
     <section><div class="card list">
       ${a(CFG.intakeUrl, t("intake"), t("intakeSub"))}
-      ${a((CFG.websiteUrl||"https://theonea.ca") + "/#membership", t("memberInfo"), t("memberInfoSub"))}
+      <a href="#" data-gorules><div>${t("memberInfo")}<small>${t("memberInfoSub")}</small></div><span class="arrow">→</span></a>
       ${a(CFG.visitGuideUrl, t("guide"), t("guideSub"))}
       ${a(CFG.websiteUrl, t("site"), t("siteSub"))}
       <div class="item"><div>${t("address")}<small>171 Queens Avenue, London ON N6A 5J7</small></div></div>
