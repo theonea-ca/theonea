@@ -53,7 +53,8 @@ begin
   if c.id is null then return false; end if;
 
   if coalesce((c.data->'member'->>'prepaid')::boolean, false) then return true; end if;
-  if exists (select 1 from balance_transactions where client_id = c.id and type = 'topup') then return true; end if;
+  -- 有充值且没有全部退款（充值 + 退款 > 0）
+  if (select coalesce(sum(paid_cents), 0) from balance_transactions where client_id = c.id and type in ('topup','refund')) > 0 then return true; end if;
 
   select coalesce(array_agg(distinct (h->>'date')::date), '{}') into dates
     from jsonb_array_elements(coalesce(c.data->'history', '[]'::jsonb)) h
