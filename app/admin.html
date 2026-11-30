@@ -264,8 +264,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129h"></script>
-<script src="store.js?v=20261129h"></script>
+<script src="config.js?v=20261129i"></script>
+<script src="store.js?v=20261129i"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -1004,11 +1004,11 @@ function renderPerks(){
   const thisEdit = cEdits.find(e => e.season_key === sea.key && e.status !== "cancelled");
   const f = editForm;
   box.innerHTML = `
-    <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? "会员" : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
+    <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? `会员 · 本季免费皮肤检测${(cur.data.checks||[]).some(c => c.date && c.date >= sea.start && c.date <= sea.end) ? "<b style='font-weight:500'>已用</b>" : "<b style='font-weight:500;color:var(--warn)'>未用</b>"}` : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button></span></div>
     ${vrows || `<p class="sub">还没有代金券。</p>`}
     <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"}</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && !cEdits.some(x => x.status !== "cancelled") ? "开通本季（会员首次免费）" : `开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
     ${f ? `<div class="bal-form" style="margin-top:6px"><div class="grid3">
         <div class="field"><label class="l">日期</label><input type="date" id="pe-date" value="${esc(f.visit_date)}"></div>
         <div class="field"><label class="l">状态</label><select id="pe-status">${["booked","done"].map(k=>`<option value="${k}" ${f.status===k?"selected":""}>${SE[k]}</option>`).join("")}</select></div>
@@ -1043,8 +1043,9 @@ $("#editor").addEventListener("click", async e => {
     if (a === "eadd") { editForm = { visit_date: todayStr(), status: "done", member_price: membership(cur.data).status === "member" }; renderPerks(); return; }
     if (a === "ecancel") { editForm = null; renderPerks(); return; }
     if (a === "eopen") {
-      const mem = membership(cur.data).status === "member", amt = mem ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49);
-      if (!(await ask("开通本季 Shelf Edit？", `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
+      const mem = membership(cur.data).status === "member", firstFree = mem && !cEdits.some(x => x.status !== "cancelled");
+      const amt = firstFree ? 0 : mem ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49);
+      if (!(await ask("开通本季 Shelf Edit？", firstFree ? `${cur.name || "这位客人"} · 会员第一次 Shelf Edit，免费。开通后客人可以在 app 上传产品，季度结束自动关闭。` : `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
       const t0 = todayStr();
       const r = await DB.shelfEditSave({ client_id: cur.id, season_key: seasonOf(t0).key, visit_date: t0, status: "booked", member_price: mem, price_cents: Math.round(amt*100), paid_on: t0 });
       cEdits.unshift(r); renderPerks(); loadSReq(); toast("已开通，可以告诉客人去 app 上传了"); return;

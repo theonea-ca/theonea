@@ -127,7 +127,7 @@ section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
   </div>
 </div>
 
-<script src="../app/config.js?v=20261129h"></script>
+<script src="../app/config.js?v=20261129i"></script>
 <script>
 (function(){
 const CFG = window.ONEA_CONFIG || window.CFG || {};
@@ -157,6 +157,7 @@ function item(s, opts = {}){
   const approx = ["ipl","dpl"].includes(s.cat);
   const priceHtml = s.cat === "shelf"
     ? `${money(s.price)}<small> · 会员 member ${money(CFG.shelfEditMemberPrice || 29)}</small>`
+    : s.cat === "check" ? `${money(s.price)}<small> · 会员每季免费 free for members</small>`
     : `${money(s.price)}${s.price_from ? "+" : ""}`;
   return `<div class="it">
     <div>
@@ -198,14 +199,15 @@ function render(rows){
   }
 
   // 加选护理 + Shelf Edit
-  const addons = by("addon"), shelf = by("shelf");
-  if (addons.length || shelf.length){
+  const addons = by("addon"), shelf = by("shelf"), checks = by("check");
+  if (addons.length || shelf.length || checks.length){
     html += `<section>${head(num(),"The Details","加选护理","Refined add-ons for a complete ritual")}`;
     html += gnote("加选护理需搭配一项护理预约，搭配面部护理每项立减 $10（搭配价，不算优惠）。","Add-ons are booked with a treatment — $10 off each when added to a facial (a pairing price, not an offer).");
     const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
     if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
     if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
-    if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("付款后为你在 app 开通，上传产品并提交后 5 天内完成，下次到店再当面确认。每季度一次。","Once paid, we open it in your app — submit your products and we finish within 5 days, then confirm in person at your next visit. Once per season.") + shelf.map(s => item(s)).join("");
+    if (checks.length) html += group("Skin check","皮肤检测") + gnote("搭配护理一起做。新客的初见已包含；会员每季免费一次。","Done with a treatment. Included in the First Visit; free once a season for members.") + checks.map(s => item(s)).join("");
+    if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("付款后为你在 app 开通，上传产品并提交后 5 天内完成，下次到店再当面确认。每季度一次；会员第一次免费。","Once paid, we open it in your app — submit your products and we finish within 5 days, then confirm in person at your next visit. Once per season; members' first one is free.") + shelf.map(s => item(s)).join("");
     html += `</section>`;
   }
 
@@ -226,7 +228,7 @@ function render(rows){
     ${dpl.map(s => item(s)).join("")}</section>`;
 
   // 其他未知分类（防止新增分类后漏显示）
-  const known = ["first","facial","addon","shelf","body","ipl","dpl"];
+  const known = ["first","facial","addon","shelf","check","body","ipl","dpl"];
   const other = rows.filter(s => !known.includes(s.cat));
   if (other.length) html += `<section>${head(num(),"More","更多项目","")}${other.map(s => item(s)).join("")}</section>`;
 

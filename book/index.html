@@ -59,6 +59,8 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
 .day.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .day.on .wd,.day.on .mo{color:#cfc9bd}
 .day.off{opacity:.35;cursor:default}
+.day .mem{font-size:9.5px;color:var(--warm);letter-spacing:.02em}
+.memnote{font:300 12.5px/1.6 var(--sans);color:var(--mute);background:var(--soft);border-radius:10px;padding:9px 12px;margin-bottom:10px}
 .times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(max-width:380px){.times{grid-template-columns:repeat(3,1fr)}}
 .time{font:400 14px var(--sans);border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 0;text-align:center;cursor:pointer;color:var(--ink)}
@@ -173,16 +175,17 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../app/config.js?v=20261129h"></script>
+<script src="../app/config.js?v=20261129i"></script>
 <script>
 (function(){
 const CFG = window.ONEA_CONFIG || {};
-const TZ = "America/Toronto", BUFFER = 30, STEP = 30, MIN_NOTICE_H = 2, DAYS_AHEAD = 60;
+const TZ = "America/Toronto", BUFFER = 30, STEP = 30, MIN_NOTICE_H = 2;
+const DAYS_AHEAD = Number(CFG.memberDaysAhead) || 42, PUBLIC_DAYS = Number(CFG.publicDaysAhead) || 28;   // 会员 6 周，非会员 4 周
 const HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]}; // ISO 周几，周一休息
 const DEPOSIT = CFG.depositAmount || 30;
 const CATS = [
   {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
-  {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon"], note:{zh:"加选护理需搭配一项护理预约，不能单独预约。搭配面部护理每项立减 $10（搭配价，不算优惠，可再用一项优惠）。",en:"Add-ons are booked together with a treatment, not on their own. With a facial, each add-on is $10 off — a pairing price, not an offer, so you can still use one offer."}},
+  {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon","check"], note:{zh:"加选护理和皮肤检测需搭配一项护理预约，不能单独预约。搭配面部护理，加选护理每项立减 $10（搭配价，不算优惠，可再用一项优惠）。18 项皮肤检测：新客的初见已包含，会员每季免费一次，到店按身份结算。",en:"Add-ons and the skin check are booked together with a treatment, not on their own. With a facial, each add-on is $10 off — a pairing price, not an offer. 18-point skin check: included in the First Visit, free once a season for members; settled at the studio."}},
   {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"先评估再护理，可先做皮肤测试。第一次做建议先预约「新客皮肤初见」。时长为参考时间，实际通常更短。",en:"Assessment first; patch test available. First-timers, consider the First Visit ritual. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
@@ -226,7 +229,7 @@ const state = { step:1, services:[], sel:[], tab:"facial", busy:[], day:null, st
 /* ---------- STEP 1 ---------- */
 const hasFacial = () => state.sel.some(id => ["first","facial"].includes(svc(id).cat));
 const hasShelf = () => state.sel.some(id => svc(id).cat === "shelf");
-const hasMain = () => state.sel.some(id => !["shelf","addon"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
+const hasMain = () => state.sel.some(id => !["shelf","addon","check"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
 const shelfAlone = () => state.sel.length>0 && !hasMain();   // 只选了 Shelf Edit / 加选护理
 const svc = id => state.services.find(s=>s.id===id);
 const priceOf = s => s.cat==="addon" && hasFacial() ? Number(s.price)-10 : Number(s.price);
@@ -274,7 +277,7 @@ function dayList(){
   const now = Date.now(), p0 = parts(now), out = [];
   for (let i=0;i<=DAYS_AHEAD;i++){
     const t = zoned(p0.y,p0.m,p0.d+i,12,0), p = parts(t), w = ISO_WD[p.wd];
-    out.push({y:p.y,m:p.m,d:p.d,w,key:`${p.y}-${pad(p.m)}-${pad(p.d)}`});
+    out.push({y:p.y,m:p.m,d:p.d,w,key:`${p.y}-${pad(p.m)}-${pad(p.d)}`, mem: i > PUBLIC_DAYS});   // 4 周以后：会员专享
   }
   return out;
 }
@@ -301,7 +304,7 @@ function renderDays(){
   if (!state.day || !DAYS.find(d=>d.key===state.day)) { const first = DAYS.find(d=>slotsFor(d).length); state.day = first ? first.key : DAYS[0].key; }
   $("#days").innerHTML = DAYS.map(d => {
     const n = slotsFor(d).length, mo = L==="en" ? new Date(zoned(d.y,d.m,d.d,12,0)).toLocaleDateString("en-CA",{timeZone:TZ,month:"short"}) : `${d.m}月`;
-    return `<div class="day ${state.day===d.key?"on":""} ${n?"":"off"}" data-day="${d.key}"><div class="wd">${L==="en"?WD_EN[d.w]:WD_ZH[d.w]}</div><div class="dd">${d.d}</div><div class="mo">${mo}</div></div>`;
+    return `<div class="day ${state.day===d.key?"on":""} ${n?"":"off"}" data-day="${d.key}"><div class="wd">${L==="en"?WD_EN[d.w]:WD_ZH[d.w]}</div><div class="dd">${d.d}</div><div class="mo">${mo}</div>${d.mem?`<div class="mem">${L==="en"?"Members":"会员"}</div>`:""}</div>`;
   }).join("");
   const on = $("#days .day.on"); if (on) on.scrollIntoView({inline:"center",block:"nearest"});
 }
@@ -312,7 +315,7 @@ function renderTimes(){
   if (!sl.length) {
     $("#times").innerHTML = `<div class="empty">${d && d.w===1 ? bi("周一休息","Closed on Mondays") : bi("这一天已约满，请选其他日期。","Fully booked — please choose another day.")}</div>`;
   } else {
-    $("#times").innerHTML = `<div class="times">${sl.map(s=>{ const p=parts(s); return `<button type="button" class="time ${state.start===s?"on":""}" data-t="${s}">${pad(p.H)}:${pad(p.M)}</button>`; }).join("")}</div>`;
+    $("#times").innerHTML = (d && d.mem ? `<div class="memnote">${bi("4 周以后的时段为会员专享，提交时会按手机号确认会员身份。","Times more than 4 weeks out are for members; we'll check your membership by phone number when you book.")}</div>` : "") + `<div class="times">${sl.map(s=>{ const p=parts(s); return `<button type="button" class="time ${state.start===s?"on":""}" data-t="${s}">${pad(p.H)}:${pad(p.M)}</button>`; }).join("")}</div>`;
   }
   renderBar();
 }
@@ -349,6 +352,12 @@ $("#i-agree").addEventListener("change", renderBar);
 async function submit(){
   const body = readForm(); if (!body) return;
   $("#next").disabled = true;
+  // 4 周以后的时段：只有会员可以约
+  const dd = DAYS.find(x => x.key === state.day);
+  if (dd && dd.mem) {
+    let m = null; try { m = await api("rpc/is_member_phone", { p_phone: body.p_phone }); } catch(e) {}
+    if (m !== true) { $("#next").disabled = false; $("#err3").innerHTML = bi("4 周以后的时段为会员专享。这个手机号还不是会员，请选 4 周内的时间，或微信联系我们。","Times more than 4 weeks out are for members. This phone number isn't a member yet — please pick a time within 4 weeks, or message us."); return; }
+  }
   let r;
   try { r = await api("rpc/create_booking", body); }
   catch(e){ $("#next").disabled=false; $("#err3").innerHTML = bi("网络有点问题，请再试一次。","Network problem — please try again."); return; }
@@ -399,7 +408,7 @@ function renderBar(){
   $("#barinfo").innerHTML = !t ? bi("请选择护理项目","Choose a treatment")
     : `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${state.step>=2 && state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : bi(`已选 ${state.sel.length} 项`,`${state.sel.length} selected`)}`;
   const can = state.step===1 ? state.sel.length>0 && !shelfAlone() : state.step===2 ? !!state.start : true;
-  if (state.step===1 && shelfAlone()) $("#barinfo").innerHTML = bi("加选护理需搭配一项护理，请再选一项","Add-ons need a treatment — please choose one");
+  if (state.step===1 && shelfAlone()) $("#barinfo").innerHTML = bi("加选护理和皮肤检测需搭配一项护理，请再选一项","Add-ons and the skin check need a treatment — please choose one");
   $("#next").disabled = !can;
   $("#next").innerHTML = state.step===3 ? bi("提交预约","Book now") : bi("下一步","Next");
 }
@@ -425,7 +434,7 @@ setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"z
 api("services?select=*&active=eq.true&order=sort").then(rows => {
   state.services = rows || [];
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
-  if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sel=[pre]; state.tab = svc(pre).cat==="addon" ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
+  if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sel=[pre]; state.tab = ["addon","check"].includes(svc(pre).cat) ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
   renderTabs(); renderSvcs(); renderBar();
 }).catch(() => { $("#svcs").innerHTML = `<div class="empty">${bi("暂时无法读取项目，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load treatments. Please try again later or message us.")}</div>`; });
 })();
