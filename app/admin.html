@@ -430,8 +430,12 @@ function loginMsg(){
 
 function renderEditor(){
   const d = cur.data;
-  $("#edit-eyebrow").textContent = cur.id ? "编辑档案" : "新客人";
-  $("#editor").innerHTML = `
+  $("#edit-eyebrow").textContent = cur.id ? `编辑档案 · ${fmtPhone(cur.phone)}` : "新客人";
+  // 同名提醒：系统按手机号区分客人，名字一样也不会混；这里提醒你确认打开的是哪一位
+  const nm = String(cur.name || "").trim().toLowerCase();
+  const twins = nm ? clients.filter(c => c.id !== cur.id && String(c.name || "").trim().toLowerCase() === nm) : [];
+  const tw = twins.length ? `<div class="card" style="margin:0 0 14px;border-color:var(--warn)"><p class="sub" style="color:var(--warn)">注意：还有 ${twins.length} 位同名客人（${twins.map(c => fmtPhone(c.phone)).join("、")}）。请核对手机号，确认是这一位：${fmtPhone(cur.phone) || "（未填手机号）"}。</p></div>` : "";
+  $("#editor").innerHTML = `${tw}
   <h1>${esc(cur.name) || "新客人"}</h1>
 
   <div class="sec"><div class="sec-head"><h2>基本信息 · 登录</h2></div><div class="card">
