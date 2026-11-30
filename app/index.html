@@ -452,10 +452,12 @@ const store = {
 };
 let lang = store.get("lang", (navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en");
 let balance = null, balAll = false, perks = null;
-// 储值过（有充值记录）就算储值会员——即使档案里的「储值」开关还没保存
+// 有充值且没有全部退款，就算储值会员——即使档案里的「储值」开关还没保存
 const topupDay = () => ((balance && balance.ok && balance.tx) || []).filter(x => x.type === "topup").map(x => String(x.at || "").slice(0,10)).sort()[0] || "";
 const memberOf = (d, iso) => { const m = membership(d, iso);
-  if (m.status === "member" || !(balance && balance.ok && (balance.tx || []).some(x => x.type === "topup"))) return m;
+  const tx = (balance && balance.ok && balance.tx) || [];
+  const net = tx.filter(x => x.type === "topup" || x.type === "refund").reduce((a,x) => a + (+x.paid||0), 0);
+  if (m.status === "member" || !(tx.some(x => x.type === "topup") && net > 0)) return m;
   return { ...m, status: "member", prepaid: true, via: "prepaid", toGo: 0, since: m.since || topupDay() }; };
 let client = null, view = "today", ritualMode = new Date().getHours() < 15 ? "am" : "pm";
 const $ = s => document.querySelector(s);
