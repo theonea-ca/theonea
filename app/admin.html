@@ -256,8 +256,8 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129d"></script>
-<script src="store.js?v=20261129d"></script>
+<script src="config.js?v=20261129e"></script>
+<script src="store.js?v=20261129e"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -918,9 +918,9 @@ const CQ = { pregnant:"怀孕 / 哺乳", isotretinoin:"6 个月内服异维 A �
   sun:"2 周内暴晒 / 美黑", photoderm:"光敏性疾病", seizure:"癫痫 / 光敏发作", skin:"部位感染 / 伤口 / 疱疹", keloid:"瘢痕体质",
   tattoo:"部位纹身 / 痣", blood:"糖尿病 / 凝血 / 抗凝药", cancer:"皮肤癌 / 癌症治疗", procedures:"4 周内其他医美", plucking:"4 周内拔毛 / 蜜蜡", other:"其他过敏 / 健康状况" };
 const CPATCH = { agree:"同意先做测试", decline:"自愿放弃测试", done:"之前已测试" }, CPHOTO = { record:"仅护理记录", marketing:"可用于宣传（不露脸）", none:"不拍照" };
-let cForms = [], consentState = "ready", consentOpen = null;
+let cForms = [], consentState = "ready", consentOpen = null, consentLink = null;
 async function loadConsent(id){
-  cForms = []; consentOpen = null;
+  cForms = []; consentOpen = null; consentLink = null;
   if (!id) { consentState = "ready"; return renderConsent(); }
   consentState = "loading"; renderConsent();
   try { const f = await DB.consentForms(id); if (!cur || cur.id !== id) return; cForms = f; consentState = "ready"; }
@@ -952,17 +952,28 @@ function renderConsent(){
   }).join("");
   box.innerHTML = `<div class="sh-sum"><span class="sub">共签署 <b style="font-weight:500;color:var(--ink)">${cForms.length}</b> 次${cForms[0] ? ` · 最近 ${day(cForms[0])}` : ""}</span>
       <button type="button" class="btn solid sm" id="cf-link">生成同意书链接</button></div>
+    ${consentLink ? `<div class="bal-form" style="margin-top:10px">
+      <label class="l">新链接已生成（7 天有效）· 复制后发给客人</label>
+      <textarea id="cf-msg" readonly style="min-height:120px;font-size:13px">${esc(consentLink.msg)}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn solid sm" id="cf-copy-msg">复制整段消息</button>
+        <button type="button" class="btn ghost sm" id="cf-copy-url">只复制链接</button>
+        <a class="btn ghost sm" href="${esc(consentLink.url)}" target="_blank" rel="noopener">打开看看</a>
+      </div></div>` : ""}
     <p class="sub" style="margin-top:6px">每次做超光子 / DPL 前发给客人。链接 7 天有效，只能提交一次；第二次起会自动带出上次的答案，客人确认后重新签名。</p>
     ${rows || `<p class="sub">还没有签署记录。</p>`}`;
 }
 $("#editor").addEventListener("click", async e => {
   const cf = e.target.closest("[data-cf]"); if (cf) { consentOpen = consentOpen === cf.dataset.cf ? null : cf.dataset.cf; renderConsent(); return; }
+  if (e.target.closest("#cf-copy-msg") && consentLink) { copyText(consentLink.msg); return; }
+  if (e.target.closest("#cf-copy-url") && consentLink) { copyText(consentLink.url); return; }
   const b = e.target.closest("#cf-link"); if (!b) return;
   b.disabled = true;
   try { const r = await DB.consentLinkCreate(cur.id); const url = (CFG.consentUrl || "https://theonea.ca/consent/") + "?t=" + r.token;
-    copyText(consentMsg(url, cur.name)); }
-  catch(err) { toast("生成失败：" + (err.message || "")); }
-  b.disabled = false;
+    consentLink = { url, msg: consentMsg(url, cur.name) }; renderConsent();
+    const ta = $("#cf-msg"); if (ta) { ta.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    toast("链接已生成，点「复制整段消息」"); }
+  catch(err) { toast("生成失败：" + (err.message || "")); b.disabled = false; }
 });
 
 let cVouchers = [], cEdits = [], perkState = "ready", editForm = null;
@@ -1385,7 +1396,12 @@ function confirmMsg(b){
   const en = `Hi ${b.name}, we've received your deposit — your booking is confirmed ✨\nBooking: ${b.ref}\nTime: ${new Date(s).toLocaleDateString("en-CA",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"})}, ${hm(s)} (about ${b.total_min} min)\nTreatment: ${(b.items||[]).map(i=>i.en).join(" + ")}\nAddress: 171 Queens Ave (main doors, ground-floor lobby on your left)\nParking: Municipal Lot 5 next door (pay with HONK)\nVisit guide: https://theonea.ca/guide/\nPre-visit form: https://theonea.ca/intake.html\nPlease give 24 hours' notice to reschedule. See you soon!`;
   return zh + "\n\n" + en;   // 对客人的消息一律中英双语
 }
-async function copyText(t){ try { await navigator.clipboard.writeText(t); toast("已复制，可以直接粘贴到微信 / 短信"); } catch(e){ window.prompt("请复制：", t); } }
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); toast("已复制，可以直接粘贴到微信 / 短信"); return; } catch(e){}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); if (ok) { toast("已复制，可以直接粘贴到微信 / 短信"); return; } } catch(e){}
+  window.prompt("请复制：", t);
+}
 
 function renderBookings(){
   const now = Date.now();
