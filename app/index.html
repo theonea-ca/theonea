@@ -323,8 +323,8 @@ nav button.on{color:var(--ink)}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129b"></script>
-<script src="store.js?v=20261129b"></script>
+<script src="config.js?v=20261129c"></script>
+<script src="store.js?v=20261129c"></script>
 <script>
 const { CFG, PRESETS, SHELF, METRICS, JOURNEY, DB, LIVE, membership, seasonOf } = window.ONEA;
 
@@ -452,6 +452,11 @@ const store = {
 };
 let lang = store.get("lang", (navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en");
 let balance = null, balAll = false, perks = null;
+// 储值过（有充值记录）就算储值会员——即使档案里的「储值」开关还没保存
+const topupDay = () => ((balance && balance.ok && balance.tx) || []).filter(x => x.type === "topup").map(x => String(x.at || "").slice(0,10)).sort()[0] || "";
+const memberOf = (d, iso) => { const m = membership(d, iso);
+  if (m.status === "member" || !(balance && balance.ok && (balance.tx || []).some(x => x.type === "topup"))) return m;
+  return { ...m, status: "member", prepaid: true, via: "prepaid", toGo: 0, since: m.since || topupDay() }; };
 let client = null, view = "today", ritualMode = new Date().getHours() < 15 ? "am" : "pm";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -485,7 +490,7 @@ async function doLogin(phone, code, silent){
   if (r && r.ok) {
     client = r.client; store.set("session", {phone, code});
     balance = store.get("balance", null);   // 先显示上次的，再刷新
-    DB.clientBalance(phone, code).then(b => { if (b && b.ok && client) { balance = b; store.set("balance", b); renderProfile(); } }).catch(()=>{});
+    DB.clientBalance(phone, code).then(b => { if (b && b.ok && client) { balance = b; store.set("balance", b); renderProfile(); renderToday(); } }).catch(()=>{});
     shelf = store.get("shelf", null); routine = store.get("routine", null); shelfErr = ""; shelfEdit = null; seStat = store.get("seStat", null);
     perks = store.get("perks", null);
     DB.perksGet(phone, code).then(x => { if (x && x.ok && client) { perks = x; store.set("perks", x); renderToday(); renderProfile(); } }).catch(()=>{});
@@ -544,7 +549,7 @@ function renderToday(){
   const note = L(d.note?.text);
   $("#v-today").innerHTML = `
     <div class="eyebrow">${dateLine}</div>
-    <h1>${greet}${(()=>{ const m=membership(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
+    <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     <section><div class="stage">${stage}</div></section>
     ${reminderCard()}
     <section>
@@ -715,7 +720,7 @@ function voucherCard(){
 function reminderCard(){
   const days = Number(CFG.reminderDays) || 21, td = ymd(today), sea = seasonOf(td);
   const left = Math.round((parse(sea.end) - parse(td)) / 864e5), items = [];
-  const isMember = membership(client.data, td).status === "member";
+  const isMember = memberOf(client.data, td).status === "member";
   if (left <= days && isMember) {
     const nxt = new Date(parse(sea.end)); nxt.setDate(nxt.getDate() + 1); const ns = seasonOf(ymd(nxt));
     if (seState() === "open") items.push(t("remNotUsed", { a: fmt(sea.end) }));
@@ -730,7 +735,7 @@ function reminderCard(){
 }
 
 function memberCard(d){
-  const m = membership(d, ymd(today));
+  const m = memberOf(d, ymd(today));
   const perkList = (CFG.memberPerks||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
   if (m.status === "member") {
     const meta = [t("visitsCount",{n:m.visits}), m.since ? t("memberSince",{a:fmt(m.since)}) : "", m.prepaid ? t("memberForever") : m.until ? t("memberUntil",{a:fmt(m.until)}) : ""].filter(Boolean).join(" · ");
