@@ -112,15 +112,34 @@
     { key: "elasticity", zh: "弹性", en: "Elasticity" }
   ];
 
+  // Skin Journey：每个节点是「第一次体验」，不是每位客人都会做完全部
   const JOURNEY = [
-    { key: "analysis", zh: "皮肤分析", en: "Skin analysis" },
-    { key: "plan", zh: "护理方案", en: "Treatment plan" },
-    { key: "session", zh: "到店护理", en: "Session" },
-    { key: "home", zh: "居家建议", en: "At-home ritual" },
-    { key: "d30", zh: "30 天回访", en: "30-day check-in" },
-    { key: "d90", zh: "90 天对比", en: "90-day comparison" },
-    { key: "m6", zh: "6 个月总结", en: "6-month summary" }
+    { key: "analysis", zh: "第一次皮肤分析", en: "First skin analysis" },
+    { key: "facial", zh: "第一次面部护理", en: "First facial" },
+    { key: "eye", zh: "第一次眼部护理", en: "First eye ritual" },
+    { key: "hand", zh: "第一次手部护理", en: "First hand ritual" },
+    { key: "body", zh: "第一次身体护理", en: "First body treatment" },
+    { key: "ipl", zh: "第一次光子嫩肤护理", en: "First Super IPL" },
+    { key: "dpl", zh: "第一次脱毛护理", en: "First DPL hair removal" }
   ];
+
+  // 旧版 7 个节点（皮肤分析 / 护理方案 / 到店护理 / 居家 / 30 天 / 90 天 / 6 个月）→ 新版
+  // 皮肤分析 + 护理方案 合并到「第一次皮肤分析」；到店护理 → 「第一次面部护理」；其余旧节点不再使用
+  function migrateJourney(d) {
+    if (!d || d.journeyV === 2) return d;
+    const old = Array.isArray(d.journey) ? d.journey : [];
+    const blank = () => ({ date: "", done: false, body: bi() });
+    const join = (a, b) => [a, b].filter(Boolean).join("\n");
+    const next = JOURNEY.map(blank);
+    if (old.length) {
+      const a = old[0] || {}, p = old[1] || {}, sess = old[2] || {};
+      next[0] = { date: a.date || "", done: !!a.done, body: bi(join(a.body?.zh, p.body?.zh), join(a.body?.en, p.body?.en)) };
+      if (sess.done || sess.date || sess.body?.zh || sess.body?.en) next[1] = { date: sess.date || "", done: !!sess.done, body: bi(sess.body?.zh || "", sess.body?.en || "") };
+    }
+    d.journey = next; d.journeyV = 2;
+    return d;
+  }
+
 
   const bi = (zh = "", en = "") => ({ zh, en });
 
@@ -131,7 +150,8 @@
       goal: bi(),
       concerns: [], avoid: [],
       metrics: Object.fromEntries(METRICS.map(m => [m.key, { first: null, now: null }])),
-      journey: JOURNEY.map(() => ({ date: "", done: false, body: bi() })),
+      journey: JOURNEY.map(() => ({ date: "", done: false, body: bi() })), journeyV: 2,
+      checks: [],   // 皮肤检测记录：[{ date, notes: {zh,en} }]
       ritual: { am: [], pm: [] },
       weekly: bi(),
       note: { text: bi(), date: "" },
@@ -770,5 +790,5 @@
   const _save = DB.saveClient;
   DB.saveClient = async c => { const r = await _save(c); if (!LIVE) demoSave(); return r; };
 
-  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
+  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
 })();

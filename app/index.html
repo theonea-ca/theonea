@@ -323,10 +323,10 @@ nav button.on{color:var(--ink)}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129g"></script>
-<script src="store.js?v=20261129g"></script>
+<script src="config.js?v=20261129h"></script>
+<script src="store.js?v=20261129h"></script>
 <script>
-const { CFG, PRESETS, SHELF, METRICS, JOURNEY, DB, LIVE, membership, seasonOf } = window.ONEA;
+const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf } = window.ONEA;
 
 /* ================= UI TEXT ================= */
 const T = {
@@ -338,7 +338,7 @@ const T = {
     errNomatch:"手机号或访问码不正确", errLocked:"尝试次数太多，请 15 分钟后再试", errNetwork:"网络不稳定，请稍后再试", errEmpty:"请填写手机号和访问码",
     morning:"早安", afternoon:"午安", evening:"晚安",
     todaySub:"今天也不用做很多，做对就好。",
-    stageEyebrow:"Skin Journey · 第 {n} / 7 阶段", upNext:"下一阶段 · ",
+    stageEyebrow:"Skin Journey · 第 {n} / 7 阶段", upNext:"下一阶段 · ", jStartTitle:"你的皮肤旅程，从这里开始", jStart:"第一次皮肤分析之后，每一种护理的「第一次」都会记录在这里。", jLatest:"最近：", jDone:"已体验 {n} 种护理的第一次。", jWhen:"日期", notYet:"尚未体验",
     stageDesc:"已完成 {n} 个节点。保持现在的节奏，皮肤正在慢慢变稳定。",
     allDone:"七个节点都完成了。下一段旅程，我们一起计划。", allDoneTitle:"旅程完成",
     nextStop:"下一站", daysLeft:"还有 {n} 天", isToday:"就是今天", toBook:"待预约", tbd:"日期待定",
@@ -351,7 +351,7 @@ const T = {
     phBefore:"上传之前的照片", phAfter:"上传现在的照片", photoSaved:"照片已保存在本机", photoShown:"照片已显示（此浏览器无法保存）",
     profileTitle:"我的皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
     skinType:"肤质", sensitivity:"敏感程度", goal:"当前目标", together:"已陪伴", days:"{n} 天",
-    focus:"目前关注", avoid:"暂时避开", analysis:"皮肤检测", first:"首次检测", latest:"最近一次", better:"变好",
+    focus:"目前关注", avoid:"暂时避开", analysis:"皮肤检测记录", first:"首次检测", latest:"最近一次", better:"变好",
     metricNote:"泛红、油脂数值越低越好；其余越高越好。", history:"护理记录", none:"暂无",
     book:"预约下一次护理", intake:"预填表", intakeSub:"第一次来之前填写，节省到店时间",
     guide:"到店指南", guideSub:"停车、入口、到店前注意事项", site:"官网 · theonea.ca", siteSub:"了解 ONEA 的护理理念",
@@ -394,7 +394,7 @@ const T = {
     errNomatch:"That phone number and code don't match", errLocked:"Too many attempts. Please try again in 15 minutes.", errNetwork:"Connection problem — please try again.", errEmpty:"Please enter your phone number and code",
     morning:"Good morning", afternoon:"Good afternoon", evening:"Good evening",
     todaySub:"No need to do more today — just do it right.",
-    stageEyebrow:"Skin Journey · Stage {n} of 7", upNext:"Up next · ",
+    stageEyebrow:"Skin Journey · Stage {n} of 7", upNext:"Up next · ", jStartTitle:"Your skin journey starts here", jStart:"After your first skin analysis, each first-time treatment is recorded here.", jLatest:"Latest: ", jDone:"{n} first-time treatments so far.", jWhen:"Date", notYet:"Not yet",
     stageDesc:"{n} of 7 steps complete. Keep the rhythm — your skin is settling in.",
     allDone:"All seven steps complete. Let's plan the next chapter together.", allDoneTitle:"Journey complete",
     nextStop:"Next", daysLeft:"in {n} days", isToday:"Today", toBook:"To be booked", tbd:"Date TBD",
@@ -407,7 +407,7 @@ const T = {
     phBefore:"Add a before photo", phAfter:"Add a current photo", photoSaved:"Photo saved on this device", photoShown:"Photo shown (this browser can't save it)",
     profileTitle:"My skin profile", since:"Since {a}", updated:" · Updated {b}",
     skinType:"Skin type", sensitivity:"Sensitivity", goal:"Current goal", together:"Together for", days:"{n} days",
-    focus:"Current focus", avoid:"Avoid for now", analysis:"Skin analysis", first:"First", latest:"Latest", better:"better",
+    focus:"Current focus", avoid:"Avoid for now", analysis:"Skin check history", first:"First", latest:"Latest", better:"better",
     metricNote:"For redness and sebum, lower is better; for the rest, higher is better.", history:"Treatment history", none:"Nothing yet",
     book:"Book your next visit", intake:"Intake form", intakeSub:"Fill in before your first visit to save time",
     guide:"Visit guide", guideSub:"Parking, entrance and what to know before you come", site:"Website · theonea.ca", siteSub:"The ONEA approach to skin",
@@ -519,6 +519,7 @@ function renderAll(){
 }
 
 function journeyState(){
+  migrateJourney(client.data);
   const j = client.data.journey || [];
   const doneN = j.filter(x=>x.done).length;
   const idx = j.findIndex(x=>!x.done);
@@ -532,21 +533,16 @@ function renderToday(){
   const dateLine = lang==="zh" ? `${today.getMonth()+1}月${today.getDate()}日 · ${wk}` : `${wk} · ${today.toLocaleDateString("en-CA",{month:"long",day:"numeric"})}`;
   const greet = `${t(h<11?"morning":h<18?"afternoon":"evening")}${lang==="zh"?"，":", "}${esc(client.name)}`;
 
-  let stage;
-  if (idx === -1) {
-    stage = `<div class="eyebrow">Skin Journey · 7 / 7</div><h2>${t("allDoneTitle")}</h2><p class="sub">${t("allDone")}</p>
-      <div class="progress">${j.map(()=>'<span class="done"></span>').join("")}</div>`;
-  } else {
-    const cur = j[idx], name = L(JOURNEY[idx]);
-    let when = t("tbd");
-    if (cur.date) { const n=Math.ceil((parse(cur.date)-today)/864e5); when = n>0 ? t("daysLeft",{n}) : n===0 ? t("isToday") : t("toBook"); }
-    stage = `<div class="eyebrow">${t("stageEyebrow",{n:idx+1})}</div>
-      <h2>${t("upNext")}${name}</h2><p class="sub">${t("stageDesc",{n:doneN})}</p>
-      <div class="progress">${j.map((x,i)=>`<span class="${x.done?'done':i===idx?'now':''}"></span>`).join("")}</div>
-      <div class="next"><span>${t("nextStop")} <b>${name}${cur.date?" · "+fmt(cur.date):""}</b></span><span>${when}</span></div>`;
-  }
+  // Skin Journey：显示已体验的「第一次」，不再倒数下一站
+  const doneIdx = j.map((x,i)=>x.done?i:-1).filter(i=>i>=0);
+  const lastI = doneIdx.slice().sort((a,b)=>String(j[b].date||"").localeCompare(String(j[a].date||"")))[0];
+  const stage = !doneN
+    ? `<div class="eyebrow">Skin Journey · 0 / ${JOURNEY.length}</div><h2>${t("jStartTitle")}</h2><p class="sub">${t("jStart")}</p>
+      <div class="progress">${j.map(()=>'<span></span>').join("")}</div>`
+    : `<div class="eyebrow">Skin Journey · ${doneN} / ${JOURNEY.length}</div><h2>${t("jLatest")}${L(JOURNEY[lastI])}</h2><p class="sub">${t("jDone",{n:doneN})}</p>
+      <div class="progress">${j.map(x=>`<span class="${x.done?'done':''}"></span>`).join("")}</div>
+      ${j[lastI].date?`<div class="next"><span>${t("jWhen")} <b>${fmt(j[lastI].date)}</b></span><span></span></div>`:""}`;
 
-  const note = L(d.note?.text);
   $("#v-today").innerHTML = `
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
@@ -560,9 +556,6 @@ function renderToday(){
         ${L(d.weekly) ? `<div class="pause">${esc(L(d.weekly))}</div>` : ""}
       </div>
     </section>
-    ${note ? `<section><div class="sec-head"><h2>${t("note")}</h2><span class="eyebrow">Note</span></div>
-      <div class="card note"><div class="avatar">O</div><div><p>${esc(note)}</p>
-      <small>${t("noteBy")}${d.note.date?" · "+fmt(d.note.date):""}</small></div></div></section>` : ""}
     <div class="foot">${t("footToday")}</div>`;
   $("#seg").onclick = e => { const b=e.target.closest("button"); if(b){ ritualMode=b.dataset.r; renderRitual(); } };
   $("#steps").onclick = e => {
@@ -591,11 +584,11 @@ function renderJourney(){
   $("#v-journey").innerHTML = `
     <div class="eyebrow">Skin Journey</div><h1>${t("journeyTitle")}</h1><p class="sub">${t("journeySub")}</p>
     <section><div class="timeline" id="timeline">${j.map((x,i)=>{
-      const cls = x.done ? "done" : i===idx ? "now open" : "upcoming";
+      const cls = x.done ? "done" : "upcoming";
       const body = L(x.body);
       return `<div class="node ${cls}"><span class="dot"></span>
-        <div class="row"><div><span class="name">${L(JOURNEY[i])}</span>${lang==="zh"?`<span class="en">${JOURNEY[i].en}</span>`:""}${i===idx?`<span class="tag">${t("nextStop")}</span>`:""}</div>
-        <span class="date">${x.date?fmt(x.date):""}</span></div>
+        <div class="row"><div><span class="name">${L(JOURNEY[i])}</span>${lang==="zh"?`<span class="en">${JOURNEY[i].en}</span>`:""}</div>
+        <span class="date">${x.done ? (x.date?fmt(x.date):"✓") : t("notYet")}</span></div>
         ${body?`<div class="body">${esc(body)}</div>`:""}</div>`;}).join("")}</div></section>
     <section>
       <div class="sec-head"><h2>${t("compare")}</h2><span class="eyebrow">Before · After</span></div>
@@ -643,7 +636,7 @@ function setupCompare(){
 function renderProfile(){
   const d = client.data;
   const doneDates = (d.journey||[]).filter(x=>x.done&&x.date).map(x=>x.date).sort();
-  const last = [...doneDates, ...(d.history||[]).map(h=>h.date)].filter(Boolean).sort().pop();
+  const last = [...doneDates, ...(d.history||[]).map(h=>h.date), ...(d.checks||[]).map(c=>c.date)].filter(Boolean).sort().pop();
   const daysWith = d.since ? Math.max(1, Math.round((today-parse(d.since))/864e5)) : null;
   const facts = [
     [t("skinType"), d.skinType ? P("skinType", d.skinType) : "—"],
@@ -652,12 +645,7 @@ function renderProfile(){
     [t("together"), daysWith ? t("days",{n:daysWith}) : "—"]
   ];
   const chips = (arr, group, cls) => (arr||[]).length ? arr.map(x=>`<span class="chip ${cls}">${esc(P(group,x))}</span>`).join("") : `<span class="empty">${t("none")}</span>`;
-  const ms = METRICS.filter(m => d.metrics?.[m.key] && d.metrics[m.key].now != null);
-  const metrics = ms.map(m=>{
-    const v=d.metrics[m.key], first=v.first ?? v.now, diff=v.now-first, good = m.lower ? diff<0 : diff>0;
-    return `<div class="metric"><div class="top"><span>${L(m)}</span><span><b>${v.now}</b>${v.first!=null?` · ${diff>0?"+":""}${diff}${good?` ↗︎ ${t("better")}`:""}`:""}</span></div>
-      <div class="bar"><div class="was" style="width:${first}%"></div><div class="now" style="left:${v.now}%"></div></div></div>`;
-  }).join("");
+  const checks = [...(d.checks||[])].filter(c => c && (c.date || L(c.notes))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const hist = [...(d.history||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#v-profile").innerHTML = `
     <div class="eyebrow">Skin Profile</div><h1>${t("profileTitle")}</h1>
@@ -668,9 +656,8 @@ function renderProfile(){
     ${voucherCard()}
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
     <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid")}</div></section>
-    ${ms.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow">Analysis</span></div>
-      <div class="card"><div class="legend"><span><i style="background:var(--sand)"></i>${t("first")}</span><span><i style="background:var(--ink)"></i>${t("latest")}</span></div>
-      ${metrics}<p class="sub" style="font-size:11.5px;margin-top:14px">${t("metricNote")}</p></div></section>`:""}
+    ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow">Skin check</span></div>
+      <div class="card"><ul class="history">${checks.map(c=>`<li><div><div class="n">${c.date?fmt(c.date):""}</div>${L(c.notes)?`<small style="white-space:pre-line">${esc(L(c.notes))}</small>`:""}</div></li>`).join("")}</ul></div></section>`:""}
     <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow">History</span></div>
       <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="empty">${t("none")}</div>`}</div></section>
     <div class="foot">${t("footProfile")}</div>`;
