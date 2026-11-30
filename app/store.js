@@ -332,7 +332,7 @@
     async deleteClient(id) {
       if (!LIVE) { memDB = demoLoad().filter(x => x.id !== id); demoSave(); return; }
       const db = await sb();
-      const { error } = await db.from("clients").delete().eq("id", id);
+      const { error } = await db.rpc("client_delete", { p_client: id });
       if (error) throw error;
     },
     resetDemo() { memDB = seed(); demoSave(); },
