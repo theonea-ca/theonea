@@ -88,6 +88,19 @@ window.ONEA_CONFIG = {
   topupTiers: [
     { paid: 500, bonus: 20 }
   ],
+  // 会员与优惠规则（客人端「档案」页会员卡下方显示，中英双语；官网只放简短版）
+  memberRules: [
+    { zh: "来满 3 次自动成为会员（同一天的护理计为一次）；或储值，储值当天即成为会员。不收入会费。", en: "You become a member automatically after 3 visits (each day counts as one visit), or on the day you prepay. There's no fee." },
+    { zh: "最近 12 个月内有到店就保持会员；超过 12 个月只是暂停，下次到店自动恢复。储值会员持续有效。", en: "Membership stays active if you've visited in the past 12 months. If not, it simply pauses and resumes on your next visit. Prepaid members stay active." },
+    { zh: "免费皮肤检测：每季一次，搭配任意护理时做，不累积到下季。非会员 $20。", en: "Free skin check: once each season, done with any treatment; it doesn't carry over. $20 for non-members." },
+    { zh: "Shelf Edit：成为会员后第一次免费，之后 $29/季度（非会员 $49/季度）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。", en: "Shelf Edit: your first one as a member is free, then $29/season ($49/season for non-members). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season." },
+    { zh: "季度按自然季：冬 12–2 月、春 3–5 月、夏 6–8 月、秋 9–11 月。", en: "Seasons: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov." },
+    { zh: "生日月 $20 额度：用于正价护理（不适用于 Shelf Edit），当月底前有效。", en: "Birthday credit: $20 toward a full-price treatment (not Shelf Edit), valid until the end of your birthday month." },
+    { zh: "介绍朋友：新朋友首次到店减 $10；朋友到店后，你获得一张 $10 护理代金券，6 个月内有效。", en: "Refer a friend: they get $10 off their first visit; after their visit you receive a $10 treatment credit, valid for 6 months." },
+    { zh: "每次到店可使用一项优惠，优惠之间不叠加。加选搭配减 $10 是搭配价，充值赠送也不算优惠。", en: "One offer per visit; offers can't be combined. The $10 add-on pairing price and top-up bonuses aren't offers." },
+    { zh: "会员可提前 6 周预约，非会员 4 周。", en: "Members can book up to 6 weeks ahead; non-members up to 4 weeks." },
+    { zh: "会员福利和代金券不可兑换现金或转让。如有调整，会提前告知会员。", en: "Benefits and credits can't be exchanged for cash or transferred. If anything changes, we'll let members know in advance." }
+  ],
   // 储值条款（客人端显示，中英双语）
   balanceTerms: [
     { zh: "储值为自愿预付，可用于 The ONEA 所有护理及加选项目。", en: "Prepaying is optional. Your balance can be used for any treatment or add-on at The ONEA." },
