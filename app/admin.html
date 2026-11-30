@@ -149,6 +149,41 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .st{font-size:11.5px;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
 .st.pending{border-color:var(--warn);color:var(--warn)}
 .st.confirmed{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bk-seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}
+.bk-seg button{font:400 12.5px var(--sans);border:0;background:none;color:var(--ink);padding:6px 14px;cursor:pointer}
+.bk-seg button.on{background:var(--ink);color:#fff}
+.cal{margin-top:16px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 10px 10px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
+.cal-head .mt{font:500 16px var(--sans);letter-spacing:.04em}
+.cal-head button{border:1px solid var(--line);background:#fff;border-radius:99px;width:34px;height:34px;font-size:16px;cursor:pointer;color:var(--ink)}
+.cal-head .today-btn{width:auto;padding:0 12px;font:400 12px var(--sans);margin-right:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-wd{text-align:center;font-size:11px;color:var(--muted);padding:2px 0 6px}
+.cd{min-height:58px;border:1px solid transparent;border-radius:10px;background:none;padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.cd.blank{cursor:default}
+.cd .n{font-size:13.5px;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%}
+.cd.today .n{border:1px solid var(--ink)}
+.cd.sel{background:var(--sand-soft);border-color:var(--sand)}
+.cd.past .n{color:var(--muted)}
+.cd.has{background:#fff;border-color:var(--line)}
+.cd.has.sel{background:var(--sand-soft);border-color:var(--sand)}
+.cd .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%}
+.cd .dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.cd .dot.p{background:none;border:1.5px solid var(--warn);width:7px;height:7px;box-sizing:border-box}
+.cd .dot.x{background:var(--line)}
+.cd .bar{width:16px;height:5px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9d2c4,#d9d2c4 2px,#ece8e0 2px,#ece8e0 4px)}
+.cd .more{font-size:10px;color:var(--muted);line-height:7px}
+.cd .lines{display:none;width:100%;text-align:left}
+.cd .lines div{font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 4px;border-radius:4px;background:var(--sand-soft);margin-top:2px}
+.cd .lines div.p{background:none;border:1px solid var(--warn);color:var(--warn)}
+.cd .lines div.b{background:repeating-linear-gradient(45deg,#f3f0ea,#f3f0ea 4px,#ece8e0 4px,#ece8e0 8px);color:var(--muted)}
+@media(min-width:720px){.cd{min-height:86px;align-items:stretch}.cd .n{align-self:flex-start}.cd .dots{display:none}.cd .lines{display:block}}
+.cal-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:10px 4px 0}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.cal-legend .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);display:inline-block}
+.cal-legend .dot.p{background:none;border:1.5px solid var(--warn);box-sizing:border-box}
+.day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 8px}
+.day-head .bk-day{margin:0}
 .bk-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .blockform{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:end}
 @media(max-width:600px){.blockform{grid-template-columns:1fr 1fr}.blockform .full{grid-column:1/-1}}
@@ -234,6 +269,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <h1>预约</h1>
   <p class="sub">新预约会先保留 1 小时等定金，超时自动释放。收到 EMT 后点「确认已收定金」：这个时段就永久锁定，客人也会自动收到确认邮件。只有登录后台的你能确认。</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <div class="bk-seg" id="bk-seg"><button type="button" data-v="cal">日历</button><button type="button" data-v="list">列表</button></div>
     <button class="btn solid sm" id="bk-addblock">＋ 占用时间</button>
     <button class="btn ghost sm" id="bk-toggle">显示已取消 / 过期</button>
     <a class="btn ghost sm" href="../book/" target="_blank" rel="noopener">打开客人预约页</a>
@@ -248,6 +284,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
     </div>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn solid sm" id="bf-save">保存占用</button><button class="btn ghost sm" id="bf-cancel">取消</button></div>
   </div>
+  <div id="bk-cal"></div>
   <div id="bk-list"></div>
 </div>
 
@@ -322,7 +359,7 @@ async function openList(){
   if (m) {
     history.replaceState(null, "", location.pathname);
     const b = bookings.find(x => x.ref === m[1].toUpperCase());
-    if (b) { openBk = b.id; renderBookings(); show("s-book"); setTimeout(()=>document.querySelector(`[data-bk="${b.id}"]`)?.scrollIntoView({block:"center"}), 50); }
+    if (b) { focusBk(b); renderBookings(); show("s-book"); setTimeout(()=>document.querySelector(`[data-bk="${b.id}"]`)?.scrollIntoView({block:"center"}), 50); }
     else toast("没找到预约 " + m[1]);
   }
 }
@@ -1363,6 +1400,8 @@ $("#intake-back").onclick = backFromIntake;
 
 /* ========== 预约（仅后台） ========== */
 let bookings = [], bookErr = false, showDeadBk = false, openBk = null, moveBk = null;
+let bkView = (()=>{ try { return localStorage.getItem("onea:bkview") || "cal"; } catch(e){ return "cal"; } })();
+let selDay = null, calYM = null, calExtra = [], calLoadedFrom = null;   // calExtra = 往前翻月份时另外读取的旧预约
 const TZ = "America/Toronto";
 const WDZ = ["周日","周一","周二","周三","周四","周五","周六"];
 const tParts = ts => { const o={}; new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short"}).formatToParts(new Date(ts)).forEach(p=>o[p.type]=p.value); return {y:+o.year,m:+o.month,d:+o.day,H:+o.hour,M:+o.minute,wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(o.weekday)}; };
@@ -1396,7 +1435,7 @@ function renderBkCard(){
     <p class="sub" style="margin-top:6px">${next ? `下一个：${dayLabel(Date.parse(next.start_at))} ${hm(Date.parse(next.start_at))} · ${esc(next.name)} · ${esc(bkItems(next))}` : "暂时没有即将到来的预约。"}</p>
   </div>`;
 }
-$("#bkcard").onclick = e => { if (e.target.closest("#bk-open")) { renderBookings(); show("s-book"); } };
+$("#bkcard").onclick = e => { if (e.target.closest("#bk-open")) { selDay = null; calYM = null; openBk = null; renderBookings(); show("s-book"); } };
 $("#book-back").onclick = () => openList();
 $("#bk-toggle").onclick = () => { showDeadBk = !showDeadBk; $("#bk-toggle").textContent = showDeadBk ? "只看有效预约" : "显示已取消 / 过期"; renderBookings(); };
 
@@ -1413,18 +1452,13 @@ async function copyText(t){
   window.prompt("请复制：", t);
 }
 
-function renderBookings(){
-  const now = Date.now();
-  const rows = bookings.filter(b => showDeadBk || bkAlive(b)).filter(b => Date.parse(b.end_at) > now - 12*3600e3);
-  if (!rows.length) { $("#bk-list").innerHTML = `<p class="sub" style="padding:24px 0">${bookErr?"预约读取失败。":"还没有预约。"}</p>`; return; }
-  let html = "", lastDay = "";
-  rows.forEach(b => {
-    const s = Date.parse(b.start_at), k = dayKey(s);
-    if (k !== lastDay) { html += `<div class="bk-day">${dayLabel(s)}</div>`; lastDay = k; }
+const allBk = () => { const ids = new Set(bookings.map(b=>b.id)); return bookings.concat(calExtra.filter(b=>!ids.has(b.id))); };
+function bkCardHtml(b){
+    const s = Date.parse(b.start_at);
     const c = b.status==="blocked" ? null : clientByPhone(b.phone);
     const it = b.status==="blocked" ? null : intakes.find(i => normPhone(i.phone) === normPhone(b.phone));
     const open = openBk === b.id;
-    html += `<div class="bk ${b.status==="blocked"?"blocked":""} ${bkAlive(b)?"":"dead"}" data-bk="${esc(b.id)}">
+    return `<div class="bk ${b.status==="blocked"?"blocked":""} ${bkAlive(b)?"":"dead"}" data-bk="${esc(b.id)}">
       <div class="r1"><span class="tm">${hm(s)}–${hm(Date.parse(b.end_at))}</span>${bkStatus(b)}</div>
       ${b.status==="blocked"
         ? `<div class="meta">${esc(b.name)}</div>`
@@ -1446,12 +1480,85 @@ function renderBookings(){
         <div class="full" style="grid-column:1/-1;display:flex;gap:8px"><button type="button" class="btn solid sm" data-act="move-save">保存改期</button><button type="button" class="btn ghost sm" data-act="move-cancel">取消</button></div>
       </div>` : ""}` : ""}
     </div>`;
+}
+function renderBookings(){
+  document.querySelectorAll("#bk-seg button").forEach(x => x.classList.toggle("on", x.dataset.v === bkView));
+  if (bkView === "cal") return renderCal();
+  $("#bk-cal").innerHTML = "";
+  const now = Date.now();
+  const rows = bookings.filter(b => showDeadBk || bkAlive(b)).filter(b => Date.parse(b.end_at) > now - 12*3600e3);
+  if (!rows.length) { $("#bk-list").innerHTML = `<p class="sub" style="padding:24px 0">${bookErr?"预约读取失败。":"还没有预约。"}</p>`; return; }
+  let html = "", lastDay = "";
+  rows.forEach(b => {
+    const s = Date.parse(b.start_at), k = dayKey(s);
+    if (k !== lastDay) { html += `<div class="bk-day">${dayLabel(s)}</div>`; lastDay = k; }
+    html += bkCardHtml(b);
   });
   $("#bk-list").innerHTML = html;
 }
+
+/* 日历视图 */
+function renderCal(){
+  const todayK = dayKey(Date.now());
+  if (!selDay) selDay = todayK;
+  if (!calYM) { const [y,m] = selDay.split("-").map(Number); calYM = {y,m}; }
+  const {y,m} = calYM, pad = n => String(n).padStart(2,"0");
+  const first = new Date(Date.UTC(y,m-1,1)).getUTCDay(), days = new Date(Date.UTC(y,m,0)).getUTCDate();
+  const byDay = {};
+  allBk().filter(b => showDeadBk || bkAlive(b)).forEach(b => { const k = dayKey(Date.parse(b.start_at)); (byDay[k] ||= []).push(b); });
+  Object.values(byDay).forEach(a => a.sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at)));
+  let cells = "";
+  for (let i=0; i<first; i++) cells += `<div class="cd blank"></div>`;
+  for (let d=1; d<=days; d++) {
+    const k = `${y}-${pad(m)}-${pad(d)}`, list = byDay[k] || [];
+    const real = list.filter(b=>b.status!=="blocked"), blocks = list.filter(b=>b.status==="blocked");
+    const dots = real.slice(0,4).map(b => `<i class="dot ${b.status==="pending"?"p":bkAlive(b)?"":"x"}"></i>`).join("")
+      + (real.length>4 ? `<span class="more">+${real.length-4}</span>` : "") + (blocks.length ? `<i class="bar"></i>` : "");
+    const lines = list.slice(0,3).map(b => `<div class="${b.status==="blocked"?"b":b.status==="pending"?"p":""}">${hm(Date.parse(b.start_at))} ${esc(b.status==="blocked"?(b.name||"占用"):b.name)}</div>`).join("")
+      + (list.length>3 ? `<div style="background:none;color:var(--muted)">还有 ${list.length-3} 个</div>` : "");
+    cells += `<button type="button" class="cd ${k===todayK?"today":""} ${k===selDay?"sel":""} ${k<todayK?"past":""} ${list.length?"has":""}" data-day="${k}" aria-label="${m}月${d}日${real.length?`，${real.length} 个预约`:""}">
+      <span class="n">${d}</span><span class="dots">${dots}</span><span class="lines">${lines}</span></button>`;
+  }
+  const monthCount = Object.entries(byDay).filter(([k]) => k.startsWith(`${y}-${pad(m)}`)).reduce((n,[,a]) => n + a.filter(b=>b.status!=="blocked" && bkAlive(b)).length, 0);
+  $("#bk-cal").innerHTML = `<div class="cal">
+    <div class="cal-head"><button type="button" data-cal="prev" aria-label="上个月">‹</button>
+      <div class="mt">${y}年${m}月 <span class="sub" style="font-size:12px;font-weight:400">· ${monthCount} 个预约</span></div>
+      <div style="display:flex;align-items:center"><button type="button" class="today-btn" data-cal="today">今天</button><button type="button" data-cal="next" aria-label="下个月">›</button></div></div>
+    <div class="cal-grid">${["日","一","二","三","四","五","六"].map(w=>`<div class="cal-wd">${w}</div>`).join("")}${cells}</div>
+    <div class="cal-legend"><span><i class="dot"></i>已确认</span><span><i class="dot p"></i>待付定金</span><span><i class="bar" style="display:inline-block;width:16px;height:5px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9d2c4,#d9d2c4 2px,#ece8e0 2px,#ece8e0 4px)"></i>占用</span></div>
+  </div>`;
+  const dayList = byDay[selDay] || [], ds = zonedTs(selDay, "12:00");
+  const nReal = dayList.filter(b=>b.status!=="blocked" && bkAlive(b)).length;
+  $("#bk-list").innerHTML = `<div class="day-head"><div class="bk-day">${dayLabel(ds)} <span class="sub" style="font-weight:400">· ${nReal ? `${nReal} 个预约` : "没有预约"}</span></div>
+      ${selDay >= todayK ? `<button type="button" class="btn ghost sm" data-cal="block">＋ 占用这天</button>` : ""}</div>
+    ${bookErr ? `<p class="sub">预约读取失败。</p>` : dayList.map(bkCardHtml).join("") || `<p class="sub" style="padding:10px 0 24px">这一天是空的。</p>`}`;
+}
+async function calEnsureLoaded(){   // 翻到以前的月份时，补读那个月的旧预约
+  const from = zonedTs(`${calYM.y}-${String(calYM.m).padStart(2,"0")}-01`, "00:00");
+  const loadedFrom = calLoadedFrom ?? (Date.now() - 12*3600e3);
+  if (from >= loadedFrom || bookErr) return;
+  try { calExtra = await DB.listBookings(new Date(from).toISOString()); calLoadedFrom = from; renderCal(); }
+  catch(e){ toast("以前的预约读取失败"); }
+}
+$("#bk-cal").onclick = e => {
+  const day = e.target.closest("[data-day]")?.dataset.day, act = e.target.closest("[data-cal]")?.dataset.cal;
+  if (day) { selDay = day; openBk = null; moveBk = null; renderCal(); return; }
+  if (act === "prev" || act === "next") {
+    let {y,m} = calYM; m += act==="next" ? 1 : -1; if (m<1){m=12;y--;} if (m>12){m=1;y++;}
+    calYM = {y,m}; renderCal(); calEnsureLoaded();
+  }
+  if (act === "today") { selDay = dayKey(Date.now()); calYM = null; renderCal(); }
+};
+$("#bk-seg").onclick = e => {
+  const v = e.target.closest("[data-v]")?.dataset.v; if (!v || v === bkView) return;
+  bkView = v; try { localStorage.setItem("onea:bkview", v); } catch(err){}
+  openBk = null; moveBk = null; renderBookings();
+};
+function focusBk(b){ openBk = b.id; selDay = dayKey(Date.parse(b.start_at)); calYM = null; }
 $("#bk-list").onclick = async e => {
+  if (e.target.closest('[data-cal="block"]')) { $("#bk-addblock").click(); if (!$("#bk-blockcard").classList.contains("hidden")) { $("#bf-date").value = selDay; $("#bk-blockcard").scrollIntoView({block:"center"}); } return; }
   const card = e.target.closest("[data-bk]"); if (!card) return;
-  const b = bookings.find(x => x.id === card.dataset.bk), act = e.target.closest("[data-act]")?.dataset.act;
+  const b = allBk().find(x => x.id === card.dataset.bk), act = e.target.closest("[data-act]")?.dataset.act;
   if (!act) { if (e.target.closest("input,select")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; renderBookings(); return; }
   try {
     if (act === "confirm") {
@@ -1472,11 +1579,11 @@ $("#bk-list").onclick = async e => {
       const ne = ns + b.total_min*60000;
       if (!(await ask("确认改期？", `${b.name}：${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))} → ${dayLabel(ns)} ${hm(ns)}。原来的时段会马上释放${b.email?"，客人会收到改期邮件":""}。`, "确认改期"))) return;
       const r = await DB.updateBooking(b.id, { start_at:new Date(ns).toISOString(), end_at:new Date(ne).toISOString(), block_end:new Date(ne+30*60000).toISOString() });
-      Object.assign(b, r); moveBk = null; bookings.sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at)); renderBookings(); renderBkCard(); toast("已改期 ✓");
+      Object.assign(b, r); moveBk = null; focusBk(b); bookings.sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at)); renderBookings(); renderBkCard(); toast("已改期 ✓");
     }
     if (act === "del") {
       if (!(await ask("删除这段占用时间？", "删除后这段时间会重新开放给客人预约。", "删除"))) return;
-      await DB.deleteBooking(b.id); bookings = bookings.filter(x => x.id !== b.id); renderBookings(); toast("已删除");
+      await DB.deleteBooking(b.id); bookings = bookings.filter(x => x.id !== b.id); calExtra = calExtra.filter(x => x.id !== b.id); renderBookings(); toast("已删除");
     }
     if (act === "paybal") {
       const c = clientByPhone(b.phone);
@@ -1509,7 +1616,7 @@ $("#bf-save").onclick = async () => {
   try {
     const r = await DB.addBlock(new Date(s).toISOString(), new Date(e).toISOString(), $("#bf-note").value.trim());
     bookings.push(r); bookings.sort((a,b)=>a.start_at<b.start_at?-1:1);
-    $("#bk-blockcard").classList.add("hidden"); renderBookings(); toast("已占用这段时间");
+    selDay = d; calYM = null; $("#bk-blockcard").classList.add("hidden"); renderBookings(); toast("已占用这段时间");
   } catch(err) {
     const m = String(err.message||"");
     toast(m.includes("no_overlap") || m.includes("conflicting key") ? "这段时间里已经有预约了，请先处理那个预约" : "保存失败：" + m);
