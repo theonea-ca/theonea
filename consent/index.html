@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7F6F2">
+<title>The ONEA · 知情同意书 Informed Consent</title>
+<link rel="icon" href="../app/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Noto+Serif+SC:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#F7F6F2;--card:#FBFAF7;--sand:#D9D2C4;--line:#E4DED2;--soft:#EFEBE3;--ink:#1E1E1E;--mute:#6b665c;--warm:#A27B55;--err:#A0533F;
+  --serif:"Noto Serif SC","Songti SC",Georgia,serif;--sans:"Jost","Helvetica Neue",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.65 var(--serif);-webkit-text-size-adjust:100%}
+.w{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px 60px}
+.logo{font:400 14px var(--sans);letter-spacing:.34em;margin-bottom:18px}
+h1{font:400 23px/1.4 var(--serif);margin:0 0 4px}
+h1 small{display:block;font:300 16px var(--sans);color:var(--mute);letter-spacing:.02em}
+.lead{color:var(--mute);font-size:13.5px;margin:10px 0 18px}
+.e{font-family:var(--sans);font-weight:300;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.card h2{font:500 16px/1.4 var(--serif);margin:0 0 10px}
+.card h2 .e{display:block;font-size:13px;letter-spacing:.04em}
+.banner{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+ul.info{margin:0;padding-left:18px;font-size:13.5px}
+ul.info li{margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.opt:first-of-type{border-top:0}
+.opt input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--ink)}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .t{font-size:14px}
+.q .t .e{display:block;font-size:12.5px}
+.yn{display:flex;gap:8px;margin-top:8px}
+.yn label{flex:1;text-align:center;border:1px solid var(--line);border-radius:99px;padding:7px 0;font:400 13px var(--sans);cursor:pointer;background:#fff}
+.yn input{display:none}
+.yn input:checked+span{font-weight:500}
+.yn label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.yn label.y:has(input:checked){background:var(--err);border-color:var(--err)}
+.q textarea{display:none;width:100%;margin-top:8px}
+.q.yes textarea{display:block}
+.q.miss{background:#f6e9e4;margin:0 -16px;padding:12px 16px}
+input[type=text],textarea{width:100%;font:300 15px var(--sans);padding:10px 12px;border:1px solid var(--sand);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+.lbl{font-size:13.5px;margin:12px 0 6px}
+.sig{position:relative;border:1px dashed var(--sand);border-radius:12px;background:#fff;height:170px;touch-action:none}
+.sig canvas{width:100%;height:100%;display:block;border-radius:12px}
+.sig .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9b2a5;font:300 13px var(--sans);pointer-events:none;text-align:center}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.link{background:none;border:0;font:400 13px var(--sans);color:var(--mute);text-decoration:underline;cursor:pointer;padding:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:400 15px var(--sans);letter-spacing:.06em;padding:15px 22px;border-radius:99px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.4}
+.err{color:var(--err);font-size:13.5px;margin:10px 0 0;min-height:1em}
+.msg{text-align:center;padding:50px 10px;color:var(--mute)}
+.msg h1{color:var(--ink)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="logo">THE ONEA</div>
+  <div id="state" class="msg">读取中… <span class="e">Loading…</span></div>
+
+  <form id="form" class="hidden" novalidate>
+    <h1>超光子 / DPL 知情同意书<small>Super IPL / DPL Informed Consent</small></h1>
+    <p class="lead" id="hello"></p>
+    <div class="banner hidden" id="prev"></div>
+
+    <div class="card">
+      <h2>1. 本次护理 <span class="e">This treatment</span></h2>
+      <label class="opt"><input type="checkbox" name="svc" value="ipl"><span>超光子嫩肤 <span class="e">Super IPL skin rejuvenation</span></span></label>
+      <label class="opt"><input type="checkbox" name="svc" value="dpl"><span>DPL 脱毛 <span class="e">DPL hair removal</span></span></label>
+      <div class="lbl">部位 <span class="e">Area(s)</span></div>
+      <input type="text" id="areas" placeholder="例如：全脸、腋下 · e.g. full face, underarms">
+    </div>
+
+    <div class="card">
+      <h2>2. 护理说明 <span class="e">About the treatment</span></h2>
+      <ul class="info">
+        <li>超光子和 DPL 使用强脉冲光，光能被皮肤中的色素、血管或毛囊吸收。<span class="e">Super IPL and DPL use pulses of intense light absorbed by pigment, blood vessels or hair follicles.</span></li>
+        <li>效果因人而异，通常需要多次护理，无法保证具体效果。<span class="e">Results vary and usually need several sessions; specific results can't be guaranteed.</span></li>
+        <li>DPL 是减少毛发，不是永久脱毛。<span class="e">DPL reduces hair; it isn't permanent removal.</span></li>
+        <li>本工作室为美容护理，不提供医疗诊断或治疗。<span class="e">This is an esthetic service, not medical diagnosis or treatment.</span></li>
+        <li>设备已获加拿大卫生部批准。<span class="e">The devices are approved by Health Canada.</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>3. 健康筛查 <span class="e">Health screening</span></h2>
+      <p class="lead" style="margin:0 0 6px">每题都请选择；选“是”请补充说明。<span class="e">Please answer every question; add details for any “yes”.</span></p>
+      <div id="qs"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. 可能的反应与风险 <span class="e">Possible reactions and risks</span></h2>
+      <ul class="info">
+        <li>常见、通常几小时到几天内消退：发红、发热、轻微肿胀；色斑暂时变深后脱落；毛囊周围红点。<span class="e">Common, usually settle in hours to days: redness, warmth, mild swelling; spots darkening then flaking; redness around follicles.</span></li>
+        <li>少见：色素加深（反黑）或变浅，肤色较深、术后日晒或腋下、比基尼等部位风险更高，可能持续数周至数月。<span class="e">Less common: darkening or lightening of the skin, more likely with deeper skin tones, sun exposure, or areas such as underarms and bikini line; can last weeks to months.</span></li>
+        <li>少见：起疱、烫伤，极少数留疤；疱疹复发、痤疮或毛囊炎；DPL 后个别人毛发变多变粗。<span class="e">Less common: blisters or burns, rarely scarring; cold sore flare, breakouts or folliculitis; rarely, coarser hair after DPL.</span></li>
+        <li>出现起疱、疼痛加重、持续红肿或感染迹象，请立即联系我们，必要时就医。<span class="e">If you notice blisters, worsening pain, lasting swelling or infection, contact us right away and see a doctor if needed.</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>5. 测试光斑 <span class="e">Patch test</span></h2>
+      <label class="opt"><input type="radio" name="patch" value="agree"><span>我同意先做测试。<span class="e">I agree to a patch test first.</span></span></label>
+      <label class="opt"><input type="radio" name="patch" value="decline"><span>我了解测试的意义，自愿放弃，并接受由此增加的风险。<span class="e">I understand the purpose of a patch test, decline it, and accept the added risk.</span></span></label>
+      <label class="opt"><input type="radio" name="patch" value="done"><span>之前已做过测试。<span class="e">I've already had a patch test.</span></span></label>
+    </div>
+
+    <div class="card">
+      <h2>6. 护理前后须知 <span class="e">Before and after care</span></h2>
+      <ul class="info">
+        <li>护理前 2 周避免暴晒和美黑；7 天内停用 A 醇、酸类和去角质。<span class="e">Avoid sun and tanning for 2 weeks; stop retinoids, acids and exfoliation for 7 days.</span></li>
+        <li>DPL：护理前 24 小时内剃干净，4 周内不拔毛、不蜜蜡。<span class="e">DPL: shave within 24 hours before; no plucking or waxing for 4 weeks.</span></li>
+        <li>护理后每天 SPF 30 以上防晒至少 2 周；48 小时内避免热水澡、桑拿、游泳和剧烈运动。<span class="e">Afterwards, SPF 30+ daily for at least 2 weeks; no hot showers, sauna, swimming or intense exercise for 48 hours.</span></li>
+        <li>7 天内不用 A 醇和酸类，不要抠掉小痂。<span class="e">No retinoids or acids for 7 days; don't pick at flakes.</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>7. 照片同意 <span class="e">Photo consent</span></h2>
+      <label class="opt"><input type="radio" name="photo" value="record"><span>同意拍照，仅用于护理记录和效果对比。<span class="e">Photos for my treatment record and progress only.</span></span></label>
+      <label class="opt"><input type="radio" name="photo" value="marketing"><span>同意在不露脸、不显示姓名的前提下用于 The ONEA 宣传。<span class="e">Photos may also be used in The ONEA marketing, without my face or name.</span></span></label>
+      <label class="opt"><input type="radio" name="photo" value="none"><span>不同意拍照。<span class="e">No photos.</span></span></label>
+    </div>
+
+    <div class="card">
+      <h2>8. 确认与签名 <span class="e">Acknowledgement and signature</span></h2>
+      <ol class="info">
+        <li>我已阅读并理解本同意书，护理师已说明护理过程、风险和其他选择，我的问题都已得到回答。<span class="e">I have read and understood this form; the treatment, risks and alternatives were explained and my questions answered.</span></li>
+        <li>我提供的健康信息真实完整；之后有变化会在下次护理前告知。<span class="e">My health information is true and complete; I'll report any change before my next treatment.</span></li>
+        <li>我了解效果因人而异，并会遵守护理前后须知。<span class="e">I understand results vary and will follow the care instructions.</span></li>
+        <li>我自愿接受本次及本疗程的护理，并可随时叫停或撤回同意。<span class="e">I consent to this treatment and series, and may stop or withdraw consent at any time.</span></li>
+        <li>我的个人信息仅用于护理和联系，按安省规定安全保存，不会出售。<span class="e">My personal information is used only for my care and contact, stored securely as Ontario rules require, and never sold.</span></li>
+      </ol>
+      <label class="opt" style="margin-top:8px"><input type="checkbox" id="ack"><span>我确认以上全部内容。<span class="e">I confirm all of the above.</span></span></label>
+      <div class="lbl">姓名 <span class="e">Full name</span></div>
+      <input type="text" id="signer" autocomplete="name">
+      <div class="lbl">手写签名 <span class="e">Signature</span></div>
+      <div class="sig"><canvas id="pad"></canvas><div class="ph" id="ph">在此用手指签名<br>Sign here with your finger</div></div>
+      <div class="row"><span class="e" style="font-size:12px" id="today"></span><button type="button" class="link" id="clear">重新签 · Clear</button></div>
+      <p class="err" id="err"></p>
+      <button class="btn" type="submit" id="submit">提交 · Submit</button>
+    </div>
+  </form>
+</div>
+
+<script src="../app/config.js"></script>
+<script>
+(function(){
+const CFG = window.ONEA_CONFIG || {};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token = new URLSearchParams(location.search).get("t") || "";
+const rpc = (fn, body) => fetch(CFG.supabaseUrl + "/rest/v1/rpc/" + fn, { method: "POST",
+  headers: { apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + CFG.supabaseAnonKey, "Content-Type": "application/json" },
+  body: JSON.stringify(body) }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+const QS = [
+  ["pregnant","怀孕、可能怀孕或哺乳中","Pregnant, possibly pregnant or breastfeeding"],
+  ["isotretinoin","过去 6 个月内服用异维 A 酸（如 Accutane）","Isotretinoin (e.g. Accutane) in the past 6 months"],
+  ["photomeds","正在使用光敏性药物（如部分抗生素、利尿剂）或补充剂","Light-sensitizing medication (e.g. some antibiotics, diuretics) or supplements"],
+  ["actives","过去 7 天外用 A 醇、果酸、水杨酸或去角质","Retinoids, acids or exfoliation in the past 7 days"],
+  ["sun","过去 2 周暴晒、晒伤、美黑或使用助晒产品","Sun exposure, sunburn, tanning or self-tanner in the past 2 weeks"],
+  ["photoderm","光敏性疾病（如红斑狼疮、卟啉病）","Light-sensitive conditions (e.g. lupus, porphyria)"],
+  ["seizure","癫痫或光闪诱发的发作史","Epilepsy or seizures triggered by flashing light"],
+  ["skin","护理部位有感染、伤口、疱疹或湿疹发作","Infection, open wound, cold sores or eczema flare in the area"],
+  ["keloid","瘢痕体质或易留疤","Prone to keloids or raised scars"],
+  ["tattoo","护理部位有纹身、纹眉或痣","Tattoo, cosmetic tattoo or moles in the area"],
+  ["blood","糖尿病、凝血问题或服用抗凝药","Diabetes, bleeding disorder or blood thinners"],
+  ["cancer","皮肤癌病史或正在接受癌症治疗","History of skin cancer or current cancer treatment"],
+  ["procedures","过去 4 周内做过激光、光子、刷酸、微针、注射或其他医美","Laser, IPL, peel, microneedling, injectables or other procedures in the past 4 weeks"],
+  ["plucking","（DPL）过去 4 周内拔毛、蜜蜡或用脱毛膏","(DPL) Plucking, waxing or depilatory cream in the past 4 weeks"],
+  ["other","其他过敏或健康状况","Other allergies or health conditions"]
+];
+
+const fail = (zh, en) => { $("#state").innerHTML = `<h1>${zh}</h1><p>${en}</p><p>微信 <b>${esc(CFG.wechatId||"")}</b> · ${esc(CFG.contactEmail||"hello@theonea.ca")}</p>`; $("#state").classList.remove("hidden"); $("#form").classList.add("hidden"); };
+const ERR = {
+  invalid: ["链接无效", "This link isn't valid. Please ask us for a new one."],
+  used: ["这份同意书已经提交过了", "This form has already been submitted. Thank you!"],
+  expired: ["链接已过期", "This link has expired. Please ask us for a new one."]
+};
+
+function build(data){
+  $("#hello").innerHTML = `${data.name ? esc(data.name) + "，" : ""}请在到店前填写并签名，大约 3 分钟。<span class="e">${data.name ? "Hi " + esc(data.name) + ", p" : "P"}lease fill in and sign before your visit — about 3 minutes.</span>`;
+  $("#qs").innerHTML = QS.map(([k, zh, en]) => `<div class="q" data-k="${k}"><div class="t">${zh}<span class="e">${en}</span></div>
+    <div class="yn"><label class="y"><input type="radio" name="q_${k}" value="yes"><span>是 Yes</span></label><label><input type="radio" name="q_${k}" value="no"><span>否 No</span></label></div>
+    <textarea placeholder="请说明 · Please add details"></textarea></div>`).join("");
+  $("#qs").addEventListener("change", e => { const q = e.target.closest(".q"); if (q) { q.classList.toggle("yes", q.querySelector("input:checked")?.value === "yes"); q.classList.remove("miss"); } });
+
+  const last = data.last;
+  if (last) {
+    const d = String(last.signed_at).slice(0, 10);
+    $("#prev").innerHTML = `已带出你 ${d} 填写的内容。请逐项确认，有变化就修改，然后重新签名。<span class="e">We've filled in your answers from ${d}. Please check each one, change anything that's different, and sign again.</span>`;
+    $("#prev").classList.remove("hidden");
+    (last.services || []).forEach(v => { const el = $(`input[name=svc][value=${v}]`); if (el) el.checked = true; });
+    $("#areas").value = last.areas || "";
+    Object.entries(last.answers || {}).forEach(([k, a]) => {
+      const q = $(`.q[data-k="${k}"]`); if (!q || !a) return;
+      const r = q.querySelector(`input[value="${a.v}"]`); if (r) r.checked = true;
+      q.querySelector("textarea").value = a.note || ""; q.classList.toggle("yes", a.v === "yes");
+    });
+    if (last.photo) { const el = $(`input[name=photo][value=${last.photo}]`); if (el) el.checked = true; }
+    if (last.patch) { const el = $(`input[name=patch][value=done]`); if (el) el.checked = true; }
+  }
+  if (data.name) $("#signer").value = data.name;
+  $("#today").textContent = new Date().toLocaleDateString("zh-CN") + " · " + new Date().toLocaleDateString("en-CA");
+  $("#state").classList.add("hidden"); $("#form").classList.remove("hidden");
+  initPad();
+}
+
+/* ---------- 签名板 ---------- */
+let drawn = false;
+function initPad(){
+  const c = $("#pad"), ctx = c.getContext("2d");
+  const size = () => { const r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const img = drawn ? c.toDataURL() : null;
+    c.width = r.width * dpr; c.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#1E1E1E";
+    if (img) { const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, r.width, r.height); i.src = img; } };
+  size(); window.addEventListener("resize", size);
+  let on = false, lx = 0, ly = 0;
+  const pt = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener("pointerdown", e => { on = true; [lx, ly] = pt(e); c.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(lx, ly, 1, 0, Math.PI*2); ctx.fill(); drawn = true; $("#ph").classList.add("hidden"); });
+  c.addEventListener("pointermove", e => { if (!on) return; const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke(); [lx, ly] = [x, y]; });
+  const up = () => { on = false; }; c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+  $("#clear").onclick = () => { ctx.clearRect(0, 0, c.width, c.height); drawn = false; $("#ph").classList.remove("hidden"); };
+}
+function sigData(){   // 白底 PNG，缩小到最多 800px 宽
+  const c = $("#pad"), w = Math.min(c.width, 800), h = Math.round(c.height * w / c.width);
+  const o = document.createElement("canvas"); o.width = w; o.height = h; const x = o.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(c, 0, 0, w, h); return o.toDataURL("image/png");
+}
+
+/* ---------- 提交 ---------- */
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = (zh, en, el) => { $("#err").innerHTML = `${zh}<br><span class="e">${en}</span>`; if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  $("#err").textContent = "";
+  const services = $$("input[name=svc]:checked").map(x => x.value);
+  if (!services.length) return err("请选择本次护理项目。", "Please choose this visit's treatment.", $("input[name=svc]"));
+  const answers = {}; let miss = null;
+  QS.forEach(([k]) => { const q = $(`.q[data-k="${k}"]`), v = q.querySelector("input:checked")?.value;
+    if (!v) { q.classList.add("miss"); miss = miss || q; return; }
+    answers[k] = { v, note: v === "yes" ? q.querySelector("textarea").value.trim().slice(0, 500) : "" }; });
+  if (miss) return err("健康筛查还有题目没选。", "Some health questions still need an answer.", miss);
+  const patch = $("input[name=patch]:checked")?.value, photo = $("input[name=photo]:checked")?.value;
+  if (!patch) return err("请选择测试光斑一项。", "Please choose a patch test option.", $("input[name=patch]"));
+  if (!photo) return err("请选择照片同意一项。", "Please choose a photo option.", $("input[name=photo]"));
+  if (!$("#ack").checked) return err("请勾选确认。", "Please tick to confirm.", $("#ack"));
+  const name = $("#signer").value.trim();
+  if (!name) return err("请填写姓名。", "Please enter your name.", $("#signer"));
+  if (!drawn) return err("请手写签名。", "Please sign in the box.", $("#pad"));
+  const btn = $("#submit"); btn.disabled = true; btn.textContent = "提交中… Submitting…";
+  try {
+    const r = await rpc("consent_submit", { p_token: token, p_form: { services, areas: $("#areas").value.trim(), answers, patch, photo,
+      signer_name: name, signature: sigData(), lang: (navigator.language || "").slice(0, 5), user_agent: navigator.userAgent } });
+    if (r && r.ok) {
+      $("#form").classList.add("hidden");
+      $("#state").innerHTML = `<h1>已提交，谢谢</h1><p>Submitted — thank you.</p><p>到店见。<span class="e">See you at the studio.</span></p>`;
+      $("#state").classList.remove("hidden"); window.scrollTo(0, 0); return;
+    }
+    if (r && ERR[r.error]) return fail(...ERR[r.error]);
+    throw 0;
+  } catch (x) { btn.disabled = false; btn.textContent = "提交 · Submit"; err("提交没有成功，请稍后再试。", "That didn't go through. Please try again."); }
+});
+
+if (!token || !CFG.supabaseUrl) return fail(...ERR.invalid);
+rpc("consent_link_get", { p_token: token })
+  .then(r => r && r.ok ? build(r) : fail(...(ERR[r && r.error] || ERR.invalid)))
+  .catch(() => fail("暂时打不开", "This page can't load right now. Please try again later."));
+})();
+</script>
+</body>
+</html>

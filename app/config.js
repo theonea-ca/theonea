@@ -18,6 +18,7 @@ window.ONEA_CONFIG = {
   bookingUrl: "https://theonea.ca/book/",
   intakeUrl: "https://theonea.ca/intake.html",
   visitGuideUrl: "https://theonea.ca/guide/",
+  consentUrl: "https://theonea.ca/consent/",   // IPL / DPL 知情同意书（后台生成专属链接）
   websiteUrl: "https://theonea.ca",
 
   // 预约定金：客人用 Interac e-Transfer 发到这个邮箱
