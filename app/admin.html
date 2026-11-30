@@ -262,8 +262,8 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129f"></script>
-<script src="store.js?v=20261129f"></script>
+<script src="config.js?v=20261129g"></script>
+<script src="store.js?v=20261129g"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -456,14 +456,6 @@ function renderEditor(){
     <div class="card" id="bal-box"></div>
   </div>
 
-  <div class="sec"><div class="sec-head"><h2>护肤柜</h2><span class="eyebrow">My Shelf</span></div>
-    <div class="card" id="shelf-box"></div>
-  </div>
-
-  <div class="sec"><div class="sec-head"><h2>Routine Card</h2><span class="eyebrow">Routine Card</span></div>
-    <div class="card" id="routine-box"></div>
-  </div>
-
   <div class="sec"><div class="sec-head"><h2>代金券 · Shelf Edit 记录</h2><span class="eyebrow">Credits &amp; Shelf Edits</span></div>
     <div class="card" id="perks-box"></div>
   </div>
@@ -472,10 +464,11 @@ function renderEditor(){
     <div class="card private" id="consent-box"></div>
   </div>
 
+  ${intakeSection()}
+
   <div class="sec"><div class="sec-head"><h2>顾客偏好档案</h2><span class="lock">🔒 仅你可见 · 客人端不显示</span></div>
     <div class="card private" id="comfort-box"></div>
   </div>
-  ${intakeSection()}
 
   <div class="sec"><div class="sec-head"><h2>皮肤概况</h2><span class="eyebrow">Overview</span></div><div class="card">
     <div class="grid2">
@@ -486,6 +479,7 @@ function renderEditor(){
   </div></div>
 
   <div class="sec"><div class="sec-head"><h2>目前关注</h2><span class="eyebrow">Focus</span></div><div class="card">${chipSection("concerns")}</div></div>
+
   <div class="sec"><div class="sec-head"><h2>暂时避开</h2><span class="eyebrow">Avoid</span></div><div class="card">${chipSection("avoid")}</div></div>
 
   <div class="sec"><div class="sec-head"><h2>皮肤检测数据</h2><span class="eyebrow">0 – 100</span></div><div class="card">
@@ -522,7 +516,15 @@ function renderEditor(){
   <div class="sec"><div class="sec-head"><h2>护理记录</h2><span class="eyebrow">History</span></div><div class="card">
     ${listItems("data.history", d.history, "hist")}
   </div></div>
-  <p class="sub" style="margin-top:20px">英文栏可以留空，客人切换到英文时会显示中文内容。</p>`;
+
+  <div class="sec"><div class="sec-head"><h2>护肤柜</h2><span class="eyebrow">My Shelf</span></div>
+    <div class="card" id="shelf-box"></div>
+  </div>
+
+  <div class="sec"><div class="sec-head"><h2>Routine Card</h2><span class="eyebrow">Routine Card</span></div>
+    <div class="card" id="routine-box"></div>
+  </div>
+  <p class="sub" style="margin-top:20px">英文栏可以点「译 EN」自动翻译，或用底部「译空白英文」一次翻完；留空时，客人切换到英文会显示中文内容。</p>`;
   renderComfort();
   renderBalance();
   renderShelfAdmin();
@@ -1667,6 +1669,7 @@ start();
   function build(){
     secs = [...ed.querySelectorAll(":scope > .sec, :scope .sec")].filter(x => x.querySelector(".sec-head h2"));
     secs = secs.filter((x, i) => secs.indexOf(x) === i);
+    secs = secs.filter(x => !/目前关注|暂时避开/.test(x.querySelector(".sec-head h2").textContent));   // 紧跟在皮肤概况下面，不单独占按钮
     if (!secs.length) { nav.classList.add("hidden"); return; }
     nav.innerHTML = `<button type="button" data-top>↑ 顶部</button>` + secs.map((x, i) => `<button type="button" data-sec="${i}">${esc(label(x.querySelector(".sec-head h2").textContent.trim()))}</button>`).join("");
     nav.classList.remove("hidden"); spy();
