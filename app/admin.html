@@ -1089,14 +1089,21 @@ async function loadBalance(id, pre){
   } catch(e) { balState = "error"; }
   renderBalance();
   // 有充值记录但档案里「储值」没打开：自动补上（和客人端的判断保持一致），提醒保存
+  // 净储值 = 充值 + 退款（退款是负数）；全部退款后不再算储值会员
   const tops = balRows.filter(x => x.type === "topup");
-  if (tops.length && cur && !cur.data.member?.prepaid) {
+  const netPaid = balRows.filter(x => x.type === "topup" || x.type === "refund").reduce((a,x) => a + (x.paid_cents||0), 0);
+  const setPre = (on, since) => {
+    setPath(cur, "data.member.prepaid", on); setPath(cur, "data.member.prepaidSince", on ? since : "");
+    const pd = $("#prepaid-date"); if (pd) pd.hidden = !on;
+    const cb = document.querySelector('[data-p="data.member.prepaid"]'); if (cb) cb.checked = on;
+    const di = document.querySelector('[data-p="data.member.prepaidSince"]'); if (di) di.value = on ? since : "";
+    refreshMember(); setDirty(true);
+  };
+  if (tops.length && netPaid > 0 && cur && !cur.data.member?.prepaid) {
     const first = tops.map(x => new Date(x.created_at).toLocaleDateString("en-CA", { timeZone: TZ })).sort()[0];
-    setPath(cur, "data.member.prepaid", true); setPath(cur, "data.member.prepaidSince", first);
-    const pd = $("#prepaid-date"); if (pd) pd.hidden = false;
-    const cb = document.querySelector('[data-p="data.member.prepaid"]'); if (cb) cb.checked = true;
-    const di = document.querySelector('[data-p="data.member.prepaidSince"]'); if (di) di.value = first;
-    refreshMember(); setDirty(true); toast("这位客人有充值记录，已自动设为储值会员，请点保存");
+    setPre(true, first); toast("这位客人有充值记录，已自动设为储值会员，请点保存");
+  } else if (tops.length && netPaid <= 0 && cur && cur.data.member?.prepaid) {
+    setPre(false); toast("储值已全部退款，已取消储值会员，请点保存");
   }
   if (pre) setTimeout(()=>$("#bal-box")?.scrollIntoView({block:"center", behavior:"smooth"}), 80);
 }
