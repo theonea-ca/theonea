@@ -5,6 +5,18 @@
 --   2. 预约页判断会员：4 周以后的时段只有会员能约
 -- ============================================================
 
+-- ---------- 0. 允许新的项目分类 check（预约项目表对分类有限制） ----------
+do $$
+declare cats text;
+begin
+  select string_agg(quote_literal(c), ',') into cats from (
+    select distinct cat as c from public.services where cat is not null
+    union select unnest(array['first','facial','addon','shelf','body','ipl','dpl','check'])
+  ) t;
+  alter table public.services drop constraint if exists services_cat_check;
+  execute 'alter table public.services add constraint services_cat_check check (cat in (' || cats || '))';
+end $$;
+
 -- ---------- 1. 18 项皮肤检测 ----------
 -- 以第一个加选护理为模板复制其他设置，只改名称、描述、价格、时长和分类
 with tpl as (
