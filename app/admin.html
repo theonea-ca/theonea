@@ -265,7 +265,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129i"></script>
-<script src="store.js?v=20261129i"></script>
+<script src="store.js?v=20261129j"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -1608,11 +1608,12 @@ $("#save").onclick = async () => {
 };
 $("#del").onclick = async () => {
   if (!cur.id) return;
-  if (!(await ask("删除这位客人？", `${cur.name} 的档案会被永久删除，客人也将无法再登录。`, "删除"))) return;
+  if (!(await ask("删除这位客人？", `${cur.name} 的档案会被永久删除（包括储值流水），客人也将无法再登录。`, "删除"))) return;
   try { await DB.deleteClient(cur.id); toast("已删除"); setDirty(false); openList(); }
   catch(err){
     const m = String(err.message||"");
-    toast(m.includes("balance_transactions") ? "删除失败：这位客人有储值记录。为保护账目，有储值流水的档案不能直接删除。" : "删除失败：" + m);
+    toast(m.includes("balance_not_zero") || m.includes("balance_transactions") ? "删除失败：这位客人还有余额。请先用「调整」或「退款」把余额清零，再删除。"
+        : m.includes("client_delete") ? "删除失败：请先在 Supabase 运行 app/client-delete.sql" : "删除失败：" + m);
   }
 };
 $("#back").onclick = async () => {
