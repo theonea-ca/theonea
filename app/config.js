@@ -18,7 +18,26 @@ window.ONEA_CONFIG = {
   bookingUrl: "https://theonea.ca/book/",
   intakeUrl: "https://theonea.ca/intake.html",
   visitGuideUrl: "https://theonea.ca/guide/",
-  consentUrl: "https://theonea.ca/consent/",   // IPL / DPL 知情同意书（后台生成专属链接）
+  consentUrl: "https://theonea.ca/consent/",
+
+  // 后台「译」按钮：中文 → 英文（DeepL，通过 Supabase 函数 translate）
+  // 固定译名：这些词不交给机器翻，直接换成右边的英文。可以自己加。
+  translateGlossary: {
+    "新客皮肤初见": "First Visit Skin Ritual",
+    "蓝色静室": "The Blue Room",
+    "水感习作": "The Water Study",
+    "轮廓作品": "The Sculpture",
+    "上镜时刻": "The Final Frame",
+    "微针焕肤": "Microneedling",
+    "色修静养": "The Phyto Reset",
+    "慢释时光": "The Slow Release",
+    "超光子": "Super IPL",
+    "护肤柜": "My Shelf",
+    "刷酸": "chemical peel",
+    "LED光疗": "LED light therapy",
+    "LED 光疗": "LED light therapy",
+    "闭口": "closed comedones"
+  },   // IPL / DPL 知情同意书（后台生成专属链接）
   websiteUrl: "https://theonea.ca",
 
   // 预约定金：客人用 Interac e-Transfer 发到这个邮箱

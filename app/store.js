@@ -519,6 +519,17 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    /* ---------- 中文 → 英文翻译（后台，DeepL） ---------- */
+    async translate(texts) {
+      if (!LIVE) return texts.map(t => "[EN] " + t);
+      const db = await sb();
+      const { data, error } = await db.functions.invoke("translate", { body: { texts } });
+      if (error || !data || !Array.isArray(data.texts)) {
+        const code = (data && data.error) || "";
+        throw new Error(code === "no_key" ? "还没有设置 DeepL 密钥（DEEPL_KEY）" : /deepl_456/.test(code) ? "DeepL 本月免费额度用完了" : /deepl_403/.test(code) ? "DeepL 密钥不对" : "翻译服务暂时不可用，请检查 Supabase 的 translate 函数");
+      }
+      return data.texts;
+    },
     /* ---------- 知情同意书（只有后台能读） ---------- */
     async consentLinkCreate(cid) {
       if (!LIVE) return { ok: true, token: "demo" + Math.random().toString(36).slice(2, 10) };

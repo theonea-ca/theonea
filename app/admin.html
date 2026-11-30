@@ -44,6 +44,9 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 .bi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:600px){.bi{grid-template-columns:1fr}}
 .bi .tagz{position:relative}
+.trbtn{position:absolute;right:8px;bottom:8px;font:500 11px var(--sans,system-ui);letter-spacing:.04em;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 9px;cursor:pointer;z-index:2}
+.trbtn:disabled{opacity:.5}
+.bi .tagz[data-l="EN"] input{padding-right:56px}
 .bi .tagz::before{content:attr(data-l);position:absolute;right:10px;top:9px;font-size:10px;color:var(--muted);letter-spacing:.1em;pointer-events:none}
 .bi input,.bi textarea{padding-right:34px}
 .field{margin-bottom:12px}
@@ -247,7 +250,7 @@ label.l{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
 </div>
 <div class="savebar hidden" id="savebar"><div class="in">
   <span class="dirty" id="dirty">已保存</span>
-  <div style="display:flex;gap:8px"><button class="btn warn sm" id="del">删除</button><button class="btn solid" id="save">保存</button></div>
+  <div style="display:flex;gap:8px"><button class="btn ghost sm" id="tr-all" title="把所有有中文、英文还空着的地方翻译好">译空白英文</button><button class="btn warn sm" id="del">删除</button><button class="btn solid" id="save">保存</button></div>
 </div></div>
 
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
@@ -1579,6 +1582,47 @@ $("#back").onclick = async () => {
 };
 
 start();
+
+/* ========== 中文 → 英文：每个英文框的「译」按钮 + 一键翻译空白英文 ========== */
+(function(){
+  const trEsc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const gloss = Object.entries(CFG.translateGlossary || {}).sort((a,b) => b[0].length - a[0].length);
+  const mark = t => { let s = trEsc(t); for (const [zh, en] of gloss) s = s.split(trEsc(zh)).join(`<x>${trEsc(en)}</x>`); return s.replace(/\n/g, "<br/>"); };
+  const unmark = s => String(s).replace(/<br\s*\/?>/g, "\n").replace(/<\/?x>/g, "").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+  const pairOf = en => { const bi = en.closest(".bi"); const zh = bi && bi.querySelector('.tagz[data-l="中"] input, .tagz[data-l="中"] textarea'); return zh; };
+  const fill = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
+  async function run(pairs, btn){
+    if (!pairs.length) return toast("没有需要翻译的地方");
+    if (btn) btn.disabled = true;
+    try {
+      const out = await DB.translate(pairs.map(([zh]) => mark(zh.value.trim())));
+      pairs.forEach(([, en], i) => fill(en, unmark(out[i] || "")));
+      toast(pairs.length > 1 ? `已翻译 ${pairs.length} 处，请看一眼再保存` : "已翻译，请看一眼再保存");
+    } catch (e) { toast(e.message || "翻译失败"); }
+    if (btn) btn.disabled = false;
+  }
+  // 给每个英文框加一个「译」按钮（页面重绘后自动补上）
+  const addBtns = root => root.querySelectorAll('.bi .tagz[data-l="EN"]').forEach(t => {
+    if (t.querySelector(".trbtn")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "trbtn"; b.textContent = "译 EN"; b.title = "把左边的中文翻译成英文"; t.appendChild(b);
+  });
+  new MutationObserver(() => addBtns(document)).observe(document.body, { childList: true, subtree: true });
+  addBtns(document);
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".trbtn"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const en = b.parentElement.querySelector("input, textarea"), zh = en && pairOf(en);
+    if (!zh || !zh.value.trim()) return toast("左边的中文还是空的");
+    if (en.value.trim() && !confirm("英文框已经有内容，要用新的翻译覆盖吗？")) return;
+    run([[zh, en]], b);
+  }, true);
+  const all = $("#tr-all");
+  if (all) all.onclick = () => {
+    const pairs = [...document.querySelectorAll('#s-edit .bi .tagz[data-l="EN"]')].map(t => t.querySelector("input, textarea"))
+      .filter(en => en && !en.value.trim() && en.offsetParent !== null).map(en => [pairOf(en), en]).filter(([zh]) => zh && zh.value.trim());
+    run(pairs, all);
+  };
+})();
 </script>
 </body>
 </html>
