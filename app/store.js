@@ -539,6 +539,16 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    /* ---------- 一签一念：每天一张 ---------- */
+    async noteList(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        return { ok: true, today: torontoDay(), draws: noteDemo.list(c.id) }; }
+      return shelfRpc("note_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async noteDraw(phone, code, total) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return noteDemo.draw(c.id, total); }
+      return shelfRpc("note_draw", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_total: total });
+    },
     /* ---------- 中文 → 英文翻译（后台，DeepL） ---------- */
     async translate(texts) {
       if (!LIVE) return texts.map(t => "[EN] " + t);
@@ -784,6 +794,22 @@
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "{}"); } catch (e) { return {}; } },
     get(cid) { return this.all()[cid] || {}; },
     put(cid, row) { const a = this.all(); a[cid] = { ...(a[cid] || {}), ...row }; try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} return a[cid]; }
+  };
+
+  const torontoDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const noteDemo = {
+    KEY: "onea:demo-notes",
+    all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "{}"); } catch (e) { return {}; } },
+    list(cid) { return (this.all()[cid] || []).slice().sort((a, b) => a.day < b.day ? 1 : -1); },
+    draw(cid, total) {
+      const a = this.all(), rows = a[cid] || [], d = torontoDay(), cur = rows.find(r => r.day === d);
+      if (cur) return { ok: true, already: true, n: cur.n, day: d };
+      const recent = this.list(cid).slice(0, rows.length % total).map(r => r.n);
+      const pool = Array.from({ length: total }, (_, i) => i + 1).filter(n => !recent.includes(n));
+      const n = pool[Math.floor(Math.random() * pool.length)];
+      a[cid] = rows.concat({ n, day: d }); try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {}
+      return { ok: true, already: false, n, day: d };
+    }
   };
 
   // persist demo writes made via saveClient

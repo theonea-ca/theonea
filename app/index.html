@@ -278,6 +278,24 @@ nav button.on{color:var(--ink)}
 .vrow.used .vamt,.vrow.expired .vamt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--sand)}
 .remcard{border-color:var(--sand);background:var(--sand-soft)}
 .remcard ul{margin-left:18px;font-size:13.5px;line-height:1.8}
+/* 一签一念 */
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+.ncard .ntop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ncard h2{margin-top:8px}
+.ncard .nslip{display:flex;gap:14px;align-items:center;margin-top:14px;padding:14px;border-radius:14px;background:#FDFBF7;border:1px solid #E6DFD3;cursor:pointer}
+.nslip .nn{flex:none;width:44px;height:64px;border:1px solid #D9CBB3;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--serif-en);font-size:14px;color:#9C8B6E;letter-spacing:.08em}
+.nslip .nz{font-family:var(--serif-zh);font-size:16px;letter-spacing:.08em}
+.nslip .ne{font-family:var(--serif-en);font-style:italic;font-size:14.5px;color:var(--muted);margin-top:2px}
+.ncard .nacts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.ncard .nacts small{font-size:12px;color:var(--muted)}
+.nsheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));animation:fade .3s ease}
+.nsheet .in{max-width:480px;margin:0 auto}
+.nsheet .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ngrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 22px}
+.ngrid span{aspect-ratio:3/4;border-radius:4px;border:1px solid var(--line);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-family:var(--serif-en);font-size:11px;color:#C9C2B4}
+.ngrid span.got{background:#FDFBF7;border-color:#D9CBB3;color:#9C8B6E;cursor:pointer}
+.nlist .nslip{margin-top:10px}
+.nlist .nd{font-size:11.5px;color:var(--muted);margin-top:4px}
 .hidden{display:none!important}
 </style>
 </head>
@@ -328,7 +346,9 @@ nav button.on{color:var(--ink)}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261129j"></script>
+<script src="store.js?v=20261130n"></script>
+<script src="../notes/notes.js?v=1"></script>
+<script src="../notes/ritual.js?v=1"></script>
 <script>
 const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf } = window.ONEA;
 
@@ -388,7 +408,10 @@ const T = {
     ckThis:"本季免费皮肤检测", ckUsed:"已用 · {a}", ckNotYet:"还没用，下次护理时可以做", balTermsH:"储值条款", seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
     remTitle:"季度提醒", remNext:"下季度（{s}）的 Shelf Edit 从 {a} 起可以开通。", remNotUsed:"本季 Shelf Edit 已开通，还没提交产品，{a} 前有效，不顺延。", remVoucher:"你的 ${n} 代金券 {a} 到期，到店时记得用。",
     rcTitle:"我的 Routine Card", rcAm:"早 AM", rcPm:"晚 PM", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
-    eNotReady:"护肤柜还在准备中，请稍后再来看看。", eLoad:"网络不稳定，护肤柜暂时打不开。", opened:"开封 {a}"
+    eNotReady:"护肤柜还在准备中，请稍后再来看看。", eLoad:"网络不稳定，护肤柜暂时打不开。", opened:"开封 {a}",
+    ntTitle:"今天，抽一张给自己的温柔提醒", ntSub:"每天一张。50 张签抽完之前不会重复，抽到的都会收进你的签册。", ntDraw:"抽签", ntDrawing:"正在摇签筒…",
+    ntToday:"今日一签", ntOpen:"再看一次", ntTomorrow:"明天再来抽新的一张", ntBook:"我的签册", ntBookN:"我的签册 · {n} / {m}", ntBookSub:"已收集 {n} 张，共 {m} 张。点一张就能重新打开。",
+    ntEmpty:"还没有抽过签。", ntErr:"签筒还在准备中，请稍后再来。", ntNet:"网络不稳定，请稍后再试", ntClose:"关闭", ntDone:"收好这张签 · Done"
   },
   en: {
     loginTitle:"Your skin profile", loginSub:"Sign in with the phone number and access code from the studio",
@@ -444,7 +467,10 @@ const T = {
     ckThis:"This season's free skin check", ckUsed:"Used · {a}", ckNotYet:"Not used yet — ask at your next treatment", balTermsH:"Balance terms", seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
     remTitle:"Seasonal reminder", remNext:"Your Shelf Edit for next season ({s}) can be opened from {a}.", remNotUsed:"Your Shelf Edit is open but you haven't submitted yet — it's valid until {a} and doesn't carry over.", remVoucher:"Your ${n} credit expires {a} — remember to use it at your next visit.",
     rcTitle:"My Routine Card", rcAm:"AM", rcPm:"PM", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your therapist {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
-    eNotReady:"My Shelf is still being set up. Please check back soon.", eLoad:"Connection problem — your shelf can't be opened right now.", opened:"Opened {a}"
+    eNotReady:"My Shelf is still being set up. Please check back soon.", eLoad:"Connection problem — your shelf can't be opened right now.", opened:"Opened {a}",
+    ntTitle:"Draw a gentle note for today", ntSub:"One note a day. No repeats until you've drawn all 50 — each one is kept in your collection.", ntDraw:"Draw", ntDrawing:"Shaking the vessel…",
+    ntToday:"Today's note", ntOpen:"Open", ntTomorrow:"A new note tomorrow", ntBook:"My notes", ntBookN:"My notes · {n} / {m}", ntBookSub:"{n} of {m} collected. Tap any note to open it again.",
+    ntEmpty:"No notes yet.", ntErr:"Healing Notes are still being set up. Please check back soon.", ntNet:"Connection problem — please try again.", ntClose:"Close", ntDone:"Keep this note · Done"
   }
 };
 
@@ -455,7 +481,7 @@ const store = {
   del(k){ try{localStorage.removeItem("onea:"+k);}catch(e){} }
 };
 let lang = store.get("lang", (navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en");
-let balance = null, balAll = false, perks = null;
+let balance = null, balAll = false, perks = null, notes = null, noteBusy = false;
 // 有充值且没有全部退款，就算储值会员——即使档案里的「储值」开关还没保存
 const topupDay = () => ((balance && balance.ok && balance.tx) || []).filter(x => x.type === "topup").map(x => String(x.at || "").slice(0,10)).sort()[0] || "";
 const memberOf = (d, iso) => { const m = membership(d, iso);
@@ -499,6 +525,8 @@ async function doLogin(phone, code, silent){
     DB.clientBalance(phone, code).then(b => { if (b && b.ok && client) { balance = b; store.set("balance", b); renderProfile(); renderToday(); } }).catch(()=>{});
     shelf = store.get("shelf", null); routine = store.get("routine", null); shelfErr = ""; shelfEdit = null; seStat = store.get("seStat", null);
     perks = store.get("perks", null);
+    notes = store.get("notes", null);
+    DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
     DB.perksGet(phone, code).then(x => { if (x && x.ok && client) { perks = x; store.set("perks", x); renderToday(); renderProfile(); } }).catch(()=>{});
     $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
     renderAll(); loadShelf(); return;
@@ -553,9 +581,63 @@ function renderToday(){
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     <section><div class="stage">${stage}</div></section>
+    ${noteCard()}
     ${reminderCard()}
     <div class="foot">${t("footToday")}</div>`;
 }
+/* ================= 一签一念 ================= */
+const NOTES = window.ONEA_NOTES || [], NTOTAL = NOTES.length;
+const torontoToday = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const noteByN = n => NOTES[n-1];
+const ritualOpts = (day, extra={}) => ({ total: NTOTAL, logo: "../guide/img/logo.png", date: day, doneLabel: t("ntDone"), ...extra });
+function noteCard(){
+  if (!NTOTAL || (notes && notes.error === "not_ready")) return "";
+  const td = torontoToday(), draws = (notes && notes.ok && notes.draws) || [];
+  const cur = draws.find(d => d.day === td), nt = cur && noteByN(cur.n);
+  const got = new Set(draws.map(d => d.n)).size;
+  const slip = x => `<div class="nslip" data-note="${x.n}" data-day="${esc(x.day)}"><div class="nn">${noteByN(x.n).id}</div><div><div class="nz">${esc(noteByN(x.n).zhT)}</div><div class="ne">${esc(noteByN(x.n).enT)}</div></div></div>`;
+  return `<section><div class="ncard" id="ncard">
+    <div class="ntop"><span class="eyebrow">Healing Notes · 一签一念</span>${got ? `<button class="linkbtn" data-nbook>${t("ntBookN",{n:got,m:NTOTAL})}</button>` : ""}</div>
+    ${nt ? `<h2>${t("ntToday")}</h2>${slip(cur)}
+      <div class="nacts"><small>${t("ntTomorrow")}</small><button class="btn sm ghost" data-note="${cur.n}" data-day="${esc(cur.day)}">${t("ntOpen")}</button></div>`
+    : `<h2>${t("ntTitle")}</h2><p class="sub" style="margin-top:4px">${t("ntSub")}</p>
+      <div class="nacts"><span></span><button class="btn sm solid" data-ndraw>${t("ntDraw")}</button></div>`}
+  </div></section>`;
+}
+async function drawNote(btn){
+  if (noteBusy) return; noteBusy = true;
+  const c = creds(); if (btn) { btn.disabled = true; btn.textContent = t("ntDrawing"); }
+  let r; try { r = await DB.noteDraw(c.phone, c.code, NTOTAL); } catch(e) { r = { ok:false, error:"network" }; }
+  noteBusy = false;
+  if (!r || !r.ok || !noteByN(r.n)) { if (btn) { btn.disabled = false; btn.textContent = t("ntDraw"); } return toast(t(r && r.error === "not_ready" ? "ntErr" : "ntNet")); }
+  notes = notes && notes.ok ? notes : { ok:true, draws:[] };
+  if (!notes.draws.some(d => d.day === r.day)) notes.draws.unshift({ n:r.n, day:r.day });
+  store.set("notes", notes);
+  const show = r.already ? ONEA_RITUAL.show : ONEA_RITUAL.play;
+  show(noteByN(r.n), ritualOpts(r.day, { onClose: renderToday }));
+}
+function openNoteBook(){
+  const draws = (notes && notes.ok && notes.draws) || [], got = new Map();
+  draws.forEach(d => { if (!got.has(d.n)) got.set(d.n, d.day); });   // 最近一次抽到的日期
+  const el = document.createElement("div"); el.className = "nsheet";
+  el.innerHTML = `<div class="in">
+    <div class="shead"><span class="eyebrow">Healing Notes · 一签一念</span><button class="langbtn" data-nclose>${t("ntClose")}</button></div>
+    <h1>${t("ntBook")}</h1><p class="sub">${t("ntBookSub",{n:got.size,m:NTOTAL})}</p>
+    <div class="ngrid">${NOTES.map(n => got.has(n.n) ? `<span class="got" data-note="${n.n}" data-day="${esc(got.get(n.n))}">${n.id}</span>` : `<span>${n.id}</span>`).join("")}</div>
+    <div class="nlist">${draws.length ? draws.map(d => noteByN(d.n) ? `<div class="nslip" data-note="${d.n}" data-day="${esc(d.day)}"><div class="nn">${noteByN(d.n).id}</div><div><div class="nz">${esc(noteByN(d.n).zhT)}</div><div class="ne">${esc(noteByN(d.n).enT)}</div><div class="nd">${fmt(d.day)}</div></div></div>` : "").join("") : `<p class="empty">${t("ntEmpty")}</p>`}</div>
+    <div class="foot">One ritual, one moment.</div></div>`;
+  el.onclick = e => {
+    if (e.target.closest("[data-nclose]")) { el.remove(); document.body.style.overflow = ""; return; }
+    const s = e.target.closest("[data-note]"); if (s) ONEA_RITUAL.show(noteByN(+s.dataset.note), ritualOpts(s.dataset.day, { onClose: () => { document.body.style.overflow = "hidden"; } }));
+  };
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+}
+$("#v-today").addEventListener("click", e => {
+  const d = e.target.closest("[data-ndraw]"); if (d) return drawNote(d);
+  if (e.target.closest("[data-nbook]")) return openNoteBook();
+  const s = e.target.closest("#ncard [data-note]"); if (s) ONEA_RITUAL.show(noteByN(+s.dataset.note), ritualOpts(s.dataset.day));
+});
+
 function renderRitual(){
   const list = client.data.ritual?.[ritualMode] || [];
   const done = store.get(`ritual:${client.id}:${ymd(today)}`, {am:[],pm:[]})[ritualMode];
@@ -955,7 +1037,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */
