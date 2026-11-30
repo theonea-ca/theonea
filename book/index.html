@@ -186,7 +186,7 @@ const DEPOSIT = CFG.depositAmount || 30;
 const CATS = [
   {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
   {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon","check"], note:{zh:"加选护理和皮肤检测需搭配一项护理预约，不能单独预约。搭配面部护理，加选护理每项立减 $10（搭配价，不算优惠，可再用一项优惠）。18 项皮肤检测：新客的初见已包含，会员每季免费一次，到店按身份结算。",en:"Add-ons and the skin check are booked together with a treatment, not on their own. With a facial, each add-on is $10 off — a pairing price, not an offer. 18-point skin check: included in the First Visit, free once a season for members; settled at the studio."}},
-  {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"先评估再护理，可先做皮肤测试。第一次做建议先预约「新客皮肤初见」。时长为参考时间，实际通常更短。",en:"Assessment first; patch test available. First-timers, consider the First Visit ritual. Times are estimates — sessions are usually shorter."}},
+  {k:"ipl", zh:"超光子", en:"Super IPL", cats:["ipl"], note:{zh:"第一次做光子：请先预约免费的「光子面诊 + 光斑测试」（含 18 项皮肤检测），回家观察 1–2 天没有不适，再预约完整护理。定金可抵扣之后的光子护理。时长为参考时间，实际通常更短。",en:"First time with IPL? Book the free IPL Consultation & Patch Test first (includes the 18-point skin check). If your skin is comfortable after 1–2 days, book your full treatment; your deposit goes toward it. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
 ];
@@ -197,6 +197,7 @@ let L = "zh";
 const bi = (zh,en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + (Math.round(n*100)/100).toString().replace(/\.0+$/,"");
+const priceTag = (p, from) => Number(p) === 0 && !from ? bi("免费","Free") : money(p) + (from ? "+" : "");
 const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); };
 
 /* ---------- 语言 ---------- */
@@ -250,7 +251,7 @@ function renderSvcs(){
     const on = state.sel.includes(s.id), p = priceOf(s), disc = p !== Number(s.price);
     return `<div class="svc ${on?"on":""}" data-id="${esc(s.id)}" role="button" tabindex="0" aria-pressed="${on}">
       <div class="n">${bi(esc(s.name_zh),esc(s.name_en))}</div>
-      <div class="p">${disc?`<s>${money(s.price)}</s>`:""}${money(p)}${s.price_from?"+":""}</div>
+      <div class="p">${disc?`<s>${money(s.price)}</s>`:""}${priceTag(p, s.price_from)}</div>
       ${s.desc_zh||s.desc_en?`<div class="d">${bi(esc(s.desc_zh||s.desc_en),esc(s.desc_en||s.desc_zh))}</div>`:""}
       <div class="d" style="grid-column:auto">${s.note_zh?`<span class="tag">${bi(esc(s.note_zh),esc(s.note_en||s.note_zh))}</span>`:""}</div>
       <div class="m">${["ipl","dpl"].includes(s.cat) ? bi(`参考 ${s.minutes} min`,`~${s.minutes} min`) : `${s.minutes} min`}</div>
@@ -326,7 +327,7 @@ $("#times").onclick = e => { const b=e.target.closest(".time"); if(!b) return; s
 function summaryHTML(){
   const t = totals();
   return `<div class="when">${state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : ""}</div>
-    ${state.sel.map(id=>{ const s=svc(id); return `<div class="li"><span>${bi(esc(s.name_zh),esc(s.name_en))}</span><span>${money(priceOf(s))}${s.price_from?"+":""}</span></div>`; }).join("")}
+    ${state.sel.map(id=>{ const s=svc(id); return `<div class="li"><span>${bi(esc(s.name_zh),esc(s.name_en))}</span><span>${priceTag(priceOf(s), s.price_from)}</span></div>`; }).join("")}
     <div class="tot"><span>${bi(`约 ${t.min} 分钟`,`About ${t.min} min`)}</span><span>${bi("合计","Total")} ${money(t.price)}${t.from?"+":""}</span></div>`;
 }
 function renderStep3(){

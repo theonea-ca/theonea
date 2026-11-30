@@ -158,6 +158,7 @@ function item(s, opts = {}){
   const priceHtml = s.cat === "shelf"
     ? `${money(s.price)}<small> · 会员 member ${money(CFG.shelfEditMemberPrice || 29)}</small>`
     : s.cat === "check" ? `${money(s.price)}<small> · 会员每季免费 free for members</small>`
+    : Number(s.price) === 0 && !s.price_from ? `免费 <small>Free</small>`
     : `${money(s.price)}${s.price_from ? "+" : ""}`;
   return `<div class="it">
     <div>
@@ -206,7 +207,7 @@ function render(rows){
     const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
     if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
     if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
-    if (checks.length) html += group("Skin check","皮肤检测") + gnote("搭配护理一起做。新客的初见已包含；会员每季免费一次。","Done with a treatment. Included in the First Visit; free once a season for members.") + checks.map(s => item(s)).join("");
+    if (checks.length) html += group("Skin check","皮肤检测") + gnote("搭配护理一起做。新客的初见和光子面诊已包含；会员每季免费一次。另外，每次护理前我们都会用小检测仪免费快测油水、粗糙、暗沉和晒斑。","Done with a treatment. Included in the First Visit and the IPL consultation; free once a season for members. Before every treatment, we also do a free quick reading of oil and hydration, texture, dullness and sun spots.") + checks.map(s => item(s)).join("");
     if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("付款后为你在 app 开通，上传产品并提交后 5 天内完成，下次到店再当面确认。每季度一次；会员第一次免费。","Once paid, we open it in your app — submit your products and we finish within 5 days, then confirm in person at your next visit. Once per season; members' first one is free.") + shelf.map(s => item(s)).join("");
     html += `</section>`;
   }
@@ -218,7 +219,7 @@ function render(rows){
   // 超光子
   const ipl = by("ipl");
   if (ipl.length) html += `<section>${head(num(),"Super IPL skin rituals","超光子嫩肤系列","Clearer skin · Brighter tone")}
-    ${gnote("先评估再护理，可先做皮肤测试。效果因人而异，通常建议做一个疗程。局部护理价格按区域面诊后确认。时长为参考。","Assessment first; patch test available. Results vary and a series is usually recommended. Targeted care is priced by area after consultation. Times are approximate.")}
+    ${gnote("第一次做光子，请先约免费的光子面诊 + 光斑测试（含 18 项皮肤检测），观察 1–2 天没有不适再做完整护理。效果因人而异，通常建议做一个疗程。局部护理价格按区域面诊后确认。时长为参考。","First time? Start with the free IPL Consultation & Patch Test (includes the 18-point skin check); if your skin is comfortable after 1–2 days, we book your full treatment. Results vary and a series is usually recommended. Targeted care is priced by area after consultation. Times are approximate.")}
     ${ipl.map(s => item(s)).join("")}</section>`;
 
   // DPL
