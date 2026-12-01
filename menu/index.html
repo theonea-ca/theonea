@@ -15,8 +15,13 @@
   --en:"Cormorant Garamond",Georgia,"Times New Roman",serif;--zh:"Noto Serif SC","Songti SC",serif;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--zh);-webkit-text-size-adjust:100%}
+html[lang="en"] body{font-family:var(--en);font-size:16px}
 .w{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 60px}
 a{color:inherit}
+/* 语言切换：静态文字写两份，按当前语言只显示一份 */
+html[lang="en"] .lz, html[lang="zh-CN"] .le{display:none!important}
+.lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:18px;font:500 13px var(--en);letter-spacing:.08em;border:1px solid var(--line);border-radius:99px;padding:5px 14px;background:#fff8;color:var(--ink);cursor:pointer}
+.lang .lz{font:400 13px var(--zh);letter-spacing:0}
 
 /* header */
 .hd{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
@@ -24,57 +29,84 @@ a{color:inherit}
 .hd .tag{border-left:1px solid var(--line);padding-left:22px}
 .hd .k{font:400 13px/1.9 var(--en);letter-spacing:.32em;color:var(--warm);text-transform:uppercase}
 .hd .k::after{content:"";display:block;width:40px;height:1px;background:var(--warm);margin:10px 0}
-.hd .zh{font:400 17px/1.6 var(--zh)}
+.hd .t{font:400 17px/1.6 var(--zh)}
+html[lang="en"] .hd .t{font:italic 400 19px/1.45 var(--en)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
-.btn{display:inline-flex;align-items:center;gap:6px;font:500 14px var(--en);letter-spacing:.06em;text-decoration:none;border:1px solid var(--ink);border-radius:99px;padding:8px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:6px;font:400 14px var(--zh);text-decoration:none;border:1px solid var(--ink);border-radius:99px;padding:8px 16px;background:var(--ink);color:var(--bg);cursor:pointer}
+html[lang="en"] .btn{font:500 14px var(--en);letter-spacing:.06em}
 .btn.o{background:transparent;color:var(--ink)}
-.btn .z{font:400 13px var(--zh);letter-spacing:0}
-.hint{font:400 13px/1.7 var(--zh);color:var(--mute);margin:14px 0 0}
-.hint i{font:italic 400 14px var(--en)}
+
+/* 不知道选哪个 */
+.pick{margin:22px 0 6px}
+.pick .h{font:400 14px var(--zh);color:var(--warm)}
+html[lang="en"] .pick .h{font:400 13px var(--en);letter-spacing:.14em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.chip{font:400 13px/1.4 var(--zh);text-decoration:none;color:var(--ink);background:#fff8;border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+html[lang="en"] .chip{font:400 14px/1.3 var(--en)}
+.chip span{color:var(--warm)}
+.chip:hover{border-color:var(--ink)}
 
 /* sections */
 section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
 .sh{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;margin-bottom:14px}
 .num{font:italic 400 46px/1 var(--en);color:var(--warm);padding-right:16px;border-right:1px solid var(--warm)}
-.st{font:500 22px/1.15 var(--en);letter-spacing:.04em;text-transform:uppercase}
-.sz{font:400 17px/1.5 var(--zh)}
-.ss{font:400 12px/1.5 var(--en);letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.st{font:400 21px/1.3 var(--zh)}
+html[lang="en"] .st{font:500 22px/1.15 var(--en);letter-spacing:.04em;text-transform:uppercase}
+.ss{font:400 13px/1.5 var(--zh);color:var(--mute);margin-top:2px}
+html[lang="en"] .ss{font:400 13px/1.5 var(--en);letter-spacing:.1em;text-transform:uppercase}
 .badge{display:inline-block;font:400 12.5px var(--zh);color:var(--warm);background:var(--pill);border-radius:99px;padding:3px 12px;margin-top:6px}
-.group{display:inline-flex;gap:8px;align-items:baseline;flex-wrap:wrap;background:var(--pill);border-radius:99px;padding:5px 16px;margin:12px 0 4px;color:var(--warm)}
-.group b{font:500 14px var(--en);letter-spacing:.06em;text-transform:uppercase}
-.group span{font:400 13.5px var(--zh)}
-.gnote{font:400 12.5px/1.6 var(--zh);color:var(--mute);margin:2px 0 6px}
-.gnote .e{font:400 13px var(--en)}
+html[lang="en"] .badge{font:400 13.5px var(--en)}
+.group{display:inline-block;background:var(--pill);border-radius:99px;padding:5px 16px;margin:14px 0 4px;color:var(--warm);font:400 14px var(--zh)}
+html[lang="en"] .group{font:500 14px var(--en);letter-spacing:.06em;text-transform:uppercase}
+.gnote{font:400 12.5px/1.7 var(--zh);color:var(--mute);margin:4px 0 6px}
+html[lang="en"] .gnote{font:400 14px/1.5 var(--en)}
 
 /* items */
-.it{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
 .it:first-of-type{border-top:0}
-.ne{font:500 18px/1.25 var(--en);letter-spacing:.03em}
-.nz{font:400 15.5px/1.5 var(--zh)}
-.dz{font:400 13px/1.6 var(--zh);color:var(--mute);margin-top:2px}
-.de{font:400 13.5px/1.45 var(--en);color:var(--mute)}
+.it.hl{background:linear-gradient(90deg,#EDDFD688,transparent)}
+.nm{font:500 17px/1.4 var(--zh)}
+html[lang="en"] .nm{font:500 19px/1.25 var(--en);letter-spacing:.03em}
+.brand{font:400 12px/1.4 var(--en);letter-spacing:.14em;color:var(--warm);text-transform:uppercase;margin-top:1px}
+.hk{font:400 14px/1.7 var(--zh);margin-top:6px}
+html[lang="en"] .hk{font:400 16px/1.45 var(--en)}
+.ds{font:400 13px/1.6 var(--zh);color:var(--mute);margin-top:3px}
+html[lang="en"] .ds{font:400 14.5px/1.45 var(--en)}
+details{margin-top:8px}
+summary{font:400 12.5px var(--zh);color:var(--warm);cursor:pointer;list-style:none;display:inline-block}
+html[lang="en"] summary{font:400 14px var(--en);letter-spacing:.04em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" +";}
+details[open] summary::after{content:" −"}
+.more{font:400 13px/1.75 var(--zh);color:var(--mute);margin-top:6px}
+html[lang="en"] .more{font:400 14.5px/1.5 var(--en)}
+.more p{margin:0 0 6px}
+.more b{font-weight:500;color:var(--ink)}
 .rt{text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .pr{font:500 22px/1.1 var(--en)}
-.pr small{font-size:14px;color:var(--mute)}
+.pr small{font:400 13px var(--zh);color:var(--mute)}
+html[lang="en"] .pr small{font:400 14px var(--en)}
 .mn{font:400 13px var(--en);color:var(--mute)}
 .only{font:400 11.5px/1.4 var(--zh);color:var(--warm)}
-.bk{font:500 12.5px var(--en);letter-spacing:.06em;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 11px;margin-top:4px;background:#fff8}
-.bk .z{font:400 12px var(--zh)}
+html[lang="en"] .only{font:400 13px/1.3 var(--en)}
+.bk{font:400 12.5px var(--zh);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-top:4px;background:#fff8}
+html[lang="en"] .bk{font:500 13px var(--en);letter-spacing:.06em}
 .bk:hover{border-color:var(--ink)}
 
 /* footer */
 .ft{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:24px 0 18px}
-.ft div{padding:0 14px;border-left:1px solid var(--line)}
-.ft div:first-child{border-left:0;padding-left:0}
-.ft .e{font:400 12.5px/1.5 var(--en);letter-spacing:.1em;text-transform:uppercase;color:var(--warm)}
-.ft .z{font:400 13px/1.6 var(--zh);color:var(--mute)}
+.ft > div{padding:0 14px;border-left:1px solid var(--line)}
+.ft > div:first-child{border-left:0;padding-left:0}
+.ft .h{font:400 13px/1.6 var(--zh);color:var(--warm)}
+html[lang="en"] .ft .h{font:400 12.5px/1.5 var(--en);letter-spacing:.1em;text-transform:uppercase}
+.ft .b{font:400 13px/1.6 var(--zh);color:var(--mute)}
+html[lang="en"] .ft .b{font:400 14px/1.5 var(--en)}
 .dep{text-align:center;border-top:1px solid var(--line);padding-top:18px}
-.dep .h{font:400 14px var(--en);letter-spacing:.12em;color:var(--warm)}
-.dep .h span{font:400 15px var(--zh);letter-spacing:0;margin-left:10px}
+.dep .h{font:400 15px var(--zh);color:var(--warm)}
+html[lang="en"] .dep .h{font:400 14px var(--en);letter-spacing:.12em}
 .dep p{margin:8px 0 0;font:400 13px/1.7 var(--zh);color:var(--mute)}
-.dep p.e{font:400 13.5px/1.5 var(--en);margin-top:4px}
+html[lang="en"] .dep p{font:400 14px/1.5 var(--en)}
 .msg{padding:40px 0;text-align:center;color:var(--mute)}
-.msg .e{font:400 15px var(--en)}
 
 @media (max-width:560px){
   .hd{grid-template-columns:1fr;gap:14px}
@@ -83,47 +115,56 @@ section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
   .num{font-size:38px;padding-right:12px}
   .st{font-size:19px}
   .ft{grid-template-columns:1fr;gap:12px}
-  .ft div{border-left:0;padding:0}
+  .ft > div{border-left:0;padding:0}
 }
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .w{max-width:none;padding:0}
-  .tools,.hint,.bk{display:none!important}
+  .tools,.bk,.lang,.pick,summary{display:none!important}
+  details > .more{display:block!important}
   section{break-inside:auto}
   .it,.sh,.group{break-inside:avoid}
   .sh{break-after:avoid}
 }
 </style>
+<script>
+/* 默认中文；?lang=en 或上次选过英文时用英文 */
+(function(){var l="zh";try{var q=new URLSearchParams(location.search).get("lang");l=q==="en"||q==="zh"?q:(localStorage.getItem("onea_menu_lang")||"zh")}catch(e){}document.documentElement.lang=l==="en"?"en":"zh-CN";})();
+</script>
 </head>
 <body>
+<button class="lang" id="lang" type="button"><span class="lz">EN</span><span class="le">中文</span></button>
 <div class="w">
   <header class="hd">
     <img src="logo.png" alt="The ONEA · Facial & Skin Studio">
     <div class="tag">
       <div class="k">Skin first.<br>Treatment second.</div>
-      <div class="zh">在 The ONEA，<br>做脸不是从选项目开始的。</div>
+      <div class="t"><span class="lz">在 The ONEA，<br>做脸不是从选项目开始的。</span><span class="le">At The ONEA, a facial doesn't start with choosing a treatment.</span></div>
     </div>
   </header>
 
   <div class="tools">
-    <a class="btn" href="../book/"><span>Book online</span><span class="z">在线预约</span></a>
-    <button class="btn o" type="button" onclick="window.print()"><span>Save as PDF</span><span class="z">存为 PDF</span></button>
+    <a class="btn" href="../book/"><span class="lz">在线预约</span><span class="le">Book online</span></a>
+    <button class="btn o" type="button" onclick="window.print()"><span class="lz">存为 PDF</span><span class="le">Save as PDF</span></button>
   </div>
-  <p class="hint">不确定选哪一项？第一次来请选「新客皮肤初见」，我们先看皮肤再一起决定。<br><i>Not sure? Start with the First Visit — we'll look at your skin and choose with you.</i></p>
 
-  <main id="menu"><div class="msg">读取价目表… <span class="e">Loading menu…</span></div></main>
+  <div class="pick" id="pick" hidden>
+    <div class="h"><span class="lz">不知道选哪个？</span><span class="le">Not sure where to start?</span></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <main id="menu"><div class="msg"><span class="lz">读取价目表…</span><span class="le">Loading menu…</span></div></main>
 
   <div class="ft">
-    <div><div class="e">By appointment only</div><div class="z">预约制 · 仅限预约</div></div>
-    <div><div class="e">All facials include</div><div class="z">深层清洁 · 皮肤分析 · 头部按摩<br><span class="e" style="letter-spacing:0;text-transform:none;color:var(--mute)">Deep cleansing · skin analysis · head massage</span></div></div>
-    <div><div class="e">Prices in CAD</div><div class="z">价格以加元计<br>171 Queens Ave, London ON</div></div>
+    <div><div class="h"><span class="lz">预约制</span><span class="le">By appointment only</span></div><div class="b"><span class="lz">仅限预约，一次只服务一位客人</span><span class="le">One guest at a time</span></div></div>
+    <div><div class="h"><span class="lz">每项面部护理都包含</span><span class="le">All facials include</span></div><div class="b"><span class="lz">深层清洁 · 肌肤检测 · 面膜时段按摩</span><span class="le">Deep cleansing · skin check · massage during your mask</span></div></div>
+    <div><div class="h"><span class="lz">价格以加元计</span><span class="le">Prices in CAD</span></div><div class="b">171 Queens Ave, London ON</div></div>
   </div>
   <div class="dep">
-    <div class="h">DEPOSIT &amp; CANCELLATION<span>定金与改期</span></div>
-    <p>预约需支付 $30 定金，可抵扣当次护理费用。取消或改期请提前 24 小时告知，否则定金不退、不可转让。</p>
-    <p class="e">A $30 deposit secures your booking and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.</p>
-    <p>每次到店可使用一项优惠，优惠之间不叠加。加选护理搭配面部护理减 $10 属于搭配价，不算优惠。 <span class="e" style="font-family:var(--en)">One offer per visit; offers can't be combined. The $10 add-on pairing price isn't an offer.</span></p>
+    <div class="h"><span class="lz">定金与改期</span><span class="le">DEPOSIT &amp; CANCELLATION</span></div>
+    <p><span class="lz">预约需支付 $30 定金，可抵扣当次护理费用。取消或改期请提前 24 小时告知，否则定金不退、不可转让。</span><span class="le">A $30 deposit secures your booking and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.</span></p>
+    <p><span class="lz">每次到店可使用一项优惠，优惠之间不叠加。加选护理搭配面部护理减 $10 属于搭配价，不算优惠。</span><span class="le">One offer per visit; offers can't be combined. The $10 add-on pairing price isn't an offer.</span></p>
   </div>
 </div>
 
@@ -135,19 +176,95 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").toLowerCase().replace(/[^a-z]/g,"");
 const money = n => { const v = Number(n); return "$" + (Number.isInteger(v) ? v : v.toFixed(2)); };
+let LANG = document.documentElement.lang === "en" ? "en" : "zh";
+const L = (z, e) => LANG === "en" ? e : z;
 
-/* 面部护理分组（按英文名结尾匹配；没对上的放进「更多面部护理」） */
+/* 面部护理菜单文案（只写实际流程里会做的步骤）。按英文名结尾匹配；没写的项目用预约系统里的描述 */
+const COPY = {
+  "First Visit Skin Ritual": {
+    hz:"第一次见面，先读懂你的皮肤，再决定怎么护理。", he:"Before any treatment, we take the time to read your skin.",
+    iz:"18 项皮肤分析 · 一对一咨询 · 按当天肤况定制护理 · 修丽可精华导入 · Skin Notes 与后续护理建议",
+    ie:"18-point skin analysis · one-on-one consultation · a facial tailored to your skin that day · SkinCeuticals serum infusion · Skin Notes and aftercare plan",
+    fz:"第一次到店，或不确定自己适合哪种护理。", fe:"Your first visit, or you're not sure what your skin needs." },
+  "The Clean Slate": {
+    hz:"清走毛孔里的堆积，让皮肤回到清爽、轻盈。", he:"Clear congested pores and get back to clean, light skin.",
+    iz:"超声波去角质 · 三段漩涡深层清洁 · 注氧喷雾 · 按肤质选的清洁面膜 · 肩颈按摩",
+    ie:"Ultrasonic exfoliation · three-step vortex deep cleanse · oxygen mist · a mask chosen for your skin · shoulder and neck massage",
+    fz:"出油多、毛孔容易堵、皮肤摸起来不清爽。", fe:"Oily skin, clogged pores, or skin that doesn't feel clean." },
+  "The Clearing": {
+    hz:"闭口、粉刺一区一区处理，不追求一次清空。", he:"Closed comedones and breakouts, cared for zone by zone — never all at once.",
+    iz:"分区疏通清洁 · 按需专业针清 · 高周波辅助护理 · 修丽可舒缓精华 · 舒缓面膜与冷锤",
+    ie:"Zone-by-zone pore cleansing · professional extraction as needed · high-frequency care · SkinCeuticals soothing serum · calming mask and cold globes",
+    fz:"闭口、黑头，或局部痘痘较多。", fe:"Closed comedones, blackheads, or breakouts in specific areas." },
+  "The Blue Room": {
+    hz:"不加热、不摩擦，给泛红敏感的皮肤一段安静的护理。", he:"No heat, no friction — quiet care for reactive skin.",
+    iz:"温和手洗清洁 · 冷锤镇静 · OXY-Force 注氧导入修丽可精华 · 舒缓面膜 · 头部放松",
+    ie:"Gentle hand cleanse · cold-globe calming · OXY-Force infusion with SkinCeuticals serum · calming masque · scalp relaxation",
+    fz:"容易泛红、紧绷，或想避开刺激性护理。", fe:"Skin that flushes easily, feels tight, or needs a low-irritation facial." },
+  "The Water Study": {
+    hz:"注氧、导入、面膜，三层补水，给干燥紧绷的皮肤慢慢喝饱。", he:"Three layers of hydration — oxygen infusion, serum and masque — for dry, tight skin.",
+    iz:"补水漩涡清洁 · OXY-Force 导入修丽可 B5 · 精华导入 · B5 保湿面膜 · 手部按摩",
+    ie:"Hydrating vortex cleanse · OXY-Force with SkinCeuticals B5 · serum infusion · B5 masque · hand massage",
+    fz:"干燥、缺水、紧绷，上妆容易卡粉。", fe:"Dry, dehydrated or tight skin, or makeup that clings to dry patches." },
+  "The Soft Focus": {
+    hz:"粗糙、颗粒感、角质堆积，换一种细腻的肤感。", he:"For rough, uneven texture — skin that feels smoother to the touch.",
+    iz:"微晶磨皮 · 补水漩涡清洁 · OXY-Force 导入修丽可 B5 · 超声波精华导入 · 修护面膜 + 头肩按摩",
+    ie:"Microdermabrasion · hydrating vortex cleanse · OXY-Force with SkinCeuticals B5 · ultrasonic serum infusion · repair mask with head and shoulder massage",
+    fz:"角质粗糙、肤质不平整。", fe:"Rough or uneven texture, or built-up dead skin." },
+  "The Even Light": {
+    hz:"暗沉、肤色不均，用温和的方式一层层提亮。", he:"For dullness and uneven tone — gentle, layered brightening care.",
+    iz:"温和去角质 · 漩涡清洁 · OXY-Force 亮肤精华导入 · LED 光疗 · 面膜 + 头部放松",
+    ie:"Gentle exfoliation · vortex cleanse · OXY-Force brightening infusion · LED light therapy · mask with scalp relaxation",
+    fz:"肤色暗沉、看起来疲惫，或肤色不够均匀。", fe:"Dull, tired-looking or uneven skin tone." },
+  "The Sculpture": {
+    hz:"先做一侧，请你在镜子里对比两边，再完成另一侧。", he:"We finish one side first so you can compare in the mirror, then complete the other.",
+    iz:"面颈淋巴按摩 · RF 温热护理 · 微电流提拉 · 眼周微电流 · OXY-Force 导入 · 面颈面膜",
+    ie:"Face and neck lymphatic massage · RF warming · microcurrent lifting · eye microcurrent · OXY-Force infusion · face and neck mask",
+    fz:"在意面部浮肿和轮廓，想把颈部一起护理。", fe:"Puffiness or contour concerns, with the neck cared for too." },
+  "Microneedling": {
+    hz:"针对毛孔、痘印和肤质的进阶护理，一次性无菌针头。", he:"Advanced care for pores, marks and texture, with single-use sterile needles.",
+    iz:"一对一评估与知情同意 · 电动微针 + 专属精华 · LED 修护 · 无菌修护面膜 · 书面术后护理指引",
+    ie:"One-on-one assessment and consent · microneedling with a targeted ampoule · LED recovery · sterile repair mask · written aftercare guide",
+    fz:"经评估适合微针，想改善毛孔、痘印或肤质。", fe:"Suitable after assessment, for pores, marks or texture." },
+  "POLA Black B.A. Signature Ritual": {
+    hz:"全程 POLA，一整套护理只为你一人开启。", he:"POLA from start to finish — a full set opened just for you.",
+    iz:"POLA 洁面 · 25 分钟日式面部与颈肩按摩 · POLA 眼霜 + 眼部微电流 · 独立开启的黑 B.A. 护理套组 · 颈部护理 · 头部放松与茶歇",
+    ie:"POLA cleanse · 25-minute Japanese facial, neck and shoulder massage · POLA eye cream with eye microcurrent · a Black B.A. set opened for you · neck ritual · scalp relaxation and tea",
+    fz:"喜欢高品质护肤和手法，想要一场完整的慢护理。", fe:"For those who love premium skincare and hands-on massage, and want a full, unhurried ritual." },
+  "The Final Frame": {
+    hz:"重要场合前 1–2 天来，提亮、消肿、整理轮廓。", he:"Come one to two days before your big moment — glow, depuff, define.",
+    iz:"补水漩涡清洁 · OXY-Force 注氧导入 · 面部按摩 + 微电流塑形 · POLA 眼周护理 · 冷锤 + 清爽妆前保湿",
+    ie:"Hydrating vortex cleanse · OXY-Force infusion · facial massage with microcurrent sculpting · POLA eye care · cold globes and light, makeup-ready moisture",
+    fz:"婚礼、约会、拍照或重要活动前。", fe:"Before a wedding, a date, a photo shoot or an event." },
+};
+const copyOf = s => { const k = Object.keys(COPY).find(n => norm(s.name_en).endsWith(norm(n))); return k ? COPY[k] : null; };
+
+/* 「不知道选哪个」：需求 → 项目 */
+const PICKS = [
+  ["第一次来", "First visit", "First Visit Skin Ritual"],
+  ["出油、毛孔堵", "Oily, congested", "The Clean Slate"],
+  ["闭口、粉刺", "Blemishes", "The Clearing"],
+  ["泛红、敏感", "Redness, sensitivity", "The Blue Room"],
+  ["干燥、缺水", "Dry, dehydrated", "The Water Study"],
+  ["粗糙、角质", "Rough texture", "The Soft Focus"],
+  ["暗沉、不均", "Dull, uneven tone", "The Even Light"],
+  ["浮肿、轮廓", "Puffiness, contour", "The Sculpture"],
+  ["毛孔、痘印", "Pores, marks", "Microneedling"],
+  ["想要高端手法", "Premium ritual", "POLA Black B.A. Signature Ritual"],
+  ["重要场合前", "Before an event", "The Final Frame"],
+];
+
 const FACIAL_GROUPS = [
-  { e:"Skin reset", z:"净肤 · 毛孔清洁", s:"Deep cleanse · Purify", names:["The Clean Slate","The Clearing"] },
-  { e:"Calm & hydrate", z:"舒缓 · 补水修护", s:"Calm · Hydrate", names:["The Blue Room","The Water Study"] },
-  { e:"Refine & brighten", z:"细腻 · 匀亮肤色", s:"Refine texture · Even skin", names:["The Soft Focus","The Even Light"] },
-  { e:"Age well", z:"紧致 · 胶原管理", s:"Lift · Firm", names:["The Sculpture","Microneedling","POLA Black B.A. Signature Ritual"] },
-  { e:"Special moments", z:"场景护理", s:"Glow · Sculpt", names:["The Final Frame"] },
+  { e:"Skin reset", z:"净肤 · 毛孔清洁", names:["The Clean Slate","The Clearing"] },
+  { e:"Calm & hydrate", z:"舒缓 · 补水修护", names:["The Blue Room","The Water Study"] },
+  { e:"Refine & brighten", z:"细腻 · 匀亮肤色", names:["The Soft Focus","The Even Light"] },
+  { e:"Age well", z:"紧致 · 抗老", names:["The Sculpture","Microneedling","POLA Black B.A. Signature Ritual"] },
+  { e:"Special moments", z:"场景护理", names:["The Final Frame"] },
 ];
 const groupOf = s => FACIAL_GROUPS.findIndex(g => g.names.some(n => norm(s.name_en).endsWith(norm(n))));
 
 /* 去掉「Super IPL · 」「DPL · 」这类分类前缀 */
-const clean = (s, lang) => {
+const nameOf = (s, lang) => {
   let n = lang === "en" ? s.name_en : s.name_zh;
   if (["ipl","dpl"].includes(s.cat) && /·/.test(n||"")) n = n.split("·").slice(1).join("·").trim();
   return n || (lang === "en" ? s.name_zh : s.name_en) || "";
@@ -156,91 +273,123 @@ const clean = (s, lang) => {
 function item(s, opts = {}){
   const approx = ["ipl","dpl"].includes(s.cat);
   const priceHtml = s.cat === "shelf"
-    ? `${money(s.price)}<small> · 会员 member ${money(CFG.shelfEditMemberPrice || 29)}</small>`
-    : s.cat === "check" ? `${money(s.price)}<small> · 会员每季免费 free for members</small>`
-    : Number(s.price) === 0 && !s.price_from ? `免费 <small>Free</small>`
+    ? `${money(s.price)}<small> · ${L("会员","member")} ${money(CFG.shelfEditMemberPrice || 29)}</small>`
+    : s.cat === "check" ? `${money(s.price)}<small> · ${L("会员每季免费","free for members each season")}</small>`
+    : Number(s.price) === 0 && !s.price_from ? L("免费","Free")
     : `${money(s.price)}${s.price_from ? "+" : ""}`;
-  return `<div class="it">
+  const c = copyOf(s);
+  const name = nameOf(s, LANG);
+  const showBrand = c && LANG === "zh" && nameOf(s,"en") && nameOf(s,"en") !== name;
+  const desc = LANG === "en" ? s.desc_en : s.desc_zh;
+  const body = c
+    ? `<div class="hk">${esc(L(c.hz,c.he))}</div>
+       <details><summary>${L("包含什么 · 适合谁","What's included")}</summary><div class="more">
+         <p><b>${L("包含","Includes")}</b>　${esc(L(c.iz,c.ie))}</p>
+         <p><b>${L("适合","For")}</b>　${esc(L(c.fz,c.fe))}</p></div></details>`
+    : (desc ? `<div class="ds">${esc(desc)}</div>` : "");
+  return `<div class="it" id="s-${esc(s.id)}">
     <div>
-      <div class="ne">${esc(clean(s,"en"))}</div>
-      <div class="nz">${esc(clean(s,"zh"))}</div>
-      ${s.desc_zh ? `<div class="dz">${esc(s.desc_zh)}</div>` : ""}
-      ${s.desc_en ? `<div class="de">${esc(s.desc_en)}</div>` : ""}
+      <div class="nm">${esc(name)}</div>
+      ${showBrand ? `<div class="brand">${esc(nameOf(s,"en"))}</div>` : ""}
+      ${body}
       ${opts.only ? `<div class="only">${opts.only}</div>` : ""}
     </div>
     <div class="rt">
       <div class="pr">${priceHtml}</div>
       ${s.minutes ? `<div class="mn">${approx ? "~" : ""}${esc(s.minutes)} min</div>` : ""}
-      ${s.cat === "shelf" ? `<a class="bk" href="../app/">In the app <span class="z">在 app 内</span></a>` : `<a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">Book <span class="z">预约</span></a>`}
+      ${s.cat === "shelf" ? `<a class="bk" href="../app/">${L("在 app 内","In the app")}</a>` : `<a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">${L("预约","Book")}</a>`}
     </div>
   </div>`;
 }
-const head = (n, e, z, sub, badge) => `<div class="sh"><div class="num">${n}</div><div>
-  <div class="st">${e}</div><div class="sz">${z}</div>${sub ? `<div class="ss">${sub}</div>` : ""}${badge ? `<div class="badge">${badge}</div>` : ""}</div></div>`;
-const group = (e, z) => `<div class="group"><b>${e}</b><span>${z}</span></div>`;
-const gnote = (z, e) => `<div class="gnote">${z} <span class="e">${e}</span></div>`;
+const head = (n, z, e, sz, se, bz, be) => `<div class="sh"><div class="num">${n}</div><div>
+  <div class="st">${L(z,e)}</div>${(sz||se) ? `<div class="ss">${L(sz,se)}</div>` : ""}${(bz||be) ? `<div class="badge">${L(bz,be)}</div>` : ""}</div></div>`;
+const group = (z, e) => `<div class="group">${L(z,e)}</div>`;
+const gnote = (z, e) => `<div class="gnote">${L(z,e)}</div>`;
 
-function render(rows){
+let ROWS = null;
+function render(){
+  const rows = ROWS || [];
   const by = c => rows.filter(s => s.cat === c);
   let n = 0; const num = () => String(++n).padStart(2,"0");
   let html = "";
 
-  // 面部护理
   const first = by("first"), facials = by("facial");
   if (first.length || facials.length){
-    html += `<section>${head(num(),"Facials","面部护理","Skin first. Treatment second.")}`;
-    if (first.length) html += group("First visit","初见 · 先看皮肤") + first.map(s => item(s,{only:"仅限首次到店新客 · New clients only"})).join("");
+    html += `<section>${head(num(),"面部护理","Facials","先看皮肤，再选护理","Skin first. Treatment second.")}`;
+    if (first.length) html += group("初见 · 先看皮肤","First visit") + first.map(s => item(s,{only:L("仅限首次到店新客","New clients only")})).join("");
     FACIAL_GROUPS.forEach((g,i) => {
       const list = facials.filter(s => groupOf(s) === i);
-      if (list.length) html += group(g.e, g.z) + list.map(s => item(s)).join("");
+      if (list.length) html += group(g.z, g.e) + list.map(s => item(s)).join("");
     });
     const rest = facials.filter(s => groupOf(s) < 0);
-    if (rest.length) html += group("More facials","更多面部护理") + rest.map(s => item(s)).join("");
+    if (rest.length) html += group("更多面部护理","More facials") + rest.map(s => item(s)).join("");
     html += `</section>`;
   }
 
-  // 加选护理 + Shelf Edit
   const addons = by("addon"), shelf = by("shelf"), checks = by("check");
   if (addons.length || shelf.length || checks.length){
-    html += `<section>${head(num(),"The Details","加选护理","Refined add-ons for a complete ritual")}`;
+    html += `<section>${head(num(),"加选护理","The Details","让护理更完整的细节","Refined add-ons for a complete ritual")}`;
     html += gnote("加选护理需搭配一项护理预约，搭配面部护理每项立减 $10（搭配价，不算优惠）。","Add-ons are booked with a treatment — $10 off each when added to a facial (a pairing price, not an offer).");
     const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
-    if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
-    if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
-    if (checks.length) html += group("Skin check","皮肤检测") + gnote("搭配护理一起做。新客的初见和光子面诊已包含；会员每季免费一次。另外，每次护理前我们都会用小检测仪免费快测油水、粗糙、暗沉和晒斑。","Done with a treatment. Included in the First Visit and the IPL consultation; free once a season for members. Before every treatment, we also do a free quick reading of oil and hydration, texture, dullness and sun spots.") + checks.map(s => item(s)).join("");
-    if (shelf.length) html += group("Shelf Edit","护肤柜整理") + gnote("付款后为你在 app 开通，上传产品并提交后 5 天内完成，下次到店再当面确认。每季度一次；会员第一次免费。","Once paid, we open it in your app — submit your products and we finish within 5 days, then confirm in person at your next visit. Once per season; members' first one is free.") + shelf.map(s => item(s)).join("");
+    if (sig.length) html += group("经典护理","Signature rituals") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
+    if (pola.length) html += group("POLA 臻选护理","POLA enhanced rituals") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
+    if (checks.length) html += group("皮肤检测","Skin check") + gnote("搭配护理一起做。新客的初见和光子面诊已包含；会员每季免费一次。另外，每次护理前我们都会用小检测仪免费快测油水、粗糙、暗沉和晒斑。","Done with a treatment. Included in the First Visit and the IPL consultation; free once a season for members. Before every treatment, we also do a free quick check of oil and hydration, texture, dullness and sun spots.") + checks.map(s => item(s)).join("");
+    if (shelf.length) html += group("护肤柜整理","Shelf Edit") + gnote("付款后为你在 app 开通，上传产品并提交后 5 天内完成，下次到店再当面确认。每季度一次；会员第一次免费。","Once paid, we open it in your app — submit your products and we finish within 5 days, then confirm in person at your next visit. Once per season; members' first one is free.") + shelf.map(s => item(s)).join("");
     html += `</section>`;
   }
 
-  // 身体护理
   const body = by("body");
-  if (body.length) html += `<section>${head(num(),"Body care","身体护理","Back care · Brighten · Renew","仅限女性客户 · Female only")}${body.map(s => item(s)).join("")}</section>`;
+  if (body.length) html += `<section>${head(num(),"身体护理","Body care","背部护理 · 提亮 · 焕新","Back care · Brighten · Renew","仅限女性客户","Female clients only")}${body.map(s => item(s)).join("")}</section>`;
 
-  // 超光子
   const ipl = by("ipl");
-  if (ipl.length) html += `<section>${head(num(),"Super IPL skin rituals","超光子嫩肤系列","Clearer skin · Brighter tone")}
+  if (ipl.length) html += `<section>${head(num(),"超光子嫩肤系列","Super IPL skin rituals","肤色更清透","Clearer skin · Brighter tone")}
     ${gnote("第一次做光子，请先约免费的光子面诊 + 光斑测试（含 18 项皮肤检测），观察 1–2 天没有不适再做完整护理。效果因人而异，通常建议做一个疗程。局部护理价格按区域面诊后确认。时长为参考。","First time? Start with the free IPL Consultation & Patch Test (includes the 18-point skin check); if your skin is comfortable after 1–2 days, we book your full treatment. Results vary and a series is usually recommended. Targeted care is priced by area after consultation. Times are approximate.")}
     ${ipl.map(s => item(s)).join("")}</section>`;
 
-  // DPL
   const dpl = by("dpl");
-  if (dpl.length) html += `<section>${head(num(),"DPL hair removal","DPL 脱毛系列","Smoother skin")}
+  if (dpl.length) html += `<section>${head(num(),"DPL 脱毛系列","DPL hair removal","肌肤更光滑","Smoother skin")}
     ${gnote("价格含双侧（如适用）。多数部位需多次护理，建议每 4–6 周一次。时长为参考。","Prices include both sides where applicable. Most areas need several sessions, every 4–6 weeks. Times are approximate.")}
     ${dpl.map(s => item(s)).join("")}</section>`;
 
-  // 其他未知分类（防止新增分类后漏显示）
   const known = ["first","facial","addon","shelf","check","body","ipl","dpl"];
   const other = rows.filter(s => !known.includes(s.cat));
-  if (other.length) html += `<section>${head(num(),"More","更多项目","")}${other.map(s => item(s)).join("")}</section>`;
+  if (other.length) html += `<section>${head(num(),"更多项目","More","","")}${other.map(s => item(s)).join("")}</section>`;
 
-  $("#menu").innerHTML = html || `<div class="msg">暂无项目 <span class="e">Nothing to show yet.</span></div>`;
+  $("#menu").innerHTML = html || `<div class="msg">${L("暂无项目","Nothing to show yet.")}</div>`;
+
+  const chips = PICKS.map(([z,e,name]) => {
+    const s = rows.find(r => ["first","facial"].includes(r.cat) && norm(r.name_en).endsWith(norm(name)));
+    return s ? `<a class="chip" href="#s-${esc(s.id)}">${esc(L(z,e))} <span>→ ${esc(nameOf(s,LANG))}</span></a>` : "";
+  }).join("");
+  $("#chips").innerHTML = chips;
+  $("#pick").hidden = !chips;
 }
 
-const fail = () => { $("#menu").innerHTML = `<div class="msg">暂时无法读取价目表，请稍后再试或微信联系我们（_yyy1r）。<br><span class="e">Couldn't load the menu. Please try again later or message us.</span></div>`; };
+/* 点「不知道选哪个」的选项：跳到项目并展开详情 */
+document.addEventListener("click", e => {
+  const a = e.target.closest(".chip"); if (!a) return;
+  const el = document.querySelector(a.getAttribute("href")); if (!el) return;
+  e.preventDefault();
+  document.querySelectorAll(".it.hl").forEach(x => x.classList.remove("hl"));
+  el.classList.add("hl");
+  const d = el.querySelector("details"); if (d) d.open = true;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("#lang").addEventListener("click", () => {
+  LANG = LANG === "en" ? "zh" : "en";
+  document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+  document.title = LANG === "en" ? "The ONEA · Menu" : "The ONEA · 价目表";
+  try { localStorage.setItem("onea_menu_lang", LANG); } catch(e) {}
+  if (ROWS) render();
+});
+document.title = LANG === "en" ? "The ONEA · Menu" : "The ONEA · 价目表";
+
+const fail = () => { $("#menu").innerHTML = `<div class="msg">${L("暂时无法读取价目表，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load the menu. Please try again later or message us.")}</div>`; };
 if (!CFG.supabaseUrl) return fail();
 fetch(CFG.supabaseUrl + "/rest/v1/services?select=*&active=eq.true&order=sort", { headers: { apikey: CFG.supabaseAnonKey } })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(rows => render(rows || []))
+  .then(rows => { ROWS = rows || []; render(); })
   .catch(fail);
 })();
 </script>
