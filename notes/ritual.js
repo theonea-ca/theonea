@@ -182,7 +182,7 @@
     x.fillStyle = "#3D3A35"; x.font = '500 24px "Cormorant Garamond", serif'; x.fillText(spaced("THE ONEA"), W / 2, cy + ch - 150);
     x.fillStyle = "#A69F92"; x.font = 'italic 400 28px "Cormorant Garamond", serif'; x.fillText("Slow beauty, one ritual.", W / 2, cy + ch - 110);
     if (o.date) { x.font = '400 20px "Cormorant Garamond", serif'; x.fillText(en ? fmtDate(o.date).split(" · ")[1] : fmtDate(o.date), W / 2, cy + ch - 74); }
-    if (en) { x.fillStyle = "#8A8478"; x.font = '400 28px "Cormorant Garamond", serif'; x.fillText("@theonea.ca  ·  draw yours at theonea.ca/notes/en", W / 2, cy + ch + 115); }
+    if (en) { x.fillStyle = "#8A8478"; x.font = '400 28px "Cormorant Garamond", serif'; x.fillText("@theonea.ca  ·  Opening soon in London, ON", W / 2, cy + ch + 115); }
     let url; try { url = c.toDataURL("image/png"); } catch (e) { return; }
     const fname = `THE-ONEA-Note-${note.id}.png`;
     const blob = await new Promise(r => { try { c.toBlob(r, "image/png"); } catch (e) { r(null); } });
