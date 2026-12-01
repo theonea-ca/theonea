@@ -441,8 +441,39 @@ function listItems(path, arr, kind){
       <label class="l">小提示（可选）</label>${biField(`${path}.${i}.s`, it.s, {ph:["例：按压吸收，不要搓","e.g. Press in, don't rub"]})}`
     : `<div class="field" style="max-width:200px"><label class="l">日期</label><input type="date" data-p="${path}.${i}.date" value="${esc(it.date)}"></div>
       <div class="field"><label class="l">项目</label>${biField(`${path}.${i}.name`, it.name, {ph:["例：屏障修护护理","e.g. Barrier ritual"]})}</div>
-      <label class="l">备注（可选）</label>${biField(`${path}.${i}.detail`, it.detail, {ph:["例：90 分钟","e.g. 90 min"]})}`}
+      <label class="l">备注（可选）</label>${biField(`${path}.${i}.detail`, it.detail, {ph:["例：90 分钟","e.g. 90 min"]})}
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label class="l">护理后注意事项（客人 App 自动显示）</label><select data-p="${path}.${i}.care" data-care-i="${i}">${careOpts(it.care)}</select></div>
+        <div class="field"><label class="l">下次护理提醒</label><select data-p="${path}.${i}.next" id="next-${i}">${nextOpts(it)}</select></div>
+      </div>
+      <label class="l">这次的特别提醒（可选，显示在注意事项最上面）</label>${biField(`${path}.${i}.careNote`, it.careNote, {ph:["例：右脸颊那块今晚多涂一层修护霜","e.g. An extra layer of repair cream on your right cheek tonight"]})}`}
   </div>`).join("") + `<button type="button" class="btn ghost sm" data-act="add" data-list="${path}" data-kind="${kind}">＋ ${kind==="check"?"新增一次检测":kind==="step"?"添加步骤":"添加记录"}</button>`;
+}
+
+/* 护理后注意事项 + 下次护理提醒（模板在 config.js → aftercare） */
+const CARE = CFG.aftercare || {};
+const careOpts = v => `<option value="">— 不显示 —</option>` + Object.entries(CARE).map(([k,c])=>`<option value="${k}" ${k===v?"selected":""}>${c.zh}</option>`).join("");
+const wk = n => n % 7 === 0 ? `${n/7} 周` : `${n} 天`;
+const rangeTxt = r => r[0] === r[1] ? wk(r[0]) : r[0] % 7 === 0 && r[1] % 7 === 0 ? `${r[0]/7}–${r[1]/7} 周` : `${r[0]}–${r[1]} 天`;
+function nextOpts(it){
+  const c = CARE[it.care], v = String(it.next ?? "");
+  const def = c && c.next ? `按项目默认（${rangeTxt(c.next)}后）` : "按项目默认（这个项目不提醒）";
+  const fixed = [7,14,21,28,35,42,56,84];
+  return `<option value="">${def}</option><option value="0" ${v==="0"?"selected":""}>这次不提醒</option>` +
+    fixed.map(n=>`<option value="${n}" ${v===String(n)?"selected":""}>${wk(n)}后</option>`).join("");
+}
+// 根据项目名称猜模板（只在新加的记录上自动选；你手动选过就不再改）
+function guessCare(text){
+  const s = String(text || "").toLowerCase();
+  if (!s.trim()) return "";
+  if (/光斑|patch|光子面诊|ipl consult/.test(s)) return CARE.ipl_patch ? "ipl_patch" : "";
+  if (/脱毛|dpl|hair/.test(s)) return CARE.dpl ? "dpl" : "";
+  if (/光子|ipl/.test(s)) return CARE.ipl ? "ipl" : "";
+  if (/微针|microneedl/.test(s)) return CARE.microneedling ? "microneedling" : "";
+  if (/刷酸|酸|peel/.test(s)) return CARE.peel ? "peel" : "";
+  if (/身体|按摩|body|massage/.test(s)) return CARE.body ? "body" : "";
+  if (/检测|分析|shelf|check|analysis/.test(s)) return "";
+  return CARE.facial ? "facial" : "";
 }
 
 const fmtDay = s => s ? s.replaceAll("-", ".") : "";
@@ -1641,6 +1672,13 @@ function onField(e){
   if (p==="phone") v = normPhone(v);
   if (p==="code") v = String(v).replace(/\D/g,"").slice(0,8);
   setPath(cur, p, v); setDirty(true);
+  const hm = p.match(/^data\.history\.(\d+)\.(name\.zh|name\.en|care)$/);
+  if (hm) {
+    const it = cur.data.history[+hm[1]];
+    if (hm[2] === "care") it.careAuto = false;
+    else if (it.careAuto) { it.care = guessCare(`${it.name?.zh||""} ${it.name?.en||""}`); const cs = $(`[data-care-i="${hm[1]}"]`); if (cs) cs.value = it.care; }
+    const ns = $(`#next-${hm[1]}`); if (ns) ns.innerHTML = nextOpts(it);
+  }
   if (["name","phone","code"].includes(p)) $("#msg").textContent = loginMsg();
   if (p.startsWith("data.member") || p.startsWith("data.history")) refreshMember();
 }
@@ -1678,7 +1716,7 @@ $("#editor").addEventListener("click", async e => {
   }
   if (b.dataset.act) {
     const arr = getPath(cur, b.dataset.list), i = +b.dataset.i;
-    if (b.dataset.act==="add") arr.push(b.dataset.kind==="step" ? {t:bi(),s:bi()} : b.dataset.kind==="check" ? {date:todayStr(),notes:bi()} : {date:todayStr(),name:bi(),detail:bi()});
+    if (b.dataset.act==="add") arr.push(b.dataset.kind==="step" ? {t:bi(),s:bi()} : b.dataset.kind==="check" ? {date:todayStr(),notes:bi()} : {date:todayStr(),name:bi(),detail:bi(),care:"",careAuto:true,next:"",careNote:bi()});
     if (b.dataset.act==="del") arr.splice(i,1);
     if (b.dataset.act==="up" && i>0) [arr[i-1],arr[i]]=[arr[i],arr[i-1]];
     if (b.dataset.act==="down" && i<arr.length-1) [arr[i+1],arr[i]]=[arr[i],arr[i+1]];

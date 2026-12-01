@@ -70,6 +70,65 @@ window.ONEA_CONFIG = {
     { zh: "可提前 6 周预约（非会员 4 周）", en: "Book up to 6 weeks ahead (4 weeks for non-members)" }
   ],
 
+  // ---------- 护理后注意事项 Aftercare + 下次护理提醒 ----------
+  // 后台「护理记录」每条选一个模板，客人 App 首页自动显示。文字可以直接在这里改。
+  //   days：护理后首页显示几天（之后在「档案 → 护理记录」里仍可查看）
+  //   next：建议几天后再来 [最早, 最晚]；不需要提醒就删掉这一行
+  //   nextText：（可选）替换默认的「建议 X–X 之间再来」那句话
+  aftercare: {
+    facial: { zh: "面部护理", en: "Facial", days: 3, next: [28, 42], tips: [
+      { zh: "当天尽量不化妆，让皮肤休息。", en: "Skip makeup for the rest of the day if you can." },
+      { zh: "48 小时内不去角质、不刷酸、不用 A 醇。", en: "No scrubs, acids or retinoids for 48 hours." },
+      { zh: "当天避免桑拿、热瑜伽和剧烈运动。", en: "Avoid saunas, hot yoga and hard workouts today." },
+      { zh: "做过清洁的话，1–3 天内冒一两颗小痘是正常的，请不要挤。", en: "After extractions, a small breakout in 1–3 days is normal — please don't pick." },
+      { zh: "白天记得防晒 SPF 30+。", en: "Wear SPF 30+ during the day." }
+    ] },
+    microneedling: { zh: "微针焕肤", en: "Microneedling", days: 7, next: [28, 42], tips: [
+      { zh: "24 小时内不化妆，脸上只用温和的修护产品。", en: "No makeup for 24 hours; use only gentle repair products." },
+      { zh: "泛红、发热像轻微晒伤，一般 1–3 天消退；之后几天干、紧、轻微脱皮是正常的。", en: "Redness and warmth like a mild sunburn usually fade in 1–3 days; dryness, tightness and light flaking after that are normal." },
+      { zh: "5–7 天内停用 A 醇、酸类、高浓度 VC 和磨砂。", en: "Pause retinoids, acids, strong vitamin C and scrubs for 5–7 days." },
+      { zh: "72 小时内避免大量出汗、桑拿和游泳。", en: "No heavy sweating, saunas or swimming for 72 hours." },
+      { zh: "不要抠、不要撕皮；每天防晒，2 周内尽量避免直晒。", en: "Don't pick or peel; wear sunscreen daily and avoid direct sun for 2 weeks." },
+      { zh: "如果出现水疱、渗液、越来越红肿或发热疼痛，请马上联系我。", en: "If you notice blisters, oozing, increasing swelling, or heat and pain, contact me right away." }
+    ] },
+    peel: { zh: "刷酸", en: "Chemical peel", days: 7, next: [14, 28], tips: [
+      { zh: "刺痛、紧绷、轻微泛红是正常的，一般一天内消退。", en: "Tingling, tightness and mild redness are normal and usually settle within a day." },
+      { zh: "3–7 天内可能会脱皮，让它自然脱落，不要撕。", en: "Flaking may come in 3–7 days — let it shed on its own." },
+      { zh: "5–7 天内停用 A 醇、酸类和磨砂。", en: "Pause retinoids, acids and scrubs for 5–7 days." },
+      { zh: "48 小时内避免桑拿、很烫的热水澡和剧烈运动。", en: "Avoid saunas, very hot showers and hard workouts for 48 hours." },
+      { zh: "每天防晒 SPF 30+，尽量避开直晒。", en: "SPF 30+ every day, and stay out of direct sun." }
+    ] },
+    ipl: { zh: "超光子", en: "Super IPL", days: 14, next: [21, 28], tips: [
+      { zh: "当天到第二天皮肤发热、轻微泛红是正常的，可以冷敷。", en: "Warmth and mild redness for a day or so are normal — a cool compress helps." },
+      { zh: "斑点会先变深，大约 7–14 天像咖啡渣一样自然脱落，请不要抠。", en: "Spots darken first, then flake off like coffee grounds in about 7–14 days — please don't pick." },
+      { zh: "3–5 天内停用 A 醇、酸类和磨砂去角质。", en: "Pause retinoids, acids and scrubs for 3–5 days." },
+      { zh: "48 小时内避免热水澡、桑拿、热瑜伽和剧烈运动。", en: "Avoid hot showers, saunas, hot yoga and hard workouts for 48 hours." },
+      { zh: "至少 2 周严格防晒 SPF 30+，出门戴帽子。", en: "Strict sun protection for at least 2 weeks — SPF 30+ and a hat outdoors." },
+      { zh: "如果出现水疱、结痂或明显肿痛，请马上联系我。", en: "If you get blisters, crusting, or significant swelling or pain, contact me right away." }
+    ] },
+    ipl_patch: { zh: "光子面诊 + 光斑测试", en: "IPL consultation & patch test", days: 3, next: [2, 7],
+      nextText: { zh: "测试部位观察 1–2 天，没有不适就可以预约完整的光子护理。", en: "Watch the test spot for 1–2 days. If all is well, you're ready to book your full IPL." },
+      tips: [
+      { zh: "测试部位轻微泛红、发热，几小时内消退是正常的。", en: "Mild redness or warmth on the test spot that fades within hours is normal." },
+      { zh: "如果出现水疱、颜色变深或发白、一直不退的红，请先告诉我，再决定是否做完整护理。", en: "If you see blisters, darker or lighter patches, or redness that won't fade, message me before booking." },
+      { zh: "这两天避免暴晒，记得防晒。", en: "Avoid strong sun and wear sunscreen for these two days." }
+    ] },
+    dpl: { zh: "DPL 脱毛", en: "DPL hair removal", days: 7, next: [28, 42], tips: [
+      { zh: "几小时内毛孔周围微红、小凸起是正常的，可以冷敷。", en: "Mild redness and little bumps around the follicles for a few hours are normal — a cool compress helps." },
+      { zh: "24–48 小时内避免热水澡、桑拿、游泳和剧烈运动。", en: "Avoid hot showers, saunas, swimming and hard workouts for 24–48 hours." },
+      { zh: "做腋下的话，当天先不用止汗剂。", en: "If we did your underarms, skip antiperspirant for the day." },
+      { zh: "1–3 周内毛发会慢慢脱落，这是正常的。", en: "Hair will shed over 1–3 weeks — that's normal." },
+      { zh: "两次之间可以剃，但不要拔、不要蜜蜡。", en: "Between sessions you can shave, but don't pluck or wax." },
+      { zh: "2 周内避免晒黑，护理部位露出来要防晒。", en: "Avoid tanning for 2 weeks and wear sunscreen on treated areas." }
+    ] },
+    body: { zh: "身体护理", en: "Body treatment", days: 2, next: [14, 28], tips: [
+      { zh: "多喝温水，今天好好休息。", en: "Drink warm water and take it easy today." },
+      { zh: "第二天有点酸是正常的，一般 1–2 天就好。", en: "Feeling a little sore the next day is normal and usually passes in 1–2 days." },
+      { zh: "用了精油的话，几小时后再洗澡。", en: "If oil was used, wait a few hours before showering." },
+      { zh: "当天避免剧烈运动和饮酒。", en: "Avoid hard workouts and alcohol today." }
+    ] }
+  },
+
   // ---------- 代金券 Credits ----------
   birthdayCredit: 20,    // 会员生日月额度（加元），当月底到期
   referralCredit: 10,    // 介绍奖励：给介绍人的代金券（加元）

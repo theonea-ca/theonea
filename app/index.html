@@ -278,6 +278,16 @@ nav button.on{color:var(--ink)}
 .vrow.used .vamt,.vrow.expired .vamt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--sand)}
 .remcard{border-color:var(--sand);background:var(--sand-soft)}
 .remcard ul{margin-left:18px;font-size:13.5px;line-height:1.8}
+/* 护理后注意事项 / 下次护理 */
+.accard{border-color:var(--sand)}
+.accard .ntop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.accard .ach{font-family:var(--serif-zh);font-weight:400;font-size:15px;margin-top:14px}
+.aclist{margin:10px 0 0 18px;font-size:13.5px;line-height:1.85}
+.aclist li{margin-bottom:4px}
+.acnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--sand-soft);font-size:13.5px;line-height:1.75}
+.acdet summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:6px;list-style:none}
+.acdet summary::-webkit-details-marker{display:none}
+.nxcard.due{border-color:var(--ink)}
 /* 一签一念 */
 .ncard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
 .ncard .ntop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -406,6 +416,8 @@ const T = {
     eNameReq:"请填写产品名称", ePhoto:"照片太大，请换一张再试", eTooMany:"护肤柜最多放 20 件", eSave:"没有保存成功，请稍后再试",
     vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券",
     ckThis:"本季免费皮肤检测", ckUsed:"已用 · {a}", ckNotYet:"还没用，下次护理时可以做", balTermsH:"储值条款", seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
+    acEyebrow:"Aftercare · 护理后", acTitle:"{n}后的注意事项", acDay:"护理后第 {d} 天", acToday:"今天刚做完护理", acContact:"有任何不舒服，直接微信联系我", acSee:"护理后注意事项",
+    nxEyebrow:"Next visit · 下次护理", nxTitle:"下次护理", nxRange:"根据上次的{n}，建议 {a} – {b} 之间再来。", nxOne:"根据上次的{n}，建议 {a} 前后再来。", nxNow:"现在正是合适的时间。", nxLate:"已经过了建议的时间，皮肤准备好了随时可以来。", nxBooked:"已经约好了的话，可以忽略这条。",
     remTitle:"季度提醒", remNext:"下季度（{s}）的 Shelf Edit 从 {a} 起可以开通。", remNotUsed:"本季 Shelf Edit 已开通，还没提交产品，{a} 前有效，不顺延。", remVoucher:"你的 ${n} 代金券 {a} 到期，到店时记得用。",
     rcTitle:"我的 Routine Card", rcAm:"早 AM", rcPm:"晚 PM", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
     eNotReady:"护肤柜还在准备中，请稍后再来看看。", eLoad:"网络不稳定，护肤柜暂时打不开。", opened:"开封 {a}",
@@ -465,6 +477,8 @@ const T = {
     eNameReq:"Please enter the product name", ePhoto:"That photo is too large — please try another", eTooMany:"Your shelf can hold up to 20 products", eSave:"Couldn't save — please try again",
     vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit",
     ckThis:"This season's free skin check", ckUsed:"Used · {a}", ckNotYet:"Not used yet — ask at your next treatment", balTermsH:"Balance terms", seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
+    acEyebrow:"Aftercare", acTitle:"After your {n}", acDay:"Day {d} after your treatment", acToday:"Today", acContact:"Anything feel off? Message me on WeChat", acSee:"Aftercare notes",
+    nxEyebrow:"Next visit", nxTitle:"Your next visit", nxRange:"After your {n}, we suggest coming back between {a} and {b}.", nxOne:"After your {n}, we suggest coming back around {a}.", nxNow:"Now is a good time.", nxLate:"You're past the suggested window — come in whenever your skin is ready.", nxBooked:"Already booked? You can ignore this.",
     remTitle:"Seasonal reminder", remNext:"Your Shelf Edit for next season ({s}) can be opened from {a}.", remNotUsed:"Your Shelf Edit is open but you haven't submitted yet — it's valid until {a} and doesn't carry over.", remVoucher:"Your ${n} credit expires {a} — remember to use it at your next visit.",
     rcTitle:"My Routine Card", rcAm:"AM", rcPm:"PM", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your therapist {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
     eNotReady:"My Shelf is still being set up. Please check back soon.", eLoad:"Connection problem — your shelf can't be opened right now.", opened:"Opened {a}",
@@ -581,10 +595,68 @@ function renderToday(){
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     <section><div class="stage">${stage}</div></section>
+    ${careCard()}
+    ${nextCard()}
     ${noteCard()}
     ${reminderCard()}
     <div class="foot">${t("footToday")}</div>`;
 }
+/* ================= 护理后注意事项 + 下次护理提醒 ================= */
+const CARE = CFG.aftercare || {};
+const addD = (iso, n) => { const d = parse(iso); d.setDate(d.getDate() + n); return ymd(d); };
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+// 最近一次到店（今天及以前）的所有护理记录
+function lastVisit(){
+  const td = ymd(today), hs = (client.data.history || []).filter(h => h.date && h.date <= td);
+  if (!hs.length) return null;
+  const day = hs.map(h => h.date).sort().pop();
+  return { day, items: hs.filter(h => h.date === day) };
+}
+const careName = h => L(h.name) || L(CARE[h.care]);
+function careList(h){
+  const c = CARE[h.care]; if (!c) return "";
+  const tips = (c.tips || []).map(x => `<li>${esc(L(x))}</li>`).join("");
+  return `${L(h.careNote) ? `<p class="acnote">${esc(L(h.careNote))}</p>` : ""}<ul class="aclist">${tips}</ul>`;
+}
+function careCard(){
+  const v = lastVisit(); if (!v) return "";
+  const since = daysBetween(v.day, ymd(today));
+  const items = v.items.filter(h => CARE[h.care] && since < (Number(CARE[h.care].days) || 3));
+  if (!items.length) return "";
+  const multi = items.length > 1;
+  return `<section><div class="card accard">
+    <div class="ntop"><span class="eyebrow">${t("acEyebrow")}</span><span class="eyebrow">${since ? t("acDay", { d: since }) : t("acToday")}</span></div>
+    ${multi ? "" : `<h2 style="margin-top:6px">${t("acTitle", { n: esc(careName(items[0])) })}</h2>`}
+    ${items.map(h => `${multi ? `<h3 class="ach">${esc(careName(h))}</h3>` : ""}${careList(h)}`).join("")}
+    <button type="button" class="linkbtn" data-copywx style="margin-top:10px">${t("acContact")} · ${esc(CFG.wechatId || "")}</button>
+  </div></section>`;
+}
+// 下次护理：取最近一次到店里最早的建议时间
+function nextWindow(h){
+  const v = String(h.next ?? "");
+  if (v === "0") return null;
+  if (/^\d+$/.test(v)) return [Number(v), Number(v), null];
+  const c = CARE[h.care];
+  return c && Array.isArray(c.next) ? [c.next[0], c.next[1], c.nextText || null] : null;
+}
+function nextCard(){
+  const v = lastVisit(); if (!v) return "";
+  const ws = v.items.map(h => ({ h, w: nextWindow(h) })).filter(x => x.w).sort((a, b) => a.w[0] - b.w[0]);
+  if (!ws.length) return "";
+  const { h, w } = ws[0], td = ymd(today);
+  const from = addD(v.day, w[0]), to = addD(v.day, w[1]);
+  if (daysBetween(to, td) > 60) return "";   // 超过建议时间两个月就不再显示
+  const n = esc(careName(h));
+  const main = w[2] ? esc(L(w[2])) : w[0] === w[1] ? t("nxOne", { n, a: fmt(from) }) : t("nxRange", { n, a: fmt(from), b: fmt(to) });
+  const state = td > to ? t("nxLate") : td >= from ? t("nxNow") : "";
+  return `<section><div class="card nxcard ${td >= from ? "due" : ""}">
+    <div class="eyebrow">${t("nxEyebrow")}</div>
+    <p style="margin:8px 0 0;line-height:1.75">${main}</p>${state ? `<p style="margin-top:4px;font-weight:500">${state}</p>` : ""}
+    <a class="btn ${td >= from ? "solid" : "ghost"}" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener" style="margin-top:14px">${t("book")}</a>
+    <p class="sub" style="font-size:11.5px;margin-top:8px">${t("nxBooked")}</p>
+  </div></section>`;
+}
+
 /* ================= 一签一念 ================= */
 const NOTES = window.ONEA_NOTES || [], NTOTAL = NOTES.length;
 const torontoToday = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
@@ -731,7 +803,7 @@ function renderProfile(){
     ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow">Skin check</span></div>
       <div class="card"><ul class="history">${checks.map(c=>`<li><div><div class="n">${c.date?fmt(c.date):""}</div>${L(c.notes)?`<small style="white-space:pre-line">${esc(L(c.notes))}</small>`:""}</div></li>`).join("")}</ul></div></section>`:""}
     <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow">History</span></div>
-      <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="empty">${t("none")}</div>`}</div></section>
+      <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div style="flex:1"><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}${CARE[h.care]?`<details class="acdet"><summary>${t("acSee")} →</summary>${careList(h)}</details>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="empty">${t("none")}</div>`}</div></section>
     <div class="foot">${t("footProfile")}</div>`;
 }
 
