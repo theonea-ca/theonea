@@ -30,25 +30,36 @@ h1{font-family:'Noto Serif SC',serif;font-weight:400;font-size:21px;letter-spaci
 .mini .t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--muted);margin-top:2px}
 footer{font-size:12px;color:var(--muted);line-height:1.8}
 footer a{color:var(--ink)}
+h1.h-en{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:30px;letter-spacing:0;line-height:1.2}
 footer .f{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;margin-top:6px}
 </style>
 </head>
 <body>
 <img class="logo" src="../guide/img/logo.png" alt="The ONEA · Facial & Skin Studio">
 <main id="main"></main>
-<footer>
+<footer id="foot">
   在 app 里登录，抽过的签都会收进你的签册<br><i style="font-family:'Cormorant Garamond',serif;font-size:14px">Sign in to the app to keep every note you draw</i><br>
   <a href="../app/">THE ONEA app →</a>
 </footer>
 <script src="notes.js?v=1"></script>
-<script src="ritual.js?v=1"></script>
+<script src="ritual.js?v=2"></script>
 <script>
 const NOTES = window.ONEA_NOTES, TOTAL = NOTES.length, KEY = "onea:notes-guest";
 const todayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
 const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const opts = d => ({ total: TOTAL, logo: "../guide/img/logo.png", date: d, onClose: render });
+// 英文版：theonea.ca/notes/?lang=en（IG 用 theonea.ca/notes/en 短链接）
+const EN = new URLSearchParams(location.search).get("lang") === "en";
+const opts = d => ({ total: TOTAL, logo: "../guide/img/logo.png", date: d, onClose: render, lang: EN ? "en" : "zh" });
+if (EN) {
+  document.documentElement.lang = "en";
+  document.title = "THE ONEA · Healing Notes";
+  document.getElementById("foot").innerHTML = `
+    A slow moment for your skin, too<br>
+    <a href="../book/">Book a ritual at The ONEA →</a>
+    <div class="f">Slow beauty, one ritual. · <a href="./">中文</a></div>`;
+}
 
 function pick(seen) {   // 这台手机抽过的不重复，50 张都抽完再重新开始
   let pool = NOTES.filter(n => !seen.includes(n.n));
@@ -57,7 +68,16 @@ function pick(seen) {   // 这台手机抽过的不重复，50 张都抽完再�
 }
 function render() {
   const s = load(), t = todayKey(), done = s.day === t && NOTES[s.today - 1];
-  document.getElementById("main").innerHTML = done ? `
+  document.getElementById("main").innerHTML = EN ? (done ? `
+    <div class="e">Today's Note</div>
+    <h1 class="h-en">You've drawn today's note</h1>
+    <div class="mini"><div class="n">${done.id} / ${TOTAL}</div><div class="t" style="font-size:19px;color:var(--ink)">${esc(done.enT)}</div></div>
+    <button class="btn" id="again">Open again</button>
+    <p class="sub"><i>One note a day — see you tomorrow.</i></p>` : `
+    <div class="e">The ONEA · 50 Healing Notes</div>
+    <h1 class="h-en">A little moment for you</h1>
+    <p class="sub"><i>Take a breath, and draw a gentle note for today.</i></p>
+    <button class="btn" id="draw">Begin</button>`) : done ? `
     <div class="e">Today's Note · 今日一签</div>
     <h1>今天的签已经抽好了</h1><div class="en">You've drawn today's note</div>
     <div class="mini"><div class="n">${done.id} / ${TOTAL}</div><div class="z">${esc(done.zhT)}</div><div class="t">${esc(done.enT)}</div></div>

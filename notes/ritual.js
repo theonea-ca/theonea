@@ -51,6 +51,8 @@
 .rt-vt{writing-mode:vertical-rl;font-family:'Noto Serif SC',serif;font-size:clamp(19px,3.2vh,25px);letter-spacing:.24em;line-height:1;color:#1E1E1E;text-shadow:0 1px 0 #fff;max-height:64%}
 .rt-vt.long{font-size:clamp(17px,2.7vh,21px);letter-spacing:.14em}
 .rt-ent{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15.5px;line-height:1.35;color:#3D3A35}
+.rt-enbig{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(24px,4vh,32px);line-height:1.25;color:#1E1E1E;padding:0 6px;text-shadow:0 1px 0 #fff}
+.rt-be.big{font-size:clamp(17px,2.8vh,21px);line-height:1.5;padding:0 4px}
 .rt-hint{font-size:9.5px;letter-spacing:.1em;color:#A69F92;margin-top:8px}
 .rt-rule{width:26px;height:1px;background:#C9B79A;margin:14px auto}
 .rt-bz{font-family:'Noto Serif SC',serif;font-size:clamp(12.5px,2vh,14px);line-height:1.95;letter-spacing:.06em;color:#3D3A35}
@@ -83,33 +85,34 @@
   function open(note, opts, withDraw) {
     style();
     const total = opts.total || 50, logo = opts.logo || "../guide/img/logo.png";
+    const en = opts.lang === "en", L = (zh, e) => en ? e : `${zh} · ${e}`;   // 英文模式只显示英文
     const ov = document.createElement("div");
     ov.className = "rt-ov" + (withDraw ? "" : " card");
     ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
     ov.innerHTML = `
-      <button class="rt-x" aria-label="关闭 Close">✕</button>
+      <button class="rt-x" aria-label="${en ? "Close" : "关闭 Close"}">✕</button>
       <div class="rt-draw">
-        <div class="rt-cap"><div class="e">The ONEA · Healing Notes</div><div class="z">今天，抽一张给自己的温柔提醒</div><div class="n">A gentle note, just for you</div></div>
+        <div class="rt-cap"><div class="e">The ONEA · Healing Notes</div>${en ? `<div class="n" style="font-size:21px;margin-top:10px">A gentle note, just for you</div>` : `<div class="z">今天，抽一张给自己的温柔提醒</div><div class="n">A gentle note, just for you</div>`}</div>
         <div class="rt-vessel idle"><div class="rt-slips"><div class="rt-slip">ONEA</div><div class="rt-slip">ONEA</div><div class="rt-slip">ONEA</div><div class="rt-slip hero">ONEA</div></div><div class="rt-mouth"></div><div class="rt-body"><span>ONEA</span></div><div class="rt-shadow"></div></div>
-        <button class="rt-go">轻触抽签 · Tap to draw</button>
+        <button class="rt-go">${L("轻触抽签", "Tap to draw")}</button>
       </div>
       <div class="rt-cardwrap">
         <div class="rt-card" title="翻面 Flip"><div class="rt-inner">
           <div class="rt-face"><div class="rt-frame">
-            <div style="display:flex;flex-direction:column;align-items:center"><img class="rt-logo" src="${esc(logo)}" alt="The ONEA"><div class="rt-tiny">Healing Note · 一签一念</div><div class="rt-num">${note.id} / ${total}</div></div>
-            <div class="rt-vt${[...note.zhT].length > 7 ? " long" : ""}">${esc(note.zhT)}</div>
-            <div><div class="rt-ent">${esc(note.enT)}</div><div class="rt-hint">轻触翻面 · Tap to flip</div></div>
+            <div style="display:flex;flex-direction:column;align-items:center"><img class="rt-logo" src="${esc(logo)}" alt="The ONEA"><div class="rt-tiny">${en ? "Healing Note" : "Healing Note · 一签一念"}</div><div class="rt-num">${note.id} / ${total}</div></div>
+            ${en ? `<div class="rt-enbig">${esc(note.enT)}</div>` : `<div class="rt-vt${[...note.zhT].length > 7 ? " long" : ""}">${esc(note.zhT)}</div>`}
+            <div>${en ? "" : `<div class="rt-ent">${esc(note.enT)}</div>`}<div class="rt-hint">${L("轻触翻面", "Tap to flip")}</div></div>
           </div></div>
           <div class="rt-face rt-back"><div class="rt-frame">
             <div><div class="rt-num" style="margin:0">${note.id} / ${total}</div><div class="rt-rule" style="margin-bottom:0"></div></div>
-            <div><div class="rt-bz">${esc(note.zhB)}</div><div class="rt-rule"></div><div class="rt-be">${esc(note.enB)}</div></div>
-            <div class="rt-sig">THE ONEA<i>Slow beauty, one ritual.</i>${opts.date ? `<div class="rt-date">${esc(fmtDate(opts.date))}</div>` : ""}</div>
+            <div>${en ? `<div class="rt-be big">${esc(note.enB)}</div>` : `<div class="rt-bz">${esc(note.zhB)}</div><div class="rt-rule"></div><div class="rt-be">${esc(note.enB)}</div>`}</div>
+            <div class="rt-sig">THE ONEA<i>Slow beauty, one ritual.</i>${opts.date ? `<div class="rt-date">${esc(en ? fmtDate(opts.date).split(" · ")[1] : fmtDate(opts.date))}</div>` : ""}</div>
           </div></div>
         </div></div>
         <div class="rt-acts">
-          <button class="rt-btn" data-a="flip">翻面 · Flip</button>
-          <button class="rt-btn" data-a="save">存为图片 · Save</button>
-          <button class="rt-btn solid" data-a="close">${esc(opts.doneLabel || "收好这张签 · Done")}</button>
+          <button class="rt-btn" data-a="flip">${L("翻面", "Flip")}</button>
+          <button class="rt-btn" data-a="save">${en ? "Save / Share" : "存为图片 · Save"}</button>
+          <button class="rt-btn solid" data-a="close">${esc(opts.doneLabel || L("收好这张签", "Done"))}</button>
         </div>
       </div>`;
     document.body.appendChild(ov);
@@ -123,7 +126,7 @@
       const a = e.target.closest("[data-a]")?.dataset.a;
       if (a === "flip") inner.classList.toggle("flip");
       if (a === "close") close();
-      if (a === "save") saveImage(note, { total, logo, date: opts.date });
+      if (a === "save") saveImage(note, { total, logo, date: opts.date, lang: opts.lang });
     };
     const img = new Image(); img.src = logo;   // 预载 logo
     if (withDraw) {
@@ -158,21 +161,40 @@
     let y = cy + 110;
     if (logo) { const lw = 330, lh = lw * logo.height / logo.width; x.drawImage(logo, W / 2 - lw / 2, y, lw, lh); y += lh + 50; }
     else { x.fillStyle = "#1E1E1E"; x.font = '500 44px "Cormorant Garamond", serif'; x.fillText("T H E   O N E A", W / 2, y + 40); y += 100; }
-    x.fillStyle = "#A69F92"; x.font = '400 20px "Cormorant Garamond", serif'; x.fillText(spaced("HEALING NOTE") + "  ·  一签一念", W / 2, y); y += 46;
+    const en = o.lang === "en";
+    x.fillStyle = "#A69F92"; x.font = '400 20px "Cormorant Garamond", serif'; x.fillText(spaced("HEALING NOTE") + (en ? "" : "  ·  一签一念"), W / 2, y); y += 46;
     x.fillStyle = "#9C8B6E"; x.font = '400 30px "Cormorant Garamond", serif'; x.fillText(`${note.id}  /  ${o.total}`, W / 2, y); y += 110;
-    x.fillStyle = "#1E1E1E"; x.font = '400 58px "Noto Serif SC", serif'; y = wrapZh(x, note.zhT, W / 2, y, cw - 160, 80) + 66;
-    x.fillStyle = "#3D3A35"; x.font = 'italic 400 46px "Cormorant Garamond", serif'; y = wrapEn(x, note.enT, W / 2, y, cw - 160, 58) + 30;
-    x.strokeStyle = "#C9B79A"; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 40, y); x.lineTo(W / 2 + 40, y); x.stroke(); y += 84;
-    x.fillStyle = "#3D3A35"; x.font = '400 32px "Noto Serif SC", serif'; y = wrapZh(x, note.zhB, W / 2, y, cw - 190, 60) + 70;
-    x.fillStyle = "#5C564C"; x.font = 'italic 400 36px "Cormorant Garamond", serif'; wrapEn(x, note.enB, W / 2, y, cw - 190, 48);
+    if (en) {   // 英文版：大标题 + 英文内容，留白更多
+      x.font = 'italic 400 76px "Cormorant Garamond", serif'; const tl = countEn(x, note.enT, cw - 150);
+      x.font = 'italic 400 46px "Cormorant Garamond", serif'; const bl = countEn(x, note.enB, cw - 170);
+      const block = (tl - 1) * 90 + 60 + 100 + (bl - 1) * 62 + 60;   // 文字块高度，放在卡片中间
+      y += Math.max(40, (cy + ch - 220 - y - block) / 2);
+      x.fillStyle = "#1E1E1E"; x.font = 'italic 400 76px "Cormorant Garamond", serif'; y = wrapEn(x, note.enT, W / 2, y, cw - 150, 90) + 60;
+      x.strokeStyle = "#C9B79A"; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 40, y); x.lineTo(W / 2 + 40, y); x.stroke(); y += 100;
+      x.fillStyle = "#3D3A35"; x.font = 'italic 400 46px "Cormorant Garamond", serif'; wrapEn(x, note.enB, W / 2, y, cw - 170, 62);
+    } else {
+      x.fillStyle = "#1E1E1E"; x.font = '400 58px "Noto Serif SC", serif'; y = wrapZh(x, note.zhT, W / 2, y, cw - 160, 80) + 66;
+      x.fillStyle = "#3D3A35"; x.font = 'italic 400 46px "Cormorant Garamond", serif'; y = wrapEn(x, note.enT, W / 2, y, cw - 160, 58) + 30;
+      x.strokeStyle = "#C9B79A"; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 40, y); x.lineTo(W / 2 + 40, y); x.stroke(); y += 84;
+      x.fillStyle = "#3D3A35"; x.font = '400 32px "Noto Serif SC", serif'; y = wrapZh(x, note.zhB, W / 2, y, cw - 190, 60) + 70;
+      x.fillStyle = "#5C564C"; x.font = 'italic 400 36px "Cormorant Garamond", serif'; wrapEn(x, note.enB, W / 2, y, cw - 190, 48);
+    }
     x.fillStyle = "#3D3A35"; x.font = '500 24px "Cormorant Garamond", serif'; x.fillText(spaced("THE ONEA"), W / 2, cy + ch - 150);
     x.fillStyle = "#A69F92"; x.font = 'italic 400 28px "Cormorant Garamond", serif'; x.fillText("Slow beauty, one ritual.", W / 2, cy + ch - 110);
-    if (o.date) { x.font = '400 20px "Cormorant Garamond", serif'; x.fillText(fmtDate(o.date), W / 2, cy + ch - 74); }
+    if (o.date) { x.font = '400 20px "Cormorant Garamond", serif'; x.fillText(en ? fmtDate(o.date).split(" · ")[1] : fmtDate(o.date), W / 2, cy + ch - 74); }
+    if (en) { x.fillStyle = "#8A8478"; x.font = '400 28px "Cormorant Garamond", serif'; x.fillText("@theonea.ca  ·  draw yours at theonea.ca/notes/en", W / 2, cy + ch + 115); }
     let url; try { url = c.toDataURL("image/png"); } catch (e) { return; }
+    const fname = `THE-ONEA-Note-${note.id}.png`;
+    const blob = await new Promise(r => { try { c.toBlob(r, "image/png"); } catch (e) { r(null); } });
+    const file = blob && typeof File === "function" ? new File([blob], fname, { type: "image/png" }) : null;
+    const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
     const sv = document.createElement("div"); sv.className = "rt-save";
-    sv.innerHTML = `<img src="${url}" alt="${esc(note.zhT)} · ${esc(note.enT)}"><p>长按图片，保存到相册<small>Press and hold the image to save it</small></p>
-      <div class="row"><a href="${url}" download="THE-ONEA-Note-${note.id}.png">下载 · Download</a><button type="button">关闭 · Close</button></div>`;
-    sv.querySelector("button").onclick = () => sv.remove();
+    sv.innerHTML = `<img src="${url}" alt="${esc(en ? note.enT : note.zhT + " · " + note.enT)}">
+      <p>${en ? "Press and hold the image to save it" : `长按图片，保存到相册<small>Press and hold the image to save it</small>`}</p>
+      <div class="row">${canShare ? `<button type="button" data-s="share">${en ? "Share to Story" : "分享 · Share"}</button>` : ""}<a href="${url}" download="${fname}">${en ? "Download" : "下载 · Download"}</a><button type="button" data-s="close">${en ? "Close" : "关闭 · Close"}</button></div>`;
+    sv.querySelector('[data-s="close"]').onclick = () => sv.remove();
+    const sb = sv.querySelector('[data-s="share"]');
+    if (sb) sb.onclick = () => navigator.share({ files: [file] }).catch(() => {});   // 手机上可直接选 Instagram → Story
     sv.onclick = e => { if (e.target === sv) sv.remove(); };
     document.body.appendChild(sv);
   }
@@ -187,6 +209,11 @@
     }
     if (line) x.fillText(line, cx, y);
     return y;
+  }
+  function countEn(x, t, max) {
+    let line = "", n = 1;
+    t.split(" ").forEach(w => { const test = line ? line + " " + w : w; if (line && x.measureText(test).width > max) { n++; line = w; } else line = test; });
+    return n;
   }
   function wrapEn(x, t, cx, y, max, lh) {
     let line = "";
