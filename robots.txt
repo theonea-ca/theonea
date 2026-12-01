@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /consent/
+Disallow: /notes/
+Disallow: /intake.html
+
+Sitemap: https://theonea.ca/sitemap.xml
