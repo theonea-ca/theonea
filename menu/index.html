@@ -74,6 +74,18 @@ section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
 .dep p{margin:8px 0 0;font:400 13px/1.7 var(--zh);color:var(--mute)}
 .dep p.e{font:400 13.5px/1.5 var(--en);margin-top:4px}
 .msg{padding:40px 0;text-align:center;color:var(--mute)}
+/* 中英切换：静态文字写两份，只显示当前语言 */
+html[lang="en"] .lz, html[lang="zh-CN"] .le{display:none!important}
+html[lang="en"] body{font-family:var(--en)}
+.lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:18px;font:500 13px var(--en);letter-spacing:.08em;border:1px solid var(--line);border-radius:99px;padding:5px 14px;background:#fff8;color:var(--ink);cursor:pointer}
+.lang .lz{font:400 13px var(--zh);letter-spacing:0}
+.nz.big{font:500 17px/1.4 var(--zh)}
+html[lang="zh-CN"] .sz{font-size:20px}
+html[lang="zh-CN"] .group span{font-size:14px}
+html[lang="en"] .hd .k::after{display:block}
+html[lang="en"] .de{font-size:15px}
+html[lang="en"] .gnote .e, html[lang="en"] .hint i{font-size:15px}
+html[lang="en"] .dep p.e{font-size:14.5px}
 .msg .e{font:400 15px var(--en)}
 
 @media (max-width:560px){
@@ -89,41 +101,46 @@ section{padding:26px 0 8px;border-bottom:1px solid var(--line)}
   @page{size:A4;margin:12mm}
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .w{max-width:none;padding:0}
-  .tools,.hint,.bk{display:none!important}
+  .tools,.hint,.bk,.lang{display:none!important}
   section{break-inside:auto}
   .it,.sh,.group{break-inside:avoid}
   .sh{break-after:avoid}
 }
 </style>
+<script>
+(function(){var l="zh";try{var q=new URLSearchParams(location.search).get("lang");l=(q==="en"||q==="zh")?q:(localStorage.getItem("onea_menu_lang")||"zh")}catch(e){}document.documentElement.lang=l==="en"?"en":"zh-CN";})();
+</script>
 </head>
 <body>
+<button class="lang" id="lang" type="button"><span class="lz">EN</span><span class="le">中文</span></button>
 <div class="w">
   <header class="hd">
     <img src="logo.png" alt="The ONEA · Facial & Skin Studio">
     <div class="tag">
-      <div class="k">Skin first.<br>Treatment second.</div>
-      <div class="zh">在 The ONEA，<br>做脸不是从选项目开始的。</div>
+      <div class="k le">Skin first.<br>Treatment second.</div>
+      <div class="zh"><span class="lz">在 The ONEA，<br>做脸不是从选项目开始的。</span><span class="le" style="font:italic 400 18px/1.45 var(--en)">At The ONEA, a facial doesn't start with choosing a treatment.</span></div>
     </div>
   </header>
 
   <div class="tools">
-    <a class="btn" href="../book/"><span>Book online</span><span class="z">在线预约</span></a>
-    <button class="btn o" type="button" onclick="window.print()"><span>Save as PDF</span><span class="z">存为 PDF</span></button>
+    <a class="btn" href="../book/"><span class="le">Book online</span><span class="z lz">在线预约</span></a>
+    <button class="btn o" type="button" onclick="window.print()"><span class="le">Save as PDF</span><span class="z lz">存为 PDF</span></button>
   </div>
-  <p class="hint">不确定选哪一项？第一次来请选「新客皮肤初见」，我们先看皮肤再一起决定。<br><i>Not sure? Start with the First Visit — we'll look at your skin and choose with you.</i></p>
+  <p class="hint"><span class="lz">不确定选哪一项？第一次来请选「新客皮肤初见」，我们先看皮肤再一起决定。</span><i class="le">Not sure which to choose? Start with the First Visit Skin Ritual — we'll look at your skin and decide together.</i></p>
 
-  <main id="menu"><div class="msg">读取价目表… <span class="e">Loading menu…</span></div></main>
+  <main id="menu"><div class="msg"><span class="lz">读取价目表…</span><span class="e le">Loading menu…</span></div></main>
 
   <div class="ft">
-    <div><div class="e">By appointment only</div><div class="z">预约制 · 仅限预约</div></div>
-    <div><div class="e">All facials include</div><div class="z">深层清洁 · 皮肤分析 · 头部按摩<br><span class="e" style="letter-spacing:0;text-transform:none;color:var(--mute)">Deep cleansing · skin analysis · head massage</span></div></div>
-    <div><div class="e">Prices in CAD</div><div class="z">价格以加元计<br>171 Queens Ave, London ON</div></div>
+    <div><div class="e le">By appointment only</div><div class="e lz" style="letter-spacing:.06em">预约制</div><div class="z lz">仅限预约</div></div>
+    <div><div class="e le">All facials include</div><div class="e lz" style="letter-spacing:.06em">面部护理均包含</div><div class="z lz">深层清洁 · 皮肤分析 · 头部按摩</div><div class="z le" style="font-family:var(--en);font-size:14.5px">Deep cleansing · skin analysis · head massage</div></div>
+    <div><div class="e le">Prices in CAD</div><div class="e lz" style="letter-spacing:.06em">价格以加元计</div><div class="z">171 Queens Ave, London ON</div></div>
   </div>
   <div class="dep">
-    <div class="h">DEPOSIT &amp; CANCELLATION<span>定金与改期</span></div>
-    <p>预约需支付 $30 定金，可抵扣当次护理费用。取消或改期请提前 24 小时告知，否则定金不退、不可转让。</p>
-    <p class="e">A $30 deposit secures your booking and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.</p>
-    <p>每次到店可使用一项优惠，优惠之间不叠加。加选护理搭配面部护理减 $10 属于搭配价，不算优惠。 <span class="e" style="font-family:var(--en)">One offer per visit; offers can't be combined. The $10 add-on pairing price isn't an offer.</span></p>
+    <div class="h"><span class="le" style="margin:0;font:inherit;letter-spacing:.12em">DEPOSIT &amp; CANCELLATION</span><span class="lz" style="margin:0">定金与改期</span></div>
+    <p class="lz">预约需支付 $30 定金，可抵扣当次护理费用。取消或改期请提前 24 小时告知，否则定金不退、不可转让。</p>
+    <p class="e le">A $30 deposit secures your booking and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.</p>
+    <p class="lz">每次到店可使用一项优惠，优惠之间不叠加。加选护理搭配面部护理减 $10 属于搭配价，不算优惠。</p>
+    <p class="e le">One offer per visit; offers can't be combined. The $10 add-on pairing price isn't an offer.</p>
   </div>
 </div>
 
@@ -135,6 +152,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s||"").toLowerCase().replace(/[^a-z]/g,"");
 const money = n => { const v = Number(n); return "$" + (Number.isInteger(v) ? v : v.toFixed(2)); };
+let LANG = document.documentElement.lang === "en" ? "en" : "zh";
+const L = (z, e) => LANG === "en" ? e : z;
 
 /* 面部护理分组（按英文名结尾匹配；没对上的放进「更多面部护理」） */
 const FACIAL_GROUPS = [
@@ -156,30 +175,29 @@ const clean = (s, lang) => {
 function item(s, opts = {}){
   const approx = ["ipl","dpl"].includes(s.cat);
   const priceHtml = s.cat === "shelf"
-    ? `${money(s.price)}<small> · 会员 member ${money(CFG.shelfEditMemberPrice || 29)}</small>`
-    : s.cat === "check" ? `${money(s.price)}<small> · 会员每季免费 free for members</small>`
-    : Number(s.price) === 0 && !s.price_from ? `免费 <small>Free</small>`
+    ? `${money(s.price)}<small> · ${L("会员","member")} ${money(CFG.shelfEditMemberPrice || 29)}</small>`
+    : s.cat === "check" ? `${money(s.price)}<small> · ${L("会员每季免费","free for members each season")}</small>`
+    : Number(s.price) === 0 && !s.price_from ? L("免费","Free")
     : `${money(s.price)}${s.price_from ? "+" : ""}`;
   return `<div class="it">
     <div>
-      <div class="ne">${esc(clean(s,"en"))}</div>
-      <div class="nz">${esc(clean(s,"zh"))}</div>
-      ${s.desc_zh ? `<div class="dz">${esc(s.desc_zh)}</div>` : ""}
-      ${s.desc_en ? `<div class="de">${esc(s.desc_en)}</div>` : ""}
+      ${LANG === "en" ? `<div class="ne">${esc(clean(s,"en"))}</div>` : `<div class="nz big">${esc(clean(s,"zh"))}</div>`}
+      ${LANG === "en" ? (s.desc_en ? `<div class="de">${esc(s.desc_en)}</div>` : "") : (s.desc_zh ? `<div class="dz">${esc(s.desc_zh)}</div>` : "")}
       ${opts.only ? `<div class="only">${opts.only}</div>` : ""}
     </div>
     <div class="rt">
       <div class="pr">${priceHtml}</div>
       ${s.minutes ? `<div class="mn">${approx ? "~" : ""}${esc(s.minutes)} min</div>` : ""}
-      ${s.cat === "shelf" ? `<a class="bk" href="../app/">In the app <span class="z">在 app 内</span></a>` : `<a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">Book <span class="z">预约</span></a>`}
+      ${s.cat === "shelf" ? `<a class="bk" href="../app/">${LANG === "en" ? "In the app" : `<span class="z">在 app 内</span>`}</a>` : `<a class="bk" href="../book/?s=${encodeURIComponent(s.id)}">${LANG === "en" ? "Book" : `<span class="z">预约</span>`}</a>`}
     </div>
   </div>`;
 }
 const head = (n, e, z, sub, badge) => `<div class="sh"><div class="num">${n}</div><div>
-  <div class="st">${e}</div><div class="sz">${z}</div>${sub ? `<div class="ss">${sub}</div>` : ""}${badge ? `<div class="badge">${badge}</div>` : ""}</div></div>`;
-const group = (e, z) => `<div class="group"><b>${e}</b><span>${z}</span></div>`;
-const gnote = (z, e) => `<div class="gnote">${z} <span class="e">${e}</span></div>`;
+  ${LANG === "en" ? `<div class="st">${e}</div>${sub ? `<div class="ss">${sub}</div>` : ""}` : `<div class="sz">${z}</div>`}${badge ? `<div class="badge">${L(badge[0], badge[1])}</div>` : ""}</div></div>`;
+const group = (e, z) => `<div class="group">${LANG === "en" ? `<b>${e}</b>` : `<span>${z}</span>`}</div>`;
+const gnote = (z, e) => `<div class="gnote">${LANG === "en" ? `<span class="e">${e}</span>` : z}</div>`;
 
+let ROWS = null;
 function render(rows){
   const by = c => rows.filter(s => s.cat === c);
   let n = 0; const num = () => String(++n).padStart(2,"0");
@@ -189,7 +207,7 @@ function render(rows){
   const first = by("first"), facials = by("facial");
   if (first.length || facials.length){
     html += `<section>${head(num(),"Facials","面部护理","Skin first. Treatment second.")}`;
-    if (first.length) html += group("First visit","初见 · 先看皮肤") + first.map(s => item(s,{only:"仅限首次到店新客 · New clients only"})).join("");
+    if (first.length) html += group("First visit","初见 · 先看皮肤") + first.map(s => item(s,{only:L("仅限首次到店新客","New clients only")})).join("");
     FACIAL_GROUPS.forEach((g,i) => {
       const list = facials.filter(s => groupOf(s) === i);
       if (list.length) html += group(g.e, g.z) + list.map(s => item(s)).join("");
@@ -214,7 +232,7 @@ function render(rows){
 
   // 身体护理
   const body = by("body");
-  if (body.length) html += `<section>${head(num(),"Body care","身体护理","Back care · Brighten · Renew","仅限女性客户 · Female only")}${body.map(s => item(s)).join("")}</section>`;
+  if (body.length) html += `<section>${head(num(),"Body care","身体护理","Back care · Brighten · Renew",["仅限女性客户","Female clients only"])}${body.map(s => item(s)).join("")}</section>`;
 
   // 超光子
   const ipl = by("ipl");
@@ -233,14 +251,23 @@ function render(rows){
   const other = rows.filter(s => !known.includes(s.cat));
   if (other.length) html += `<section>${head(num(),"More","更多项目","")}${other.map(s => item(s)).join("")}</section>`;
 
-  $("#menu").innerHTML = html || `<div class="msg">暂无项目 <span class="e">Nothing to show yet.</span></div>`;
+  $("#menu").innerHTML = html || `<div class="msg">${L("暂无项目","Nothing to show yet.")}</div>`;
 }
 
-const fail = () => { $("#menu").innerHTML = `<div class="msg">暂时无法读取价目表，请稍后再试或微信联系我们（_yyy1r）。<br><span class="e">Couldn't load the menu. Please try again later or message us.</span></div>`; };
+const fail = () => { $("#menu").innerHTML = `<div class="msg">${L("暂时无法读取价目表，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load the menu. Please try again later or message us.")}</div>`; };
+const setTitle = () => { document.title = LANG === "en" ? "The ONEA · Menu" : "The ONEA · 价目表"; };
+setTitle();
+$("#lang").addEventListener("click", () => {
+  LANG = LANG === "en" ? "zh" : "en";
+  document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+  try { localStorage.setItem("onea_menu_lang", LANG); } catch(e) {}
+  setTitle();
+  if (ROWS) render(ROWS);
+});
 if (!CFG.supabaseUrl) return fail();
 fetch(CFG.supabaseUrl + "/rest/v1/services?select=*&active=eq.true&order=sort", { headers: { apikey: CFG.supabaseAnonKey } })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(rows => render(rows || []))
+  .then(rows => { ROWS = rows || []; render(ROWS); })
   .catch(fail);
 })();
 </script>
