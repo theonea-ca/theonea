@@ -182,6 +182,33 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .cal-legend span{display:inline-flex;align-items:center;gap:5px}
 .cal-legend .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);display:inline-block}
 .cal-legend .dot.p{background:none;border:1.5px solid var(--warn);box-sizing:border-box}
+/* 已完成 / 待确认完成 */
+.cd .dot.d,.cal-legend .dot.d{background:#C9C2B4}
+.cd .dot.t,.cal-legend .dot.t{background:none;border:1.5px dashed var(--ink);box-sizing:border-box}
+.cd .lines div.d{background:#F1EEE8;color:var(--muted)}
+.cd .lines div.t{background:none;border:1px dashed var(--muted)}
+.st.done{background:#EFEBE4;color:var(--muted);border-color:#E2DCD0}
+.st.todo{border-style:dashed;border-color:var(--ink);color:var(--ink)}
+.bk.done{background:#F6F4EF}
+.bk.done .tm,.bk.done .nm{color:var(--muted)}
+.paidline{font-size:12.5px;color:var(--muted);margin-top:4px}
+.doneform{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:default}
+.doneform .pl{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.doneform .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 4px;font-size:14px}
+.doneform .sumrow b{font:500 18px var(--sans)}
+/* 记账 */
+.led-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}
+.led-head .mt{font:500 16px var(--sans)}
+.led-head button.nav{border:1px solid var(--line);background:#fff;border-radius:99px;width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--ink)}
+.led-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.led-tiles .tile{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.led-tiles .tile b{display:block;font:500 22px var(--sans);margin-top:4px}
+.led-tiles .tile span{font-size:12px;color:var(--muted)}
+.led-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.led-row:last-child{border-bottom:0}
+.led-row .meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+.led-row.click{cursor:pointer}
+.led-row .amt{white-space:nowrap;font-weight:500}
 .day-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 8px}
 .day-head .bk-day{margin:0}
 .bk-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -245,6 +272,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <p class="sub" id="list-count"></p>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div id="bkcard"></div>
+  <div id="ledcard"></div>
   <div id="sreq"></div>
   <div id="vcard"></div>
   <div id="inbox"></div>
@@ -273,6 +301,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
     <button class="btn solid sm" id="bk-addblock">＋ 占用时间</button>
     <button class="btn ghost sm" id="bk-toggle">显示已取消 / 过期</button>
     <a class="btn ghost sm" href="../book/" target="_blank" rel="noopener">打开客人预约页</a>
+    <button class="btn ghost sm" id="bk-ledger">记账</button>
   </div>
   <div class="card hidden" id="bk-blockcard">
     <p class="sub" style="margin-bottom:10px">休息、私事或别的平台（如 Setmore）已有的预约，都可以在这里占住时间，客人就约不到。</p>
@@ -286,6 +315,14 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   </div>
   <div id="bk-cal"></div>
   <div id="bk-list"></div>
+</div>
+
+<!-- LEDGER 记账（仅后台） -->
+<div id="s-ledger" class="wrap hidden">
+  <div class="top"><button class="btn ghost sm" id="led-back">← 客人列表</button><div class="eyebrow">记账 · Ledger</div></div>
+  <h1>记账</h1>
+  <p class="sub">在预约里点「已完成」并填好收款，护理就会自动记到这里；储值充值也会自动列出。只有你看得到。</p>
+  <div id="led"></div>
 </div>
 
 <!-- INTAKE -->
@@ -302,7 +339,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261129j"></script>
+<script src="store.js?v=20261202a"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -321,7 +358,7 @@ function ask(title, text, yes="确定"){
     $("#m-yes").onclick=()=>done(true); $("#m-no").onclick=()=>done(false);
   });
 }
-function show(id){ ["s-login","s-list","s-edit","s-intake","s-book"].forEach(s=>$("#"+s).classList.toggle("hidden", s!==id)); $("#savebar").classList.toggle("hidden", id!=="s-edit"); window.scrollTo(0,0); }
+function show(id){ ["s-login","s-list","s-edit","s-intake","s-book","s-ledger"].forEach(s=>$("#"+s).classList.toggle("hidden", s!==id)); $("#savebar").classList.toggle("hidden", id!=="s-edit"); window.scrollTo(0,0); }
 
 /* ========== AUTH ========== */
 let clients = [], shelfPend = {};
@@ -354,7 +391,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
   loadSReq();
-  renderBkCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
+  renderBkCard(); renderLedCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
     history.replaceState(null, "", location.pathname);
@@ -1448,12 +1485,70 @@ function zonedTs(dateStr, timeStr){   // 多伦多当地日期+时间 → 时间
 const bkAlive = b => ["pending","confirmed","blocked"].includes(b.status);
 const bkItems = b => (b.items||[]).map(i=>i.zh).join(" + ");
 function bkStatus(b){
+  if (b.status==="confirmed" && b.completed_at) return `<span class="st done">已完成</span>`;
+  if (b.status==="confirmed" && Date.parse(b.end_at) < Date.now()) return `<span class="st todo">待确认完成</span>`;
   if (b.status==="pending") {
     const left = Math.round((Date.parse(b.deposit_due)-Date.now())/60000);
     return left>0 ? `<span class="st pending">待付定金 · 剩 ${left} 分钟</span>` : `<span class="st pending">定金已超时</span>`;
   }
   return {confirmed:`<span class="st confirmed">已确认</span>`, cancelled:`<span class="st">已取消</span>`, expired:`<span class="st">已过期释放</span>`, blocked:`<span class="st">占用</span>`}[b.status] || "";
 }
+
+/* ---------- 已完成 + 收款 ---------- */
+const PAYM = CFG.payMethods || [
+  { k:"deposit", zh:"定金（EMT）", cash:true },
+  { k:"cash",    zh:"现金",        cash:true },
+  { k:"emt",     zh:"e-Transfer",  cash:true },
+  { k:"card",    zh:"刷卡",        cash:true },
+  { k:"balance", zh:"余额",        cash:false },
+  { k:"credit",  zh:"代金券 / 生日额度", cash:false },
+  { k:"other",   zh:"其他",        cash:true }
+];
+const payName = k => (PAYM.find(x=>x.k===k)||{zh:k}).zh;
+const payCash = k => (PAYM.find(x=>x.k===k)||{cash:true}).cash;
+const payKeyOf = t => { const s = String(t||"").toLowerCase(); return /emt|transfer/.test(s) ? "emt" : /现金|cash/.test(s) ? "cash" : /刷卡|card|square/.test(s) ? "card" : "other"; };
+const paySummary = pay => (pay||[]).map(x => `${payName(x.m)} ${money(x.c)}`).join(" + ") || "—";
+const bkCls = b => b.status==="pending" ? "p" : b.status!=="confirmed" ? "" : b.completed_at ? "d" : Date.parse(b.end_at) < Date.now() ? "t" : "";
+let doneBk = null, doneLines = [], doneNote = "";
+function doneFormHtml(b){
+  const sum = doneLines.reduce((n,x)=>n+x.c,0), price = Math.round(Number(b.total_price)*100)||0, diff = sum - price;
+  return `<div class="doneform">
+    <div class="sub">项目价格 ${money(price)}。按实际收款填写，可以拆成几笔。</div>
+    ${doneLines.map((x,i)=>`<div class="pl">
+      <select data-dl="m" data-i="${i}">${PAYM.map(p=>`<option value="${p.k}" ${p.k===x.m?"selected":""}>${esc(p.zh)}</option>`).join("")}</select>
+      <input data-dl="c" data-i="${i}" inputmode="decimal" value="${x.c?x.c/100:""}" placeholder="金额">
+      <button type="button" class="icon" data-act="dl-rm" data-i="${i}" title="删除这笔">×</button></div>`).join("")}
+    <button type="button" class="btn ghost sm" data-act="dl-add" style="margin-top:10px">＋ 再加一笔</button>
+    <div class="sumrow"><span>实收合计</span><b id="dl-sum">${money(sum)}</b></div>
+    <div class="sub" id="dl-diff">${diffTxt(diff)}</div>
+    <div class="field" style="margin-top:10px"><label class="l">备注（可选，只有你看得到）</label><input id="dl-note" value="${esc(doneNote)}" placeholder="例：用了生日额度 / 加做了 LED / 含小费"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn solid sm" data-act="done-save">${b.completed_at?"保存修改":"保存 · 标记已完成"}</button><button type="button" class="btn ghost sm" data-act="done-cancel">取消</button></div>
+  </div>`;
+}
+const diffTxt = d => d === 0 ? "和项目价格一致。" : d < 0 ? `比项目价格少 ${money(-d)}（优惠 / 打折可以在备注里写原因）。` : `比项目价格多 ${money(d)}（加做项目或小费可以在备注里写）。`;
+async function openDone(b){
+  doneBk = b.id; moveBk = null; doneNote = b.pay_note || "";
+  if (b.pay && b.pay.length) { doneLines = b.pay.map(x=>({ m:x.m, c:Number(x.c)||0 })); renderBookings(); return; }
+  let rest = Math.round(Number(b.total_price)*100)||0; doneLines = [];
+  if (rest > 0) { const dep = Math.round(Number(CFG.depositAmount||30)*100); doneLines.push({ m:"deposit", c:Math.min(dep, rest) }); rest -= Math.min(dep, rest); }
+  try {
+    const rd = await DB.listRedeems([b.ref]);
+    const bal = rd.reduce((n,t)=>n - (Number(t.paid_cents)||0) - (Number(t.bonus_cents)||0), 0);
+    if (bal > 0) { doneLines.push({ m:"balance", c:bal }); rest = Math.max(0, rest - bal); }
+  } catch(e){}
+  doneLines.push({ m:"cash", c:rest });
+  renderBookings();
+}
+$("#bk-list").addEventListener("input", e => {
+  const el = e.target; if (el.id === "dl-note") { doneNote = el.value; return; }
+  if (!el.dataset.dl) return;
+  const x = doneLines[+el.dataset.i]; if (!x) return;
+  if (el.dataset.dl === "c") x.c = toCents(el.value); else x.m = el.value;
+  const b = allBk().find(z => z.id === doneBk); if (!b) return;
+  const sum = doneLines.reduce((n,z)=>n+z.c,0);
+  $("#dl-sum").textContent = money(sum); $("#dl-diff").textContent = diffTxt(sum - (Math.round(Number(b.total_price)*100)||0));
+});
+$("#bk-list").addEventListener("change", e => { if (e.target.dataset.dl === "m") { const x = doneLines[+e.target.dataset.i]; if (x) x.m = e.target.value; } });
 
 function renderBkCard(){
   const box = $("#bkcard");
@@ -1466,7 +1561,12 @@ function renderBkCard(){
     <p class="sub" style="margin-top:6px">${next ? `下一个：${dayLabel(Date.parse(next.start_at))} ${hm(Date.parse(next.start_at))} · ${esc(next.name)} · ${esc(bkItems(next))}` : "暂时没有即将到来的预约。"}</p>
   </div>`;
 }
-$("#bkcard").onclick = e => { if (e.target.closest("#bk-open")) { selDay = null; calYM = null; openBk = null; renderBookings(); show("s-book"); } };
+function renderLedCard(){
+  $("#ledcard").innerHTML = `<div class="card" style="margin:0 0 14px;cursor:pointer" id="led-open">
+    <div class="sec-head"><h2>记账 <span class="sub">· 收入、支付方式、储值充值</span></h2><span class="btn ghost sm">打开 →</span></div></div>`;
+}
+$("#ledcard").onclick = e => { if (e.target.closest("#led-open")) openLedger(); };
+$("#bkcard").onclick = e => { if (e.target.closest("#bk-open")) { selDay = null; calYM = null; openBk = null; doneBk = null; renderBookings(); show("s-book"); if (bkView === "cal") calEnsureLoaded(); } };
 $("#book-back").onclick = () => openList();
 $("#bk-toggle").onclick = () => { showDeadBk = !showDeadBk; $("#bk-toggle").textContent = showDeadBk ? "只看有效预约" : "显示已取消 / 过期"; renderBookings(); };
 
@@ -1489,22 +1589,27 @@ function bkCardHtml(b){
     const c = b.status==="blocked" ? null : clientByPhone(b.phone);
     const it = b.status==="blocked" ? null : intakes.find(i => normPhone(i.phone) === normPhone(b.phone));
     const open = openBk === b.id;
-    return `<div class="bk ${b.status==="blocked"?"blocked":""} ${bkAlive(b)?"":"dead"}" data-bk="${esc(b.id)}">
+    const done = !!b.completed_at, past = Date.parse(b.end_at) < Date.now(), started = dayKey(s) <= dayKey(Date.now());
+    return `<div class="bk ${b.status==="blocked"?"blocked":""} ${bkAlive(b)?"":"dead"} ${done?"done":""}" data-bk="${esc(b.id)}">
       <div class="r1"><span class="tm">${hm(s)}–${hm(Date.parse(b.end_at))}</span>${bkStatus(b)}</div>
       ${b.status==="blocked"
         ? `<div class="meta">${esc(b.name)}</div>`
         : `<div class="nm">${esc(b.name)} <span class="sub">· ${fmtPhone(b.phone)}</span></div>
-           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}</div>`}
+           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}</div>
+           ${done ? `<div class="paidline">实收 ${money(Number(b.paid_cents)||0)} · ${esc(paySummary(b.pay))}${b.pay_note?` · ${esc(b.pay_note)}`:""}</div>` : ""}`}
       ${open ? `<div class="bk-acts">
         ${b.status==="blocked" ? `<button type="button" class="btn warn sm" data-act="del">删除占用</button>` : `
           ${["pending","expired"].includes(b.status) ? `<button type="button" class="btn solid sm" data-act="confirm">确认已收定金</button>` : ""}
-          ${b.status==="confirmed" ? `<button type="button" class="btn solid sm" data-act="copy">复制确认消息</button>` : ""}
-          ${c && b.status==="confirmed" ? `<button type="button" class="btn ghost sm" data-act="paybal">用余额付款</button>` : ""}
+          ${b.status==="confirmed" && !done && started ? `<button type="button" class="btn solid sm" data-act="done">✓ 已完成</button>` : ""}
+          ${b.status==="confirmed" && !done && !past ? `<button type="button" class="btn ${started?"ghost":"solid"} sm" data-act="copy">复制确认消息</button>` : ""}
+          ${c && b.status==="confirmed" && !done ? `<button type="button" class="btn ghost sm" data-act="paybal">用余额付款</button>` : ""}
           <button type="button" class="btn ghost sm" data-act="client">${c?"打开档案":"建立档案"}</button>
           ${it ? `<button type="button" class="btn ghost sm" data-act="intake">看问卷</button>` : ""}
-          ${["pending","confirmed"].includes(b.status) ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
-          ${bkAlive(b) ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}`}
+          ${["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
+          ${bkAlive(b) && !done && !past ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}
+          ${done ? `<button type="button" class="btn ghost sm" data-act="done">修改收款</button><button type="button" class="btn ghost sm" data-act="undone">撤销完成</button>` : ""}`}
       </div>
+      ${doneBk === b.id ? doneFormHtml(b) : ""}
       ${moveBk === b.id ? `<div class="blockform" style="margin-top:12px">
         <div class="full"><label class="l">新日期</label><input type="date" id="mv-date" value="${dayKey(s)}"></div>
         <div class="full" style="grid-column:span 2"><label class="l">新开始时间（约 ${b.total_min} 分钟 + 30 分钟整理）</label><select id="mv-time">${halfHours().map(t=>`<option ${t===hm(s)?"selected":""}>${t}</option>`).join("")}</select></div>
@@ -1543,9 +1648,9 @@ function renderCal(){
   for (let d=1; d<=days; d++) {
     const k = `${y}-${pad(m)}-${pad(d)}`, list = byDay[k] || [];
     const real = list.filter(b=>b.status!=="blocked"), blocks = list.filter(b=>b.status==="blocked");
-    const dots = real.slice(0,4).map(b => `<i class="dot ${b.status==="pending"?"p":bkAlive(b)?"":"x"}"></i>`).join("")
+    const dots = real.slice(0,4).map(b => `<i class="dot ${bkCls(b) || (bkAlive(b)?"":"x")}"></i>`).join("")
       + (real.length>4 ? `<span class="more">+${real.length-4}</span>` : "") + (blocks.length ? `<i class="bar"></i>` : "");
-    const lines = list.slice(0,3).map(b => `<div class="${b.status==="blocked"?"b":b.status==="pending"?"p":""}">${hm(Date.parse(b.start_at))} ${esc(b.status==="blocked"?(b.name||"占用"):b.name)}</div>`).join("")
+    const lines = list.slice(0,3).map(b => `<div class="${b.status==="blocked"?"b":bkCls(b)}">${hm(Date.parse(b.start_at))} ${esc(b.status==="blocked"?(b.name||"占用"):b.name)}</div>`).join("")
       + (list.length>3 ? `<div style="background:none;color:var(--muted)">还有 ${list.length-3} 个</div>` : "");
     cells += `<button type="button" class="cd ${k===todayK?"today":""} ${k===selDay?"sel":""} ${k<todayK?"past":""} ${list.length?"has":""}" data-day="${k}" aria-label="${m}月${d}日${real.length?`，${real.length} 个预约`:""}">
       <span class="n">${d}</span><span class="dots">${dots}</span><span class="lines">${lines}</span></button>`;
@@ -1556,7 +1661,7 @@ function renderCal(){
       <div class="mt">${y}年${m}月 <span class="sub" style="font-size:12px;font-weight:400">· ${monthCount} 个预约</span></div>
       <div style="display:flex;align-items:center"><button type="button" class="today-btn" data-cal="today">今天</button><button type="button" data-cal="next" aria-label="下个月">›</button></div></div>
     <div class="cal-grid">${["日","一","二","三","四","五","六"].map(w=>`<div class="cal-wd">${w}</div>`).join("")}${cells}</div>
-    <div class="cal-legend"><span><i class="dot"></i>已确认</span><span><i class="dot p"></i>待付定金</span><span><i class="bar" style="display:inline-block;width:16px;height:5px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9d2c4,#d9d2c4 2px,#ece8e0 2px,#ece8e0 4px)"></i>占用</span></div>
+    <div class="cal-legend"><span><i class="dot"></i>已确认</span><span><i class="dot p"></i>待付定金</span><span><i class="dot t"></i>待确认完成</span><span><i class="dot d"></i>已完成</span><span><i class="bar" style="display:inline-block;width:16px;height:5px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9d2c4,#d9d2c4 2px,#ece8e0 2px,#ece8e0 4px)"></i>占用</span></div>
   </div>`;
   const dayList = byDay[selDay] || [], ds = zonedTs(selDay, "12:00");
   const nReal = dayList.filter(b=>b.status!=="blocked" && bkAlive(b)).length;
@@ -1590,7 +1695,7 @@ $("#bk-list").onclick = async e => {
   if (e.target.closest('[data-cal="block"]')) { $("#bk-addblock").click(); if (!$("#bk-blockcard").classList.contains("hidden")) { $("#bf-date").value = selDay; $("#bk-blockcard").scrollIntoView({block:"center"}); } return; }
   const card = e.target.closest("[data-bk]"); if (!card) return;
   const b = allBk().find(x => x.id === card.dataset.bk), act = e.target.closest("[data-act]")?.dataset.act;
-  if (!act) { if (e.target.closest("input,select")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; renderBookings(); return; }
+  if (!act) { if (e.target.closest("input,select,.doneform")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; doneBk = null; renderBookings(); return; }
   try {
     if (act === "confirm") {
       const r = await DB.updateBooking(b.id, { status:"confirmed", confirmed_at:new Date().toISOString() });
@@ -1598,6 +1703,23 @@ $("#bk-list").onclick = async e => {
       toast(b.email ? "已确认 ✓ 客人会自动收到确认邮件" : "已确认 ✓ 点「复制确认消息」发给客人");
     }
     if (act === "copy") await copyText(confirmMsg(b));
+    if (act === "done") { if (doneBk === b.id) { doneBk = null; renderBookings(); } else await openDone(b); return; }
+    if (act === "done-cancel") { doneBk = null; renderBookings(); return; }
+    if (act === "dl-add") { doneLines.push({ m:"cash", c:0 }); renderBookings(); return; }
+    if (act === "dl-rm") { doneLines.splice(+e.target.closest("[data-i]").dataset.i, 1); renderBookings(); return; }
+    if (act === "done-save") {
+      const lines = doneLines.filter(x => x.c > 0).map(x => ({ m:x.m, c:x.c })), sum = lines.reduce((n,x)=>n+x.c,0);
+      if (doneLines.some(x => x.c < 0)) return toast("金额不能是负数");
+      if (!sum && !(await ask("实收 $0？", "这次没有收任何钱（例如免费面诊，定金留给下次）。确定标记为已完成吗？", "确定"))) return;
+      const r = await DB.updateBooking(b.id, { completed_at: b.completed_at || new Date().toISOString(), pay: lines, paid_cents: sum, pay_note: doneNote.trim() || null });
+      Object.assign(b, r); doneBk = null; renderBookings(); toast("已完成 ✓ 已记到记账");
+      return;
+    }
+    if (act === "undone") {
+      if (!(await ask("撤销完成？", `${b.name} 这次护理会变回「已确认」，收款记录也会从记账里删除。`, "撤销"))) return;
+      Object.assign(b, await DB.updateBooking(b.id, { completed_at:null, pay:null, paid_cents:null, pay_note:null })); renderBookings(); toast("已撤销");
+      return;
+    }
     if (act === "cancel") {
       if (!(await ask("取消这个预约？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}。取消后这个时段马上重新开放给别人预约${b.email?"，客人会收到取消邮件":""}。定金是否退还请按你的规则另行处理。`, "确定取消"))) return;
       Object.assign(b, await DB.updateBooking(b.id, { status:"cancelled" })); openBk = null; renderBookings(); renderBkCard(); toast("已取消，时段已释放");
@@ -1628,6 +1750,83 @@ $("#bk-list").onclick = async e => {
     toast(m.includes("no_overlap") || m.includes("conflicting key") ? "这个时段已经被别的预约占用了" : "操作失败：" + m);
   }
 };
+
+/* ========== 记账 ========== */
+let ledYM = null, ledData = null, ledState = "ready", ledErr = "";
+const ledMonth = () => { const {y,m} = ledYM, p = n => String(n).padStart(2,"0"), ny = m===12?y+1:y, nm = m===12?1:m+1;
+  return { from: new Date(zonedTs(`${y}-${p(m)}-01`,"00:00")).toISOString(), to: new Date(zonedTs(`${ny}-${p(nm)}-01`,"00:00")).toISOString(), key: `${y}-${p(m)}` }; };
+async function openLedger(){ if (!ledYM) { const t = tParts(Date.now()); ledYM = { y:t.y, m:t.m }; } show("s-ledger"); await loadLedger(); }
+async function loadLedger(){
+  ledState = "loading"; renderLedger();
+  const { from, to } = ledMonth();
+  try {
+    const [bks, tops] = await Promise.all([DB.listBookingsBetween(from, to), DB.listTopups(from, to)]);
+    ledData = { bks: bks.filter(b => b.status === "confirmed"), tops }; ledState = "ready";
+  } catch(e) { ledState = "error"; ledErr = String(e.message||""); }
+  renderLedger();
+}
+function ledCalc(){
+  const now = Date.now(), done = ledData.bks.filter(b => b.completed_at), todo = ledData.bks.filter(b => !b.completed_at && Date.parse(b.end_at) < now);
+  const by = {}; let revenue = 0, cashIn = 0, credit = 0;
+  done.forEach(b => (b.pay||[]).forEach(x => { const c = Number(x.c)||0; by[x.m] = (by[x.m]||0) + c;
+    if (x.m === "credit") credit += c; else revenue += c; if (payCash(x.m)) cashIn += c; }));
+  let topup = 0; const topBy = {};
+  ledData.tops.forEach(t => { const c = Number(t.paid_cents)||0, k = payKeyOf(t.method); topup += c; cashIn += c; topBy[k] = (topBy[k]||0) + c; });
+  return { done, todo, by, topBy, revenue, cashIn, credit, topup };
+}
+function renderLedger(){
+  const box = $("#led"), {y,m} = ledYM;
+  const head = `<div class="led-head"><button type="button" class="nav" data-led="prev" aria-label="上个月">‹</button><div class="mt">${y}年${m}月</div><button type="button" class="nav" data-led="next" aria-label="下个月">›</button></div>`;
+  if (ledState === "loading") { box.innerHTML = head + `<p class="sub">读取中…</p>`; return; }
+  if (ledState === "error") { box.innerHTML = head + `<div class="banner">读取失败：${esc(ledErr)}${/completed_at|pay/.test(ledErr) ? "<br>请先在 Supabase 运行 ledger.sql。" : ""}</div>`; return; }
+  const L = ledCalc(), nm = id => (clients.find(c => c.id === id)||{}).name || "—";
+  const dateOf = ts => { const p = tParts(Date.parse(ts)); return `${p.m}/${p.d}`; };
+  const methods = PAYM.map(p => ({ k:p.k, zh:p.zh, c:(L.by[p.k]||0) + (L.topBy[p.k]||0) })).filter(x => x.c);
+  box.innerHTML = head + `
+    <div class="led-tiles">
+      <div class="tile"><span>护理收入</span><b>${money(L.revenue)}</b><span>${L.done.length} 次已完成护理</span></div>
+      <div class="tile"><span>实际进账</span><b>${money(L.cashIn)}</b><span>含储值充值，不含余额扣款</span></div>
+      <div class="tile"><span>储值充值</span><b>${money(L.topup)}</b><span>${ledData.tops.length} 笔</span></div>
+      <div class="tile"><span>代金券 / 额度抵扣</span><b>${money(L.credit)}</b><span>不算收入</span></div>
+    </div>
+    ${L.todo.length ? `<div class="card" style="border-color:var(--ink);border-style:dashed"><h2 style="font-size:15px">待确认完成 · ${L.todo.length} 个</h2>
+      <p class="sub" style="margin-bottom:4px">这些护理时间已过，还没点「已完成」，所以还没记账。点一下去处理。</p>
+      ${L.todo.map(b => `<div class="led-row click" data-led-bk="${esc(b.id)}"><div>${dateOf(b.start_at)} · ${esc(b.name)}<div class="meta">${esc(bkItems(b))}</div></div><div class="amt">${money(Math.round(Number(b.total_price)*100))} →</div></div>`).join("")}</div>` : ""}
+    <div class="card"><h2 style="font-size:15px">按支付方式</h2>
+      ${methods.length ? methods.map(x => `<div class="led-row"><div>${esc(x.zh)}${payCash(x.k) ? "" : ` <span class="sub">· 不算进账</span>`}</div><div class="amt">${money(x.c)}</div></div>`).join("") : `<p class="sub">这个月还没有记录。</p>`}
+    </div>
+    <div class="card"><h2 style="font-size:15px">已完成护理</h2>
+      ${L.done.length ? L.done.map(b => `<div class="led-row click" data-led-bk="${esc(b.id)}"><div>${dateOf(b.start_at)} · ${esc(b.name)}<div class="meta">${esc(bkItems(b))}<br>${esc(paySummary(b.pay))}${b.pay_note?` · ${esc(b.pay_note)}`:""}</div></div><div class="amt">${money(Number(b.paid_cents)||0)}</div></div>`).join("") : `<p class="sub">这个月还没有已完成的护理。</p>`}
+    </div>
+    <div class="card"><h2 style="font-size:15px">储值充值</h2>
+      ${ledData.tops.length ? ledData.tops.map(t => `<div class="led-row"><div>${dateOf(t.created_at)} · ${esc(nm(t.client_id))}<div class="meta">${esc(t.method||"—")}${t.note?` · ${esc(t.note)}`:""}</div></div><div class="amt">${money(Number(t.paid_cents)||0)}</div></div>`).join("") : `<p class="sub">这个月没有储值充值。</p>`}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-led="csv">导出这个月（Excel 可打开的 CSV）</button></div>
+    <p class="sub" style="margin-top:14px">护理收入 = 已完成护理的实收（含余额支付，不含代金券）。实际进账 = 这个月真正收到的钱：定金、现金、e-Transfer、刷卡，加上储值充值。</p>`;
+}
+function ledCsv(){
+  const L = ledCalc(), nm = id => (clients.find(c => c.id === id)||{}).name || "";
+  const d = ts => { const p = tParts(Date.parse(ts)); return `${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`; };
+  const rows = [["类型","日期","客人","项目","项目价格","实收","支付明细","备注","预约号"]];
+  L.done.forEach(b => rows.push(["护理", d(b.start_at), b.name, bkItems(b), Number(b.total_price), (Number(b.paid_cents)||0)/100, paySummary(b.pay), b.pay_note||"", b.ref]));
+  ledData.tops.forEach(t => rows.push(["储值充值", d(t.created_at), nm(t.client_id), "", "", (Number(t.paid_cents)||0)/100, t.method||"", t.note||"", ""]));
+  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+  a.download = `ONEA-记账-${ledMonth().key}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+$("#led").onclick = e => {
+  const act = e.target.closest("[data-led]")?.dataset.led, id = e.target.closest("[data-led-bk]")?.dataset.ledBk;
+  if (act === "prev" || act === "next") { let {y,m} = ledYM; m += act==="next" ? 1 : -1; if (m<1){m=12;y--;} if (m>12){m=1;y++;} ledYM = {y,m}; loadLedger(); return; }
+  if (act === "csv") { ledCsv(); return; }
+  if (id) {
+    const b = ledData.bks.find(x => x.id === id); if (!b) return;
+    if (!allBk().some(x => x.id === b.id)) calExtra.push(b);
+    focusBk(allBk().find(x => x.id === b.id)); bkView = "cal"; doneBk = null; show("s-book"); renderBookings();
+    setTimeout(() => document.querySelector(`[data-bk="${CSS.escape(b.id)}"]`)?.scrollIntoView({ block:"center", behavior:"smooth" }), 50);
+  }
+};
+$("#led-back").onclick = () => openList();
+$("#bk-ledger").onclick = () => openLedger();
 
 /* 占用时间 */
 const halfHours = () => { const a=[]; for (let m=8*60; m<=22*60; m+=30) a.push(`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`); return a; };

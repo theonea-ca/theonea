@@ -346,6 +346,27 @@
       if (error) throw error;
       return data;
     },
+    async listBookingsBetween(fromISO, toISO) {   // 记账：按开始时间读一个月
+      if (!LIVE) { try { return JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]").filter(b => Date.parse(b.start_at) >= Date.parse(fromISO) && Date.parse(b.start_at) < Date.parse(toISO)).sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at)); } catch (e) { return []; } }
+      const db = await sb();
+      const { data, error } = await db.from("bookings").select("*").gte("start_at", fromISO).lt("start_at", toISO).neq("status", "blocked").order("start_at", { ascending: true }).limit(1000);
+      if (error) throw error;
+      return data;
+    },
+    async listTopups(fromISO, toISO) {   // 记账：这个月的储值充值
+      if (!LIVE) return [];
+      const db = await sb();
+      const { data, error } = await db.from("balance_transactions").select("*").eq("type", "topup").gte("created_at", fromISO).lt("created_at", toISO).order("created_at", { ascending: true }).limit(1000);
+      if (error) throw error;
+      return data;
+    },
+    async listRedeems(refs) {   // 某些预约用余额付了多少
+      if (!LIVE || !refs || !refs.length) return [];
+      const db = await sb();
+      const { data, error } = await db.from("balance_transactions").select("*").eq("type", "redeem").in("booking_ref", refs);
+      if (error) throw error;
+      return data;
+    },
     async updateBooking(id, patch) {
       if (!LIVE) {
         const all = JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]"); const b = all.find(x => x.id === id); Object.assign(b, patch);
