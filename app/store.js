@@ -306,6 +306,31 @@
       try { const db = await sb(); const { data } = await db.auth.getSession(); return !!data.session; }
       catch (e) { return false; }
     },
+    /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
+    async backupAll() {
+      const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services"];
+      const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
+      if (!LIVE) {
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
+        return out;
+      }
+      const db = await sb();
+      for (const t of TABLES) {
+        try {
+          let rows = [], from = 0;
+          while (true) {
+            const { data, error } = await db.from(t).select("*").range(from, from + 999);
+            if (error) throw error;
+            rows = rows.concat(data || []);
+            if (!data || data.length < 1000) break;
+            from += 1000;
+          }
+          out.tables[t] = rows;
+        } catch (e) { out.errors[t] = String(e.message || e); }
+      }
+      return out;
+    },
     async adminSignOut() { if (LIVE) { try { (await sb()).auth.signOut(); } catch (e) {} } },
 
     async listClients() {

@@ -273,6 +273,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div id="bkcard"></div>
   <div id="ledcard"></div>
+  <div id="backupcard"></div>
   <div id="sreq"></div>
   <div id="vcard"></div>
   <div id="inbox"></div>
@@ -339,7 +340,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261202a"></script>
+<script src="store.js?v=20261202b"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -391,7 +392,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
   loadSReq();
-  renderBkCard(); renderLedCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
+  renderBkCard(); renderLedCard(); renderBackupCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
     history.replaceState(null, "", location.pathname);
@@ -1561,6 +1562,32 @@ function renderBkCard(){
     <p class="sub" style="margin-top:6px">${next ? `下一个：${dayLabel(Date.parse(next.start_at))} ${hm(Date.parse(next.start_at))} · ${esc(next.name)} · ${esc(bkItems(next))}` : "暂时没有即将到来的预约。"}</p>
   </div>`;
 }
+/* ---------- 一键备份 ---------- */
+function renderBackupCard(){
+  let last = null; try { last = localStorage.getItem("onea:lastBackup"); } catch(e){}
+  const days = last ? Math.floor((Date.now() - Date.parse(last)) / 864e5) : null, due = days === null || days >= 30;
+  $("#backupcard").innerHTML = `<div class="card" style="margin:0 0 14px${due?";border-color:var(--warn)":""}">
+    <div class="sec-head"><h2>备份 <span class="sub">· ${last ? `上次备份：${days === 0 ? "今天" : days + " 天前"}` : "还没有在这台设备上备份过"}${due ? ` · <span style="color:var(--warn)">建议现在备份</span>` : ""}</span></h2>
+    <button type="button" class="btn ${due?"solid":"ghost"} sm" id="backup-btn">一键备份</button></div>
+    <p class="sub" style="margin-top:6px">下载一个包含全部客人档案、预约、余额、同意书、记账的文件。里面都是客人隐私，请存在有密码保护的地方，不要发微信。建议每月一次。</p>
+  </div>`;
+}
+$("#backupcard").onclick = async e => {
+  const btn = e.target.closest("#backup-btn"); if (!btn) return;
+  btn.disabled = true; btn.textContent = "备份中…";
+  try {
+    const data = await DB.backupAll(), errs = Object.keys(data.errors || {});
+    const n = Object.values(data.tables).reduce((k, v) => k + (Array.isArray(v) ? v.length : 1), 0);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+    a.download = `ONEA-备份-${dayKey(Date.now())}.json`; document.body.appendChild(a); a.click(); a.remove();
+    try { localStorage.setItem("onea:lastBackup", new Date().toISOString()); } catch(err){}
+    renderBackupCard();
+    if (errs.length) await ask("备份已下载，但有几张表没读到", `共 ${n} 条记录。没读到的表：${errs.join("、")}。如果是你没用过的功能，可以忽略。`, "知道了");
+    else toast(`备份完成 ✓ 共 ${n} 条记录`);
+  } catch(err) { toast("备份失败：" + (err.message || "")); renderBackupCard(); }
+};
+
 function renderLedCard(){
   $("#ledcard").innerHTML = `<div class="card" style="margin:0 0 14px;cursor:pointer" id="led-open">
     <div class="sec-head"><h2>记账 <span class="sub">· 收入、支付方式、储值充值</span></h2><span class="btn ghost sm">打开 →</span></div></div>`;
