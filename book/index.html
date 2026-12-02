@@ -391,7 +391,7 @@ function renderDone(){
     <div class="kv"><span>${bi("备注填写","Message")}</span><b>${esc(r.ref)}</b><button class="btn o sm" type="button" data-copy="${esc(r.ref)}">${bi("复制","Copy")}</button></div>
     ${CFG.depositPayUrl ? `<div class="paycard"><span>${bi("或用银行卡付款","Or pay by card")}</span><a class="btn sm" href="${esc(CFG.depositPayUrl)}" target="_blank" rel="noopener">${bi(`刷卡付 $${DEPOSIT} →`,`Pay $${DEPOSIT} by card →`)}</a><small>${bi(`付款时请填写和预约相同的姓名和邮箱，方便我们核对（预约号 ${esc(r.ref)}）。`,`Please use the same name and email as your booking so we can match it (booking ${esc(r.ref)}).`)}</small></div>` : ""}
     <div class="due">${bi(`请在 ${dueT} 前付款（1 小时内），超时时段会自动释放。`,`Please send it by ${dueT} (within 1 hour), or the time will be released.`)}</div>
-    <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi("如无法使用 EMT，请微信联系我们（_yyy1r）。","If you're unable to send an e-Transfer, please contact us — WeChat: _yyy1r.")}</p>
+    <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi("如无法使用 EMT，请微信联系我们（_yyy1r）。","If you're unable to send an e-Transfer, please email us at hello@theonea.ca or message us on Instagram @theonea.ca.")}</p>
     <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi(`付款方式也已发到你的邮箱 ${esc(state.email)}（没收到请看垃圾邮件）。收到定金后会再发一封确认邮件。`,`We've also emailed these details to ${esc(state.email)} (check spam if you don't see it). You'll get a confirmation email once the deposit arrives.`)}</p>`;
   $("#sum4").innerHTML = summaryHTML();
 }
