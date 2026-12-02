@@ -399,6 +399,7 @@ async function openList(){
   try { shelfPend = await DB.shelfPending(); } catch(e){ shelfPend = {}; }
   $("#demo-banner").classList.toggle("hidden", LIVE);
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
+  $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
   loadSReq();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
