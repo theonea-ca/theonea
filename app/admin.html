@@ -196,6 +196,18 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .doneform .pl{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;margin-top:8px}
 .doneform .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 4px;font-size:14px}
 .doneform .sumrow b{font:500 18px var(--sans)}
+/* 首页面板 */
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+@media(max-width:640px){.dash{grid-template-columns:1fr 1fr}}
+.dt{position:relative;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;min-height:92px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dt:hover{border-color:var(--sand)}
+.dt.on{border-color:var(--ink);background:#fff}
+.dt .k{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.dt .v{font:400 20px var(--serif-zh);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt .s{font-size:12px;color:var(--muted);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dt .s.w{color:var(--warn)}
+.dt .flag{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+#dash-panel .card{margin-top:0 !important}
 /* 记账 */
 .led-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}
 .led-head .mt{font:500 16px var(--sans)}
@@ -268,15 +280,12 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <!-- LIST -->
 <div id="s-list" class="wrap hidden">
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
-  <h1>客人档案</h1>
-  <p class="sub" id="list-count"></p>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
-  <div id="bkcard"></div>
-  <div id="ledcard"></div>
-  <div id="backupcard"></div>
-  <div id="sreq"></div>
-  <div id="vcard"></div>
-  <div id="inbox"></div>
+  <div class="dash" id="dash"></div>
+  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div></div>
+  <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
+  <h1 style="margin-top:26px">客人档案</h1>
+  <p class="sub" id="list-count"></p>
   <div class="search"><input id="q" placeholder="搜索名字或手机号"></div>
   <div id="clist"></div>
   <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap">
@@ -392,7 +401,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
   loadSReq();
-  renderBkCard(); renderLedCard(); renderBackupCard(); renderVCard(); renderInbox(); renderList(); show("s-list");
+  renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
     history.replaceState(null, "", location.pathname);
@@ -964,7 +973,8 @@ async function loadSReq(){
   catch(e){ sReqs = []; sReqErr = true; }
   renderSReq();
 }
-function renderSReq(){
+function renderSReq(){ _renderSReq(); renderDash(); }
+function _renderSReq(){
   const box = $("#sreq"); if (!box) return;
   if (sReqErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">Shelf Edit 读取失败。如果是第一次用，请先在 Supabase 运行 shelf-request.sql。</p></div>`; return; }
   if (!sReqs.length) { box.innerHTML = ""; return; }
@@ -993,7 +1003,8 @@ $("#sreq").addEventListener("click", async e => {
   }
 });
 
-function renderVCard(){
+function renderVCard(){ _renderVCard(); renderDash(); }
+function _renderVCard(){
   const box = $("#vcard"); if (!box) return;
   const t = todayStr(), mon = +t.slice(5,7), members = clients.filter(c => membership(c.data).status === "member");
   if (vErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">代金券读取失败。如果是第一次用，请先在 Supabase 运行 perks.sql。</p></div>`; return; }
@@ -1381,7 +1392,8 @@ function intakeRow(it){
       <div class="meta">${fmtPhone(it.phone)}${it.appt_date?` · 预约 ${esc(it.appt_date)}`:""} · 提交于 ${fmtDT(it.created_at)}</div></div>
     <span class="tag">${c?"已有档案":"新客人"}</span></div>`;
 }
-function renderInbox(){
+function renderInbox(){ _renderInbox(); renderDash(); }
+function _renderInbox(){
   const box = $("#inbox");
   if (intakeErr) { box.innerHTML = `<div class="banner" style="margin-bottom:12px">到店前问卷读取失败。第一次用请先在 Supabase 运行 intake_submissions.sql。</div>`; return; }
   const fresh = intakes.filter(i=>!i.handled), rows = showOldIntakes ? intakes : fresh;
@@ -1551,7 +1563,8 @@ $("#bk-list").addEventListener("input", e => {
 });
 $("#bk-list").addEventListener("change", e => { if (e.target.dataset.dl === "m") { const x = doneLines[+e.target.dataset.i]; if (x) x.m = e.target.value; } });
 
-function renderBkCard(){
+function renderBkCard(){ _renderBkCard(); renderDash(); }
+function _renderBkCard(){
   const box = $("#bkcard");
   if (bookErr) { box.innerHTML = `<div class="banner" style="margin-bottom:12px">预约读取失败。第一次用请先在 Supabase 运行 booking.sql。</div>`; return; }
   const now = Date.now(), alive = bookings.filter(b=>bkAlive(b) && b.status!=="blocked" && Date.parse(b.end_at)>now);
@@ -1562,8 +1575,44 @@ function renderBkCard(){
     <p class="sub" style="margin-top:6px">${next ? `下一个：${dayLabel(Date.parse(next.start_at))} ${hm(Date.parse(next.start_at))} · ${esc(next.name)} · ${esc(bkItems(next))}` : "暂时没有即将到来的预约。"}</p>
   </div>`;
 }
+/* ---------- 首页面板：小方块，点开再看详情 ---------- */
+let dashOpen = null;
+function renderDash(){
+  const box = $("#dash"); if (!box) return;
+  const now = Date.now(), t = todayStr();
+  const alive = bookings.filter(b => bkAlive(b) && b.status !== "blocked" && Date.parse(b.end_at) > now);
+  const pend = alive.filter(b => b.status === "pending").length, today = alive.filter(b => dayKey(Date.parse(b.start_at)) === dayKey(now)).length, next = alive[0];
+  const todo = bookings.filter(b => b.status === "confirmed" && !b.completed_at && Date.parse(b.end_at) < now).length;
+  const freshIn = intakes.filter(i => !i.handled).length;
+  const members = clients.filter(c => membership(c.data).status === "member"), bd = members.filter(isBdMonth);
+  const got = new Set(allVouchers.filter(v => v.season_key === bdKey(t)).map(v => v.client_id)), bdTodo = bd.filter(c => !got.has(c.id)).length;
+  const srSub = sReqs.filter(r => r.submitted_at).length;
+  let last = null; try { last = localStorage.getItem("onea:lastBackup"); } catch(e){}
+  const days = last ? Math.floor((now - Date.parse(last)) / 864e5) : null, due = days === null || days >= 30;
+  const tile = (id, k, v, sub, flag, warn) => `<button type="button" class="dt ${dashOpen===id?"on":""}" data-dash="${id}">${flag?`<i class="flag"></i>`:""}
+    <span class="k">${k}</span><span class="v">${v}</span><span class="s ${warn?"w":""}">${sub}</span></button>`;
+  box.innerHTML =
+    tile("book", "预约", bookErr ? "—" : `今天 ${today} 个`,
+      bookErr ? "读取失败" : pend ? `${pend} 个待确认定金` : todo ? `${todo} 个待确认完成` : next ? `下一个 ${dayKey(Date.parse(next.start_at))===dayKey(now)?"":dayLabel(Date.parse(next.start_at)).replace(/ ·.*$/,"")+" "}${hm(Date.parse(next.start_at))} · ${esc(next.name)}` : "暂时没有新预约",
+      !!(pend || todo), !!(pend || todo))
+    + tile("ledger", "记账", "收入 · 支付", "已完成的护理和储值充值", false, false)
+    + tile("inbox", "到店前问卷", intakeErr ? "—" : freshIn ? `${freshIn} 份新` : "没有新的", intakeErr ? "读取失败" : "点开查看", !!freshIn, !!freshIn)
+    + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
+    + ((sReqs.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : `本季开通 ${sReqs.length} 位`, !!srSub, !!srSub) : "")
+    + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
+  ["sreq","vcard","inbox"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+}
+$("#dash").onclick = e => {
+  const id = e.target.closest("[data-dash]")?.dataset.dash; if (!id) return;
+  if (id === "book") { selDay = null; calYM = null; openBk = null; doneBk = null; renderBookings(); show("s-book"); if (bkView === "cal") calEnsureLoaded(); return; }
+  if (id === "ledger") { openLedger(); return; }
+  if (id === "backup") { doBackup(e.target.closest("[data-dash]")); return; }
+  dashOpen = dashOpen === id ? null : id; renderDash();
+};
+
 /* ---------- 一键备份 ---------- */
-function renderBackupCard(){
+function renderBackupCard(){ _renderBackupCard(); renderDash(); }
+function _renderBackupCard(){
   let last = null; try { last = localStorage.getItem("onea:lastBackup"); } catch(e){}
   const days = last ? Math.floor((Date.now() - Date.parse(last)) / 864e5) : null, due = days === null || days >= 30;
   $("#backupcard").innerHTML = `<div class="card" style="margin:0 0 14px${due?";border-color:var(--warn)":""}">
@@ -1572,9 +1621,9 @@ function renderBackupCard(){
     <p class="sub" style="margin-top:6px">下载一个包含全部客人档案、预约、余额、同意书、记账的文件。里面都是客人隐私，请存在有密码保护的地方，不要发微信。建议每月一次。</p>
   </div>`;
 }
-$("#backupcard").onclick = async e => {
-  const btn = e.target.closest("#backup-btn"); if (!btn) return;
-  btn.disabled = true; btn.textContent = "备份中…";
+$("#backupcard").onclick = e => { const btn = e.target.closest("#backup-btn"); if (btn) doBackup(btn); };
+async function doBackup(btn){
+  if (btn) { btn.disabled = true; const v = btn.querySelector(".v"); if (v) v.textContent = "备份中…"; else btn.textContent = "备份中…"; }
   try {
     const data = await DB.backupAll(), errs = Object.keys(data.errors || {});
     const n = Object.values(data.tables).reduce((k, v) => k + (Array.isArray(v) ? v.length : 1), 0);
@@ -1586,7 +1635,7 @@ $("#backupcard").onclick = async e => {
     if (errs.length) await ask("备份已下载，但有几张表没读到", `共 ${n} 条记录。没读到的表：${errs.join("、")}。如果是你没用过的功能，可以忽略。`, "知道了");
     else toast(`备份完成 ✓ 共 ${n} 条记录`);
   } catch(err) { toast("备份失败：" + (err.message || "")); renderBackupCard(); }
-};
+}
 
 function renderLedCard(){
   $("#ledcard").innerHTML = `<div class="card" style="margin:0 0 14px;cursor:pointer" id="led-open">
