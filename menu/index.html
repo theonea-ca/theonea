@@ -108,7 +108,7 @@ html[lang="en"] .dep p.e{font-size:14.5px}
 }
 </style>
 <script>
-(function(){var l="zh";try{var q=new URLSearchParams(location.search).get("lang");l=(q==="en"||q==="zh")?q:(localStorage.getItem("onea_menu_lang")||"zh")}catch(e){}document.documentElement.lang=l==="en"?"en":"zh-CN";})();
+(function(){var l="zh";try{var q=new URLSearchParams(location.search).get("lang");l=(q==="en"||q==="zh")?q:(localStorage.getItem("onea-lang")||"zh")}catch(e){}document.documentElement.lang=l==="en"?"en":"zh-CN";})();
 </script>
 </head>
 <body>
@@ -260,7 +260,7 @@ setTitle();
 $("#lang").addEventListener("click", () => {
   LANG = LANG === "en" ? "zh" : "en";
   document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
-  try { localStorage.setItem("onea_menu_lang", LANG); } catch(e) {}
+  try { localStorage.setItem("onea-lang", LANG); } catch(e) {}
   setTitle();
   if (ROWS) render(ROWS);
 });

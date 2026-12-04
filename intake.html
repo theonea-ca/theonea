@@ -253,8 +253,8 @@ form.innerHTML = FORM.map(s=>{
 }).join("") + `
 <section data-show="all" class="consent">
   <div class="sec-h"><span class="num" data-num>06</span><h2>${bi(T("确认与授权","Consent"))}</h2></div>
-  <div class="privacy">${bi(T("你的信息只用于为你制定护理方案，不会分享给任何第三方。如需查看或删除你的资料，随时告诉我们。",
-    "Your information is used only to plan your care and is never shared with third parties. Ask us anytime to view or delete it."))}</div>
+  <div class="privacy">${bi(T("你的信息只用于为你制定护理方案，不会出售或分享给任何第三方用于营销。如需查看或删除你的资料，随时告诉我们。<a href=\"/privacy/\" target=\"_blank\">完整隐私政策</a>",
+    "Your information is used only to plan your care and is never sold or shared with third parties for marketing. Ask us anytime to view or delete it. <a href=\"/privacy/\" target=\"_blank\">Full privacy policy</a>"))}</div>
   <div class="f" data-k="photo" data-type="radio">
     <span class="lbl">${bi(T("护理前后拍照记录","Before & after photos"))}</span>
     <div class="opts">
@@ -279,10 +279,10 @@ function setLang(l){
   document.documentElement.lang = l;
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on", b.dataset.l===l));
   document.querySelectorAll("[data-ph-zh]").forEach(el=>el.placeholder = el.dataset["ph"+(l==="en"?"En":"Zh")]);
-  try{ localStorage.setItem("onea_lang", l) }catch(e){}
+  try{ localStorage.setItem("onea-lang", l) }catch(e){}
 }
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
-try{ const s=localStorage.getItem("onea_lang"); if(s) setLang(s); else setLang((navigator.language||"").startsWith("zh")?"zh":"en") }catch(e){ setLang("zh") }
+try{ const s=localStorage.getItem("onea-lang"); if(s) setLang(s); else setLang((navigator.language||"").startsWith("zh")?"zh":"en") }catch(e){ setLang("zh") }
 
 // ----- new / returning -----
 const visitVal = ()=>document.querySelector('input[name=visit]:checked').value;
