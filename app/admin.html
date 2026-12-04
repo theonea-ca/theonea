@@ -1245,7 +1245,7 @@ function balFormHtml(s){
       <div class="grid2">
         <div class="field"><label class="l">储值金额（客人实付）</label><input id="b-paid" inputmode="decimal" placeholder="500"></div>
         <div class="field"><label class="l">赠送额度</label><input id="b-bonus" inputmode="decimal" placeholder="0"></div>
-        <div class="field"><label class="l">付款方式</label><select id="b-method"><option>EMT</option><option>现金</option><option>刷卡</option><option>其他</option></select></div>
+        <div class="field"><label class="l">付款方式</label><select id="b-method"><option>EMT</option><option>现金</option><option>刷卡</option><option>微信/支付宝</option><option>其他</option></select></div>
         <div class="field"><label class="l">备注（只有你看得到）</label><input id="b-note" placeholder="例：EMT 参考号"></div>
       </div>
       <p class="sub" style="margin-bottom:10px">请先确认已经收到款项再充值。记录保存后不能修改，记错了用「调整」冲回。</p>
@@ -1521,13 +1521,14 @@ const PAYM = CFG.payMethods || [
   { k:"cash",    zh:"现金",        cash:true },
   { k:"emt",     zh:"e-Transfer",  cash:true },
   { k:"card",    zh:"刷卡",        cash:true },
+  { k:"wechat",  zh:"微信/支付宝", cash:true },
   { k:"balance", zh:"余额",        cash:false },
   { k:"credit",  zh:"代金券 / 生日额度", cash:false },
   { k:"other",   zh:"其他",        cash:true }
 ];
 const payName = k => (PAYM.find(x=>x.k===k)||{zh:k}).zh;
 const payCash = k => (PAYM.find(x=>x.k===k)||{cash:true}).cash;
-const payKeyOf = t => { const s = String(t||"").toLowerCase(); return /emt|transfer/.test(s) ? "emt" : /现金|cash/.test(s) ? "cash" : /刷卡|card|square/.test(s) ? "card" : "other"; };
+const payKeyOf = t => { const s = String(t||"").toLowerCase(); return /emt|transfer/.test(s) ? "emt" : /现金|cash/.test(s) ? "cash" : /刷卡|card|square/.test(s) ? "card" : /微信|支付宝|wechat|alipay/.test(s) ? "wechat" : "other"; };
 const paySummary = pay => (pay||[]).map(x => `${payName(x.m)} ${money(x.c)}`).join(" + ") || "—";
 const bkCls = b => b.status==="pending" ? "p" : b.status!=="confirmed" ? "" : b.completed_at ? "d" : Date.parse(b.end_at) < Date.now() ? "t" : "";
 let doneBk = null, doneLines = [], doneNote = "";
