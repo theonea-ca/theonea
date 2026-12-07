@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The ONEA 搬新家啦 · We've Moved</title>
+<meta name="description" content="新工作室 12 月 16 日试营业 · 老朋友专属礼遇 | Our new studio soft-opens Dec 16 · Gifts for returning clients">
+<meta property="og:title" content="The ONEA 搬新家啦 · We've Moved">
+<meta property="og:description" content="新工作室 12 月 16 日试营业 · 老朋友专属礼遇 | Soft opening Dec 16 · Gifts for returning clients">
+<meta property="og:url" content="https://theonea.ca/newhome.html">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#F7F6F2; --line:#D9D2C4; --ink:#1E1E1E; --soft:#6B655C; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+    line-height:1.75; font-size:16px;
+    padding:0 0 48px;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 22px}
+  .serif{font-family:"Songti SC","Noto Serif SC","STSong",Georgia,"Times New Roman",serif}
+
+  .toggle{
+    position:sticky;top:0;z-index:5;background:rgba(247,246,242,.92);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;justify-content:flex-end;padding:12px 22px;max-width:480px;margin:0 auto;
+  }
+  .toggle button{
+    border:1px solid var(--line);background:transparent;color:var(--soft);
+    font-size:13px;padding:5px 14px;cursor:pointer;letter-spacing:.05em;font-family:inherit;
+  }
+  .toggle button:first-child{border-right:none;border-radius:20px 0 0 20px}
+  .toggle button:last-child{border-radius:0 20px 20px 0}
+  .toggle button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  header{text-align:center;padding:28px 0 34px;border-bottom:1px solid var(--line)}
+  .brand{font-size:13px;letter-spacing:.38em;color:var(--soft)}
+  h1{font-size:30px;font-weight:500;margin:18px 0 10px;letter-spacing:.04em}
+  .greet{color:var(--soft);font-size:15px}
+
+  .date-box{
+    margin:30px 0 8px;padding:24px 20px;background:var(--card);border:1px solid var(--line);
+    text-align:center;border-radius:2px;
+  }
+  .label{font-size:12px;letter-spacing:.22em;color:var(--soft);text-transform:uppercase}
+  .big{font-size:26px;margin:6px 0 4px;letter-spacing:.03em}
+  .addr{font-size:15px;margin-top:14px}
+  .addr a{color:var(--ink)}
+
+  section{padding:30px 0 4px}
+  h2{font-size:19px;font-weight:500;margin-bottom:12px;letter-spacing:.03em}
+  p{margin-bottom:12px}
+  .muted{color:var(--soft);font-size:15px}
+
+  .gift{
+    display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-top:1px solid var(--line);
+  }
+  .gift:last-of-type{border-bottom:1px solid var(--line)}
+  .num{font-size:22px;color:var(--soft);min-width:34px;line-height:1.3}
+  .gift h3{font-size:17px;font-weight:500;margin-bottom:4px}
+  .gift p{margin:0;font-size:15px}
+
+  ul.perks{list-style:none;margin:6px 0 4px}
+  ul.perks li{padding:11px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  ul.perks li:last-child{border-bottom:none}
+  ul.perks b{font-weight:600}
+
+  .btn{
+    display:block;text-align:center;text-decoration:none;
+    padding:15px 18px;margin:14px 0 6px;font-size:16px;letter-spacing:.06em;border-radius:2px;
+  }
+  .btn-dark{background:var(--ink);color:var(--bg)}
+  .btn-line{border:1px solid var(--ink);color:var(--ink);background:transparent}
+  .note{font-size:13px;color:var(--soft);text-align:center;margin-top:4px}
+
+  footer{text-align:center;padding:40px 0 0;border-top:1px solid var(--line);margin-top:34px}
+  footer .closing{font-size:16px;margin-bottom:22px}
+  footer .sig{font-size:14px;letter-spacing:.2em}
+  footer .tag{font-size:13px;color:var(--soft);margin-top:4px}
+  footer a{color:var(--soft);font-size:13px}
+
+  [data-lang]{display:none}
+  body.zh [data-lang="zh"], body.en [data-lang="en"]{display:revert}
+</style>
+</head>
+<body class="zh">
+
+<div class="toggle">
+  <button id="b-zh" class="on" onclick="setLang('zh')">中文</button>
+  <button id="b-en" onclick="setLang('en')">EN</button>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand serif">THE ONEA</div>
+    <h1 class="serif">
+      <span data-lang="zh">我们搬新家啦</span>
+      <span data-lang="en">We've Moved</span>
+    </h1>
+    <div class="greet">
+      <span data-lang="zh">亲爱的，好久不见 🤍</span>
+      <span data-lang="en">It's been a while — we've missed you 🤍</span>
+    </div>
+  </header>
+
+  <div class="date-box">
+    <div class="label"><span data-lang="zh">新工作室试营业</span><span data-lang="en">Soft Opening</span></div>
+    <div class="big serif">
+      <span data-lang="zh">12 月 16 日</span>
+      <span data-lang="en">December 16</span>
+    </div>
+    <div class="addr">
+      📍 <a href="https://maps.google.com/?q=171+Queens+Ave,+London,+ON+N6A+5J7">171 Queens Ave, London, ON N6A 5J7</a>
+    </div>
+  </div>
+
+  <section>
+    <p data-lang="zh">试营业期间，我们将以小规模预约制，率先开放精选面部护理及定制皮肤管理服务，更多进阶项目也将陆续上线。</p>
+    <p data-lang="en">During our soft opening, we're starting small and by appointment only, with a curated selection of facials and personalized skin care. More advanced treatments will follow.</p>
+    <p class="muted" data-lang="zh">我们不急于一次呈现所有项目，而是希望每一项护理，都在充分准备之后与您见面。</p>
+    <p class="muted" data-lang="en">We're not rushing to offer everything at once — each treatment will be introduced only when it's truly ready.</p>
+  </section>
+
+  <section>
+    <h2 class="serif">
+      <span data-lang="zh">老朋友专属礼遇</span>
+      <span data-lang="en">Two Gifts for Returning Clients</span>
+    </h2>
+    <p class="muted" data-lang="zh">感谢您一路以来的信任与陪伴。</p>
+    <p class="muted" data-lang="en">Thank you for your trust and support along the way.</p>
+
+    <div class="gift">
+      <div class="num serif">01</div>
+      <div>
+        <h3><span data-lang="zh">新家见面礼 🎁</span><span data-lang="en">New Studio Welcome Gift 🎁</span></h3>
+        <p data-lang="zh">$20 新店护理代金券<br><span class="muted">有效期至 2027 年 3 月 1 日</span></p>
+        <p data-lang="en">$20 treatment voucher<br><span class="muted">Valid until March 1, 2027</span></p>
+      </div>
+    </div>
+
+    <div class="gift">
+      <div class="num serif">02</div>
+      <div>
+        <h3><span data-lang="zh">免费升级会员 🪪</span><span data-lang="en">Complimentary Membership 🪪</span></h3>
+        <p data-lang="zh">我们已为您免费预留会员资格。只需在线填写或更新一份完整的皮肤档案，即可激活。</p>
+        <p data-lang="en">We've reserved a membership for you. Simply complete or update your skin profile online to activate it.</p>
+      </div>
+    </div>
+
+    <a class="btn btn-dark" href="https://theonea.ca/intake.html">
+      <span data-lang="zh">激活会员 · 填写皮肤档案</span>
+      <span data-lang="en">Activate Membership</span>
+    </a>
+  </section>
+
+  <section>
+    <h2 class="serif">
+      <span data-lang="zh">会员专属礼遇</span>
+      <span data-lang="en">Member Benefits</span>
+    </h2>
+    <ul class="perks">
+      <li data-lang="zh"><b>入会礼</b>　28 天居家护肤整理手册</li>
+      <li data-lang="en"><b>Welcome gift</b> — 28-Day Skincare Reset Handbook</li>
+
+      <li data-lang="zh"><b>季度检测</b>　每季度一次免费 18 项皮肤检测 <span class="muted">（仪器升级中）</span></li>
+      <li data-lang="en"><b>Seasonal skin check</b> — one free 18-point skin analysis each season <span class="muted">(device upgrade in progress)</span></li>
+
+      <li data-lang="zh"><b>护肤柜整理</b>　首次 Shelf Edit 免费，之后会员价 $29/季（原价 $49）</li>
+      <li data-lang="en"><b>Shelf Edit</b> — first one free, then $29/season for members (regular $49)</li>
+
+      <li data-lang="zh"><b>生日礼遇</b>　生日月专属 $20 护理额度</li>
+      <li data-lang="en"><b>Birthday treat</b> — $20 treatment credit in your birthday month</li>
+
+      <li data-lang="zh"><b>优先预约</b>　可提前 6 周预约</li>
+      <li data-lang="en"><b>Early booking</b> — book up to 6 weeks ahead</li>
+    </ul>
+    <p class="muted" data-lang="zh">会员激活后，我们将为您开通 The ONEA 专属客户 App，皮肤档案、护理记录、居家护肤建议及会员权益都可随时查看。</p>
+    <p class="muted" data-lang="en">Once activated, you'll get access to The ONEA client app — your skin profile, treatment history, home-care tips and member benefits, all in one place.</p>
+  </section>
+
+  <section>
+    <a class="btn btn-line" href="https://theonea.ca/book">
+      <span data-lang="zh">在线预约</span>
+      <span data-lang="en">Book Online</span>
+    </a>
+    <p class="note" data-lang="zh">温馨提示：每次到店可使用一项优惠礼遇</p>
+    <p class="note" data-lang="en">One offer may be used per visit.</p>
+  </section>
+
+  <footer>
+    <p class="closing serif" data-lang="zh">新空间，新开始，不变的是熟悉的护理理念与用心。<br>很期待在新家与您再次见面 🧡</p>
+    <p class="closing serif" data-lang="en">A new space, a fresh start — the same care you know.<br>We can't wait to welcome you to our new home 🧡</p>
+    <div class="sig serif">THE ONEA SKIN RITUAL</div>
+    <div class="tag">Slow beauty, one ritual.</div>
+    <p style="margin-top:14px"><a href="https://theonea.ca">theonea.ca</a></p>
+  </footer>
+
+</div>
+
+<script>
+  function setLang(l){
+    document.body.className = l;
+    document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hans';
+    document.getElementById('b-zh').classList.toggle('on', l === 'zh');
+    document.getElementById('b-en').classList.toggle('on', l === 'en');
+  }
+  if (/[?&]lang=en/.test(location.search)) setLang('en');
+</script>
+</body>
+</html>
