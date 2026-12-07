@@ -81,6 +81,7 @@
       <div class="e">${esc(t("eyebrow"))}</div>
       ${sh ? `<h1>${esc(t("sharedHead", { n: nameOf(sharedKey) }))}</h1>
         <div class="shared"><div class="n">${String(D.order.indexOf(sharedKey) + 1).padStart(2, "0")} / 08</div>
+          <img src="img/${sh.slug}.png" alt="" onerror="this.remove()">
           <div class="z">${esc(sh.zh)}</div><div class="t">${esc(sh.en)}</div><div class="q">${esc(L(sh.quote))}</div></div>
         <p class="sub">${esc(t("sharedSub"))}</p>`
       : `<h1>${esc(t("title"))}</h1><p class="sub">${esc(t("sub"))}</p>`}
@@ -197,7 +198,7 @@
     c.font = `500 34px ${EN}`; c.fillText("T H E   O N E A", M, y);
     c.font = `400 26px ${EN}`; c.globalAlpha = .8; c.fillText(`MY SKIN PERSONALITY  ·  ${String(D.order.indexOf(k) + 1).padStart(2, "0")} / 08`, M, y + 50); c.globalAlpha = 1;
     const im = await loadImg(`img/${ty.slug}.png`);
-    const imgSize = story ? 560 : 380;
+    const imgSize = story ? 660 : 380;
     if (im) { c.drawImage(im, (W - imgSize) / 2, y + 90, imgSize, imgSize); y += 90 + imgSize + 40; }
     else { y += story ? 560 : 250; }   // 还没有小 O 插画时，把文字放到画面中间
     c.font = `400 ${story ? 96 : 84}px ${SC}`; c.fillText(ty.zh, M, y + 40); y += story ? 120 : 104;
