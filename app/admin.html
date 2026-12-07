@@ -366,8 +366,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261207a"></script>
-<script src="compat.js?v=20261207a"></script>
+<script src="store.js?v=20261207b"></script>
+<script src="compat.js?v=20261207b"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -903,16 +903,21 @@ async function loadRoutine(id){
   renderRoutine();
 }
 const prodName = r => { const b = (r.brand||"").trim(), n = (r.name||"").trim(); return b && !n.includes(b) ? `${b} ${n}` : n; };
+// 按护肤柜里标为「保留」的产品，按清洁流程排出早、晚两张流程卡；频率先按客人自己填的习惯，你再调整
 function generateCard(){
-  const keep = shRows.filter(r => r.verdict === "keep"), card = blankCard(), ord = k => { const i = SHELF.order.indexOf(k); return i < 0 ? 99 : i; };
-  keep.sort((a, b) => ord(a.category) - ord(b.category)).forEach(r => {
-    let u = r.usage;
-    if (!u || u === "not_using") u = r.category === "sunscreen" ? "am" : r.category === "retinoid" ? "pm" : ["mask","exfoliant"].includes(r.category) ? "weekly" : "both";
-    if (u === "sometimes") u = "weekly";
-    if (r.category === "sunscreen" && u !== "weekly") u = "am";
-    if (r.category === "retinoid" && u === "both") u = "pm";
-    const step = { name: prodName(r), zh: r.advice_zh || "", en: r.advice_en || "" };
-    if (u === "both") { card.am.push({ ...step }); card.pm.push({ ...step }); } else card[u].push(step);
+  const keep = shMerged().filter(r => r.verdict === "keep" && !r.stopped_at), card = blankCard();
+  const stepOf = r => { const p = CMP.profile(r); return r.category === "serum" && p.cls.has("retinoid") ? "retinoid" : (r.category || "other"); };
+  const ord = k => { const i = SHELF.order.indexOf(k); return i < 0 ? 99 : i; };
+  keep.map(r => ({ r, k: stepOf(r) })).sort((a, b) => ord(a.k) - ord(b.k)).forEach(({ r, k }) => {
+    const u = r.usage || "";
+    // 哪些时段：卸妆、维A类、酸类、面膜放晚上；防晒放早上；其余按客人的习惯
+    let slots = u === "am" ? ["am"] : u === "pm" || u === "weekly" || u === "sometimes" ? ["pm"] : ["am", "pm"];
+    if (["remover", "retinoid", "exfoliant", "mask"].includes(k)) slots = ["pm"];
+    if (k === "sunscreen") slots = ["am"];
+    // 频率：客人每周用几次 → 每周 1–2 次；偶尔用 → 按需；没填时，维A类 / 酸类 / 面膜先建议每周 1–2 次
+    const freq = u === "weekly" ? "1-2w" : u === "sometimes" ? "asneeded" : !u && ["retinoid", "exfoliant", "mask"].includes(k) ? "1-2w" : "daily";
+    const step = { name: prodName(r), zh: r.advice_zh || "", en: r.advice_en || "", freq };
+    slots.forEach(g => card[g].push({ ...step }));
   });
   shRows.filter(r => ["pause","duplicate","stop"].includes(r.verdict)).forEach(r => card.paused.push({ name: prodName(r), verdict: r.verdict, zh: r.advice_zh || "", en: r.advice_en || "" }));
   if (rcDraft) { card.rhythm = rcDraft.rhythm || []; card.note = rcDraft.note || card.note; }
@@ -938,7 +943,8 @@ function renderRoutine(){
   const stepRow = (g, it, i, paused) => `<div class="item">
     <div class="item-head"><span class="num">${String(i+1).padStart(2,"0")}</span>
       <span><button type="button" class="icon" data-rc="up" data-g="${g}" data-i="${i}" title="上移">↑</button><button type="button" class="icon" data-rc="down" data-g="${g}" data-i="${i}" title="下移">↓</button><button type="button" class="icon" data-rc="del" data-g="${g}" data-i="${i}" title="删除">✕</button></span></div>
-    <div class="${paused ? "grid2" : ""}"><div class="field"><label class="l">产品 / 步骤</label><input data-rcp="${g}.${i}.name" value="${esc(it.name)}" placeholder="例：修丽可 B5 精华"></div>
+    <div class="grid2"><div class="field"><label class="l">产品 / 步骤</label><input data-rcp="${g}.${i}.name" value="${esc(it.name)}" placeholder="例：修丽可 B5 精华"></div>
+    ${!paused ? `<div class="field"><label class="l">使用频率</label><select data-rcp="${g}.${i}.freq">${Object.keys(SHELF.freq).map(k=>`<option value="${k}" ${(it.freq||"daily")===k?"selected":""}>${esc(SHELF.freq[k].zh)}</option>`).join("")}</select></div>` : ""}
     ${paused ? `<div class="field"><label class="l">标签</label><select data-rcp="${g}.${i}.verdict">${["pause","duplicate","stop"].map(k=>`<option value="${k}" ${it.verdict===k?"selected":""}>${SHV(k)}</option>`).join("")}</select></div>` : ""}</div>
     <label class="l">说明（客人可见）</label>
     <div class="bi"><div class="tagz" data-l="中"><input data-rcp="${g}.${i}.zh" value="${esc(it.zh)}" placeholder="例：2–3 滴，按压吸收"></div><div class="tagz" data-l="EN"><input data-rcp="${g}.${i}.en" value="${esc(it.en)}" placeholder="e.g. 2–3 drops, press in"></div></div>
@@ -953,7 +959,7 @@ function renderRoutine(){
       <button type="button" class="btn ghost sm" data-rc="gen">按护肤柜重新生成</button>
       <button type="button" class="btn ghost sm" data-rc="season">改成本季（${esc(seasonOf().zh)}）</button>
     </div>
-    ${RC_GROUPS.map(([g,l]) => group(g, l)).join("")}
+    ${RC_GROUPS.filter(([g]) => g !== "weekly" || (d.weekly||[]).length).map(([g,l]) => group(g, g === "weekly" ? l + "（旧版，可把步骤移到早 / 晚）" : l)).join("")}
     ${group("paused", "暂停 / 停用 · Paused", true)}
     <div class="tabs" style="margin-top:22px"><span class="eyebrow" style="align-self:center">护理节奏 Treatment Rhythm</span></div>
     <div class="chips">${SHELF.rhythm.map((p,i)=>`<button type="button" class="chip ${presetOn(p)?"on":""}" data-rc="rhythm" data-i="${i}">${esc(p.zh)}</button>`).join("")}
@@ -972,7 +978,7 @@ function renderRoutine(){
 }
 function routineMsg(){
   const n = cur.name || "", url = CFG.appUrl || "";
-  return `${n} 您好，您这个季度的 Routine Card 已经放进 THE ONEA App 了：早晚护肤步骤、每个产品的说明和本季的护理节奏，都在「护肤柜」页最上面：${url}\n\nHi ${n}, your Routine Card for this season is now in the THE ONEA app — your morning and evening steps, a note on each product and your Treatment Rhythm, at the top of the My Shelf page: ${url}`;
+  return `${n} 您好，您这个季度的 Routine Card 已经放进 THE ONEA App 了：早晚每一步用哪件产品、多久用一次，以及本季的护理节奏，都在「护肤柜」页最上面。点「保存早上 / 晚上流程卡」可以把图片存到手机相册，不用登录也能随时看：${url}\n\nHi ${n}, your Routine Card for this season is now in the THE ONEA app — which product to use at each morning and evening step, how often, and your Treatment Rhythm, at the top of the My Shelf page. Tap "Save morning / evening card" to keep the images in your photos, so you can check them any time without logging in: ${url}`;
 }
 function rcTouch(){ rcDirty = true; }
 $("#editor").addEventListener("input", e => {
@@ -998,7 +1004,7 @@ $("#editor").addEventListener("click", async e => {
   if (!rcDraft) return;
   const arr = rcDraft[g];
   if (a === "season") { rcDraft.season = seasonOf(); rcTouch(); return rer(); }
-  if (a === "add") { arr.push(g === "paused" ? { name: "", verdict: "pause", zh: "", en: "" } : { name: "", zh: "", en: "" }); rcTouch(); return rer(); }
+  if (a === "add") { arr.push(g === "paused" ? { name: "", verdict: "pause", zh: "", en: "" } : { name: "", zh: "", en: "", freq: "daily" }); rcTouch(); return rer(); }
   if (a === "del") { arr.splice(i, 1); rcTouch(); return rer(); }
   if (a === "up" && i > 0) { [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; rcTouch(); return rer(); }
   if (a === "down" && i < arr.length - 1) { [arr[i+1], arr[i]] = [arr[i], arr[i+1]]; rcTouch(); return rer(); }
