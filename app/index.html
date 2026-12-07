@@ -234,6 +234,10 @@ nav button.on{color:var(--ink)}
 .rc-steps small,.rc-paused small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:2px}
 .rc-steps .fq{display:inline-block;font-size:11px;border:1px solid var(--sand);border-radius:999px;padding:1px 8px;margin-left:6px;color:#5C564C;vertical-align:1px}
 .rc-steps .fq.wk{border-color:#B79A7A;color:#7A5A3A}
+.wcard{border:1px solid #CDB99B;background:linear-gradient(160deg,#FBFAF7 0%,#F1EBDF 100%)}
+.wcard .wamt{font-family:var(--serif-en);font-size:46px;line-height:1.1;margin:8px 0 2px;letter-spacing:.02em}
+.wcard .wmeta{font-size:13px;color:#5C564C;display:flex;align-items:center;gap:8px;margin-top:6px}
+.wcard.used{border-color:var(--line);background:var(--card)}
 .rc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .rc-save .btn{font-size:12.5px;padding:9px 8px}
 .imgov{position:fixed;inset:0;background:rgba(30,30,30,.86);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
@@ -448,7 +452,7 @@ const T = {
     delAsk:"确定从护肤柜删除「{n}」吗？用完或扔掉了都可以删除。",
     sSaved:"已放进护肤柜", sUpdated:"已更新", sDeleted:"已删除",
     eNameReq:"请填写产品名称", ePhoto:"照片太大，请换一张再试", eTooMany:"护肤柜最多放 20 件", eSave:"没有保存成功，请稍后再试",
-    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券",
+    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券", vNew:"新家见面礼", wTitle:"新家见面礼", wBody:"THE ONEA 搬新家了，送你一份 {n} 护理代金券，欢迎来新工作室看看。", wRule:"可用于正价护理（不适用于 Shelf Edit），不与其他优惠叠加，每次到店限用一项。", wUntil:"有效期至 {a}", wUsed:"已于 {a} 使用，谢谢你来新家看我们。",
     ckThis:"本季免费皮肤检测", ckUsed:"已用 · {a}", ckNotYet:"还没用，下次护理时可以做", balTermsH:"储值条款", seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
     acEyebrow:"Aftercare · 护理后", acTitle:"{n}后的注意事项", acDay:"护理后第 {d} 天", acToday:"今天刚做完护理", acContact:"有任何不舒服，直接微信联系我", acSee:"护理后注意事项",
     nxEyebrow:"Next visit · 下次护理", nxTitle:"下次护理", nxRange:"根据上次的{n}，建议 {a} – {b} 之间再来。", nxOne:"根据上次的{n}，建议 {a} 前后再来。", nxNow:"现在正是合适的时间。", nxLate:"已经过了建议的时间，皮肤准备好了随时可以来。", nxBooked:"已经约好了的话，可以忽略这条。",
@@ -510,7 +514,7 @@ const T = {
     delAsk:"Remove “{n}” from your shelf? You can remove products you've finished or thrown away.",
     sSaved:"Added to your shelf", sUpdated:"Updated", sDeleted:"Removed",
     eNameReq:"Please enter the product name", ePhoto:"That photo is too large — please try another", eTooMany:"Your shelf can hold up to 20 products", eSave:"Couldn't save — please try again",
-    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit",
+    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit", vNew:"New studio welcome gift", wTitle:"New Studio Welcome Gift", wBody:"THE ONEA has moved — here's a {n} treatment credit to welcome you to the new studio.", wRule:"Toward any full-price treatment (not Shelf Edit). Can't be combined with other offers; one offer per visit.", wUntil:"Valid until {a}", wUsed:"Used on {a} — thank you for visiting our new home.",
     ckThis:"This season's free skin check", ckUsed:"Used · {a}", ckNotYet:"Not used yet — ask at your next treatment", balTermsH:"Balance terms", seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
     acEyebrow:"Aftercare", acTitle:"After your {n}", acDay:"Day {d} after your treatment", acToday:"Today", acContact:"Anything feel off? Message me on WeChat", acSee:"Aftercare notes",
     nxEyebrow:"Next visit", nxTitle:"Your next visit", nxRange:"After your {n}, we suggest coming back between {a} and {b}.", nxOne:"After your {n}, we suggest coming back around {a}.", nxNow:"Now is a good time.", nxLate:"You're past the suggested window — come in whenever your skin is ready.", nxBooked:"Already booked? You can ignore this.",
@@ -629,6 +633,7 @@ function renderToday(){
   $("#v-today").innerHTML = `
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
+    ${welcomeCard()}
     <section><div class="stage">${stage}</div></section>
     ${careCard()}
     ${nextCard()}
@@ -883,10 +888,25 @@ function voucherCard(){
   const vs = (perks && perks.vouchers) || []; if (!vs.length) return "";
   const lab = { open: "vOpen", used: "vUsed", expired: "vExpired" };
   return `<section><div class="sec-head"><h2>${t("vTitle")}</h2><span class="eyebrow">Credits</span></div>
-    <div class="card">${vs.map(v => { const st = vSt(v); return `<div class="vrow ${st}"><div><div class="vamt">${money0(v.amount_cents)}${v.season_key ? ` <small style="font-size:12px;opacity:.7">· ${t(/-birthday$/.test(v.season_key) ? "vBd" : /^ref-/.test(v.season_key) ? "vRef" : "vSea")}</small>` : ""}</div>
+    <div class="card">${vs.map(v => { const st = vSt(v); return `<div class="vrow ${st}"><div><div class="vamt">${money0(v.amount_cents)}${v.season_key ? ` <small style="font-size:12px;opacity:.7">· ${t(/-birthday$/.test(v.season_key) ? "vBd" : /^ref-/.test(v.season_key) ? "vRef" : /^newhome-/.test(v.season_key) ? "vNew" : "vSea")}</small>` : ""}</div>
       <small>${st === "used" ? t("vUsedOn", { a: fmt(String(v.used_at).slice(0,10)) }) : t("vUntil", { a: fmt(v.expires_on) })}</small></div>
       <span class="vpill ${st === "open" ? "keep" : "wait"}">${t(lab[st])}</span></div>`; }).join("")}
       <p class="sub" style="font-size:11.5px;margin-top:10px">${t("vRule")}</p></div></section>`;
+}
+// 新家见面礼：首页醒目卡片（可用时显示；用掉后显示一次感谢，过期后不再显示）
+function welcomeCard(){
+  const v = ((perks && perks.vouchers) || []).find(x => /^newhome-/.test(x.season_key || "")); if (!v) return "";
+  const st = vSt(v); if (st === "expired") return "";
+  if (st === "used") return `<section><div class="card wcard used"><div class="eyebrow">New Studio · Welcome</div><p class="sub" style="margin-top:6px">${t("wUsed",{a:fmt(String(v.used_at).slice(0,10))})}</p></div></section>`;
+  return `<section><div class="card wcard">
+    <div class="eyebrow">New Studio · Welcome</div>
+    <div class="wamt">${money0(v.amount_cents)}</div>
+    <h2>${t("wTitle")}</h2>
+    <p class="sub" style="margin:6px 0 4px">${t("wBody",{n:money0(v.amount_cents)})}</p>
+    <div class="wmeta"><span class="vpill keep">${t("vOpen")}</span> ${t("wUntil",{a:fmt(v.expires_on)})}</div>
+    <p class="sub" style="font-size:11.5px;margin-top:8px">${t("wRule")}</p>
+    <a class="btn solid full" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener" style="margin-top:12px">${t("book")}</a>
+  </div></section>`;
 }
 function reminderCard(){
   const days = Number(CFG.reminderDays) || 21, td = ymd(today), sea = seasonOf(td);
