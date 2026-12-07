@@ -281,6 +281,12 @@ nav button.on{color:var(--ink)}
 .rv-ok{font-size:13.5px;line-height:1.75;padding:10px 12px;border-radius:12px;background:var(--sand-soft);margin-top:10px}
 .rv-foot{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .sitem .acts{font-size:11.5px;color:#7A5A3A;margin-top:4px}
+.sstep{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.sstep .linkbtn{font-size:12.5px;letter-spacing:0}
+.sitem.stopped{opacity:.55}
+.sacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sacts .btn{padding:6px 12px;font-size:12px}
+.seconf{border:1px solid var(--sand);border-radius:14px;padding:14px;margin-top:10px}
 .ingr-found{font-size:12px;color:#7A5A3A;margin-top:6px}
 .field label.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.6;cursor:pointer;color:var(--ink)}
 .field label.chk input[type=checkbox]{margin:3px 0 0;width:17px;height:17px;flex:none;padding:0;accent-color:#1F1D1A}
@@ -374,8 +380,8 @@ nav button.on{color:var(--ink)}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261206c"></script>
-<script src="compat.js?v=20261206c"></script>
+<script src="store.js?v=20261207a"></script>
+<script src="compat.js?v=20261207a"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=3"></script>
 <script>
@@ -421,13 +427,13 @@ const T = {
     memberPerks:"会员福利", memberPreview:"成为会员后可享", memberInfo:"会员说明", memberInfoSub:"如何成为会员，以及会员福利", memberRules:"会员与优惠规则",
     balTitle:"我的余额", balSplit:"储值 {p} · 赠送 {b}", balNote:"余额长期有效，付款时优先使用赠送额度。",
     balHistory:"使用记录", balMore:"查看全部 {n} 笔记录", balTerms:"储值条款", balTypes:{topup:"储值充值",bonus:"充值赠送",redeem:"余额付款",refund:"余额退款",adjust:"余额调整"},
-    navShelf:"护肤柜", shelfTitle:"我的护肤柜", shelfSub:"把家里正在用的护肤品放进来：每件拍正面和成分表两张照片。护理师会在 Shelf Edit 前先看一遍。",
+    navShelf:"护肤柜", shelfTitle:"我的护肤柜", shelfSub:"按护肤步骤，把家里正在用的护肤品依次放进来：拍一张产品照片，粘贴成分表。护理师会在 Shelf Edit 时逐件查看。",
     shelfCount:"{n} / {m} 件", shelfWaiting:"{n} 件等待护理师查看", shelfAllSeen:"护理师都看过了", shelfAdd:"＋ 添加护肤品", shelfFull:"已经放满 {m} 件，可以先删掉用完的",
     shelfEmpty:"护肤柜还是空的。先从每天都在用的几件开始——洁面、精华、面霜、防晒。",
-    grpAttention:"需要注意", grpKeep:"保留", grpWaiting:"等待查看",
+    grpAttention:"需要注意", grpKeep:"保留", grpWaiting:"等待查看", stepAdd:"＋ 添加", grpOther:"其他 / 未分类", grpStopped:"不用了", stStopped:"不用了", stSwapIn:"替换「{a}」· 预计 {b} 前回复", actStop:"不用了", actResume:"改回在用", actSwap:"换成新产品", swapTitle:"换成新产品", swapFor:"替换：{a}", swapFull:"本季 {b} 次替换已经用完", swapSaved:"已提交新产品，我们会在 5 个工作日内回复", fSoreWhere:"哪里不舒服？", fSoreWherePh:"例：涂后脸颊发红刺痛，第二天脱皮", fToolNote:"美容仪 / 工具不需要填成分表。", stopAsk:"把「{n}」标为不用了？之后可以换成一件新产品。", eReplaced:"这件已经换过新产品，不能改回在用", eSwapLimit:"本季替换次数已经用完", eNotSubmitted:"提交后才能替换产品",
     vWait:"等待护理师查看", vRewait:"已修改 · 等待重新查看", adviceBy:"护理师说明", noPhoto:"还没拍成分表",
-    seTitle:"Shelf Edit 护肤柜整理", seIntro:"把正在用的护肤品交给我们逐件查看：哪些保留、暂停、重复或停用，再为你整理一张本季的 Routine Card。每季度一次。", sePrice:"会员首次免费，之后 $29/季度 · 非会员 $49/季度", seHow:"付款后我们为你开通本季 Shelf Edit，开通后就可以在这里上传产品。", seContact:"微信联系开通（复制微信号）", seEmail:"邮件联系开通", seCopied:"已复制", seOpenTitle:"本季 Shelf Edit 已开通", seOpenNote:"上传最多 20 件正在用的产品，确认无误后点「提交」。提交后不能再修改，我们会在 5 天内完成。", seSubmit:"提交给护理师", seSubmitConfirm:"确认提交？提交后不能再增删或修改产品。", seSubTitle:"已提交 · {a}", seSubNote:"我们会在 {b} 前完成。完成后在本页查看每件产品的建议和 Routine Card。", seLocked:"已提交，产品暂时不能修改。", seClosed:"本季未开通，产品不能修改。", seDoneMsg:"本季 Shelf Edit 已完成，建议和 Routine Card 在本页。", seEmpty:"请先上传至少一件产品，再提交。", seAlready:"这个季度已经提交过了。", seErr:"提交没有成功，请稍后再试或微信联系我们。",
-    fPhotos:"照片", fFront:"正面", fIngr:"成分表", fAddPhoto:"＋ 拍照", fRetake:"重拍", fRemove:"删除照片", fPhotoTip:"正面能看清品牌和名字；成分表拍清楚、不反光就好。", fLoading:"读取照片中…",
+    seTitle:"Shelf Edit 护肤柜整理", seIntro:"把正在用的护肤品交给我们逐件查看：哪些保留、暂停、重复或停用，再为你整理一张本季的 Routine Card。每季度一次。", sePrice:"会员首次免费，之后 $29/季度 · 非会员 $49/季度", seHow:"付款后我们为你开通本季 Shelf Edit，开通后就可以在这里上传产品。", seContact:"微信联系开通（复制微信号）", seEmail:"邮件联系开通", seCopied:"已复制", seOpenTitle:"本季 Shelf Edit 已开通", seOpenNote:"按护肤步骤上传最多 20 件正在用的产品，提交前可以随时修改。全部准备好后点「准备提交」。提交后本季产品不能再修改，本季的 Shelf Edit 额度即用完；我们会在提交后 5 个工作日内回复。", seSubmit:"准备提交", seConfirmTitle:"提交前请确认", seConfirmSum:"共 {n} 件产品{b}。", seConfirmNoIngr:"，其中 {a} 件还没有成分表（护理师只能看照片判断）", seConfirmCheck:"我知道提交后，本季的产品不能再修改，本季 Shelf Edit 额度即用完。", seConfirmGo:"确认提交", seConfirmBack:"再检查一下", seSubmitConfirm:"确认提交？提交后不能再增删或修改产品。", seSubTitle:"已提交 · {a}", seSubNote:"我们会在 5 个工作日内、{b} 前回复。完成后在本页查看每件产品的建议和 Routine Card。", seSwapNote:"本季内，用完或不再用的产品可以标为「不用了」，并换成一件新产品（本季已用 {a} / {b} 次）。新产品同样在 5 个工作日内回复。", seLocked:"已提交，产品暂时不能修改。", seClosed:"本季未开通，产品不能修改。", seDoneMsg:"本季 Shelf Edit 已完成，建议和 Routine Card 在本页。", seEmpty:"请先上传至少一件产品，再提交。", seAlready:"这个季度已经提交过了。", seErr:"提交没有成功，请稍后再试或微信联系我们。",
+    fPhotos:"照片", fFront:"产品照片", fIngr:"成分表（备用）", fAddPhoto:"＋ 拍照", fRetake:"重拍", fRemove:"删除照片", fPhotoTip:"产品照片能看清品牌和名字就好。成分表请优先在下面粘贴文字；找不到文字时，再拍一张成分表照片备用。", fLoading:"读取照片中…",
     fName:"产品名称", fBrand:"品牌", fCat:"类型", fUsage:"使用频率", fOpened:"开封日期", fNote:"想告诉护理师的（可选）",
     fIngrText:"成分表（选填，粘贴文字）", fIngrTip:"可以从品牌官网或购物页面复制完整成分表，粘贴进来后会自动识别活性成分，用来检查搭配。", fIngrFound:"识别到：{a}", fIngrNone:"暂时没有识别到需要注意的活性成分", fIngrShort:"成分表好像不完整，请粘贴全部成分（至少 5 个），否则会等待护理师复核", fRx:"是不是医生开的处方？", rxNo:"不是", rxYes:"是，医生开的", rxUnsure:"不确定", fSore:"用后有刺痛、发红或脱皮等不适", actFound:"含 {a}", consultWx:"微信咨询护理师", consultMail:"邮件咨询",
     fNamePh:"例：修护精华 / B5 修复霜", fBrandPh:"例：理肤泉", fNotePh:"例：用了有点刺痛；朋友推荐但还没开始用", choose:"— 请选择 —",
@@ -483,13 +489,13 @@ const T = {
     memberPerks:"Member benefits", memberPreview:"As a member, you'll enjoy", memberInfo:"Membership", memberInfoSub:"How it works and what members receive", memberRules:"Membership & offer rules",
     balTitle:"My Balance", balSplit:"Prepaid {p} · Bonus {b}", balNote:"Your balance never expires. Bonus is used first when you pay.",
     balHistory:"History", balMore:"See all {n} transactions", balTerms:"Balance terms", balTypes:{topup:"Top-up",bonus:"Bonus",redeem:"Paid from balance",refund:"Refund",adjust:"Adjustment"},
-    navShelf:"Shelf", shelfTitle:"My Shelf", shelfSub:"Add the skincare you use at home — two photos of each: the front and the ingredient list. Your therapist will look through them before your Shelf Edit.",
+    navShelf:"Shelf", shelfTitle:"My Shelf", shelfSub:"Add the skincare you use at home, step by step through your routine — a photo of each product and its ingredient list. Your therapist will go through every one at your Shelf Edit.",
     shelfCount:"{n} of {m}", shelfWaiting:"{n} waiting for your therapist", shelfAllSeen:"All reviewed by your therapist", shelfAdd:"＋ Add a product", shelfFull:"Your shelf is full ({m}). Remove products you've finished to add more.",
     shelfEmpty:"Your shelf is empty. Start with what you use every day — cleanser, serum, moisturizer, sunscreen.",
-    grpAttention:"Needs attention", grpKeep:"Keep", grpWaiting:"Waiting for review",
+    grpAttention:"Needs attention", grpKeep:"Keep", grpWaiting:"Waiting for review", stepAdd:"＋ Add", grpOther:"Other / uncategorised", grpStopped:"Not using", stStopped:"Not using", stSwapIn:"Replaces “{a}” · reply by {b}", actStop:"Not using", actResume:"Using again", actSwap:"Swap for a new product", swapTitle:"Swap for a new product", swapFor:"Replacing: {a}", swapFull:"All {b} swaps used this season", swapSaved:"New product sent — we'll reply within 5 business days", fSoreWhere:"What felt uncomfortable?", fSoreWherePh:"e.g. cheeks went red and stung, peeling the next day", fToolNote:"Devices and tools don't need an ingredient list.", stopAsk:"Mark “{n}” as not using? You can then swap it for a new product.", eReplaced:"This one has already been swapped, so it can't be set back to using", eSwapLimit:"You've used all your swaps this season", eNotSubmitted:"Swaps open after you submit",
     vWait:"Waiting for your therapist", vRewait:"Updated · waiting for review", adviceBy:"From your therapist", noPhoto:"No ingredient photo yet",
-    seTitle:"Shelf Edit", seIntro:"Hand us the skincare you use and we'll go through every product — keep, pause, duplicate or stop — then put together your Routine Card for the season. Once per season.", sePrice:"Members: first one free, then $29/season · regular $49/season", seHow:"Once you've paid, we'll open this season's Shelf Edit for you and you can add your products here.", seContact:"Message us on WeChat (copy ID)", seEmail:"Email us to open it", seCopied:"Copied", seOpenTitle:"Your Shelf Edit is open this season", seOpenNote:"Add up to 20 products you're using, then tap Submit. After you submit, the list can't be changed, and we'll finish within 5 days.", seSubmit:"Submit to your therapist", seSubmitConfirm:"Submit now? You won't be able to add, remove or edit products afterwards.", seSubTitle:"Submitted · {a}", seSubNote:"We'll finish by {b}. Your notes and Routine Card will appear on this page.", seLocked:"Submitted — your products can't be changed for now.", seClosed:"Shelf Edit isn't open this season, so products can't be changed.", seDoneMsg:"This season's Shelf Edit is done — your notes and Routine Card are on this page.", seEmpty:"Please add at least one product before submitting.", seAlready:"You've already submitted this season.", seErr:"That didn't go through. Please try again later or message us.",
-    fPhotos:"Photos", fFront:"Front", fIngr:"Ingredients", fAddPhoto:"＋ Photo", fRetake:"Retake", fRemove:"Remove photo", fPhotoTip:"Front: brand and name visible. Ingredients: clear, without glare.", fLoading:"Loading photos…",
+    seTitle:"Shelf Edit", seIntro:"Hand us the skincare you use and we'll go through every product — keep, pause, duplicate or stop — then put together your Routine Card for the season. Once per season.", sePrice:"Members: first one free, then $29/season · regular $49/season", seHow:"Once you've paid, we'll open this season's Shelf Edit for you and you can add your products here.", seContact:"Message us on WeChat (copy ID)", seEmail:"Email us to open it", seCopied:"Copied", seOpenTitle:"Your Shelf Edit is open this season", seOpenNote:"Add up to 20 products you're using, step by step through your routine — you can edit them any time before you submit. When everything is ready, tap Ready to submit. Once submitted, this season's list can't be changed and this season's Shelf Edit is used; we'll reply within 5 business days.", seSubmit:"Ready to submit", seConfirmTitle:"Before you submit", seConfirmSum:"{n} products in total{b}.", seConfirmNoIngr:" — {a} without an ingredient list (your therapist can only go by the photos)", seConfirmCheck:"I understand that after I submit, this season's products can't be changed and this season's Shelf Edit is used.", seConfirmGo:"Submit", seConfirmBack:"Let me check again", seSubmitConfirm:"Submit now? You won't be able to add, remove or edit products afterwards.", seSubTitle:"Submitted · {a}", seSubNote:"We'll reply within 5 business days, by {b}. Your notes and Routine Card will appear on this page.", seSwapNote:"During the season, you can mark a product you've finished or stopped as Not using, and swap it for a new one ({a} of {b} swaps used). We'll reply to new products within 5 business days.", seLocked:"Submitted — your products can't be changed for now.", seClosed:"Shelf Edit isn't open this season, so products can't be changed.", seDoneMsg:"This season's Shelf Edit is done — your notes and Routine Card are on this page.", seEmpty:"Please add at least one product before submitting.", seAlready:"You've already submitted this season.", seErr:"That didn't go through. Please try again later or message us.",
+    fPhotos:"Photos", fFront:"Product", fIngr:"Ingredients (backup)", fAddPhoto:"＋ Photo", fRetake:"Retake", fRemove:"Remove photo", fPhotoTip:"Product photo: brand and name visible. Please paste the ingredient list as text below; if you can't find it, take a photo of the ingredients as a backup.", fLoading:"Loading photos…",
     fName:"Product name", fBrand:"Brand", fCat:"Type", fUsage:"How often you use it", fOpened:"Date opened", fNote:"Anything to tell your therapist (optional)",
     fIngrText:"Ingredient list (optional — paste the text)", fIngrTip:"Copy the full ingredient list from the brand's website or the shop page and paste it here. Active ingredients are picked up automatically to check how your products work together.", fIngrFound:"Found: {a}", fIngrNone:"No actives to watch were found", fIngrShort:"This list looks incomplete — paste the full list (at least 5 ingredients), otherwise it will wait for your therapist to review", fRx:"Was it prescribed by a doctor?", rxNo:"No", rxYes:"Yes, prescribed", rxUnsure:"Not sure", fSore:"It caused stinging, redness or peeling", actFound:"Contains {a}", consultWx:"Message your therapist on WeChat", consultMail:"Email us",
     fNamePh:"e.g. Repair serum / B5 balm", fBrandPh:"e.g. La Roche-Posay", fNotePh:"e.g. It stings a little; a friend recommended it but I haven't started", choose:"— Select —",
@@ -931,7 +937,8 @@ async function loadShelf(){
   if (r && r.ok) {
     // 成分表 / 处方 / 不适 / 后台成分标签（shelf-compat.sql 还没运行时没有这些，搭配提醒只用类别判断）
     const xm = {}; ((ex && ex.ok && ex.items) || []).forEach(x => { xm[x.id] = x; });
-    shelf = { limit: r.limit || SHELF.limit, items: (r.items || []).map(it => ({ ...it, ...(xm[it.id] ? { ingr_text: xm[it.id].ingr_text, rx: xm[it.id].rx, discomfort: xm[it.id].discomfort, actives_admin: xm[it.id].actives_admin } : {}) })) };
+    const pick = x => { const o = { ...x }; delete o.id; return o; };
+    shelf = { limit: r.limit || SHELF.limit, swapsUsed: (ex && ex.ok && Number(ex.swaps_used)) || 0, items: (r.items || []).map(it => ({ ...it, ...(xm[it.id] ? pick(xm[it.id]) : {}) })) };
     shelfErr = ""; store.set("shelf", shelf);
   }
   else shelfErr = r && r.error === "not_ready" ? "eNotReady" : "eLoad";
@@ -944,15 +951,25 @@ function shelfItem(it){
   const advice = lang==="en" ? (it.advice_en || it.advice_zh) : (it.advice_zh || it.advice_en);
   const vp = it.verdict ? `<span class="vpill ${it.verdict}">${SH("verdict", it.verdict)}</span> ` : "";
   const wait = it.needs_review ? `<span class="vpill wait">${t(it.verdict ? "vRewait" : "vWait")}</span>` : "";
-  return `<div class="sitem" data-sid="${esc(it.id)}">${thumbBox(it.thumb, (it.name||"·").trim().slice(0,1))}
+  const items = (shelf && shelf.items) || [], st = seState(), post = st === "submitted" || st === "done";
+  const replaced = items.find(x => x.swap_for === it.id), orig = it.swap_for ? items.find(x => x.id === it.swap_for) : null;
+  const swapLine = it.swap_for && it.swap_season === seasonOf(ymd(today)).key && it.needs_review
+    ? `<div class="meta" style="color:#7A5A3A">${t("stSwapIn",{a:esc(orig ? orig.name : "—"), b:fmt(plusBizDays(String(it.swap_at||it.created_at).slice(0,10), Number(CFG.shelfEditDays)||5))})}</div>` : "";
+  const acts = !post && !(it.stopped_at && st === "open") ? "" : it.stopped_at
+    ? `<div class="sacts">${!replaced ? `<button type="button" class="btn ghost" data-sact="resume" data-id="${esc(it.id)}">${t("actResume")}</button>` : ""}
+        ${post && !replaced && ((shelf && shelf.swapsUsed) || 0) < SHELF.swapLimit ? `<button type="button" class="btn solid" data-sact="swap" data-id="${esc(it.id)}">${t("actSwap")}</button>` : ""}</div>`
+    : `<div class="sacts"><button type="button" class="btn ghost" data-sact="stop" data-id="${esc(it.id)}">${t("actStop")}</button></div>`;
+  const stopPill = it.stopped_at ? `<span class="vpill">${t("stStopped")}</span> ` : "";
+  return `<div class="sitem${it.stopped_at ? " stopped" : ""}" data-sid="${esc(it.id)}">${thumbBox(it.thumb, (it.name||"·").trim().slice(0,1))}
     <div class="info"><div class="nm">${esc(it.name)}</div>
       ${meta?`<div class="meta">${meta}</div>`:""}${meta2?`<div class="meta">${meta2}</div>`:""}
-      ${(() => { if (it.usage === "not_using") return ""; const p = CMP.profile(it), a = CMP.labels([...p.cls].filter(k => k !== "spf"), lang), so = CMP.SOURCES[p.src === "none" ? "pending" : p.src];
+      ${(() => { if (it.usage === "not_using" || it.category === "tool") return ""; const p = CMP.profile(it), a = CMP.labels([...p.cls].filter(k => k !== "spf"), lang), so = CMP.SOURCES[p.src === "none" ? "pending" : p.src];
         return `<div class="acts">${a.length ? t("actFound",{a:esc(a.join(" · "))}) + " · " : ""}${esc(lang === "en" ? so.en : so.zh)}</div>`; })()}
-      ${!it.has_ingredients && !(it.ingr_text||"").trim() ? `<div class="meta" style="color:#A0563F">${t("noPhoto")}</div>`:""}
+      ${it.category !== "tool" && !it.has_ingredients && !(it.ingr_text||"").trim() ? `<div class="meta" style="color:#A0563F">${t("noPhoto")}</div>`:""}
       ${it.note?`<div class="cnote">“${esc(it.note)}”</div>`:""}
-      <div>${vp}${wait}</div>
+      ${swapLine}<div>${stopPill}${vp}${it.stopped_at ? "" : wait}</div>
       ${advice?`<div class="advice"><small>${t("adviceBy")}</small>${esc(advice)}</div>`:""}
+      ${acts}
     </div></div>`;
 }
 function routineCard(){
@@ -1003,17 +1020,26 @@ function reviewCard(items){
 }
 const seState = () => (seStat && seStat.season === seasonOf(ymd(today)).key && seStat.state) || "closed";
 const canEditShelf = () => seState() === "open";
+const plusBizDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; } return ymd(d); };
+let seConfirm = false;
 const plusDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); d.setDate(d.getDate() + n); return ymd(d); };
 function shelfEditCard(){
   const st = seState(), e = seStat && seStat.edit, head = `<div class="sec-head" style="margin-bottom:6px"><h2>${t("seTitle")}</h2><span class="eyebrow">Shelf Edit</span></div>`;
-  if (st === "done") return `<section><div class="card secard">${head}<p class="sub">${t("seDoneMsg")}</p></div></section>`;
+  const swapNote = `<p class="sub" style="margin-top:8px">${t("seSwapNote",{a:(shelf && shelf.swapsUsed) || 0, b:SHELF.swapLimit})}</p>`;
+  if (st === "done") return `<section><div class="card secard">${head}<p class="sub">${t("seDoneMsg")}</p>${swapNote}</div></section>`;
   if (st === "submitted") { const d = String(e.submitted_at).slice(0,10);
     return `<section><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seSubTitle",{a:fmt(d)})}</b></p>
-      <p class="sub">${t("seSubNote",{b:fmt(plusDays(d, Number(CFG.shelfEditDays)||5))})}</p></div></section>`; }
-  if (st === "open") { const n = ((shelf && shelf.items) || []).length;
-    return `<section><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seOpenTitle")}</b></p>
+      <p class="sub">${t("seSubNote",{b:fmt(plusBizDays(d, Number(CFG.shelfEditDays)||5))})}</p>${swapNote}</div></section>`; }
+  if (st === "open") { const its = ((shelf && shelf.items) || []).filter(x => !x.stopped_at), n = its.length;
+    const noIngr = its.filter(x => x.category !== "tool" && !(x.ingr_text||"").trim()).length;
+    const conf = seConfirm && n ? `<div class="seconf"><b style="font-weight:500">${t("seConfirmTitle")}</b>
+        <p class="sub" style="margin:6px 0 10px">${t("seConfirmSum",{n, b: noIngr ? t("seConfirmNoIngr",{a:noIngr}) : ""})}</p>
+        <div class="field" style="margin-bottom:12px"><label class="chk"><input type="checkbox" id="se-ack"><span>${t("seConfirmCheck")}</span></label></div>
+        <div style="display:grid;gap:10px"><button type="button" class="btn solid full" id="se-go" disabled>${t("seConfirmGo")}</button>
+        <button type="button" class="btn ghost full" id="se-back">${t("seConfirmBack")}</button></div></div>` : "";
+    return `<section id="se-card"><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seOpenTitle")}</b></p>
       <p class="sub">${t("seOpenNote")}</p>
-      <button type="button" class="btn solid full" id="se-submit" ${n ? "" : "disabled"}>${t("seSubmit")}</button></div></section>`; }
+      ${conf || `<button type="button" class="btn solid full" id="se-submit" ${n ? "" : "disabled"}>${t("seSubmit")}</button>`}</div></section>`; }
   return `<section><div class="card secard">${head}
     <p class="sub">${t("seIntro")}</p>
     <div class="seprice"><b>${t("sePrice")}</b></div>
@@ -1026,15 +1052,33 @@ function shelfEditCard(){
 }
 async function submitShelfEdit(btn){
   if (!((shelf && shelf.items) || []).length) return toast(t("seEmpty"));
-  if (!confirm(t("seSubmitConfirm"))) return;
   btn.disabled = true;
   const s = creds(), r = await DB.shelfEditSubmit(s.phone, s.code).catch(() => null);
   if (!r || !r.ok) { btn.disabled = false; return toast(t(r && r.error === "already" ? "seAlready" : r && r.error === "empty_shelf" ? "seEmpty" : "seErr")); }
-  seStat = { ...(seStat || {}), ok: true, season: seasonOf(ymd(today)).key, state: "submitted", edit: r.edit }; store.set("seStat", seStat);
+  seConfirm = false; seStat = { ...(seStat || {}), ok: true, season: seasonOf(ymd(today)).key, state: "submitted", edit: r.edit }; store.set("seStat", seStat);
   renderShelf(); window.scrollTo({ top: 0 });
 }
+document.addEventListener("change", e => { if (e.target.id === "se-ack") { const g = $("#se-go"); if (g) g.disabled = !e.target.checked; } });
+const blankShelfEdit = (cat = "") => ({ name:"", brand:"", category:cat, usage:"", opened:"", note:"", ingr_text:"", rx:"", discomfort:false, discomfort_note:"", front:null, ingredients:null, changed:{} });
+async function shelfAct(act, id){
+  const it = ((shelf && shelf.items) || []).find(x => String(x.id) === String(id)); if (!it) return;
+  const s = creds();
+  if (act === "stop" || act === "resume") {
+    if (act === "stop" && !confirm(t("stopAsk",{n:it.name}))) return;
+    const r = await DB.shelfSetStopped(s.phone, s.code, it.id, act === "stop").catch(() => null);
+    if (!r || !r.ok) return toast(t(r && r.error === "replaced" ? "eReplaced" : r && r.error === "not_ready" ? "eNotReady" : "eSave"));
+    await loadShelf(); renderShelf(); return;
+  }
+  if (act === "swap") {
+    if (((shelf && shelf.swapsUsed) || 0) >= SHELF.swapLimit) return toast(t("eSwapLimit"));
+    shelfEdit = { ...blankShelfEdit(it.category || ""), swapFor: it.id, swapName: it.name }; renderShelf(); window.scrollTo({ top: 0 });
+  }
+}
 document.addEventListener("click", e => {
-  const sb = e.target.closest("#se-submit"); if (sb) { submitShelfEdit(sb); return; }
+  const sb = e.target.closest("#se-submit"); if (sb) { seConfirm = true; renderShelf(); const c = $("#se-card"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+  const sg = e.target.closest("#se-go"); if (sg) { const ack = $("#se-ack"); if (ack && ack.checked) submitShelfEdit(sg); return; }
+  const sk = e.target.closest("#se-back"); if (sk) { seConfirm = false; renderShelf(); return; }
+  const sa = e.target.closest("[data-sact]"); if (sa) { e.stopPropagation(); shelfAct(sa.dataset.sact, sa.dataset.id); return; }
   const wx = e.target.closest("[data-copywx]"); if (wx) { try { navigator.clipboard.writeText(CFG.wechatId || ""); toast(t("seCopied")); } catch (x) {} return; }
   const gr = e.target.closest("[data-gorules]"); if (gr) { e.preventDefault(); const nb = document.querySelector('[data-v="profile"]'); if (nb) nb.click(); setTimeout(() => { const r = $("#mrules"); if (r) { r.open = true; r.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 60); return; }
   const gs = e.target.closest("[data-goshelf]"); if (gs) { e.preventDefault(); const nb = document.querySelector('[data-v="shelf"]'); if (nb) nb.click(); }
@@ -1053,18 +1097,24 @@ function renderShelf(){
   if (st === "submitted" || st === "closed") body += `<p class="sub" style="margin-top:8px">${t(st === "submitted" ? "seLocked" : "seClosed")}</p>`;
   if (full && editable) body += `<p class="sub" style="margin-top:8px">${t("shelfFull",{m:lim})}</p>`;
   if (shelfErr) body += `<p class="sub" style="margin-top:10px;color:#A0563F">${t(shelfErr)}</p>`;
-  if (!items.length) body += `<section><div class="card"><p class="sub">${t("shelfEmpty")}</p></div></section>`;
+  if (!items.length && !editable) body += `<section><div class="card"><p class="sub">${t("shelfEmpty")}</p></div></section>`;
   else {
-    const grp = (k, arr) => arr.length ? `<div class="sgroup">${t(k)} · ${arr.length}</div>${arr.map(shelfItem).join("")}` : "";
-    body += `<section style="margin-top:6px">${grp("grpAttention", items.filter(x=>["stop","pause","duplicate"].includes(x.verdict)))}${grp("grpWaiting", items.filter(x=>!x.verdict))}${grp("grpKeep", items.filter(x=>x.verdict==="keep"))}</section>`;
+    // 按护肤步骤排列；不用了的放最后
+    const live = items.filter(x => !x.stopped_at), stopped = items.filter(x => x.stopped_at);
+    const stepRow = (label, arr, key) => (arr.length || (editable && key)) ? `<div class="sstep"><span>${label}${arr.length ? " · " + arr.length : ""}</span>${editable && key && !full ? `<button type="button" class="linkbtn" data-stepadd="${key}">${t("stepAdd")}</button>` : ""}</div>${arr.map(shelfItem).join("")}` : "";
+    body += `<section style="margin-top:6px">${SHELF.steps.map(k => stepRow(esc(SH("category", k)), live.filter(x => (x.category === "retinoid" ? "serum" : x.category) === k), k)).join("")}
+      ${stepRow(t("grpOther"), live.filter(x => x.category !== "retinoid" && !SHELF.steps.includes(x.category)), "")}
+      ${stepRow(t("grpStopped"), stopped, "")}</section>`;
   }
   box.innerHTML = head + routineCard() + reviewCard(items) + body + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`;
   const more = $("#rc-more"); if (more) more.onclick = () => { rcOpen = !rcOpen; renderShelf(); };
-  if ($("#shelf-add")) $("#shelf-add").onclick = () => { shelfEdit = { name:"", brand:"", category:"", usage:"", opened:"", note:"", ingr_text:"", rx:"", discomfort:false, front:null, ingredients:null, changed:{} }; renderShelf(); window.scrollTo({top:0}); };
+  if ($("#shelf-add")) $("#shelf-add").onclick = () => { shelfEdit = blankShelfEdit(); renderShelf(); window.scrollTo({top:0}); };
+  box.querySelectorAll("[data-stepadd]").forEach(b => b.onclick = () => { shelfEdit = blankShelfEdit(b.dataset.stepadd); renderShelf(); window.scrollTo({top:0}); });
   if (editable) box.querySelectorAll(".sitem[data-sid]").forEach(el => el.onclick = () => {
     const it = items.find(x => String(x.id) === el.dataset.sid); if (!it) return;
     shelfEdit = { id: it.id, name: it.name||"", brand: it.brand||"", category: it.category||"", usage: it.usage||"", opened: it.opened||"", note: it.note||"",
-      ingr_text: it.ingr_text||"", rx: it.rx||"", discomfort: !!it.discomfort, xOrig: JSON.stringify([(it.ingr_text||"").trim(), it.rx||"", !!it.discomfort]),
+      ingr_text: it.ingr_text||"", rx: it.rx||"", discomfort: !!it.discomfort, discomfort_note: it.discomfort_note||"",
+      xOrig: JSON.stringify([(it.ingr_text||"").trim(), it.rx||"", !!it.discomfort, (it.discomfort_note||"").trim()]),
       front: null, ingredients: null, changed: {}, loading: !!(it.has_front || it.has_ingredients), thumb: it.thumb };
     renderShelf(); window.scrollTo({top:0});
     if (shelfEdit.loading) { const id = it.id, s = creds();
@@ -1075,13 +1125,16 @@ function renderShelf(){
 }
 function shelfForm(){
   const e = shelfEdit;
-  const sel = (group, val) => `<option value="">${t("choose")}</option>` + Object.keys(SHELF[group]).map(k=>`<option value="${k}" ${k===val?"selected":""}>${SH(group,k)}</option>`).join("");
+  const keys = group => group === "category" ? SHELF.steps.concat(e.category && !SHELF.steps.includes(e.category) ? [e.category] : []) : Object.keys(SHELF[group]);
+  const sel = (group, val) => `<option value="">${t("choose")}</option>` + keys(group).map(k=>`<option value="${k}" ${k===val?"selected":""}>${SH(group,k)}</option>`).join("");
+  const tool = e.category === "tool";
   const slot = (k, label) => { const src = e[k] || (k==="front" && e.loading ? e.thumb : null);
     return `<div class="pslot">${thumbBox(src, e.loading ? "…" : "", "big")}<div class="plbl">${label}</div>
       <label class="btn ghost sm">${t(e[k]?"fRetake":"fAddPhoto")}<input type="file" accept="image/*" data-photo="${k}"></label>
       ${e[k]?`<button type="button" class="linkbtn" data-rmphoto="${k}">${t("fRemove")}</button>`:""}</div>`; };
   return `<section><div class="card">
-    <h2 style="margin-bottom:14px">${t(e.id?"fEditTitle":"fNewTitle")}</h2>
+    <h2 style="margin-bottom:${e.swapFor?"6":"14"}px">${t(e.swapFor ? "swapTitle" : e.id ? "fEditTitle" : "fNewTitle")}</h2>
+    ${e.swapFor ? `<p class="sub" style="margin-bottom:14px">${t("swapFor",{a:esc(e.swapName||"")})}</p>` : ""}
     <div class="field"><label>${t("fPhotos")}</label><div class="pslots">${slot("front", t("fFront"))}${slot("ingredients", t("fIngr"))}</div>
       <p class="sub" style="font-size:12px;margin-top:8px">${e.loading ? t("fLoading") : t("fPhotoTip")}</p></div>
     <div class="field"><label>${t("fName")} <span class="req">*</span></label><input data-sf="name" value="${esc(e.name)}" placeholder="${esc(t("fNamePh"))}" maxlength="120"></div>
@@ -1090,15 +1143,16 @@ function shelfForm(){
       <div class="field"><label>${t("fCat")}</label><select data-sf="category">${sel("category", e.category)}</select></div>
       <div class="field"><label>${t("fUsage")}</label><select data-sf="usage">${sel("usage", e.usage)}</select></div>
     </div>
-    <div class="field"><label>${t("fIngrText")}</label><textarea data-sf="ingr_text" rows="4" maxlength="8000" placeholder="Water, Glycerin, Niacinamide… / 水、甘油、烟酰胺…">${esc(e.ingr_text)}</textarea>
+    ${tool ? `<p class="sub" style="font-size:12.5px;margin-bottom:14px">${t("fToolNote")}</p>` : `<div class="field"><label>${t("fIngrText")}</label><textarea data-sf="ingr_text" rows="4" maxlength="8000" placeholder="Water, Glycerin, Niacinamide… / 水、甘油、烟酰胺…">${esc(e.ingr_text)}</textarea>
       <p class="sub" style="font-size:12px;margin-top:6px">${t("fIngrTip")}</p><div class="ingr-found" id="sf-found">${ingrFound(e)}</div></div>
     <div class="field"><label>${t("fRx")}</label><select data-sf="rx"><option value="">${t("choose")}</option>${["no","yes","unsure"].map(k=>`<option value="${k}" ${e.rx===k?"selected":""}>${t("rx"+k[0].toUpperCase()+k.slice(1))}</option>`).join("")}</select></div>
-    <div class="field"><label class="chk"><input type="checkbox" id="sf-sore" ${e.discomfort?"checked":""}><span>${t("fSore")}</span></label></div>
+    <div class="field"><label class="chk"><input type="checkbox" id="sf-sore" ${e.discomfort?"checked":""}><span>${t("fSore")}</span></label>
+      ${e.discomfort ? `<input data-sf="discomfort_note" style="margin-top:10px" value="${esc(e.discomfort_note||"")}" placeholder="${esc(t("fSoreWherePh"))}" maxlength="500" aria-label="${esc(t("fSoreWhere"))}">` : ""}</div>`}
     <div class="field"><label>${t("fOpened")}</label><input type="date" data-sf="opened" value="${esc(e.opened)}" max="${ymd(today)}"></div>
     <div class="field"><label>${t("fNote")}</label><textarea data-sf="note" placeholder="${esc(t("fNotePh"))}" maxlength="1000">${esc(e.note)}</textarea></div>
     <div class="err" id="sf-err"></div>
     <div class="sform-acts"><button class="btn ghost" id="sf-cancel">${t("fCancel")}</button><button class="btn solid" id="sf-save" ${e.loading?"disabled":""}>${t("fSave")}</button></div>
-    ${e.id?`<button class="btn ghost" style="width:100%;margin-top:12px;border-color:#C9A99A;color:#A0563F" id="sf-del">${t("fDelete")}</button>`:""}
+    ${e.id && !e.swapFor?`<button class="btn ghost" style="width:100%;margin-top:12px;border-color:#C9A99A;color:#A0563F" id="sf-del">${t("fDelete")}</button>`:""}
   </div></section>`;
 }
 function ingrFound(e){
@@ -1118,8 +1172,9 @@ function loadImg(src){ return new Promise((res, rej) => { const i = new Image();
 function bindShelfForm(){
   const box = $("#v-shelf");
   box.querySelectorAll("[data-sf]").forEach(el => el.addEventListener("input", () => { shelfEdit[el.dataset.sf] = el.value;
+    if (el.dataset.sf === "category" && (el.value === "tool") !== !$("#sf-found")) { renderShelf(); return; }
     if (el.dataset.sf === "ingr_text" || el.dataset.sf === "category") { const f = $("#sf-found"); if (f) f.innerHTML = ingrFound(shelfEdit); } }));
-  const sore = $("#sf-sore"); if (sore) sore.onchange = () => { shelfEdit.discomfort = sore.checked; };
+  const sore = $("#sf-sore"); if (sore) sore.onchange = () => { shelfEdit.discomfort = sore.checked; renderShelf(); };
   box.querySelectorAll("[data-photo]").forEach(inp => inp.onchange = async ev => {
     const f = ev.target.files[0], k = inp.dataset.photo; if (!f) return;
     const url = URL.createObjectURL(f);
@@ -1147,14 +1202,22 @@ function bindShelfForm(){
         item.thumb = src ? shrink(await loadImg(src), 220, 30000) : "";
       }
     } catch (err) {}
-    const s = creds(), isNew = !e.id;
+    const s = creds(), isNew = !e.id, tool = e.category === "tool";
+    const extra = { ingr_text: tool ? "" : e.ingr_text.trim(), rx: tool ? null : (e.rx || null), discomfort: !tool && !!e.discomfort, discomfort_note: !tool && e.discomfort ? (e.discomfort_note||"").trim() : "" };
+    if (e.swapFor) {   // 提交后：换成新产品
+      const r = await DB.shelfSwapAdd(s.phone, s.code, e.swapFor, { ...item, ...extra }).catch(() => null);
+      shelfBusy = false;
+      if (r && r.ok) { shelfEdit = null; toast(t("swapSaved")); await loadShelf(); renderShelf(); return; }
+      btn.disabled = false; btn.textContent = t("fSave");
+      $("#sf-err").textContent = t({ swap_limit:"eSwapLimit", not_submitted:"eNotSubmitted", photo_too_big:"ePhoto", name_required:"eNameReq", not_ready:"eNotReady" }[r && r.error] || "eSave"); return;
+    }
     const r = await DB.shelfSave(s.phone, s.code, e.id, item);
     shelfBusy = false;
     if (r && r.ok) {
       // 成分表 / 处方 / 不适单独保存；新产品有内容、或者改过时才保存
-      const xNow = JSON.stringify([e.ingr_text.trim(), e.rx, !!e.discomfort]);
-      if (isNew ? (e.ingr_text.trim() || e.rx || e.discomfort) : xNow !== e.xOrig)
-        await DB.shelfExtraSave(s.phone, s.code, r.id || e.id, { ingr_text: e.ingr_text.trim(), rx: e.rx || null, discomfort: !!e.discomfort }).catch(() => null);
+      const xNow = JSON.stringify([extra.ingr_text, extra.rx || "", extra.discomfort, extra.discomfort_note]);
+      if (isNew ? (extra.ingr_text || extra.rx || extra.discomfort) : xNow !== e.xOrig)
+        await DB.shelfExtraSave(s.phone, s.code, r.id || e.id, extra).catch(() => null);
       shelfEdit = null; toast(t(isNew?"sSaved":"sUpdated")); await loadShelf(); renderShelf(); return; }
     btn.disabled = false; btn.textContent = t("fSave");
     const ek = { name_required:"eNameReq", photo_too_big:"ePhoto", too_many:"eTooMany", not_ready:"eNotReady" }[r && r.error] || "eSave";

@@ -366,8 +366,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261206c"></script>
-<script src="compat.js?v=20261206c"></script>
+<script src="store.js?v=20261207a"></script>
+<script src="compat.js?v=20261207a"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -782,12 +782,17 @@ const RX = { yes: "医生处方", no: "非处方", unsure: "不确定是否处�
 function shActLine(r){
   const p = CMP.profile(r), a = CMP.labels([...p.cls], "zh");
   const src = { admin: "护理师已确认", ingr: "系统识别", hint: "按类别推测", none: "待复核" }[p.src];
-  const bits = [a.length ? a.join(" · ") : (p.src === "none" ? "" : "无需注意的活性成分")].filter(Boolean);
-  if (src) bits.push(`（${src}）`);
+  const tool = r.category === "tool";
+  const bits = tool ? [] : [a.length ? a.join(" · ") : (p.src === "none" ? "" : "无需注意的活性成分")].filter(Boolean);
+  if (src && !tool) bits.push(`（${src}）`);
   if (r.rx) bits.push(RX[r.rx] || "");
-  return `${bits.length ? `<div class="sh-acts">${esc(bits.join(" "))}</div>` : ""}${r.discomfort ? `<div class="sh-acts" style="color:var(--warn)">客人标记：用后有不适</div>` : ""}`;
+  const orig = r.swap_for ? shMerged().find(x => x.id === r.swap_for) : null;
+  return `${bits.length ? `<div class="sh-acts">${esc(bits.join(" "))}</div>` : ""}${r.discomfort ? `<div class="sh-acts" style="color:var(--warn)">客人标记：用后有不适${r.discomfort_note ? "——" + esc(r.discomfort_note) : ""}</div>` : ""}
+    ${r.stopped_at ? `<div class="sh-acts" style="color:var(--muted)">客人已标为不用了（${fmtDay(String(r.stopped_at).slice(0,10))}）</div>` : ""}
+    ${r.swap_for ? `<div class="sh-acts">替换的新产品${orig ? "：替换「" + esc(orig.name) + "」" : ""} · 提交 ${fmtDay(String(r.swap_at).slice(0,10))} · 截止 ${fmtDay(addBizDays(String(r.swap_at).slice(0,10), SE_DAYS))}</div>` : ""}`;
 }
 function shActEditor(r){
+  if (r.category === "tool") return "";
   if (!shX) return `<p class="sub" style="font-size:12px;color:var(--warn);margin-bottom:10px">护肤搭配提醒还没启用：请在 Supabase 运行 shelf-compat.sql。</p>`;
   const auto = CMP.profile({ ...r, actives_admin: null }), cur = shActDraft[r.id] || (Array.isArray(r.actives_admin) ? r.actives_admin : [...auto.cls].filter(k => !(k === "retinoid" && (auto.cls.has("tretinoin") || auto.cls.has("rxret")))));
   const dirty = !!shActDraft[r.id];
@@ -1037,33 +1042,40 @@ const newReferral = cid => { const t = todayStr(); return { client_id: cid, seas
 const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" : "open";
 let allVouchers = [], vErr = false;
 
-/* ---------- Shelf Edit：本季已开通的客人；从客人提交那天起 5 天内完成 ---------- */
-let sReqs = [], sReqErr = false;
+/* ---------- Shelf Edit：本季已开通的客人；从客人提交那天起 5 个工作日内完成 ---------- */
+let sReqs = [], sReqErr = false, sSwaps = [];
 const SE_DAYS = Number(CFG.shelfEditDays) || 5;
+const addBizDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; } return d.toISOString().slice(0,10); };
 async function loadSReq(){
   try { const k = seasonOf(todayStr()).key; sReqs = (await DB.shelfRequestsOpen()).filter(r => r.season_key === k); sReqErr = false; }
   catch(e){ sReqs = []; sReqErr = true; }
+  sSwaps = await DB.shelfSwapsPending(seasonOf(todayStr()).key).catch(() => []);
   renderSReq();
 }
 function renderSReq(){ _renderSReq(); renderDash(); }
 function _renderSReq(){
   const box = $("#sreq"); if (!box) return;
   if (sReqErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">Shelf Edit 读取失败。如果是第一次用，请先在 Supabase 运行 shelf-request.sql。</p></div>`; return; }
-  if (!sReqs.length) { box.innerHTML = ""; return; }
+  if (!sReqs.length && !sSwaps.length) { box.innerHTML = ""; return; }
   const t = todayStr(), sub = sReqs.filter(r => r.submitted_at), wait = sReqs.filter(r => !r.submitted_at);
   sub.sort((a,b) => String(a.submitted_at).localeCompare(String(b.submitted_at)));
   const nameOf = r => { const c = clients.find(x => x.id === r.client_id); return c ? (c.name || "客人") : "客人"; };
-  const rowSub = r => { const d = String(r.submitted_at).slice(0,10), due = addDays(d, SE_DAYS), late = due < t;
+  const rowSub = r => { const d = String(r.submitted_at).slice(0,10), due = addBizDays(d, SE_DAYS), late = due < t;
     return `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button><button type="button" class="btn solid sm" data-sr="done" data-id="${esc(r.id)}">完成</button></div></div>`; };
   const rowWait = r => `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">开通 ${fmtDay(r.paid_on || r.visit_date)} · 等客人上传提交</div></div>
       <div><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button></div></div>`;
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>Shelf Edit <span class="sub">· 待完成 ${sub.length} · 等提交 ${wait.length}</span></h2><span class="eyebrow">This season</span></div>
-    <p class="sub" style="margin-top:6px">客人提交后从当天起 ${SE_DAYS} 天内完成：打开档案给产品打标签、发布 Routine Card，再点「完成」。</p>
-    <div style="margin-top:10px">${sub.map(rowSub).join("")}${wait.map(rowWait).join("")}</div></div>`;
+    <p class="sub" style="margin-top:6px">客人提交后 ${SE_DAYS} 个工作日内完成：打开档案给产品打标签、发布 Routine Card，再点「完成」。</p>
+    <div style="margin-top:10px">${sub.map(rowSub).join("")}${wait.map(rowWait).join("")}</div>
+    ${sSwaps.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">替换的新产品 · 待查看 ${sSwaps.length}</b></div>
+      ${sSwaps.map(x => { const d = String(x.swap_at).slice(0,10), due = addBizDays(d, SE_DAYS), late = due < t, c = clients.find(y => y.id === x.client_id);
+        return `<div class="bal-row"><div><div>${esc(c ? (c.name || "客人") : "客人")} · ${esc(x.name)}</div><div class="sub" style="font-size:12px">提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
+          <div><button type="button" class="btn ghost sm" data-swopen="${esc(x.client_id)}">打开档案</button></div></div>`; }).join("")}` : ""}</div>`;
 }
 $("#sreq").addEventListener("click", async e => {
+  const so = e.target.closest("[data-swopen]"); if (so) { const c = clients.find(x => x.id === so.dataset.swopen); if (c) openEdit(c); return; }
   const b = e.target.closest("[data-sr]"); if (!b) return;
   const r = sReqs.find(x => x.id === b.dataset.id); if (!r) return;
   const c = clients.find(x => x.id === r.client_id);
@@ -1244,7 +1256,7 @@ $("#editor").addEventListener("click", async e => {
       cEdits.unshift(r); renderPerks(); loadSReq(); toast("已开通，可以告诉客人去 app 上传了"); return;
     }
     if (a === "eunlock") {
-      if (!(await ask("退回让客人修改？", "客人可以重新增删产品，改好后需要再提交一次，5 天从新的提交日重新计算。", "退回"))) return;
+      if (!(await ask("退回让客人修改？", "客人可以重新增删产品，改好后需要再提交一次，5 个工作日从新的提交日重新计算。", "退回"))) return;
       const r = cEdits.find(x => x.id === id); Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, submitted_at: null }));
       renderPerks(); loadSReq(); toast("已退回"); return;
     }
