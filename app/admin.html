@@ -1040,8 +1040,11 @@ const monthEnd = iso => { const y = +iso.slice(0,4), m = +iso.slice(5,7); return
 const cents = n => Math.round(Number(n) * 100);
 const bdAmt = () => cents(CFG.birthdayCredit || 20), refAmt = () => cents(CFG.referralCredit || 10);
 // 券的种类看 season_key：2026-birthday = 生日月额度；ref-xxxx = 介绍奖励；2026-winter 等 = 以前的季度券
-const vKind = k => /-birthday$/.test(k||"") ? "birthday" : /^ref-/.test(k||"") ? "referral" : "season";
-const vLabel = v => { const k = vKind(v.season_key); return k === "birthday" ? `生日月额度 ${String(v.season_key).slice(0,4)}` : k === "referral" ? "介绍奖励" : `${seasonFromKey(v.season_key).zh} 季度券`; };
+const vKind = k => /-birthday$/.test(k||"") ? "birthday" : /^ref-/.test(k||"") ? "referral" : /^newhome-/.test(k||"") ? "welcome" : "season";
+const vLabel = v => { const k = vKind(v.season_key); return k === "birthday" ? `生日月额度 ${String(v.season_key).slice(0,4)}` : k === "referral" ? "介绍奖励" : k === "welcome" ? "新家见面礼" : `${seasonFromKey(v.season_key).zh} 季度券`; };
+// 新家见面礼：每位客人只能有一张（season_key 固定，重复发会自动跳过）
+const WELCOME = { key: "newhome-2026", cents: 2000, expires: "2027-03-01", ...(CFG.welcomeVoucher || {}) };
+const newWelcome = cid => ({ client_id: cid, season_key: WELCOME.key, amount_cents: WELCOME.cents, issued_on: todayStr(), expires_on: WELCOME.expires });
 const bdKey = t => `${(t || todayStr()).slice(0,4)}-birthday`;
 const birthMonth = c => Number(c?.data?.member?.birthMonth) || 0;
 const isBdMonth = c => birthMonth(c) === +todayStr().slice(5,7);
@@ -1119,6 +1122,8 @@ function _renderVCard(){
 }
 function voucherMsg(v, name){
   const url = CFG.appUrl || "", n = name ? name + " " : "", amt = v.amount_cents/100, exp = fmtDay(v.expires_on);
+  if (vKind(v.season_key) === "welcome")
+    return `${n}您好！THE ONEA 搬新家啦 🌿 为了谢谢您一直以来的支持，送您一份「新家见面礼」$${amt} 护理代金券，可用于正价护理（不适用于 Shelf Edit），不与其他优惠叠加，有效期至 ${exp}。\n登录 THE ONEA App 就能在首页看到这张券和使用状态：${url}\n新工作室地址：171 Queens Ave, London ON（从 Lash Fairies Salon 的玻璃门进入）。期待在新家见到您！\n\nHi ${name||"there"}! THE ONEA has moved 🌿 To thank you for your support, here's a $${amt} New Studio Welcome Gift toward any full-price treatment (not Shelf Edit), not combinable with other offers, valid until ${exp}.\nLog in to the THE ONEA app to see it on the home page, along with its status: ${url}\nNew studio: 171 Queens Ave, London ON (enter through the Lash Fairies Salon glass doors). We can't wait to welcome you!`;
   if (vKind(v.season_key) === "birthday")
     return `${n}生日快乐 🎂 THE ONEA 送您一份生日月护理额度：$${amt}，可用于正价护理（不适用于 Shelf Edit），有效至 ${exp}。算作当次的一项优惠。在 App「档案」页可以查看：${url}\n\nHappy birthday, ${name||"there"} 🎂 Here's a $${amt} birthday credit from THE ONEA toward any full-price treatment (not Shelf Edit), valid until ${exp}. It counts as your one offer for that visit. See it on the Profile page of the app: ${url}`;
   return `${n}您好，谢谢您介绍朋友来 THE ONEA！送您一张 $${amt} 护理代金券，可用于正价护理（不适用于 Shelf Edit），有效至 ${exp}。算作当次的一项优惠。在 App「档案」页可以查看：${url}\n\nHi ${name||"there"}, thank you for introducing a friend to THE ONEA! Here's a $${amt} credit toward any full-price treatment (not Shelf Edit), valid until ${exp}. It counts as your one offer for that visit. See it on the Profile page of the app: ${url}`;
@@ -1218,7 +1223,7 @@ function renderPerks(){
   const f = editForm;
   box.innerHTML = `
     <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? `会员 · 本季免费皮肤检测${(cur.data.checks||[]).some(c => c.date && c.date >= sea.start && c.date <= sea.end) ? "<b style='font-weight:500'>已用</b>" : "<b style='font-weight:500;color:var(--warn)'>未用</b>"}` : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button></span></div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button>${!cVouchers.some(v => v.season_key === WELCOME.key) ? `<button type="button" class="btn solid sm" data-pk="issue-welcome">发新家见面礼 $${WELCOME.cents/100}</button>` : ""}</span></div>
     ${vrows || `<p class="sub">还没有代金券。</p>`}
     <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && !cEdits.some(x => x.status !== "cancelled") ? "开通本季（会员首次免费）" : `开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
@@ -1244,6 +1249,11 @@ $("#editor").addEventListener("click", async e => {
       const ref = a === "issue-ref";
       if (ref && !(await ask("发介绍奖励？", `给 ${cur.name || "这位客人"} 发一张 $${refAmt()/100} 代金券，有效 ${Number(CFG.referralMonths) || 6} 个月。请在被介绍的朋友到店之后再发。`, "发券"))) return;
       const r = await DB.voucherIssue([ref ? newReferral(cur.id) : newBirthday(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); renderVCard(); toast("已发券，可以点「复制消息」发给她"); return; }
+    if (a === "issue-welcome") {
+      if (!(await ask("发新家见面礼？", `给 ${cur.name || "这位客人"} 发一张 $${WELCOME.cents/100}「新家见面礼」，仅限正价护理，不叠加，有效期至 ${fmtDay(WELCOME.expires)}。每位客人只能发一张。`, "发券"))) return;
+      const r = await DB.voucherIssue([newWelcome(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); renderVCard();
+      const v = cVouchers.find(x => x.season_key === WELCOME.key); if (v) copyText(voucherMsg(v, cur.name));
+      toast("已发券，通知消息已复制，可以直接粘贴发给她"); return; }
     if (a === "vmsg") { const v = cVouchers.find(x => x.id === id); if (v) copyText(voucherMsg(v, cur.name)); return; }
     if (a === "use") {
       const note = window.prompt("核销备注（可选，只有你看得到），例如：11/28 柔焦护理", "");
