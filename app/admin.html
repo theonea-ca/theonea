@@ -1829,7 +1829,9 @@ function renderCal(){
   const {y,m} = calYM, pad = n => String(n).padStart(2,"0");
   const first = new Date(Date.UTC(y,m-1,1)).getUTCDay(), days = new Date(Date.UTC(y,m,0)).getUTCDate();
   const byDay = {};
-  allBk().filter(b => showDeadBk || bkAlive(b)).forEach(b => { const k = dayKey(Date.parse(b.start_at)); (byDay[k] ||= []).push(b); });
+  // 没付定金、还没确认的预约不放进日历，单独列在日历下方「待付定金」里
+  allBk().filter(b => b.status !== "pending" && (showDeadBk || bkAlive(b))).forEach(b => { const k = dayKey(Date.parse(b.start_at)); (byDay[k] ||= []).push(b); });
+  const pendList = allBk().filter(b => b.status === "pending" && Date.parse(b.end_at) > Date.now()).sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at));
   Object.values(byDay).forEach(a => a.sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at)));
   let cells = "";
   for (let i=0; i<first; i++) cells += `<div class="cd blank"></div>`;
@@ -1849,11 +1851,13 @@ function renderCal(){
       <div class="mt">${y}年${m}月 <span class="sub" style="font-size:12px;font-weight:400">· ${monthCount} 个预约</span></div>
       <div style="display:flex;align-items:center"><button type="button" class="today-btn" data-cal="today">今天</button><button type="button" data-cal="next" aria-label="下个月">›</button></div></div>
     <div class="cal-grid">${["日","一","二","三","四","五","六"].map(w=>`<div class="cal-wd">${w}</div>`).join("")}${cells}</div>
-    <div class="cal-legend"><span><i class="dot"></i>已确认</span><span><i class="dot p"></i>待付定金</span><span><i class="dot t"></i>待确认完成</span><span><i class="dot d"></i>已完成</span><span><i class="bar" style="display:inline-block;width:16px;height:5px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9d2c4,#d9d2c4 2px,#ece8e0 2px,#ece8e0 4px)"></i>占用</span></div>
+    <div class="cal-legend"><span><i class="dot"></i>已确认</span><span><i class="dot t"></i>待确认完成</span><span><i class="dot d"></i>已完成</span><span><i class="bar" style="display:inline-block;width:16px;height:5px;border-radius:3px;background:repeating-linear-gradient(45deg,#d9d2c4,#d9d2c4 2px,#ece8e0 2px,#ece8e0 4px)"></i>占用</span></div>
   </div>`;
   const dayList = byDay[selDay] || [], ds = zonedTs(selDay, "12:00");
   const nReal = dayList.filter(b=>b.status!=="blocked" && bkAlive(b)).length;
-  $("#bk-list").innerHTML = `<div class="day-head"><div class="bk-day">${dayLabel(ds)} <span class="sub" style="font-weight:400">· ${nReal ? `${nReal} 个预约` : "没有预约"}</span></div>
+  const pendHtml = pendList.length ? `<div class="day-head"><div class="bk-day">待付定金 <span class="sub" style="font-weight:400">· ${pendList.length} 个，确认收到定金后才会出现在日历上</span></div></div>`
+    + pendList.map(b => `<div class="bk-day sub" style="font-size:12px;font-weight:400;margin:10px 0 4px">${dayLabel(Date.parse(b.start_at))}</div>` + bkCardHtml(b)).join("") : "";
+  $("#bk-list").innerHTML = pendHtml + `<div class="day-head"><div class="bk-day">${dayLabel(ds)} <span class="sub" style="font-weight:400">· ${nReal ? `${nReal} 个预约` : "没有预约"}</span></div>
       ${selDay >= todayK ? `<button type="button" class="btn ghost sm" data-cal="block">＋ 占用这天</button>` : ""}</div>
     ${bookErr ? `<p class="sub">预约读取失败。</p>` : dayList.map(bkCardHtml).join("") || `<p class="sub" style="padding:10px 0 24px">这一天是空的。</p>`}`;
 }
