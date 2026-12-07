@@ -83,6 +83,12 @@ window.ONEA_CONFIG = {
       { zh: "做过清洁的话，1–3 天内冒一两颗小痘是正常的，请不要挤。", en: "After extractions, a small breakout in 1–3 days is normal — please don't pick." },
       { zh: "白天记得防晒 SPF 30+。", en: "Wear SPF 30+ during the day." }
     ] },
+    clean: { zh: "深层清洁 / 清痘", en: "Deep cleansing & extractions", days: 3, next: [28, 42], tips: [
+      { zh: "当天不化妆，不用手摸脸。", en: "No makeup today, and try not to touch your face." },
+      { zh: "48 小时内不刷酸、不用 A 醇、不去角质。", en: "No acids, retinoids or exfoliants for 48 hours." },
+      { zh: "1–3 天内冒一两颗小痘是常见的，请不要挤。", en: "One or two small breakouts in 1–3 days are common — please don't squeeze." },
+      { zh: "枕套、毛巾勤换；白天防晒 SPF 30+。", en: "Change pillowcases and towels often; SPF 30+ during the day." }
+    ] },
     microneedling: { zh: "微针焕肤", en: "Microneedling", days: 7, next: [28, 42], tips: [
       { zh: "24 小时内不化妆，脸上只用温和的修护产品。", en: "No makeup for 24 hours; use only gentle repair products." },
       { zh: "泛红、发热像轻微晒伤，一般 1–3 天消退；之后几天干、紧、轻微脱皮是正常的。", en: "Redness and warmth like a mild sunburn usually fade in 1–3 days; dryness, tightness and light flaking after that are normal." },
@@ -101,7 +107,7 @@ window.ONEA_CONFIG = {
     ipl: { zh: "超光子", en: "Super IPL", days: 14, next: [21, 28], tips: [
       { zh: "当天到第二天皮肤发热、轻微泛红是正常的，可以冷敷。", en: "Warmth and mild redness for a day or so are normal — a cool compress helps." },
       { zh: "斑点会先变深，大约 7–14 天像咖啡渣一样自然脱落，请不要抠。", en: "Spots darken first, then flake off like coffee grounds in about 7–14 days — please don't pick." },
-      { zh: "3–5 天内停用 A 醇、酸类和磨砂去角质。", en: "Pause retinoids, acids and scrubs for 3–5 days." },
+      { zh: "1 周内停用 A 醇、酸类和磨砂去角质。", en: "Pause retinoids, acids and scrubs for 1 week." },
       { zh: "48 小时内避免热水澡、桑拿、热瑜伽和剧烈运动。", en: "Avoid hot showers, saunas, hot yoga and hard workouts for 48 hours." },
       { zh: "至少 2 周严格防晒 SPF 30+，出门戴帽子。", en: "Strict sun protection for at least 2 weeks — SPF 30+ and a hat outdoors." },
       { zh: "如果出现水疱、结痂或明显肿痛，请马上联系我。", en: "If you get blisters, crusting, or significant swelling or pain, contact me right away." }
@@ -121,12 +127,248 @@ window.ONEA_CONFIG = {
       { zh: "两次之间可以剃，但不要拔、不要蜜蜡。", en: "Between sessions you can shave, but don't pluck or wax." },
       { zh: "2 周内避免晒黑，护理部位露出来要防晒。", en: "Avoid tanning for 2 weeks and wear sunscreen on treated areas." }
     ] },
-    body: { zh: "身体护理", en: "Body treatment", days: 2, next: [14, 28], tips: [
+    body: { zh: "背部 / 身体护理", en: "Back & body treatment", days: 2, next: [14, 28], tips: [
       { zh: "多喝温水，今天好好休息。", en: "Drink warm water and take it easy today." },
       { zh: "第二天有点酸是正常的，一般 1–2 天就好。", en: "Feeling a little sore the next day is normal and usually passes in 1–2 days." },
       { zh: "用了精油的话，几小时后再洗澡。", en: "If oil was used, wait a few hours before showering." },
       { zh: "当天避免剧烈运动和饮酒。", en: "Avoid hard workouts and alcohol today." }
     ] }
+  },
+
+  // ---------- 居家护理手册 Care Guides ----------
+  // key 和上面 aftercare 的 key 一样（护理记录里选的“护理后注意事项”类型），客人做完护理后会自动高亮当前阶段。
+  // 每个阶段：k = pre（护理前）/ day0（当天）/ d1_3 / d4_7 / later（之后）/ avoid（避免）/ contact（联系我）
+  // range = [第几天, 到第几天]，用来判断“你现在在这里”；items 里 h = 小标题，b = 加粗
+  careGuideOrder: ["facial", "clean", "peel", "microneedling", "ipl", "dpl", "body"],
+  careGuides: {
+    facial: {
+      zh: "面部护理（通用）", en: "Facials (general)",
+      covers: { zh: "适用于大部分面部护理：The Blue Room、The Soft Focus、The Water Study、The Even Light、The Sculpture、POLA 等", en: "For most facials: The Blue Room, The Soft Focus, The Water Study, The Even Light, The Sculpture, POLA and more" },
+      intro: { zh: "做完面部护理，皮肤会比平时更“敞开”一点。接下来两天以温和、保湿为主，让效果维持得更久。", en: "After a facial your skin is a little more open than usual. Keep things gentle and hydrating for the next two days to make the results last." },
+      stages: [
+        { k: "pre", items: [
+          { zh: "护理前 3 天：停用 A 醇 / 维 A 类、果酸、水杨酸等酸类和去角质 / 磨砂产品。", en: "3 days before: pause retinoids, AHA / BHA acids and scrubs or exfoliants." },
+          { zh: "最近有晒伤、皮肤破损，或在用处方药膏，请提前告诉我。", en: "Let me know beforehand if you have sunburn, broken skin, or use a prescription cream." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { h: { zh: "正常反应，不用担心", en: "Normal — nothing to worry about" } },
+          { zh: "轻微泛红或发热，通常几小时内就会退。", en: "Mild redness or warmth, usually gone within a few hours." },
+          { h: { zh: "当天要做的", en: "Today" } },
+          { zh: "当天尽量不化妆，让皮肤休息。", en: "Skip makeup for the rest of the day if you can." },
+          { zh: "晚上用温和洁面或清水，轻轻洗，不用洁面仪、不要大力揉搓。", en: "In the evening, wash gently with a mild cleanser or water — no cleansing devices or scrubbing." },
+          { zh: "用温和的保湿、修护产品。", en: "Use gentle hydrating and repairing products." } ] },
+        { k: "d1_3", range: [1, 2], title: { zh: "护理后 48 小时", en: "First 48 hours" }, items: [
+          { zh: "48 小时内不去角质、不刷酸、不用 A 醇。", en: "No scrubs, acids or retinoids for 48 hours." },
+          { zh: "以保湿和修护为主，步骤可以比平时更简单。", en: "Focus on hydration and repair — a simpler routine than usual is fine." },
+          { zh: "白天记得防晒 SPF 30+。", en: "Wear SPF 30+ during the day." } ] },
+        { k: "avoid", items: [
+          { zh: "当天：桑拿、热瑜伽和剧烈运动。", en: "Today: saunas, hot yoga and hard workouts." },
+          { zh: "48 小时内：去角质、刷酸、A 醇类产品。", en: "For 48 hours: exfoliants, acids and retinoids." } ] },
+        { k: "contact", items: [
+          { zh: "泛红超过 2 天还没退。", en: "Redness that hasn't settled after 2 days." },
+          { zh: "起疹子、明显发痒或刺痛。", en: "A rash, or noticeable itching or stinging." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+      ],
+      close: { zh: "每个人的皮肤不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone's skin is different — these are general guidelines. Message me any time." }
+    },
+    clean: {
+      zh: "深层清洁 / 清痘护理", en: "Deep cleansing & extractions",
+      covers: { zh: "适用于有清理粉刺、闭口、痘痘的护理：The Clean Slate、The Clearing 等", en: "For treatments with extractions: The Clean Slate, The Clearing and similar" },
+      intro: { zh: "清理过的毛孔需要一点时间恢复。接下来几天，保持干净、温和，不要自己挤。", en: "Cleared pores need a little time to settle. For the next few days, keep things clean and gentle — and hands off." },
+      stages: [
+        { k: "pre", items: [
+          { zh: "护理前 3 天：停用 A 醇 / 维 A 类、酸类和去角质 / 磨砂产品。", en: "3 days before: pause retinoids, acids and scrubs or exfoliants." },
+          { zh: "正在用祛痘处方药（例如外用维 A 酸、口服异维 A 酸），请提前告诉我。", en: "Let me know beforehand if you use prescription acne treatments (such as topical tretinoin or oral isotretinoin)." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { h: { zh: "正常反应，不用担心", en: "Normal — nothing to worry about" } },
+          { zh: "清理过的地方轻微泛红、有小红点，通常一天内会退。", en: "Mild redness or small red marks where I worked, usually fading within a day." },
+          { h: { zh: "当天要做的", en: "Today" } },
+          { zh: "当天不化妆，不用手摸脸。", en: "No makeup today, and try not to touch your face." },
+          { zh: "温和清洁 + 保湿，不用洁面仪。", en: "Gentle cleanser and moisturiser — no cleansing devices." } ] },
+        { k: "d1_3", range: [1, 3], items: [
+          { zh: "1–3 天内冒一两颗小痘是常见的，请不要挤，一般几天内会好。", en: "One or two small breakouts in 1–3 days are common — please don't squeeze; they usually settle within a few days." },
+          { zh: "48 小时内不刷酸、不用 A 醇、不去角质。", en: "No acids, retinoids or exfoliants for 48 hours." },
+          { zh: "枕套、毛巾勤换，手机屏幕也擦一擦。", en: "Change pillowcases and towels often, and wipe your phone screen." },
+          { zh: "白天防晒 SPF 30+。", en: "SPF 30+ during the day." } ] },
+        { k: "avoid", items: [
+          { zh: "当天：化妆、桑拿和剧烈运动。", en: "Today: makeup, saunas and hard workouts." },
+          { zh: "48 小时内：刷酸、A 醇、去角质。", en: "For 48 hours: acids, retinoids and exfoliants." },
+          { zh: "自己挤痘、抠痘。", en: "Squeezing or picking spots." } ] },
+        { k: "contact", items: [
+          { zh: "小痘越来越多、越来越痛，或有脓头变大。", en: "Breakouts that keep spreading, getting more painful, or have growing pus heads." },
+          { zh: "红肿超过 48 小时还没消退。", en: "Redness or swelling that hasn't settled after 48 hours." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+      ],
+      close: { zh: "每个人的皮肤不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone's skin is different — these are general guidelines. Message me any time." }
+    },
+    peel: {
+      zh: "刷酸 / 焕肤", en: "Chemical peel",
+      covers: { zh: "适用于果酸、水杨酸等焕肤护理", en: "For AHA, BHA and other peel treatments" },
+      intro: { zh: "焕肤后，皮肤会经历一个“紧—干—脱皮—新生”的过程。按阶段照顾，恢复会更顺。", en: "After a peel, skin usually goes through tight, dry, flaking and renewed. Caring for each stage helps it recover smoothly." },
+      stages: [
+        { k: "pre", items: [
+          { zh: "护理前 5 天：停用 A 醇 / 维 A 类、酸类、磨砂，也不要做蜜蜡脱毛。", en: "5 days before: pause retinoids, acids and scrubs, and avoid waxing." },
+          { zh: "最近晒伤、皮肤破损，或口唇疱疹正在发作，请提前告诉我，可能需要改期。", en: "If you have sunburn, broken skin or an active cold sore, let me know — we may need to reschedule." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { h: { zh: "正常反应，不用担心", en: "Normal — nothing to worry about" } },
+          { zh: "刺痛、紧绷、轻微泛红，一般一天内消退。", en: "Tingling, tightness and mild redness, usually settling within a day." },
+          { h: { zh: "当天要做的", en: "Today" } },
+          { zh: "当天不化妆，用温和清洁和保湿。", en: "No makeup today; use a gentle cleanser and moisturiser." } ] },
+        { k: "d1_3", range: [1, 3], items: [
+          { zh: "可能开始变干、发紧，保湿要做足。", en: "Skin may start to feel dry and tight — moisturise generously." },
+          { zh: "每天防晒 SPF 30+，尽量避开直晒。", en: "SPF 30+ every day, and stay out of direct sun." } ] },
+        { k: "d4_7", range: [4, 7], items: [
+          { zh: "3–7 天内可能会脱皮，让它自然脱落，不要撕。", en: "Flaking may come in 3–7 days — let it shed on its own; don't peel it." },
+          { zh: "继续保湿和防晒。", en: "Keep moisturising and wearing sunscreen." },
+          { zh: "护理后 5–7 天、皮肤没有不适，再慢慢恢复酸类和 A 醇。", en: "After 5–7 days, once your skin feels comfortable, slowly bring back acids and retinoids." } ] },
+        { k: "avoid", items: [
+          { zh: "48 小时内：桑拿、很烫的热水澡和剧烈运动。", en: "For 48 hours: saunas, very hot showers and hard workouts." },
+          { zh: "5–7 天内：A 醇、酸类、磨砂。", en: "For 5–7 days: retinoids, acids and scrubs." },
+          { zh: "长时间户外暴晒。", en: "Long periods in strong sun." } ] },
+        { k: "contact", items: [
+          { zh: "起水泡、结痂或渗液。", en: "Blisters, crusting or weeping." },
+          { zh: "越来越红肿、疼痛。", en: "Redness, swelling or pain that keeps getting worse." },
+          { zh: "出现比原来更白或更深的色块。", en: "Patches that look lighter or darker than before." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+      ],
+      close: { zh: "每个人的皮肤不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone's skin is different — these are general guidelines. Message me any time." }
+    },
+    microneedling: {
+      zh: "微针焕肤", en: "Microneedling",
+      covers: { zh: "适用于微针护理", en: "For microneedling treatments" },
+      intro: { zh: "微针会在皮肤上留下很多细小的通道，前几天最需要的是干净、温和和保护。", en: "Microneedling leaves many tiny channels in the skin, so the first few days are all about keeping it clean, gentle and protected." },
+      stages: [
+        { k: "pre", items: [
+          { zh: "护理前 5 天：停用 A 醇 / 维 A 类、酸类、磨砂。", en: "5 days before: pause retinoids, acids and scrubs." },
+          { zh: "护理前 1 周：避免晒伤、晒黑。", en: "1 week before: avoid sunburn and tanning." },
+          { zh: "有口唇疱疹史、怀孕，或 6 个月内服用过口服异维 A 酸，请提前告诉我。", en: "Let me know beforehand if you get cold sores, are pregnant, or have taken oral isotretinoin in the past 6 months." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { h: { zh: "正常反应，不用担心", en: "Normal — nothing to worry about" } },
+          { zh: "泛红、发热，像轻微晒伤，一般 1–3 天消退。", en: "Redness and warmth like a mild sunburn, usually fading in 1–3 days." },
+          { h: { zh: "当天要做的", en: "Today" } },
+          { zh: "24 小时内不化妆，脸上只用温和的修护产品。", en: "No makeup for 24 hours; use only gentle repair products." },
+          { zh: "晚上可以用清水轻轻洗脸，用干净的毛巾按干。", en: "In the evening, rinse gently with water and pat dry with a clean towel." },
+          { zh: "换一个干净的枕套。", en: "Sleep on a clean pillowcase." } ] },
+        { k: "d1_3", range: [1, 3], items: [
+          { zh: "干、紧、轻微脱皮是正常的，保湿修护要做足。", en: "Dryness, tightness and light flaking are normal — keep up hydration and repair." },
+          { zh: "72 小时内避免大量出汗、桑拿和游泳。", en: "No heavy sweating, saunas or swimming for 72 hours." },
+          { zh: "每天防晒。", en: "Wear sunscreen every day." } ] },
+        { k: "d4_7", range: [4, 7], items: [
+          { zh: "继续保湿和防晒，不要抠、不要撕皮。", en: "Keep moisturising and wearing sunscreen; don't pick or peel." },
+          { zh: "5–7 天后、皮肤没有不适，再慢慢恢复 A 醇、酸类和高浓度 VC。", en: "After 5–7 days, once your skin feels comfortable, slowly bring back retinoids, acids and strong vitamin C." } ] },
+        { k: "avoid", items: [
+          { zh: "5–7 天内：A 醇、酸类、高浓度 VC、磨砂。", en: "For 5–7 days: retinoids, acids, strong vitamin C and scrubs." },
+          { zh: "72 小时内：大量出汗、桑拿、游泳。", en: "For 72 hours: heavy sweating, saunas and swimming." },
+          { zh: "2 周内尽量避免直晒。", en: "Avoid direct sun as much as you can for 2 weeks." } ] },
+        { k: "contact", items: [
+          { zh: "出现水疱、渗液。", en: "Blisters or oozing." },
+          { zh: "越来越红肿，或发热、疼痛、有脓（可能是感染）。", en: "Swelling that keeps getting worse, or heat, pain or pus (possible signs of infection)." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+      ],
+      close: { zh: "每个人的皮肤不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone's skin is different — these are general guidelines. Message me any time." }
+    },
+    ipl: {
+      zh: "超光子 / 光子嫩肤", en: "Super IPL photofacial",
+      covers: { zh: "适用于超光子全脸、局部、面颈等光子护理；光斑测试请看最后一段", en: "For full-face, targeted and face-and-neck IPL; see the last section for the patch test" },
+      intro: { zh: "光子嫩肤的效果，一半在护理当天，一半在接下来一周的居家护理。按下面的阶段来做，效果会更稳定。", en: "Half of your IPL result comes from the treatment, and half from how you care for your skin over the next week. Follow the stages below for steadier results." },
+      stages: [
+        { k: "pre", items: [
+          { h: { zh: "护理前 2 周", en: "2 weeks before" } },
+          { zh: "每天认真防晒，避免晒伤、晒黑。", en: "Wear sunscreen every day and avoid sunburn or tanning." },
+          { h: { zh: "护理前 3 天", en: "3 days before" } },
+          { zh: "停用刺激性成分的护肤品：A 醇 / 维 A 类、果酸、水杨酸等酸类、高浓度 VC、去角质 / 磨砂产品。", en: "Pause irritating products: retinoids, AHA / BHA acids, strong vitamin C, and exfoliants or scrubs." },
+          { zh: "正在服用光敏药物或补充剂、6 个月内服用过口服异维 A 酸，或怀孕 / 哺乳，请提前告诉我。", en: "Let me know beforehand if you take light-sensitising medication or supplements, have taken oral isotretinoin in the past 6 months, or are pregnant or breastfeeding." },
+          { zh: "不确定的产品，拍照发给我帮你看一下。", en: "Not sure about a product? Send me a photo and I'll check." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { h: { zh: "正常反应，不用担心", en: "Normal — nothing to worry about" } },
+          { zh: "脸上轻微泛红、发热。", en: "Mild redness and warmth." },
+          { zh: "色斑处出现点状的小黑痂（像细小的咖啡渣）——这是色素浮到表面，之后会自己脱落。", en: "Tiny dark specks on pigmented spots (like fine coffee grounds) — the pigment rising to the surface; it will flake off on its own." },
+          { h: { zh: "当天要做的", en: "Today" } },
+          { zh: "回家路上做好防晒：帽子 + 口罩 / 遮阳伞。", en: "Protect your skin on the way home: a hat plus a mask or umbrella." },
+          { zh: "到家后可以冷敷降温（冰袋用干净毛巾包好，不要直接贴脸，每次 10–15 分钟），并敷一片温和修护面膜约 20 分钟。", en: "At home, cool your skin with an ice pack wrapped in a clean towel (never directly on skin, 10–15 minutes at a time), then use a gentle repair sheet mask for about 20 minutes." },
+          { zh: "一般到晚上，泛红就基本退得差不多了。", en: "Redness usually settles by the evening." } ] },
+        { k: "d1_3", range: [1, 3], title: { zh: "护理后第 1–3 天（最关键）", en: "Days 1–3 (the most important)" }, items: [
+          { zh: "清洁：早晚只用清水洗脸，暂时不用洗面奶，水温微凉或常温。", en: "Cleansing: rinse with water only, morning and night — no cleanser for now. Use cool or room-temperature water.", b: true },
+          { zh: "修护：在泛红、结痂的地方涂修护产品。", en: "Repair: apply a repair product where you're red or have specks." },
+          { zh: "面膜：每天敷一片温和修护面膜。", en: "Mask: one gentle repair sheet mask a day." },
+          { zh: "保湿：厚涂乳液或面霜，保湿一定要做足。", en: "Moisture: apply lotion or cream generously." },
+          { zh: "不要化妆。", en: "No makeup.", b: true },
+          { zh: "防晒：帽子、口罩、遮阳伞；皮肤不刺痛后，涂温和的防晒霜（SPF 30+）。", en: "Sun: hat, mask, umbrella — and once your skin no longer stings, a gentle SPF 30+ sunscreen." },
+          { zh: "千万不要抠、搓小黑痂，让它自己脱落，否则容易留印、反黑。", en: "Never pick or rub the specks — let them fall off on their own, or they may leave marks or darken.", b: true } ] },
+        { k: "d4_7", range: [4, 14], title: { zh: "护理后第 4 天起", en: "From day 4" }, items: [
+          { zh: "效果会慢慢呈现：小黑痂大约 7–14 天脱落（因人而异），色斑变淡，皮肤更干净透亮。", en: "Results show gradually: specks flake off in about 7–14 days (it varies), spots look lighter and skin looks clearer." },
+          { zh: "可以正常化妆，也可以恢复使用温和的洗面奶。", en: "You can wear makeup again and go back to a gentle cleanser." },
+          { zh: "面膜改为隔天敷一次。", en: "Sheet masks every other day." },
+          { zh: "继续厚涂乳液 / 面霜，并在结痂处涂修护产品，一直到痂全部脱落为止。", en: "Keep moisturising generously and apply repair product on the specks until they've all fallen off." },
+          { zh: "至少 2 周严格防晒，出门戴帽子。", en: "Strict sun protection for at least 2 weeks — sunscreen and a hat outdoors." },
+          { zh: "护理后满 1 周、皮肤没有不适，再慢慢恢复酸类和 A 醇。", en: "After a full week, once your skin feels comfortable, slowly bring back acids and retinoids." } ] },
+        { k: "avoid", title: { zh: "护理后 1 周内请避免", en: "Avoid for 1 week" }, items: [
+          { zh: "桑拿、汗蒸、泡温泉、长时间热水澡。", en: "Saunas, steam rooms, hot springs and long hot showers." },
+          { zh: "剧烈运动导致大量出汗（前 48 小时）。", en: "Hard workouts that make you sweat heavily (first 48 hours)." },
+          { zh: "去角质、磨砂、刷酸、A 醇类产品。", en: "Exfoliants, scrubs, acids and retinoids." },
+          { zh: "长时间户外暴晒。", en: "Long periods in strong sun." } ] },
+        { k: "contact", items: [
+          { zh: "起水泡、明显疼痛或渗液。", en: "Blisters, significant pain or weeping." },
+          { zh: "红肿超过 48 小时仍没有消退。", en: "Redness or swelling that hasn't settled after 48 hours." },
+          { zh: "出现比原来更白或更深的色块。", en: "Patches that look lighter or darker than before." },
+          { zh: "越来越痛、发热、有脓（可能是感染）。", en: "Pain that keeps getting worse, heat or pus (possible signs of infection)." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] },
+        { k: "extra", title: { zh: "光斑测试后", en: "After a patch test" }, items: [
+          { zh: "测试部位轻微泛红、发热，几小时内消退是正常的。", en: "Mild redness or warmth on the test spot that fades within hours is normal." },
+          { zh: "观察 1–2 天，如果出现水疱、颜色变深或发白、一直不退的红，请先告诉我，再决定是否做完整护理。", en: "Watch it for 1–2 days. If you see blisters, darker or lighter patches, or redness that won't fade, tell me before we decide on the full treatment." },
+          { zh: "这两天避免暴晒，记得防晒。", en: "Avoid strong sun and wear sunscreen for these two days." } ] }
+      ],
+      close: { zh: "做好这一周的居家护理，效果会更稳定。有任何问题，随时微信找我。", en: "A careful week at home makes your results steadier. Message me any time with questions." }
+    },
+    dpl: {
+      zh: "DPL 脱毛", en: "DPL hair removal",
+      covers: { zh: "适用于各部位 DPL 脱毛", en: "For DPL hair removal on any area" },
+      intro: { zh: "脱毛是一个疗程的过程，每次护理前后的准备，会影响效果和舒适度。", en: "Hair removal works over a series of sessions, and how you prepare and care for the area affects both results and comfort." },
+      stages: [
+        { k: "pre", items: [
+          { zh: "护理前 1 天：把护理部位剃干净。", en: "1 day before: shave the area." },
+          { zh: "护理前 4 周内：不要拔毛、不要蜜蜡，可以剃。", en: "For 4 weeks before: don't pluck or wax — shaving is fine." },
+          { zh: "护理前 2 周内：避免晒黑、美黑。", en: "For 2 weeks before: avoid tanning and self-tanner." },
+          { zh: "护理当天：护理部位不要涂身体乳、除臭剂或香水。", en: "On the day: no body lotion, deodorant or perfume on the area." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { zh: "几小时内毛孔周围微红、有小凸起是正常的，可以冷敷。", en: "Mild redness and little bumps around the follicles for a few hours are normal — a cool compress helps." } ] },
+        { k: "d1_3", range: [1, 2], title: { zh: "护理后 48 小时", en: "First 48 hours" }, items: [
+          { zh: "避免热水澡、桑拿、游泳和剧烈运动。", en: "Avoid hot showers, saunas, swimming and hard workouts." },
+          { zh: "可以用温和的保湿产品，护理部位不要用磨砂。", en: "Gentle moisturiser is fine; no scrubs on the area." } ] },
+        { k: "later", range: [3, 21], title: { zh: "接下来 1–3 周", en: "Over the next 1–3 weeks" }, items: [
+          { zh: "毛发会慢慢脱落，这是正常的。", en: "Hair will shed gradually — that's normal." },
+          { zh: "两次之间可以剃，但不要拔、不要蜜蜡。", en: "Between sessions you can shave, but don't pluck or wax." },
+          { zh: "2 周内避免晒黑，护理部位露出来要防晒。", en: "Avoid tanning for 2 weeks and wear sunscreen on treated areas." } ] },
+        { k: "contact", items: [
+          { zh: "出现水疱、结痂，或明显肿痛。", en: "Blisters, crusting, or significant swelling or pain." },
+          { zh: "出现比原来更白或更深的色块。", en: "Patches that look lighter or darker than before." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+      ],
+      close: { zh: "每个人的皮肤和毛发不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone's skin and hair are different — these are general guidelines. Message me any time." }
+    },
+    body: {
+      zh: "背部 / 身体护理", en: "Back & body treatments",
+      covers: { zh: "适用于背部清洁、背部焕亮、背部放松按摩等", en: "For back cleansing, back brightening and back massage" },
+      intro: { zh: "背部皮肤一样需要照顾，做完护理的一两天里，让它保持干净、透气。", en: "Your back needs care too — keep it clean and let it breathe for a day or two after your treatment." },
+      stages: [
+        { k: "pre", items: [
+          { zh: "背部清洁、焕亮前 3 天：背部停用酸类、A 醇和磨砂。", en: "3 days before back cleansing or brightening: pause acids, retinoids and scrubs on your back." },
+          { zh: "背部有晒伤或破损，请提前告诉我。", en: "Let me know beforehand if your back is sunburned or has broken skin." } ] },
+        { k: "day0", range: [0, 0], items: [
+          { zh: "多喝温水，今天好好休息。", en: "Drink warm water and take it easy today." },
+          { zh: "背部清洁后轻微泛红是正常的，通常一天内会退。", en: "Mild redness after back cleansing is normal and usually fades within a day." },
+          { zh: "用了精油的话，几小时后再洗澡。", en: "If oil was used, wait a few hours before showering." },
+          { zh: "当天避免剧烈运动和饮酒。", en: "Avoid hard workouts and alcohol today." } ] },
+        { k: "d1_3", range: [1, 3], items: [
+          { zh: "第二天有点酸是正常的，一般 1–2 天就好。", en: "Feeling a little sore the next day is normal and usually passes in 1–2 days." },
+          { zh: "穿透气、宽松的衣服，毛巾和床单勤换。", en: "Wear loose, breathable clothing and change towels and sheets often." },
+          { zh: "背部露在外面时记得防晒。", en: "Wear sunscreen if your back is exposed to the sun." } ] },
+        { k: "contact", items: [
+          { zh: "起疹子、明显发痒或疼痛。", en: "A rash, or noticeable itching or pain." },
+          { zh: "红肿超过 48 小时还没消退。", en: "Redness or swelling that hasn't settled after 48 hours." },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+      ],
+      close: { zh: "每个人的身体状况不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone is different — these are general guidelines. Message me any time." }
+    }
   },
 
   // ---------- 代金券 Credits ----------
