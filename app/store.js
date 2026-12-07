@@ -82,7 +82,14 @@
     },
     limit: 20,
     // Routine Card 自动生成时的步骤顺序
-    order: ["cleanser", "toner", "exfoliant", "serum", "retinoid", "eye", "moisturizer", "oil", "sunscreen", "mask", "tool", "other"],
+    // Routine Card 里的步骤顺序（清洁 → 去角质 → 爽肤水 → 仪器 → 面膜 → 精华 → 维A类 → 眼部 → 面霜 → 面油 → 防晒）
+    order: ["remover", "cleanser", "exfoliant", "toner", "tool", "mask", "serum", "retinoid", "eye", "moisturizer", "oil", "sunscreen", "other"],
+    freq: {
+      daily: { zh: "每天", en: "Daily" },
+      "3-4w": { zh: "每周 3–4 次", en: "3–4× a week" },
+      "1-2w": { zh: "每周 1–2 次", en: "1–2× a week" },
+      asneeded: { zh: "按需使用", en: "As needed" }
+    },
     // 护理节奏 Treatment Rhythm 预设（双语）
     rhythm: [
       { zh: "每 4–6 周一次深层清洁", en: "A deep cleanse every 4–6 weeks" },

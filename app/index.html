@@ -232,6 +232,13 @@ nav button.on{color:var(--ink)}
 .rc-steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:9px;font-family:var(--serif-en);font-size:13px;color:var(--muted)}
 .rc-steps .rn,.rc-paused .rn{font-size:14px}
 .rc-steps small,.rc-paused small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:2px}
+.rc-steps .fq{display:inline-block;font-size:11px;border:1px solid var(--sand);border-radius:999px;padding:1px 8px;margin-left:6px;color:#5C564C;vertical-align:1px}
+.rc-steps .fq.wk{border-color:#B79A7A;color:#7A5A3A}
+.rc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rc-save .btn{font-size:12.5px;padding:9px 8px}
+.imgov{position:fixed;inset:0;background:rgba(30,30,30,.86);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+.imgov img{max-width:100%;max-height:72vh;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.3);-webkit-touch-callout:default}
+.imgov p{color:#fff;font-size:13px;text-align:center;line-height:1.7}
 .rc-paused{list-style:none}.rc-paused li{padding:7px 0;border-bottom:1px solid var(--line)}.rc-paused li:last-child{border-bottom:0}
 .rc-paused .vpill{margin-top:0;margin-right:4px}
 .rc-rhythm{margin-left:18px;font-size:13.5px;line-height:1.9}
@@ -380,8 +387,8 @@ nav button.on{color:var(--ink)}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261207a"></script>
-<script src="compat.js?v=20261207a"></script>
+<script src="store.js?v=20261207b"></script>
+<script src="compat.js?v=20261207b"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=3"></script>
 <script>
@@ -446,7 +453,7 @@ const T = {
     acEyebrow:"Aftercare · 护理后", acTitle:"{n}后的注意事项", acDay:"护理后第 {d} 天", acToday:"今天刚做完护理", acContact:"有任何不舒服，直接微信联系我", acSee:"护理后注意事项",
     nxEyebrow:"Next visit · 下次护理", nxTitle:"下次护理", nxRange:"根据上次的{n}，建议 {a} – {b} 之间再来。", nxOne:"根据上次的{n}，建议 {a} 前后再来。", nxNow:"现在正是合适的时间。", nxLate:"已经过了建议的时间，皮肤准备好了随时可以来。", nxBooked:"已经约好了的话，可以忽略这条。",
     remTitle:"季度提醒", remNext:"下季度（{s}）的 Shelf Edit 从 {a} 起可以开通。", remNotUsed:"本季 Shelf Edit 已开通，还没提交产品，{a} 前有效，不顺延。", remVoucher:"你的 ${n} 代金券 {a} 到期，到店时记得用。",
-    rcTitle:"我的 Routine Card", rcAm:"早 AM", rcPm:"晚 PM", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
+    rcTitle:"我的 Routine Card", rcAm:"早上护肤流程 · AM", rcPm:"晚上护肤流程 · PM", rcSaveAm:"保存早上流程卡", rcSavePm:"保存晚上流程卡", rcSaveHint:"长按图片，选择「存储到照片」/「保存图片」，不用登录也能随时查看。", rcSaveClose:"关闭", rcSaveTip:"保存成图片后，不登录 app 也能随时查看。", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
     eNotReady:"护肤柜还在准备中，请稍后再来看看。", eLoad:"网络不稳定，护肤柜暂时打不开。", opened:"开封 {a}",
     ntTitle:"今天，抽一张给自己的温柔提醒", ntSub:"每天一张。50 张签抽完之前不会重复，抽到的都会收进你的签册。", ntDraw:"抽签", ntDrawing:"正在摇签筒…",
     ntToday:"今日一签", ntOpen:"再看一次", ntTomorrow:"明天再来抽新的一张", ntBook:"我的签册", ntBookN:"我的签册 · {n} / {m}", ntBookSub:"已收集 {n} 张，共 {m} 张。点一张就能重新打开。",
@@ -508,7 +515,7 @@ const T = {
     acEyebrow:"Aftercare", acTitle:"After your {n}", acDay:"Day {d} after your treatment", acToday:"Today", acContact:"Anything feel off? Message me on WeChat", acSee:"Aftercare notes",
     nxEyebrow:"Next visit", nxTitle:"Your next visit", nxRange:"After your {n}, we suggest coming back between {a} and {b}.", nxOne:"After your {n}, we suggest coming back around {a}.", nxNow:"Now is a good time.", nxLate:"You're past the suggested window — come in whenever your skin is ready.", nxBooked:"Already booked? You can ignore this.",
     remTitle:"Seasonal reminder", remNext:"Your Shelf Edit for next season ({s}) can be opened from {a}.", remNotUsed:"Your Shelf Edit is open but you haven't submitted yet — it's valid until {a} and doesn't carry over.", remVoucher:"Your ${n} credit expires {a} — remember to use it at your next visit.",
-    rcTitle:"My Routine Card", rcAm:"AM", rcPm:"PM", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your therapist {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
+    rcTitle:"My Routine Card", rcAm:"Morning routine · AM", rcPm:"Evening routine · PM", rcSaveAm:"Save morning card", rcSavePm:"Save evening card", rcSaveHint:"Press and hold the image and choose Save to Photos — then you can check it any time without logging in.", rcSaveClose:"Close", rcSaveTip:"Save them as images to check any time, even without logging in.", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your therapist {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
     eNotReady:"My Shelf is still being set up. Please check back soon.", eLoad:"Connection problem — your shelf can't be opened right now.", opened:"Opened {a}",
     ntTitle:"Draw a gentle note for today", ntSub:"One note a day. No repeats until you've drawn all 50 — each one is kept in your collection.", ntDraw:"Draw", ntDrawing:"Shaking the vessel…",
     ntToday:"Today's note", ntOpen:"Open", ntTomorrow:"A new note tomorrow", ntBook:"My notes", ntBookN:"My notes · {n} / {m}", ntBookSub:"{n} of {m} collected. Tap any note to open it again.",
@@ -975,7 +982,8 @@ function shelfItem(it){
 function routineCard(){
   const c = routine; if (!c || !((c.am||[]).length || (c.pm||[]).length)) return "";
   const tx = x => esc(lang==="en" ? (x.en || x.zh) : (x.zh || x.en));
-  const steps = (arr) => `<ol class="rc-steps">${arr.map(x=>`<li><div class="rn">${esc(x.name)}</div>${(x.zh||x.en)?`<small>${tx(x)}</small>`:""}</li>`).join("")}</ol>`;
+  const fq = x => { const f = SHELF.freq && SHELF.freq[x.freq || "daily"]; return f ? `<span class="fq ${x.freq && x.freq !== "daily" ? "wk" : ""}">${esc(lang==="en" ? f.en : f.zh)}</span>` : ""; };
+  const steps = (arr) => `<ol class="rc-steps">${arr.map(x=>`<li><div class="rn">${esc(x.name)}${fq(x)}</div>${(x.zh||x.en)?`<small>${tx(x)}</small>`:""}</li>`).join("")}</ol>`;
   const grp = (k, label) => (c[k]||[]).length ? `<div class="rc-g"><div class="rc-h">${t(label)}</div>${steps(c[k])}</div>` : "";
   const paused = (c.paused||[]).length ? `<div class="rc-g"><div class="rc-h">${t("rcPaused")}</div><ul class="rc-paused">${c.paused.map(x=>`<li><span class="vpill ${esc(x.verdict)}">${SH("verdict", x.verdict)}</span> <span class="rn">${esc(x.name)}</span>${(x.zh||x.en)?`<small>${tx(x)}</small>`:""}</li>`).join("")}</ul></div>` : "";
   const rhythm = (c.rhythm||[]).length ? `<div class="rc-g"><div class="rc-h">${t("rcRhythm")}</div><ul class="rc-rhythm">${c.rhythm.map(x=>`<li>${tx(x)}</li>`).join("")}</ul></div>` : "";
@@ -986,9 +994,83 @@ function routineCard(){
     ${note}
     <div class="rc-body">${grp("am","rcAm")}${grp("pm","rcPm")}${grp("weekly","rcWeekly")}${paused}${rhythm}</div>
     <button class="linkbtn rc-more" id="rc-more">${t(rcOpen?"rcHide":"rcShow")}</button>
+    <div class="rc-save">${(c.am||[]).length ? `<button type="button" class="btn ghost" data-rcimg="am">${t("rcSaveAm")}</button>` : ""}${(c.pm||[]).length ? `<button type="button" class="btn ghost" data-rcimg="pm">${t("rcSavePm")}</button>` : ""}</div>
+    <p class="sub" style="font-size:11.5px;margin-top:6px">${t("rcSaveTip")}</p>
     ${day?`<p class="sub" style="font-size:11.5px;margin-top:10px">${t("rcUpdated",{a:fmt(day)})}</p>`:""}
   </div></section>`;
 }
+/* ---------- Routine Card 存成图片（双语，早 / 晚各一张；不登录也能在相册里看） ---------- */
+function wrapText(ctx, text, maxW){
+  const parts = String(text || "").match(/[　-鿿＀-￯]|[^\s　-鿿＀-￯]+\s*|\s+/g) || [];
+  const lines = []; let line = "";
+  parts.forEach(p => { if (ctx.measureText(line + p).width > maxW && line.trim()) { lines.push(line.trimEnd()); line = p.trimStart(); } else line += p; });
+  if (line.trim()) lines.push(line.trimEnd());
+  return lines;
+}
+async function routineImage(kind){
+  const c = routine, arr = (c && c[kind]) || []; if (!arr.length) return null;
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1080, M = 88, IW = W - M * 2, SC = "'Noto Serif SC', serif", EN = "'Cormorant Garamond', serif", SANS = "'Noto Sans SC', -apple-system, sans-serif";
+  const ink = "#1E1E1E", muted = "#8A8478", line = "#E2DCD0", bg = "#F7F6F2";
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+  const title = kind === "am" ? { zh: "早上护肤流程", en: "Morning Routine" } : { zh: "晚上护肤流程", en: "Evening Routine" };
+  const season = c.season ? `${c.season.zh}  ·  ${c.season.en}` : "";
+  const nm = (client && client.name) || "";
+  // 先排版、算高度，再画
+  const ops = []; let y = 0;
+  const text = (str, font, color, x, lh, maxW) => { ctx.font = font; const ls = wrapText(ctx, str, maxW || IW); ls.forEach(l => { y += lh; ops.push(["t", l, font, color, x, y]); }); return ls.length; };
+  y = 120; ops.push(["t", "T H E   O N E A", `500 30px ${EN}`, ink, M, y]);
+  y += 70; ops.push(["t", title.zh, `400 58px ${SC}`, ink, M, y]);
+  y += 54; ops.push(["t", title.en, `italic 400 38px ${EN}`, muted, M, y]);
+  y += 46; ops.push(["t", [nm, season].filter(Boolean).join("   ·   "), `400 24px ${SANS}`, muted, M, y]);
+  y += 34; ops.push(["l", y]);
+  arr.forEach((x, i) => {
+    y += 30;
+    const top = y;
+    ops.push(["t", String(i + 1).padStart(2, "0"), `500 30px ${EN}`, muted, M, y + 34]);
+    const f = SHELF.freq[x.freq || "daily"] || SHELF.freq.daily;
+    y += 0; text(x.name || "", `500 34px ${SANS}`, ink, M + 70, 46, IW - 70);
+    y += 8; ops.push(["p", `${f.zh}  ·  ${f.en}`, M + 70, y + 6, x.freq && x.freq !== "daily"]); y += 48;
+    if (x.zh) { y += 6; text(x.zh, `400 26px ${SANS}`, "#3D3A35", M + 70, 40, IW - 70); }
+    if (x.en) { y += 2; text(x.en, `italic 400 28px ${EN}`, muted, M + 70, 38, IW - 70); }
+    y += 26; ops.push(["l", y]); void top;
+  });
+  if ((c.rhythm || []).length && kind === "pm") {
+    y += 56; ops.push(["t", "护理节奏 · Treatment Rhythm", `400 28px ${SC}`, ink, M, y]); y += 8;
+    c.rhythm.forEach(r => { y += 6; text("· " + [r.zh, r.en].filter(Boolean).join("  /  "), `400 24px ${SANS}`, "#3D3A35", M, 38); });
+  }
+  y += 70; text("护理在工作室，日常在家里，我们陪你一起照顾皮肤。", `400 26px ${SC}`, "#5C564C", M, 40);
+  text("Treatments at the studio, daily care at home — we're with you every step of the way.", `italic 400 28px ${EN}`, muted, M, 38);
+  y += 30; ops.push(["t", "theonea.ca", `500 26px ${EN}`, muted, M, y + 10]);
+  const H = Math.max(1350, y + 100);
+  cv.width = W; cv.height = H;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = "alphabetic";
+  ops.forEach(o => {
+    if (o[0] === "t") { ctx.font = o[2]; ctx.fillStyle = o[3]; ctx.fillText(o[1], o[4], o[5]); }
+    else if (o[0] === "l") { ctx.fillStyle = line; ctx.fillRect(M, o[1], IW, 2); }
+    else if (o[0] === "p") { ctx.font = `400 22px ${SANS}`; const w = ctx.measureText(o[1]).width + 36, h = 40, x = o[2], yy = o[3];
+      ctx.strokeStyle = o[4] ? "#B79A7A" : "#D9D2C4"; ctx.lineWidth = 2; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, yy, w, h, 20); else ctx.rect(x, yy, w, h); ctx.stroke();
+      ctx.fillStyle = o[4] ? "#7A5A3A" : "#5C564C"; ctx.fillText(o[1], x + 18, yy + 28); }
+  });
+  return cv;
+}
+async function saveRoutineImage(kind){
+  const cv = await routineImage(kind); if (!cv) return;
+  const name = `THE-ONEA-${kind === "am" ? "Morning" : "Evening"}-Routine.png`;
+  const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+  try {
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const url = URL.createObjectURL(blob), ov = document.createElement("div");
+  ov.className = "imgov";
+  ov.innerHTML = `<img src="${url}" alt=""><p>${t("rcSaveHint")}</p><div style="display:flex;gap:10px"><a class="btn solid" href="${url}" download="${name}">PNG</a><button type="button" class="btn ghost" style="background:#fff">${t("rcSaveClose")}</button></div>`;
+  ov.querySelector("button").onclick = () => { ov.remove(); URL.revokeObjectURL(url); };
+  document.body.appendChild(ov);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-rcimg]"); if (b) { e.preventDefault(); saveRoutineImage(b.dataset.rcimg); } });
 /* ---------- 护肤搭配提醒 Routine Review（规则在 compat.js） ---------- */
 function reviewCard(items){
   if (!items.length) return "";
