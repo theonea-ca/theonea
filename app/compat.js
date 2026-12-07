@@ -300,7 +300,7 @@
   };
   const TEXT = {
     title:   { zh: "护肤搭配提醒", en: "Routine Review" },
-    tagline: { zh: "工作室里的每一次护理，和家里的每一天护肤，一起照顾你的皮肤。", en: "Every treatment at the studio and every day of care at home — working together for your skin." },
+    tagline: { zh: "护理在工作室，日常在家里，我们陪你一起照顾皮肤。", en: "Treatments at the studio, daily care at home — we're with you every step of the way." },
     clear:   { zh: "暂未发现风险提示。根据目前录入的信息，没有触发已有的检测规则，但这不代表绝对安全。", en: "No flags detected. Based on what's been entered, none of our checks were triggered — this doesn't guarantee there are no issues." },
     insufficient: { zh: "信息不足，暂时无法检测。请在产品里粘贴成分表，或等护理师看过照片后补上。", en: "Not enough information to check yet. Paste the ingredient lists into your products, or your therapist will add them after reviewing your photos." },
     disclaimer: { zh: "大部分提醒不代表产品不适合你，也不需要立刻停用（标为「优先评估」的除外）。The ONEA 会结合你的实际肤况给出个人建议。", en: "Most flags don't mean a product is wrong for you or that you need to stop it right away (except those marked Priority Review). The ONEA will give you personal advice based on your actual skin." },
