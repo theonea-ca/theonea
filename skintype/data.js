@@ -78,68 +78,67 @@ window.SKIN_P = {
       next: "kit" }
   },
   questions: [
-    { core: true, q: { zh: "凌晨 12 点，你刷到一款被全网种草的精华，你会？", en: "Midnight scroll: a serum everyone's raving about…" }, a: [
-      { p: "SCI", zh: "先收藏，明天研究一下成分表", en: "Save it and check the ingredients tomorrow" },
-      { p: "COL", zh: "下单！反正迟早用得上", en: "Buy it — I'll use it eventually" },
-      { p: "MIN", zh: "我的精华还没用完呢", en: "My current serum isn't finished yet" },
-      { p: "EXP", zh: "好想试试它到底有没有那么神", en: "I need to know if it's really that good" } ] },
-    { q: { zh: "Sephora 打折季，你的真实状态是？", en: "Sephora sale season, honestly…" }, a: [
-      { p: "COL", zh: "购物车早就加满了，等的就是今天", en: "My cart has been full for weeks" },
-      { p: "MIN", zh: "只补回购的那几样", en: "Just restocking my repeat buys" },
-      { p: "EXP", zh: "冲新品和试用装", en: "Straight to the new launches and minis" },
-      { p: "FIX", zh: "只买能解决我现在皮肤问题的", en: "Only what fixes my skin right now" } ] },
-    { core: true, q: { zh: "旅行三天，你会带多少护肤品？", en: "A 3-day trip — how much skincare do you pack?" }, a: [
-      { p: "HYD", zh: "一整个分装盒，面膜一天一片", en: "A full travel kit and a mask a day" },
-      { p: "RIT", zh: "带上喜欢的面膜和按摩工具", en: "My favourite masks and a massage tool" },
-      { p: "FREE", zh: "酒店有什么用什么", en: "Whatever the hotel has" },
-      { p: "FIX", zh: "带上祛痘、修护急救包，以防万一", en: "A spot and repair kit, just in case" } ] },
-    { q: { zh: "早上醒来，下巴冒了一颗痘，你会？", en: "You wake up with a spot on your chin…" }, a: [
-      { p: "FIX", zh: "启动全套应急预案：点痘膏、刷酸、痘痘贴", en: "Full emergency plan: spot gel, acid, patches" },
-      { p: "SCI", zh: "查查是哪种痘、什么成分有用", en: "Look up what kind it is and what helps" },
-      { p: "HYD", zh: "先敷一片补水面膜", en: "A hydrating mask first" },
-      { p: "FREE", zh: "不额外折腾，继续平时的护肤", en: "No extra fuss — just my usual routine" } ] },
-    { q: { zh: "一瓶 $200 的精华，用了两周没感觉，你会？", en: "A $200 serum, two weeks in, no difference…" }, a: [
-      { p: "MIN", zh: "用着舒服就先用完，再下结论", en: "If it feels fine, I'll finish it before judging" },
-      { p: "SCI", zh: "研究一下浓度和用法，是不是哪里不对", en: "Check the concentration and how I'm using it" },
-      { p: "EXP", zh: "换下一瓶，说不定那瓶才是命定精华", en: "On to the next — that one could be The One" },
-      { p: "COL", zh: "放进抽屉，和其他“观察中”的放一起", en: "Into the drawer with the others “under review”" } ] },
-    { q: { zh: "晚上的护肤时间，对你来说是？", en: "Your evening skincare is…" }, a: [
-      { p: "RIT", zh: "一天里最放松的时刻，点蜡烛、放音乐", en: "The best part of the day — candles and music" },
-      { p: "HYD", zh: "一定要敷一片面膜才睡得着", en: "I can't sleep without a sheet mask" },
-      { p: "FREE", zh: "越快越好，躺下最重要", en: "As fast as possible — bed is the priority" },
-      { p: "FIX", zh: "检查一下脸今天有没有新“状况”", en: "Checking my face for any new “situations”" } ] },
-    { q: { zh: "如果只能保留三件护肤品，你最舍不得什么？", en: "You can keep only three products. Which ones?" }, a: [
-      { p: "MIN", zh: "洁面、面霜、防晒，我本来就只有这些", en: "Cleanser, cream, SPF — that's all I have anyway" },
-      { p: "COL", zh: "太难了，每一瓶都有故事", en: "Impossible — every bottle has a story" },
-      { p: "HYD", zh: "保湿精华、面霜、面膜，水分不能少", en: "Hydrating serum, cream, mask — moisture first" },
-      { p: "RIT", zh: "让我闻着开心、用着享受的那几瓶", en: "The ones that smell and feel the nicest" } ] },
-    { q: { zh: "打开护肤柜，发现三瓶功能差不多的精华，你会想？", en: "You find three serums that do the same thing…" }, a: [
-      { p: "COL", zh: "有点心虚……但下次还会买", en: "A bit guilty… but I'd buy again" },
-      { p: "SCI", zh: "比较一下成分，留下配方最好的那瓶", en: "Compare the formulas and keep the best" },
-      { p: "EXP", zh: "都试过了，还在找更好的", en: "Tried them all — still looking for better" },
-      { p: "MIN", zh: "这种事不会发生在我身上", en: "That would never happen to me" } ] },
-    { q: { zh: "朋友问你护肤建议，你会？", en: "A friend asks for skincare advice…" }, a: [
-      { p: "SCI", zh: "发一长串成分科普", en: "Send a long ingredient explainer" },
-      { p: "EXP", zh: "推荐我最近挖到的新品", en: "Recommend my latest find" },
-      { p: "HYD", zh: "你最近是不是保湿没做好？", en: "Have you been moisturising enough lately?" },
-      { p: "FREE", zh: "其实我也想问别人", en: "Honestly, I'd ask someone too" } ] },
-    { q: { zh: "换季了，皮肤突然泛红、干痒，你会？", en: "The season changes and your skin turns red and itchy…" }, a: [
-      { p: "FIX", zh: "立刻翻出所有修护产品，恨不得今晚就恢复", en: "Every repair product out — I want it fixed by tonight" },
-      { p: "HYD", zh: "狂敷面膜、狂喷喷雾", en: "Masks and mists, nonstop" },
-      { p: "RIT", zh: "给自己做一次慢慢来的居家 spa", en: "A slow at-home spa night" },
-      { p: "EXP", zh: "买一套新的“敏感肌专用”", en: "Buy a new “sensitive skin” set" } ] },
-    { q: { zh: "周末空出一小时，你会？", en: "A free hour on the weekend…" }, a: [
-      { p: "RIT", zh: "泡澡、敷面膜、点蜡烛", en: "Bath, mask, candle" },
-      { p: "SCI", zh: "看测评、研究成分", en: "Read reviews and research ingredients" },
-      { p: "COL", zh: "整理护肤柜，顺便清点库存", en: "Reorganise my shelf and count my stock" },
-      { p: "FREE", zh: "补觉", en: "Catch up on sleep" } ] },
-    { q: { zh: "你最常对皮肤说的一句话？", en: "What do you most often say to your skin?" }, a: [
-      { p: "MIN", zh: "“稳住，我们不折腾。”", en: "“Steady. No drama.”" },
-      { p: "FIX", zh: "“别怕，我马上救你。”", en: "“Hang on, help is coming.”" },
-      { p: "RIT", zh: "“今晚好好宠你。”", en: "“Tonight, we pamper.”" },
-      { p: "FREE", zh: "“明天再说吧。”", en: "“Let's talk tomorrow.”" } ] }
+    { core: true, q: { zh: "刷到一款很多人推荐的新精华，你的第一反应是？", en: "A new serum everyone's recommending shows up in your feed. Your first thought?" }, a: [
+      { p: "SCI", zh: "先看成分表和浓度，再决定要不要买", en: "Check the ingredients and concentration before deciding" },
+      { p: "COL", zh: "先买下来，总会用得上", en: "Buy it — I'll get to it eventually" },
+      { p: "MIN", zh: "手上那瓶还没用完，不急", en: "I'll finish the one I have first" },
+      { p: "EXP", zh: "想马上试试，看是不是真有那么好", en: "I want to try it now and see if it lives up to the hype" } ] },
+    { q: { zh: "护肤品大促的时候，你通常会？", en: "When there's a big beauty sale, you usually…" }, a: [
+      { p: "COL", zh: "早就列好清单，一次囤到下一次大促", en: "Have a list ready and stock up until the next sale" },
+      { p: "MIN", zh: "只补快用完的那几样", en: "Only replace what's running low" },
+      { p: "EXP", zh: "趁机买没用过的新品或试用装", en: "Grab new launches or minis I haven't tried" },
+      { p: "FIX", zh: "只买针对眼下皮肤问题的产品", en: "Only buy what targets my skin concern right now" } ] },
+    { core: true, q: { zh: "出门旅行三天，你的护肤品怎么带？", en: "A three-day trip. How do you pack your skincare?" }, a: [
+      { p: "HYD", zh: "保湿一定要带够，飞机上还要再补一层", en: "Plenty of moisture — and extra for the flight" },
+      { p: "RIT", zh: "平时那套都带上，晚上照样慢慢做完", en: "My full routine — I don't skip my evening ritual" },
+      { p: "FREE", zh: "一个洁面一个面霜就够了，不够用酒店的", en: "A cleanser and a cream; the hotel covers the rest" },
+      { p: "FIX", zh: "带上祛痘和修护产品，怕路上皮肤出状况", en: "Spot and repair products, in case my skin acts up" } ] },
+    { q: { zh: "早上起来，下巴冒了一颗痘，你会？", en: "You wake up with a new spot on your chin. You…" }, a: [
+      { p: "FIX", zh: "马上点上祛痘产品，希望当天就能消下去", en: "Treat it right away — I want it gone today" },
+      { p: "SCI", zh: "先想想是什么原因，再决定用什么", en: "Think about the cause before choosing what to use" },
+      { p: "MIN", zh: "不加新产品，照常护肤，等它自己好", en: "Change nothing and let it heal on its own" },
+      { p: "FREE", zh: "遮一下就出门了，过两天就忘了", en: "Cover it and go — I'll forget about it in two days" } ] },
+    { q: { zh: "一瓶不便宜的精华，用了两周还没看到变化，你会？", en: "A pricey serum, two weeks in, and no visible change. You…" }, a: [
+      { p: "MIN", zh: "继续用完，护肤本来就需要时间", en: "Keep going — skin takes time" },
+      { p: "SCI", zh: "查一下浓度和用法，看是不是哪里用错了", en: "Check the concentration and how I'm using it" },
+      { p: "EXP", zh: "换一瓶试试，也许别的更适合我", en: "Switch — something else might suit me better" },
+      { p: "COL", zh: "先收起来，柜子里还有很多别的可以用", en: "Put it away — I have plenty of others to use" } ] },
+    { q: { zh: "晚上护肤，你最在意的是？", en: "In your evening routine, what matters most?" }, a: [
+      { p: "RIT", zh: "慢慢做完的那段时间，是一天里最放松的时候", en: "The slow, quiet time — it's the most relaxing part of my day" },
+      { p: "HYD", zh: "一层层把保湿做足，第二天起来不紧绷", en: "Layering moisture so I don't wake up feeling tight" },
+      { p: "FREE", zh: "尽快洗完上床，能少一步是一步", en: "Getting to bed — the fewer steps the better" },
+      { p: "FIX", zh: "对着镜子看看哪里又不对，赶紧处理", en: "Checking the mirror for anything new to treat" } ] },
+    { q: { zh: "你的护肤柜现在大概是什么样子？", en: "What does your skincare shelf look like right now?" }, a: [
+      { p: "MIN", zh: "几样常用的，用完再买", en: "A few staples; I rebuy when they run out" },
+      { p: "COL", zh: "满满当当，还有好几瓶没拆封", en: "Packed — with a few still unopened" },
+      { p: "HYD", zh: "保湿类最多：水、精华、面霜、面膜一样不少", en: "Mostly hydration: toners, serums, creams, masks" },
+      { p: "RIT", zh: "有香氛、按摩工具这些让护肤更享受的东西", en: "Scents, tools and little things that make it feel special" } ] },
+    { q: { zh: "买护肤品时，最能打动你的是？", en: "When you buy skincare, what wins you over?" }, a: [
+      { p: "SCI", zh: "成分和浓度写得清清楚楚", en: "Clearly listed ingredients and concentrations" },
+      { p: "EXP", zh: "新品、新技术，还没多少人用过", en: "New launches and new technology" },
+      { p: "COL", zh: "限定包装和套装，错过就没有了", en: "Limited editions and sets — gone once they're gone" },
+      { p: "RIT", zh: "质地、香味和用起来的感觉", en: "The texture, the scent and how it feels to use" } ] },
+    { q: { zh: "朋友向你要护肤建议，你通常会？", en: "A friend asks you for skincare advice. You usually…" }, a: [
+      { p: "SCI", zh: "先问她的皮肤情况，再讲清楚该找什么成分", en: "Ask about her skin, then explain which ingredients to look for" },
+      { p: "EXP", zh: "推荐最近用过觉得不错的新品", en: "Recommend something new I've liked lately" },
+      { p: "HYD", zh: "先提醒她把保湿做足", en: "Remind her to get her moisture right first" },
+      { p: "FREE", zh: "我也说不太上来，让她问专业的人", en: "I'm not the one to ask — I'd send her to a professional" } ] },
+    { q: { zh: "换季时皮肤突然又干又痒、有点泛红，你会？", en: "The season changes and your skin turns dry, itchy and a little red. You…" }, a: [
+      { p: "FIX", zh: "把修护产品全部用上，希望尽快恢复", en: "Use every repair product I have to fix it fast" },
+      { p: "HYD", zh: "加强保湿，多叠一层面霜或多敷几次面膜", en: "Up the moisture — an extra layer of cream, more masks" },
+      { p: "MIN", zh: "停掉刺激的产品，只留最温和的几样", en: "Stop anything harsh and keep only the gentlest few" },
+      { p: "EXP", zh: "换一套新的敏感肌产品试试", en: "Try a new line made for sensitive skin" } ] },
+    { q: { zh: "周末多出一小时，你最可能？", en: "You get a free hour on the weekend. You're most likely to…" }, a: [
+      { p: "RIT", zh: "泡个澡、敷个面膜，给自己做一次居家 spa", en: "Have a bath and a mask — an at-home spa" },
+      { p: "SCI", zh: "看看测评和成分分析", en: "Read reviews and ingredient breakdowns" },
+      { p: "COL", zh: "整理护肤柜，看看又囤了些什么", en: "Reorganise my shelf and see what I've stocked up on" },
+      { p: "FREE", zh: "护肤就算了，补个觉或者出门", en: "Skip the skincare — sleep in or head out" } ] },
+    { q: { zh: "你觉得好皮肤最靠什么？", en: "What do you think good skin comes down to?" }, a: [
+      { p: "FIX", zh: "有问题马上处理，别拖成大问题", en: "Treating problems early, before they get bigger" },
+      { p: "HYD", zh: "保湿做足，很多问题自然会少", en: "Getting moisture right — the rest gets easier" },
+      { p: "RIT", zh: "心情放松，好好对待自己", en: "Being relaxed and kind to yourself" },
+      { p: "FREE", zh: "睡好、吃好，护肤品其次", en: "Sleep and food first; products come second" } ] }
   ],
-  // 结果页「下一步」
   next: {
     kit:   { zh: { t: "领取《28 天居家护肤整理手册》", d: "一份帮你看清护肤柜、规划步骤、记录皮肤变化的小工具。私信我们“手册”即可领取。" },
              en: { t: "Get the 28-Day Skincare Reset Kit", d: "A small toolkit to sort your shelf, plan your steps and track your skin. Message us “kit” to get it." }, kind: "dm" },
