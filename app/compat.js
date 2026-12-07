@@ -35,14 +35,12 @@
     ["vc",        ["ascorbic acid", "l-ascorbic acid", "抗坏血酸", "l-抗坏血酸"]],
     ["bpo",       ["benzoyl peroxide", "过氧化苯甲酰"]],
     ["hq",        ["hydroquinone", "氢醌", "对苯二酚"]],
-    ["scrub",     ["juglans regia shell powder", "prunus armeniaca seed powder", "prunus amygdalus dulcis shell powder", "pumice", "核桃壳粉", "杏仁壳粉", "杏核粉", "浮石粉"]],
-    ["spf",       ["zinc oxide", "titanium dioxide", "avobenzone", "butyl methoxydibenzoylmethane", "homosalate", "octocrylene", "octisalate", "ethylhexyl salicylate",
-                   "ethylhexyl methoxycinnamate", "octinoxate", "bis-ethylhexyloxyphenol methoxyphenyl triazine", "bemotrizinol", "ethylhexyl triazone", "diethylamino hydroxybenzoyl hexyl benzoate",
-                   "drometrizole trisiloxane", "terephthalylidene dicamphor sulfonic acid", "methylene bis-benzotriazolyl tetramethylbutylphenol",
-                   "氧化锌", "二氧化钛", "阿伏苯宗", "丁基甲氧基二苯甲酰基甲烷", "胡莫柳酯", "奥克立林", "水杨酸乙基己酯", "甲氧基肉桂酸乙基己酯", "双-乙基己氧苯酚甲氧苯基三嗪", "乙基己基三嗪酮", "二乙氨羟苯甲酰基苯甲酸己酯"]]
+    ["scrub",     ["juglans regia shell powder", "prunus armeniaca seed powder", "prunus amygdalus dulcis shell powder", "pumice", "核桃壳粉", "杏仁壳粉", "杏核粉", "浮石粉"]]
+    // 防晒不从成分判断：氧化锌、二氧化钛也常出现在粉底、带色乳霜里。只看类别、名称里的 SPF，或你在后台确认
   ];
   const norm = s => String(s || "").toLowerCase().replace(/[０-９ａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
     .replace(/[\s\-‐–—_*.·'’"]/g, "").replace(/\d+(\.\d+)?%/g, "");
+  const MIN_INGR = 5;   // 成分表少于 5 个成分，当作没贴完整，归为「待复核」
   const LOOKUP = new Map();
   DICT.forEach(([k, arr]) => arr.forEach(w => LOOKUP.set(norm(w), k)));
 
@@ -74,8 +72,8 @@
     const cat = it.category || "", name = `${it.brand || ""} ${it.name || ""}`;
     let cls, src;
     if (Array.isArray(it.actives_admin)) { cls = it.actives_admin.slice(); src = "admin"; }
-    else if ((it.ingr_text || "").trim()) { cls = detect(it.ingr_text, cat); src = "ingr"; }
-    else { cls = []; src = "none"; }
+    else if ((it.ingr_text || "").trim() && tokens(it.ingr_text).length >= MIN_INGR) { cls = detect(it.ingr_text, cat); src = "ingr"; }
+    else { cls = (it.ingr_text || "").trim() ? detect(it.ingr_text, cat) : []; src = cls.length ? "hint" : "none"; }   // 成分表太短：识别到的也只算推测
     if (src !== "admin") {
       if (cat === "retinoid" && !cls.some(c => ["retinoid", "tretinoin", "rxret"].includes(c))) { cls.push("retinoid"); if (src === "none") src = "hint"; }
       if (cat === "exfoliant" && !cls.some(c => ["aha", "bha", "pha", "scrub"].includes(c))) { cls.push("aha"); if (src === "none") src = "hint"; }
@@ -119,7 +117,11 @@
     const isRet = p => has(p, "retinoid"), isAcid = p => has(p, "aha", "bha"), isVC = p => has(p, "vc"), isBPO = p => has(p, "bpo");
 
     // 12 · 用后不适 → 优先评估
-    const sore = using.filter(p => p.discomfort);
+    const soreRx = using.filter(p => p.discomfort && p.rx);
+    if (soreRx.length) add("priority", "discomfort_rx", T("处方产品用后不适", "Discomfort with a prescription product"),
+      T("这些是医生开的处方产品。用后不适请直接联系开药的医生或药师，App 不会建议更改处方的用法。",
+        "These were prescribed by a doctor. Please contact the doctor or pharmacist who prescribed them about any discomfort — this app won't suggest changes to how a prescription is used."), soreRx);
+    const sore = using.filter(p => p.discomfort && !p.rx);
     if (sore.length) add("priority", "discomfort", T("用后有不适，建议先评估", "Discomfort after use"),
       T("你标记了这些产品用后有刺痛、发红或脱皮等不适。建议先暂停使用，并联系护理师评估。如果出现明显红肿、灼痛或起疹，请咨询医生。",
         "You noted stinging, redness or peeling after using these. We suggest pausing them and checking in with your therapist. If you have marked swelling, burning or a rash, please see a doctor."), sore);
@@ -133,8 +135,8 @@
     // 02 · 维A酸（不含阿达帕林）+ 过氧化苯甲酰
     h = pair(p => has(p, "tretinoin"), isBPO);
     if (h.length) add("care", "tret_bpo", T("维A酸与过氧化苯甲酰", "Tretinoin + benzoyl peroxide"),
-      T("过氧化苯甲酰可能让部分维A酸配方不稳定，同时使用也会增加刺激。通常会分开早晚使用；如果是医生开的处方，请按医嘱。",
-        "Benzoyl peroxide can make some tretinoin formulas less stable, and using both together adds irritation. They're usually split between morning and evening — if prescribed, follow your doctor's directions."), h);
+      T("两者能不能一起用取决于配方：部分维A酸配方会被过氧化苯甲酰影响稳定性，也有专门把两者做在一起的处方产品。如果是医生开的，请按医嘱；不确定时请咨询医生或药师。",
+        "Whether these can be used together depends on the formula: benzoyl peroxide can make some tretinoin formulas less stable, while some prescription products combine the two on purpose. If prescribed, follow your doctor's directions; if unsure, ask your doctor or pharmacist."), h);
 
     // 08 · 过氧化苯甲酰 + 果酸/水杨酸
     h = pair(isBPO, isAcid);
@@ -185,17 +187,27 @@
       T("标记为医生处方的产品不参与搭配检测，请按医嘱使用。护理师会在 Shelf Edit 时一起确认。", "Products marked as prescribed aren't included in these checks — please follow your doctor's directions. Your therapist will go over them at your Shelf Edit."), rx);
 
     // 信息不足
-    const unknown = using.filter(p => p.src === "none");
+    const unknown = using.filter(p => p.src === "none");   // 包括成分表太短的
     if (unknown.length) add("info", "unknown", T("信息不足", "Not enough information"),
-      T("这些产品还没有成分信息，暂时无法检测。可以打开产品粘贴成分表，或者等护理师看过照片后补上。", "These don't have ingredient details yet, so they can't be checked. You can paste the ingredient list into the product, or your therapist will add it after reviewing your photos."), unknown);
+      T("这些产品还没有完整的成分信息，暂时无法检测，等待护理师复核。可以打开产品粘贴完整成分表，或者等护理师看过照片后补上。", "These don't have a full ingredient list yet, so they can't be checked and are waiting for your therapist to review. You can paste the complete list into the product, or your therapist will add it after reviewing your photos."), unknown);
 
     const rank = { priority: 0, care: 1, tip: 2, info: 3 };
     out.sort((a, b) => rank[a.level] - rank[b.level]);
     const flags = out.filter(f => f.level !== "info").length;
     const status = !using.length ? "empty" : !flags && unknown.length === using.length ? "insufficient" : flags ? "flags" : "clear";
-    return { findings: out, status, count: { priority: out.filter(f => f.level === "priority").length, care: out.filter(f => f.level === "care").length, tip: out.filter(f => f.level === "tip").length }, checked: using.length - unknown.length, total: using.length };
+    const src = k => using.filter(p => p.src === k).length;
+    return { findings: out, status, count: { priority: out.filter(f => f.level === "priority").length, care: out.filter(f => f.level === "care").length, tip: out.filter(f => f.level === "tip").length },
+      checked: using.length - unknown.length, total: using.length,
+      sources: { admin: src("admin"), ingr: src("ingr"), hint: src("hint"), pending: unknown.length } };
   }
 
+  // 每件产品的判断来源
+  const SOURCES = {
+    admin:   { zh: "护理师已确认", en: "Confirmed by your therapist" },
+    ingr:    { zh: "系统识别",     en: "Detected from ingredients" },
+    hint:    { zh: "按类别推测",   en: "Estimated from product type" },
+    pending: { zh: "待复核",       en: "Awaiting review" }
+  };
   const LEVELS = {
     priority: { zh: "优先评估", en: "Priority Review" },
     care:     { zh: "谨慎搭配", en: "Use with Care" },
@@ -207,9 +219,9 @@
     tagline: { zh: "一次 Facial 每月只有一次，但居家护肤每天都在发生。", en: "A facial happens once a month. Home care happens every day." },
     clear:   { zh: "暂未发现风险提示。根据目前录入的信息，没有触发已有的检测规则，但这不代表绝对安全。", en: "No flags detected. Based on what's been entered, none of our checks were triggered — this doesn't guarantee there are no issues." },
     insufficient: { zh: "信息不足，暂时无法检测。请在产品里粘贴成分表，或等护理师看过照片后补上。", en: "Not enough information to check yet. Paste the ingredient lists into your products, or your therapist will add them after reviewing your photos." },
-    disclaimer: { zh: "系统提醒不代表产品不适合你，也不需要立刻停用。The ONEA 会结合你的实际肤况给出个人建议。", en: "A flag doesn't mean a product is wrong for you or that you need to stop it right away. The ONEA will give you personal advice based on your actual skin." },
+    disclaimer: { zh: "大部分提醒不代表产品不适合你，也不需要立刻停用（标为「优先评估」的除外）。The ONEA 会结合你的实际肤况给出个人建议。", en: "Most flags don't mean a product is wrong for you or that you need to stop it right away (except those marked Priority Review). The ONEA will give you personal advice based on your actual skin." },
     consult: { zh: "具体怎么用，请咨询你的护理师", en: "Ask your therapist how to use them" }
   };
 
-  window.ONEA_COMPAT = { CLASSES, detect, profile, labels, review, LEVELS, TEXT };
+  window.ONEA_COMPAT = { CLASSES, detect, profile, labels, review, LEVELS, SOURCES, TEXT };
 })();

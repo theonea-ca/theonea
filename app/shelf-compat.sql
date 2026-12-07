@@ -59,12 +59,32 @@ exception when others then
   raise;
 end $$;
 
+-- ---------- 管理员名单：只有名单里的账号能改后台数据 ----------
+-- 第一次运行时，会把当前所有 Supabase 登录账号加进名单（现在应该只有你一个）。
+-- 运行后请到 Table Editor → app_admins 看一眼，确认只有你自己的账号。
+-- 另外请在 Authentication 设置里关闭「Allow new users to sign up」。
+create table if not exists public.app_admins (
+  user_id  uuid primary key references auth.users(id) on delete cascade,
+  added_at timestamptz not null default now()
+);
+alter table public.app_admins enable row level security;
+insert into public.app_admins (user_id)
+  select id from auth.users where not exists (select 1 from public.app_admins)
+  on conflict do nothing;
+
+create or replace function public._is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.role() = 'authenticated' and exists (select 1 from public.app_admins where user_id = auth.uid());
+$$;
+revoke all on function public._is_admin() from public, anon;
+grant execute on function public._is_admin() to authenticated;
+
 -- ---------- 后台：手动改活性成分标签（null = 恢复自动识别） ----------
 create or replace function public.shelf_set_actives(p_id uuid, p_actives text[])
 returns json language plpgsql security definer set search_path = public as $$
 declare done uuid;
 begin
-  if auth.role() is distinct from 'authenticated' then raise exception 'not_allowed'; end if;
+  if not public._is_admin() then raise exception 'not_allowed'; end if;
   if p_actives is not null and exists (select 1 from unnest(p_actives) x
      where x not in ('retinoid','tretinoin','rxret','aha','bha','pha','vc','bpo','hq','scrub','spf')) then
     raise exception 'bad_active';

@@ -781,7 +781,7 @@ function renderShelfAdmin(){
 const RX = { yes: "医生处方", no: "非处方", unsure: "不确定是否处方" };
 function shActLine(r){
   const p = CMP.profile(r), a = CMP.labels([...p.cls], "zh");
-  const src = { admin: "你改过", ingr: "成分表识别", hint: "按类别推测", none: "" }[p.src];
+  const src = { admin: "护理师已确认", ingr: "系统识别", hint: "按类别推测", none: "待复核" }[p.src];
   const bits = [a.length ? a.join(" · ") : (p.src === "none" ? "" : "无需注意的活性成分")].filter(Boolean);
   if (src) bits.push(`（${src}）`);
   if (r.rx) bits.push(RX[r.rx] || "");
@@ -792,10 +792,10 @@ function shActEditor(r){
   const auto = CMP.profile({ ...r, actives_admin: null }), cur = shActDraft[r.id] || (Array.isArray(r.actives_admin) ? r.actives_admin : [...auto.cls].filter(k => !(k === "retinoid" && (auto.cls.has("tretinoin") || auto.cls.has("rxret")))));
   const dirty = !!shActDraft[r.id];
   return `${(r.ingr_text||"").trim() ? `<label class="l">客人粘贴的成分表</label><div class="sh-ingr">${esc(r.ingr_text)}</div>` : ""}
-    <label class="l">活性成分标签 ${Array.isArray(r.actives_admin) ? "· 你改过" : "· 系统自动识别"}</label>
+    <label class="l">活性成分标签 ${Array.isArray(r.actives_admin) ? "· 护理师已确认" : "· 系统自动识别（点选后保存 = 确认）"}</label>
     <div class="chips" style="margin-bottom:8px">${Object.keys(CMP.CLASSES).map(k => `<button type="button" class="chip ${cur.includes(k)?"on":""}" data-sha2="${k}" data-shid="${esc(r.id)}">${esc(CMP.CLASSES[k].zh)}</button>`).join("")}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      ${dirty ? `<button type="button" class="btn solid sm" data-shactsave="${esc(r.id)}">保存成分标签</button>` : ""}
+      ${dirty || !Array.isArray(r.actives_admin) ? `<button type="button" class="btn solid sm" data-shactsave="${esc(r.id)}">${dirty ? "保存成分标签" : "确认无误"}</button>` : ""}
       ${Array.isArray(r.actives_admin) ? `<button type="button" class="btn ghost sm" data-shactauto="${esc(r.id)}">恢复自动识别</button>` : ""}
       <span class="sub" style="font-size:12px;align-self:center">看成分表照片后点选；保存后客人的搭配提醒会马上更新。</span>
     </div>`;
@@ -803,7 +803,8 @@ function shActEditor(r){
 function shReviewBox(){
   const R = CMP.review(shMerged());
   if (R.status === "empty") return "";
-  const head = `<div class="sub" style="font-size:12.5px;margin-bottom:4px"><b style="font-weight:500;color:var(--ink)">护肤搭配提醒</b> · 客人在 app 里也能看到 · 已检查 ${R.checked} / ${R.total} 件</div>`;
+  const so = R.sources, srcTxt = ["admin","ingr","hint","pending"].filter(k => so[k]).map(k => `${CMP.SOURCES[k].zh} ${so[k]}`).join(" · ");
+  const head = `<div class="sub" style="font-size:12.5px;margin-bottom:4px"><b style="font-weight:500;color:var(--ink)">护肤搭配提醒</b> · 客人在 app 里也能看到 · ${srcTxt}</div>`;
   const rows = R.findings.map(f => `<div class="rv-f"><span class="lv ${f.level}">${esc(CMP.LEVELS[f.level].zh)}</span><b style="font-weight:500">${esc(f.title.zh)}</b><br><span class="sub" style="font-size:12px">${f.items.map(esc).join(" · ")}</span></div>`).join("");
   return `<div class="rv-adm">${head}${rows || `<div class="rv-f sub">${R.status === "insufficient" ? "信息不足，暂时无法检测" : "暂未发现风险提示"}</div>`}</div>`;
 }
@@ -816,7 +817,8 @@ $("#editor").addEventListener("click", async e => {
     const k = t.dataset.sha2, i = base.indexOf(k); i > -1 ? base.splice(i, 1) : base.push(k);
     shActDraft[id] = base; renderShelfAdmin(); return;
   }
-  const val = t.dataset.shactsave ? shActDraft[id] : null;
+  const autoNow = () => { const p = CMP.profile({ ...r, actives_admin: null }); return [...p.cls].filter(k => !(k === "retinoid" && (p.cls.has("tretinoin") || p.cls.has("rxret")))); };
+  const val = t.dataset.shactsave ? (shActDraft[id] || autoNow()) : null;
   t.disabled = true;
   try {
     await DB.shelfSetActives(id, val);
