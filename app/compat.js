@@ -1,0 +1,215 @@
+/* ============================================================
+   THE ONEA — 护肤搭配提醒 Routine Review（护肤柜 My Shelf）
+   · 从客人粘贴的成分表里识别活性成分（完整成分名 + 中英文同义词，不做模糊搜索）
+   · 你在后台手动改过的标签优先
+   · 按规则给出双语提醒：优先评估 / 谨慎搭配 / 护肤建议 / 信息不足 / 暂未发现
+   规则或文案要改，只改这个文件。
+   ============================================================ */
+(function () {
+  // ---------- 活性成分类别（后台也用这份列表做标签） ----------
+  const CLASSES = {
+    retinoid:  { zh: "维A类",        en: "Retinoid" },
+    tretinoin: { zh: "维A酸（处方）", en: "Tretinoin (Rx)" },
+    rxret:     { zh: "处方维A类",     en: "Rx retinoid" },
+    aha:       { zh: "果酸 AHA",      en: "AHA" },
+    bha:       { zh: "水杨酸 BHA",    en: "BHA" },
+    pha:       { zh: "PHA",           en: "PHA" },
+    vc:        { zh: "纯VC",          en: "Vitamin C (L-AA)" },
+    bpo:       { zh: "过氧化苯甲酰",   en: "Benzoyl peroxide" },
+    hq:        { zh: "氢醌",          en: "Hydroquinone" },
+    scrub:     { zh: "磨砂颗粒",       en: "Physical scrub" },
+    spf:       { zh: "防晒",          en: "Sunscreen" }
+  };
+
+  // ---------- 成分词库：只认完整成分名 ----------
+  // weak: 常被用来调 pH 的酸，只有排在成分表前 10 位，或产品类别是「酸类」时才算
+  const DICT = [
+    ["retinoid", ["retinol", "retinal", "retinaldehyde", "retinyl palmitate", "retinyl acetate", "retinyl propionate", "retinyl retinoate", "hydroxypinacolone retinoate", "granactive retinoid",
+                  "视黄醇", "视黄醛", "视黄醇棕榈酸酯", "视黄醇乙酸酯", "视黄醇丙酸酯", "视黄醇视黄酸酯", "羟基频哪酮视黄酸酯"]],
+    ["tretinoin", ["tretinoin", "retinoic acid", "all-trans retinoic acid", "维a酸", "维甲酸", "全反式维a酸"]],
+    ["rxret",     ["adapalene", "tazarotene", "trifarotene", "阿达帕林", "他扎罗汀", "曲法罗汀"]],
+    ["aha",       ["glycolic acid", "mandelic acid", "甘醇酸", "乙醇酸", "羟基乙酸", "杏仁酸", "扁桃酸"]],
+    ["aha_weak",  ["lactic acid", "malic acid", "tartaric acid", "乳酸", "苹果酸", "酒石酸"]],
+    ["bha",       ["salicylic acid", "capryloyl salicylic acid", "lha", "水杨酸", "辛酰水杨酸"]],
+    ["pha",       ["gluconolactone", "lactobionic acid", "葡糖酸内酯", "葡萄糖酸内酯", "乳糖酸"]],
+    ["vc",        ["ascorbic acid", "l-ascorbic acid", "抗坏血酸", "l-抗坏血酸"]],
+    ["bpo",       ["benzoyl peroxide", "过氧化苯甲酰"]],
+    ["hq",        ["hydroquinone", "氢醌", "对苯二酚"]],
+    ["scrub",     ["juglans regia shell powder", "prunus armeniaca seed powder", "prunus amygdalus dulcis shell powder", "pumice", "核桃壳粉", "杏仁壳粉", "杏核粉", "浮石粉"]],
+    ["spf",       ["zinc oxide", "titanium dioxide", "avobenzone", "butyl methoxydibenzoylmethane", "homosalate", "octocrylene", "octisalate", "ethylhexyl salicylate",
+                   "ethylhexyl methoxycinnamate", "octinoxate", "bis-ethylhexyloxyphenol methoxyphenyl triazine", "bemotrizinol", "ethylhexyl triazone", "diethylamino hydroxybenzoyl hexyl benzoate",
+                   "drometrizole trisiloxane", "terephthalylidene dicamphor sulfonic acid", "methylene bis-benzotriazolyl tetramethylbutylphenol",
+                   "氧化锌", "二氧化钛", "阿伏苯宗", "丁基甲氧基二苯甲酰基甲烷", "胡莫柳酯", "奥克立林", "水杨酸乙基己酯", "甲氧基肉桂酸乙基己酯", "双-乙基己氧苯酚甲氧苯基三嗪", "乙基己基三嗪酮", "二乙氨羟苯甲酰基苯甲酸己酯"]]
+  ];
+  const norm = s => String(s || "").toLowerCase().replace(/[０-９ａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[\s\-‐–—_*.·'’"]/g, "").replace(/\d+(\.\d+)?%/g, "");
+  const LOOKUP = new Map();
+  DICT.forEach(([k, arr]) => arr.forEach(w => LOOKUP.set(norm(w), k)));
+
+  // 把粘贴的成分表切成一个个成分；括号里的别名也单独算一个
+  function tokens(text) {
+    const out = [];
+    String(text || "").split(/[,，、;；\n\r|•]+/).forEach((raw, i) => {
+      const base = raw.replace(/[(（\[【][^)）\]】]*[)）\]】]/g, " ");
+      out.push({ t: norm(base), i });
+      (raw.match(/[(（\[【]([^)）\]】]*)[)）\]】]/g) || []).forEach(p => out.push({ t: norm(p.slice(1, -1)), i }));
+    });
+    return out.filter(x => x.t);
+  }
+
+  // 只看成分表：返回识别到的类别
+  function detect(text, category) {
+    const set = new Set();
+    tokens(text).forEach(({ t, i }) => {
+      const k = LOOKUP.get(t); if (!k) return;
+      if (k === "aha_weak") { if (i < 10 || category === "exfoliant") set.add("aha"); return; }
+      set.add(k);
+    });
+    return [...set];
+  }
+
+  // ---------- 每件产品最后用哪些类别 ----------
+  // 顺序：你在后台改过的 > 成分表识别 > 产品类别 / 名称里的提示
+  function profile(it) {
+    const cat = it.category || "", name = `${it.brand || ""} ${it.name || ""}`;
+    let cls, src;
+    if (Array.isArray(it.actives_admin)) { cls = it.actives_admin.slice(); src = "admin"; }
+    else if ((it.ingr_text || "").trim()) { cls = detect(it.ingr_text, cat); src = "ingr"; }
+    else { cls = []; src = "none"; }
+    if (src !== "admin") {
+      if (cat === "retinoid" && !cls.some(c => ["retinoid", "tretinoin", "rxret"].includes(c))) { cls.push("retinoid"); if (src === "none") src = "hint"; }
+      if (cat === "exfoliant" && !cls.some(c => ["aha", "bha", "pha", "scrub"].includes(c))) { cls.push("aha"); if (src === "none") src = "hint"; }
+      if (cat === "sunscreen" || /spf|防晒|sunscreen|sun\s?screen|sunblock/i.test(name)) { if (!cls.includes("spf")) cls.push("spf"); if (src === "none") src = "hint"; }
+      if (/scrub|磨砂/i.test(name) && !cls.includes("scrub")) { cls.push("scrub"); if (src === "none") src = "hint"; }
+    }
+    if (cls.includes("tretinoin") || cls.includes("rxret")) cls.push("retinoid");
+    const set = new Set(cls);
+    const u = it.usage || "";
+    const slots = u === "am" ? ["am"] : u === "pm" ? ["pm"] : u === "both" ? ["am", "pm"] : u === "weekly" || u === "sometimes" ? ["pm"] : ["am", "pm"];
+    return {
+      id: it.id, name: (it.name || "").trim() || "—", cls: set, src, slots,
+      inUse: u !== "not_using",
+      rinse: cat === "cleanser",           // 洁面：停留时间短，不参与叠加刺激判断
+      rx: it.rx === "yes", discomfort: !!it.discomfort
+    };
+  }
+  const labels = (arr, lang) => arr.filter(k => CLASSES[k] && !(k === "retinoid" && (arr.includes("tretinoin") || arr.includes("rxret"))))
+    .map(k => lang === "en" ? CLASSES[k].en : CLASSES[k].zh);
+
+  // ---------- 规则 ----------
+  const has = (p, ...ks) => ks.some(k => p.cls.has(k));
+  const share = (a, b) => a.slots.some(s => b.slots.includes(s));
+  const T = (zh, en) => ({ zh, en });
+
+  function review(items) {
+    const all = (items || []).map(profile);
+    const using = all.filter(p => p.inUse);
+    const checkable = using.filter(p => !p.rx);           // 处方产品不参与搭配检测
+    const leaveOn = checkable.filter(p => !p.rinse);
+    const out = [];
+    const add = (level, code, title, body, ps) => out.push({ level, code, title, body, items: [...new Set(ps.map(p => p.name))] });
+
+    // 两类成分出现在不同产品、可能同一时段使用
+    const pair = (A, B) => {
+      const hit = [];
+      leaveOn.forEach(a => { if (!A(a)) return;
+        leaveOn.forEach(b => { if (a !== b && B(b) && share(a, b)) hit.push(a, b); }); });
+      return hit;
+    };
+    const isRet = p => has(p, "retinoid"), isAcid = p => has(p, "aha", "bha"), isVC = p => has(p, "vc"), isBPO = p => has(p, "bpo");
+
+    // 12 · 用后不适 → 优先评估
+    const sore = using.filter(p => p.discomfort);
+    if (sore.length) add("priority", "discomfort", T("用后有不适，建议先评估", "Discomfort after use"),
+      T("你标记了这些产品用后有刺痛、发红或脱皮等不适。建议先暂停使用，并联系护理师评估。如果出现明显红肿、灼痛或起疹，请咨询医生。",
+        "You noted stinging, redness or peeling after using these. We suggest pausing them and checking in with your therapist. If you have marked swelling, burning or a rash, please see a doctor."), sore);
+
+    // 01 · 维A类 + 果酸/水杨酸
+    let h = pair(isRet, isAcid);
+    if (h.length) add("care", "ret_acid", T("维A类与去角质酸叠加", "Retinoid + exfoliating acids"),
+      T("这些产品可能在同一时段使用。叠加可能增加干燥、刺痛或脱皮的风险。可以考虑错开不同的晚上使用，具体频率请和护理师确认。",
+        "These may be used at the same time of day. Layering them can raise the chance of dryness, stinging or peeling. Alternating nights is one option — check the frequency with your therapist."), h);
+
+    // 02 · 维A酸（不含阿达帕林）+ 过氧化苯甲酰
+    h = pair(p => has(p, "tretinoin"), isBPO);
+    if (h.length) add("care", "tret_bpo", T("维A酸与过氧化苯甲酰", "Tretinoin + benzoyl peroxide"),
+      T("过氧化苯甲酰可能让部分维A酸配方不稳定，同时使用也会增加刺激。通常会分开早晚使用；如果是医生开的处方，请按医嘱。",
+        "Benzoyl peroxide can make some tretinoin formulas less stable, and using both together adds irritation. They're usually split between morning and evening — if prescribed, follow your doctor's directions."), h);
+
+    // 08 · 过氧化苯甲酰 + 果酸/水杨酸
+    h = pair(isBPO, isAcid);
+    if (h.length) add("care", "bpo_acid", T("过氧化苯甲酰与酸类叠加", "Benzoyl peroxide + acids"),
+      T("两者都可能带来干燥和刺激，在同一时段叠加时更明显。", "Both can be drying and irritating, more so when layered at the same time of day."), h);
+
+    // 04 · 纯VC + 过氧化苯甲酰
+    h = pair(isVC, isBPO);
+    if (h.length) add("care", "vc_bpo", T("纯VC与过氧化苯甲酰", "Vitamin C + benzoyl peroxide"),
+      T("过氧化苯甲酰有氧化性，可能影响纯VC的效果。建议分开早晚使用。", "Benzoyl peroxide is oxidising and may reduce how well vitamin C works. Using them at different times of day is a simple fix."), h);
+
+    // 05 / 10 · 两件以上去角质产品（含磨砂）
+    const exf = leaveOn.filter(p => has(p, "aha", "bha", "pha", "scrub"));
+    if (exf.length >= 2) add("care", "exf_overlap", T("去角质功效重叠", "Exfoliation overlap"),
+      T(`你的护肤柜里有 ${exf.length} 件有去角质作用的产品。是否都需要保留，要结合肤况和使用频率来判断。`,
+        `Your shelf has ${exf.length} products that exfoliate. Whether you need all of them depends on your skin and how often you use each.`), exf);
+
+    // 06 · 两件以上维A类
+    const rets = leaveOn.filter(isRet);
+    if (rets.length >= 2) add("care", "ret_multi", T("多件维A类产品", "More than one retinoid"),
+      T("同时使用多件维A类产品，可能造成重复使用和累积刺激，通常选一件就够了。", "Using several retinoids can double up and build irritation — one is usually enough."), rets);
+
+    // 03 · 纯VC + 果酸/水杨酸（较低等级）
+    h = pair(isVC, isAcid);
+    if (h.length) add("tip", "vc_acid", T("纯VC与酸类同时段使用", "Vitamin C + acids at the same time"),
+      T("两者多为偏酸性配方，叠加时敏感的皮肤可能更容易刺痛。耐受良好可以继续；感到不适时可以错开。",
+        "Both tend to be low-pH formulas, so layering can sting on sensitive skin. If your skin is comfortable, carry on; if not, use them at different times."), h);
+
+    // 09 · 维A类 + 纯VC
+    h = pair(isRet, isVC);
+    if (h.length) add("tip", "ret_vc", T("维A类与纯VC", "Retinoid + vitamin C"),
+      T("常见的做法是早上用VC、晚上用维A类，皮肤通常更容易耐受。", "A common approach is vitamin C in the morning and the retinoid at night — usually easier on the skin."), h);
+
+    // 07 · 用维A或酸类，但护肤柜里没有防晒（不分早晚）
+    const photo = using.filter(p => has(p, "retinoid", "aha", "bha"));
+    if (photo.length && !all.some(p => p.inUse && has(p, "spf"))) add("tip", "spf", T("日间防晒", "Daily sun protection"),
+      T("你在用维A类或酸类产品，它们可能让皮肤对阳光更敏感，停用后的几天里也是。护肤柜里还没有防晒产品，建议每天使用广谱 SPF 30 或以上的防晒。",
+        "Retinoids and acids can make skin more sensitive to the sun, even for a few days after you stop. There's no sunscreen on your shelf yet — a broad-spectrum SPF 30 or higher every day is recommended."), photo);
+
+    // 13 · 孕期提示（不问客人，识别到就固定显示）
+    const preg = using.filter(p => has(p, "retinoid", "hq"));
+    if (preg.length) add("tip", "pregnancy", T("孕期、备孕或哺乳", "Pregnancy, trying to conceive or breastfeeding"),
+      T("这些产品含维A类或氢醌。如果你正在怀孕、备孕或哺乳，请先咨询医生再使用。", "These contain a retinoid or hydroquinone. If you're pregnant, trying to conceive or breastfeeding, please check with your doctor before using them."), preg);
+
+    // 处方产品
+    const rx = using.filter(p => p.rx);
+    if (rx.length) add("tip", "rx", T("处方产品", "Prescription products"),
+      T("标记为医生处方的产品不参与搭配检测，请按医嘱使用。护理师会在 Shelf Edit 时一起确认。", "Products marked as prescribed aren't included in these checks — please follow your doctor's directions. Your therapist will go over them at your Shelf Edit."), rx);
+
+    // 信息不足
+    const unknown = using.filter(p => p.src === "none");
+    if (unknown.length) add("info", "unknown", T("信息不足", "Not enough information"),
+      T("这些产品还没有成分信息，暂时无法检测。可以打开产品粘贴成分表，或者等护理师看过照片后补上。", "These don't have ingredient details yet, so they can't be checked. You can paste the ingredient list into the product, or your therapist will add it after reviewing your photos."), unknown);
+
+    const rank = { priority: 0, care: 1, tip: 2, info: 3 };
+    out.sort((a, b) => rank[a.level] - rank[b.level]);
+    const flags = out.filter(f => f.level !== "info").length;
+    const status = !using.length ? "empty" : !flags && unknown.length === using.length ? "insufficient" : flags ? "flags" : "clear";
+    return { findings: out, status, count: { priority: out.filter(f => f.level === "priority").length, care: out.filter(f => f.level === "care").length, tip: out.filter(f => f.level === "tip").length }, checked: using.length - unknown.length, total: using.length };
+  }
+
+  const LEVELS = {
+    priority: { zh: "优先评估", en: "Priority Review" },
+    care:     { zh: "谨慎搭配", en: "Use with Care" },
+    tip:      { zh: "护肤建议", en: "Routine Tip" },
+    info:     { zh: "信息不足", en: "Insufficient Information" }
+  };
+  const TEXT = {
+    title:   { zh: "护肤搭配提醒", en: "Routine Review" },
+    tagline: { zh: "一次 Facial 每月只有一次，但居家护肤每天都在发生。", en: "A facial happens once a month. Home care happens every day." },
+    clear:   { zh: "暂未发现风险提示。根据目前录入的信息，没有触发已有的检测规则，但这不代表绝对安全。", en: "No flags detected. Based on what's been entered, none of our checks were triggered — this doesn't guarantee there are no issues." },
+    insufficient: { zh: "信息不足，暂时无法检测。请在产品里粘贴成分表，或等护理师看过照片后补上。", en: "Not enough information to check yet. Paste the ingredient lists into your products, or your therapist will add them after reviewing your photos." },
+    disclaimer: { zh: "系统提醒不代表产品不适合你，也不需要立刻停用。The ONEA 会结合你的实际肤况给出个人建议。", en: "A flag doesn't mean a product is wrong for you or that you need to stop it right away. The ONEA will give you personal advice based on your actual skin." },
+    consult: { zh: "具体怎么用，请咨询你的护理师", en: "Ask your therapist how to use them" }
+  };
+
+  window.ONEA_COMPAT = { CLASSES, detect, profile, labels, review, LEVELS, TEXT };
+})();
