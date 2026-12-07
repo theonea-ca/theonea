@@ -1795,7 +1795,7 @@ function bkCardHtml(b){
           ${["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
           ${bkAlive(b) && !done && !past ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}
           ${done ? `<button type="button" class="btn ghost sm" data-act="done">修改收款</button><button type="button" class="btn ghost sm" data-act="undone">撤销完成</button>` : ""}
-          ${["cancelled","expired"].includes(b.status) && !done ? `<button type="button" class="btn warn sm" data-act="delrec">删除记录</button>` : ""}`}
+          ${["cancelled","expired"].includes(b.status) || done ? `<button type="button" class="btn warn sm" data-act="delrec">删除记录</button>` : ""}`}
       </div>
       ${doneBk === b.id ? doneFormHtml(b) : ""}
       ${moveBk === b.id ? `<div class="blockform" style="margin-top:12px">
@@ -1927,8 +1927,11 @@ $("#bk-list").onclick = async e => {
       await DB.deleteBooking(b.id); bookings = bookings.filter(x => x.id !== b.id); calExtra = calExtra.filter(x => x.id !== b.id); renderBookings(); toast("已删除");
     }
     if (act === "delrec") {
-      if (!["cancelled","expired"].includes(b.status)) return;
-      if (!(await ask("删除这条预约记录？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}（${b.status==="cancelled"?"已取消":"已过期释放"}）。删除后这条记录会永久消失，无法恢复。不会通知客人。`, "删除记录"))) return;
+      const isDone = !!b.completed_at;
+      if (!isDone && !["cancelled","expired"].includes(b.status)) return;
+      const what = isDone ? "已完成" : b.status==="cancelled" ? "已取消" : "已过期释放";
+      const extra = isDone ? `这次的收款（${money(Number(b.paid_cents)||0)}）也会从记账里一起删除，月度收入会减少。` : "";
+      if (!(await ask("删除这条预约记录？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}（${what}）。${extra}删除后这条记录会永久消失，无法恢复。不会通知客人。`, "删除记录"))) return;
       await DB.deleteBooking(b.id); bookings = bookings.filter(x => x.id !== b.id); calExtra = calExtra.filter(x => x.id !== b.id); openBk = null; renderBookings(); renderBkCard(); toast("记录已删除");
       return;
     }
