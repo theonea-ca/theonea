@@ -86,8 +86,8 @@
     const slots = u === "am" ? ["am"] : u === "pm" ? ["pm"] : u === "both" ? ["am", "pm"] : u === "weekly" || u === "sometimes" ? ["pm"] : ["am", "pm"];
     return {
       id: it.id, name: (it.name || "").trim() || "—", cls: set, src, slots,
-      inUse: u !== "not_using",
-      rinse: cat === "cleanser",           // 洁面：停留时间短，不参与叠加刺激判断
+      inUse: u !== "not_using" && !it.stopped_at,
+      rinse: cat === "cleanser" || cat === "remover",   // 洁面、卸妆：停留时间短，不参与叠加刺激判断
       rx: it.rx === "yes", discomfort: !!it.discomfort
     };
   }
@@ -100,7 +100,7 @@
   const T = (zh, en) => ({ zh, en });
 
   function review(items) {
-    const all = (items || []).map(profile);
+    const all = (items || []).filter(it => it.category !== "tool").map(profile);   // 美容仪 / 工具不参与成分检测
     const using = all.filter(p => p.inUse);
     const checkable = using.filter(p => !p.rx);           // 处方产品不参与搭配检测
     const leaveOn = checkable.filter(p => !p.rinse);

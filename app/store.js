@@ -49,19 +49,23 @@
   /* ---------- 护肤柜 / My Shelf ---------- */
   const SHELF = {
     category: {
-      cleanser: { zh: "洁面 / 卸妆", en: "Cleanser / makeup remover" },
-      toner: { zh: "化妆水 / 爽肤水", en: "Toner / essence water" },
+      // 按护肤步骤排序（客人按这个顺序填写）；retinoid / other 是旧类别，只用来显示以前的产品
+      remover: { zh: "卸妆", en: "Makeup remover" },
+      cleanser: { zh: "洁面", en: "Cleanser" },
+      exfoliant: { zh: "酸类 / 物理去角质", en: "Acids / exfoliant" },
+      toner: { zh: "爽肤水 / 化妆水", en: "Toner" },
       serum: { zh: "精华", en: "Serum" },
       moisturizer: { zh: "乳液 / 面霜", en: "Lotion / cream" },
-      eye: { zh: "眼霜", en: "Eye cream" },
+      eye: { zh: "眼精华 / 眼霜", en: "Eye serum / cream" },
       sunscreen: { zh: "防晒", en: "Sunscreen" },
-      exfoliant: { zh: "酸类 / 去角质", en: "Acids / exfoliant" },
-      retinoid: { zh: "A醇 / 视黄醇", en: "Retinoid" },
       mask: { zh: "面膜", en: "Mask" },
-      oil: { zh: "面部油", en: "Face oil" },
+      oil: { zh: "面油", en: "Face oil" },
       tool: { zh: "美容仪 / 工具", en: "Device / tool" },
+      retinoid: { zh: "A醇 / 视黄醇", en: "Retinoid" },
       other: { zh: "其他", en: "Other" }
     },
+    steps: ["remover", "cleanser", "exfoliant", "toner", "serum", "moisturizer", "eye", "sunscreen", "mask", "oil", "tool"],
+    swapLimit: 5,
     usage: {
       am: { zh: "早上用", en: "Mornings" },
       pm: { zh: "晚上用", en: "Evenings" },
@@ -703,21 +707,51 @@
     },
     /* ---------- 护肤搭配提醒：成分表 / 处方 / 不适 / 后台成分标签（shelf-compat.sql） ---------- */
     async shelfExtraList(phone, code) {   // 客人
-      if (!LIVE) { const c = demoFind(phone, code); return c ? { ok: true, items: shelfDemo.all().filter(r => r.client_id === c.id).map(shelfDemo.extra) } : { ok: false, error: "nomatch" }; }
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; const rows = shelfDemo.all().filter(r => r.client_id === c.id);
+        return { ok: true, swaps_used: rows.filter(r => r.swap_season === seasonOf().key).length, items: rows.map(shelfDemo.extra) }; }
       return shelfRpc("shelf_extra_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
     async shelfExtraSave(phone, code, id, extra) {   // 客人
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
         const all = shelfDemo.all(), r = all.find(x => x.id === id && x.client_id === c.id); if (!r) return { ok: false, error: "not_found" };
-        const nx = { ingr_text: (extra.ingr_text || "").trim() || null, rx: extra.rx || null, discomfort: !!extra.discomfort };
-        if (nx.ingr_text !== (r.ingr_text || null) || nx.rx !== (r.rx || null) || nx.discomfort !== !!r.discomfort) r.updated_at = new Date().toISOString();
+        const nx = { ingr_text: (extra.ingr_text || "").trim() || null, rx: extra.rx || null, discomfort: !!extra.discomfort, discomfort_note: extra.discomfort ? ((extra.discomfort_note || "").trim() || null) : null };
+        if (nx.ingr_text !== (r.ingr_text || null) || nx.rx !== (r.rx || null) || nx.discomfort !== !!r.discomfort || nx.discomfort_note !== (r.discomfort_note || null)) r.updated_at = new Date().toISOString();
         Object.assign(r, nx); shelfDemo.put(all); return { ok: true }; }
       return shelfRpc("shelf_extra_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id, p_extra: extra });
+    },
+    async shelfSetStopped(phone, code, id, stopped) {   // 客人：不用了 / 改回在用（shelf-v2.sql）
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const all = shelfDemo.all(), r = all.find(x => x.id === id && x.client_id === c.id); if (!r) return { ok: false, error: "not_found" };
+        if (!stopped && all.some(x => x.swap_for === id)) return { ok: false, error: "replaced" };
+        r.stopped_at = stopped ? (r.stopped_at || new Date().toISOString()) : null; shelfDemo.put(all); return { ok: true }; }
+      return shelfRpc("shelf_set_stopped", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id, p_stopped: !!stopped });
+    },
+    async shelfSwapAdd(phone, code, replacesId, item) {   // 客人：换成新产品（提交后，每季最多 5 件）
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const all = shelfDemo.all(), season = seasonOf().key;
+        if (!all.some(x => x.id === replacesId && x.stopped_at)) return { ok: false, error: "not_stopped" };
+        if (all.some(x => x.swap_for === replacesId)) return { ok: false, error: "already_replaced" };
+        const used = all.filter(x => x.client_id === c.id && x.swap_season === season).length; if (used >= SHELF.swapLimit) return { ok: false, error: "swap_limit" };
+        const now = new Date().toISOString(), id = "s" + Date.now();
+        all.push({ id, client_id: c.id, name: item.name, brand: item.brand || null, category: item.category || null, usage: item.usage || null, opened: item.opened || null, note: item.note || null,
+          thumb: item.thumb || null, ingr_text: (item.ingr_text || "").trim() || null, rx: item.rx || null, discomfort: !!item.discomfort, discomfort_note: item.discomfort ? (item.discomfort_note || null) : null,
+          swap_for: replacesId, swap_season: season, swap_at: now, created_at: now, updated_at: now, reviewed_at: null });
+        shelfDemo.put(all); return { ok: true, id, swaps_used: used + 1 }; }
+      return shelfRpc("shelf_swap_add", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_replaces: replacesId, p_item: item });
+    },
+    async shelfSwapsPending(seasonKey) {   // 后台：本季替换的新产品里，还没查看的
+      const rows = !LIVE ? shelfDemo.all().filter(r => r.swap_season === seasonKey) : await (async () => {
+        const db = await sb();
+        const { data, error } = await db.from("shelf_items").select("id,client_id,name,swap_at,updated_at,reviewed_at").eq("swap_season", seasonKey);
+        if (error) return []; return data || [];
+      })();
+      return rows.filter(r => !r.reviewed_at || Date.parse(r.updated_at) > Date.parse(r.reviewed_at)).sort((a, b) => String(a.swap_at).localeCompare(String(b.swap_at)));
     },
     async shelfExtrasAdmin(clientId) {   // 后台：{ id: {...} }；还没运行 SQL 时返回 null
       const rows = !LIVE ? shelfDemo.all().filter(r => r.client_id === clientId).map(shelfDemo.extra) : await (async () => {
         const db = await sb();
-        const { data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,actives_admin").eq("client_id", clientId);
+        let { data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,discomfort_note,actives_admin,stopped_at,swap_for,swap_season,swap_at").eq("client_id", clientId);
+        if (error) ({ data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,actives_admin").eq("client_id", clientId));   // 还没运行 shelf-v2.sql
         if (error) return null; return data || [];
       })();
       if (!rows) return null;
@@ -806,7 +840,8 @@
     put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); return true; } catch (e) { return false; } },
     photos() { try { return JSON.parse(localStorage.getItem(this.PKEY) || "{}"); } catch (e) { return {}; } },
     putPhotos(p) { try { localStorage.setItem(this.PKEY, JSON.stringify(p)); return true; } catch (e) { return false; } },
-    extra: r => ({ id: r.id, ingr_text: r.ingr_text || null, rx: r.rx || null, discomfort: !!r.discomfort, actives_admin: Array.isArray(r.actives_admin) ? r.actives_admin : null }),
+    extra: r => ({ id: r.id, ingr_text: r.ingr_text || null, rx: r.rx || null, discomfort: !!r.discomfort, discomfort_note: r.discomfort_note || null,
+      actives_admin: Array.isArray(r.actives_admin) ? r.actives_admin : null, stopped_at: r.stopped_at || null, swap_for: r.swap_for || null, swap_season: r.swap_season || null, swap_at: r.swap_at || null }),
     rows(cid) {   // 后台
       return this.all().filter(r => r.client_id === cid).map(r => ({ ...r, needs_review: needsReview(r) }))
         .sort((a, b) => a.created_at.localeCompare(b.created_at));
