@@ -62,6 +62,31 @@
   const LOOKUP = new Map();
   DICT.forEach(([k, arr]) => arr.forEach(w => LOOKUP.set(norm(w), k)));
 
+  // ---------- 致癌分类相关成分（只收有权威分类依据的；不收“对羟基苯甲酸酯致癌”这类没有依据的说法） ----------
+  // IARC 分类说明的是“危害”（能不能致癌），不是“风险”（在护肤用量下会不会致癌），文案里必须写清楚
+  const FA_NOTE = { zh: "会缓慢释放少量甲醛（甲醛：IARC 1 类，主要证据来自吸入）", en: "slowly releases small amounts of formaldehyde (formaldehyde: IARC Group 1, evidence mainly from inhalation)" };
+  const CARC = [
+    [["talc", "滑石粉"], { zh: "滑石粉：IARC 2A 类“很可能致癌”（2024）。证据主要来自吸入和会阴部使用爽身粉，另有滑石被石棉污染的问题", en: "Talc: IARC Group 2A, “probably carcinogenic” (2024). Evidence mainly from inhalation and perineal use of body powder, plus the risk of asbestos contamination" }],
+    [["formaldehyde", "甲醛"], { zh: "甲醛：IARC 1 类，主要证据来自吸入；加拿大卫生部限制化妆品中的用量", en: "Formaldehyde: IARC Group 1, evidence mainly from inhalation; restricted in cosmetics by Health Canada" }],
+    [["dmdm hydantoin", "dmdm乙内酰脲"], { zh: "DMDM 乙内酰脲：" + FA_NOTE.zh, en: "DMDM hydantoin: " + FA_NOTE.en }],
+    [["imidazolidinyl urea", "咪唑烷基脲"], { zh: "咪唑烷基脲：" + FA_NOTE.zh, en: "Imidazolidinyl urea: " + FA_NOTE.en }],
+    [["diazolidinyl urea", "双(羟甲基)咪唑烷基脲", "双咪唑烷基脲"], { zh: "双咪唑烷基脲：" + FA_NOTE.zh, en: "Diazolidinyl urea: " + FA_NOTE.en }],
+    [["quaternium-15", "季铵盐-15"], { zh: "季铵盐-15：" + FA_NOTE.zh, en: "Quaternium-15: " + FA_NOTE.en }],
+    [["sodium hydroxymethylglycinate", "羟甲基甘氨酸钠"], { zh: "羟甲基甘氨酸钠：" + FA_NOTE.zh, en: "Sodium hydroxymethylglycinate: " + FA_NOTE.en }],
+    [["bronopol", "2-bromo-2-nitropropane-1", "2-溴-2-硝基丙烷-1"], { zh: "溴硝丙二醇：" + FA_NOTE.zh, en: "Bronopol: " + FA_NOTE.en }],
+    [["cocamide dea", "cocamide diethanolamine", "椰油酰胺dea", "椰油酰胺二乙醇胺"], { zh: "椰油酰胺 DEA：IARC 2B 类“可能致癌”，依据是动物皮肤涂抹实验", en: "Cocamide DEA: IARC Group 2B, “possibly carcinogenic”, based on animal skin-application studies" }],
+    [["diethanolamine", "二乙醇胺"], { zh: "二乙醇胺：IARC 2B 类“可能致癌”，依据是动物实验", en: "Diethanolamine: IARC Group 2B, “possibly carcinogenic”, based on animal studies" }],
+    // 注意：成分表里单写的 “BHA” 常常是指水杨酸，所以只认全称
+    [["butylated hydroxyanisole", "丁羟茴醚"], { zh: "丁羟茴醚（BHA 抗氧化剂）：IARC 2B 类，依据是大鼠长期高剂量饮食；IARC 后来认为这个致癌机制与人类无关，但分类没有撤销", en: "Butylated hydroxyanisole: IARC Group 2B, based on long-term high-dose feeding in rats; IARC later judged the mechanism not relevant to humans, but the classification stands" }]
+  ];
+  const CARC_LOOKUP = new Map();
+  CARC.forEach(([arr, note]) => arr.forEach(w => CARC_LOOKUP.set(norm(w), note)));
+  function carcHits(text) {
+    const out = [];
+    tokens(text).forEach(({ t }) => { const n = CARC_LOOKUP.get(t); if (n && !out.includes(n)) out.push(n); });
+    return out;
+  }
+
   // 把粘贴的成分表切成一个个成分；括号里的别名也单独算一个
   function tokens(text) {
     const out = [];
@@ -106,7 +131,8 @@
       id: it.id, name: (it.name || "").trim() || "—", cls: set, src, slots,
       inUse: u !== "not_using" && !it.stopped_at,
       rinse: cat === "cleanser" || cat === "remover",   // 洁面、卸妆：停留时间短，不参与叠加刺激判断
-      rx: it.rx === "yes", discomfort: !!it.discomfort
+      rx: it.rx === "yes", discomfort: !!it.discomfort,
+      carc: carcHits(it.ingr_text)
     };
   }
   const labels = (arr, lang) => arr.filter(k => CLASSES[k] && !(k === "retinoid" && (arr.includes("tretinoin") || arr.includes("rxret"))))
@@ -212,6 +238,13 @@
       T("这些免洗产品含有被认为可能致痘的成分。是否会长闭口、粉刺，和浓度、配方以及个人肤质关系很大，只作参考；容易长痘的话可以和护理师确认。",
         "These leave-on products contain ingredients considered potentially pore-clogging. Whether they cause clogged pores depends a lot on the amount, the formula and your skin, so treat this as a guide — if you break out easily, check with your therapist."), com);
 
+    // 致癌分类相关（IARC 分类；说明“危害”不等于“风险”）
+    const car = using.filter(p => p.carc.length);
+    if (car.length) out.push({ level: "tip", code: "carc", title: T("致癌分类相关成分", "Ingredients with a cancer classification"),
+      body: T("这些产品含有被国际癌症研究机构（IARC）列入致癌分类的成分。IARC 分类说明的是物质本身有没有致癌的可能，不代表在护肤品的正常用量下会致癌。下面写明了每个成分的分类和证据来源；如果想换成不含这些成分的产品，可以和护理师讨论。",
+        "These contain ingredients the International Agency for Research on Cancer (IARC) has classified for cancer. An IARC classification describes whether a substance can cause cancer at all, not whether it does at the amounts used in skincare. Each ingredient's classification and the basis for it are listed below; if you'd prefer products without them, talk to your therapist."),
+      items: car.map(p => p.name), details: car.map(p => ({ name: p.name, notes: p.carc })) });
+
     // 处方产品
     const rx = using.filter(p => p.rx);
     if (rx.length) add("tip", "rx", T("处方产品", "Prescription products"),
@@ -232,6 +265,26 @@
       sources: { admin: src("admin"), ingr: src("ingr"), hint: src("hint"), pending: unknown.length } };
   }
 
+  // ---------- 每条提醒的依据（后台显示，方便你复核和回答客人） ----------
+  const REFS = {
+    discomfort: "接触性皮炎 / 刺激反应的一般处理原则：停用可疑产品并评估。",
+    discomfort_rx: "处方药的用法调整属于开药医生 / 药师的职责范围。",
+    ret_acid: "Zaenglein AL, et al. Guidelines of care for the management of acne vulgaris. J Am Acad Dermatol 2016;74:945–73（维A类常见刺激、干燥、脱皮）。",
+    tret_bpo: "Martin B, et al. Chemical stability of adapalene and tretinoin when combined with benzoyl peroxide. Br J Dermatol 1998;139(Suppl 52):8–11（维A酸会被 BPO 降解，阿达帕林稳定）。",
+    bpo_acid: "Zaenglein 2016（BPO 常见刺激、干燥）；AHA/BHA 的去角质与刺激性。",
+    vc_bpo: "Pinnell SR. Cutaneous photodamage, oxidative stress, and topical antioxidant protection. J Am Acad Dermatol 2003;48:1–19（L-抗坏血酸易氧化）；BPO 为氧化剂。",
+    exf_overlap: "多种去角质产品叠加会增加屏障受损与刺激的可能；以 AHA/BHA 的刺激性资料为依据。",
+    ret_multi: "Zaenglein 2016（维A类的刺激呈剂量相关，重复使用增加累积刺激）。",
+    vc_acid: "Pinnell SR, et al. Topical L-ascorbic acid: percutaneous absorption studies. Dermatol Surg 2001;27:137–42（L-AA 需 pH < 3.5）。",
+    ret_vc: "同上：L-AA 低 pH 配方与维A类叠加可能增加刺激；属于常见临床做法，不是禁忌。",
+    spf: "U.S. FDA: Alpha Hydroxy Acids（AHA 增加日晒敏感，停用后约一周内仍需注意）；维A类处方药说明书的光敏提示。",
+    pregnancy: "American Academy of Dermatology：孕期护肤建议避免维A类与氢醌；具体请咨询医生。",
+    allergen: "EU Regulation 2023/1545（需单独标注的致敏香料清单）；甲基异噻唑啉酮为 ACDS 2013 年度过敏原；释放甲醛的防腐剂为常见接触致敏原。",
+    comedo: "Fulton JE. Comedogenicity and irritancy of commonly used ingredients in skin care products. J Soc Cosmet Chem 1989;40:321–33；局限性见 Draelos ZD, DiNardo JC. J Am Acad Dermatol 2006;54:507–12。",
+    carc: "IARC Monographs：Vol 136 滑石（2A，2024）；Vol 100F 甲醛（1 类）；Vol 101 椰油酰胺 DEA、二乙醇胺（2B）；Vol 40 丁羟茴醚（2B）。加拿大卫生部 Cosmetic Ingredient Hotlist（甲醛限用）。",
+    rx: "处方药的用法属于医生 / 药师的职责范围。",
+    unknown: "没有完整成分表就无法判断。"
+  };
   // 每件产品的判断来源
   const SOURCES = {
     admin:   { zh: "护理师已确认", en: "Confirmed by your therapist" },
@@ -254,5 +307,5 @@
     consult: { zh: "具体怎么用，请咨询你的护理师", en: "Ask your therapist how to use them" }
   };
 
-  window.ONEA_COMPAT = { CLASSES, detect, profile, labels, review, LEVELS, SOURCES, TEXT };
+  window.ONEA_COMPAT = { CLASSES, detect, profile, labels, review, LEVELS, SOURCES, TEXT, REFS };
 })();
