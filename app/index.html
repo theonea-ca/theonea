@@ -239,6 +239,29 @@ nav button.on{color:var(--ink)}
 .wcard .wmeta{font-size:13px;color:#5C564C;display:flex;align-items:center;gap:8px;margin-top:6px}
 .wcard.used{border-color:var(--line);background:var(--card)}
 .kitcard{border:1px solid #D9D2C4}
+.cglist{display:grid;gap:8px;margin-top:10px}
+.cglist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.cglist button small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.5}
+.cglist button.mine{border-color:#B79A7A;background:#FBF7F1}
+.cgsheet{position:fixed;inset:0;background:var(--bg);z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) 20px 40px}
+.cgsheet .cgtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cgintro{background:#EDE9E1;border-left:3px solid #B79A7A;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.8;margin:12px 0 6px}
+.cgst{margin-top:18px}
+.cgst .cgh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cgst .cgn{width:30px;height:30px;border:1px solid #B79A7A;border-radius:50%;display:grid;place-items:center;font-family:var(--serif-en);font-size:13px;color:#7A5A3A;flex:none}
+.cgst .cgt{font-family:var(--serif-zh);font-size:16px}
+.cgst .cgbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cgst.now .cgbox{border-color:#B79A7A;box-shadow:0 0 0 3px rgba(183,154,122,.15)}
+.cgst.now .cgn{background:#B79A7A;color:#fff}
+.cgst .here{font-size:11px;background:#B79A7A;color:#fff;border-radius:99px;padding:2px 9px;margin-left:auto}
+.cgst ul{list-style:none}
+.cgst li{position:relative;padding:4px 0 4px 14px;font-size:13.5px;line-height:1.7}
+.cgst li::before{content:"·";position:absolute;left:2px;color:#B79A7A;font-weight:700}
+.cgst li.hd{padding:8px 0 2px;font-weight:600;color:#7A5A3A;font-size:12.5px}
+.cgst li.hd::before{content:none}
+.cgst li.hd:first-child{padding-top:0}
+.cgst.warn .cgbox{background:#F3ECE8}
+.cgclose{font-size:13px;color:#5C564C;line-height:1.8;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
 .rc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .rc-save .btn{font-size:12.5px;padding:9px 8px}
 .imgov{position:fixed;inset:0;background:rgba(30,30,30,.86);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
@@ -391,9 +414,9 @@ nav button.on{color:var(--ink)}
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261207b"></script>
-<script src="compat.js?v=20261207b"></script>
+<script src="config.js?v=20261207c"></script>
+<script src="store.js?v=20261207c"></script>
+<script src="compat.js?v=20261207c"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=3"></script>
 <script>
@@ -453,7 +476,7 @@ const T = {
     delAsk:"确定从护肤柜删除「{n}」吗？用完或扔掉了都可以删除。",
     sSaved:"已放进护肤柜", sUpdated:"已更新", sDeleted:"已删除",
     eNameReq:"请填写产品名称", ePhoto:"照片太大，请换一张再试", eTooMany:"护肤柜最多放 20 件", eSave:"没有保存成功，请稍后再试",
-    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券", vNew:"新家见面礼", kitTitle:"28 天居家护肤整理手册", kitBody:"会员专享。用 28 天看清现有护肤品、规划早晚步骤、记录皮肤变化。可打印，也可以导入平板直接书写。", kitZh:"下载中文版 PDF", kitEn:"下载英文版 PDF（English）", kitNote:"仅供个人使用，请勿转发或公开分享。", kitLocked:"成为 THE ONEA 会员后，就可以在这里下载中文版和英文版手册。", wTitle:"新家见面礼", wBody:"THE ONEA 搬新家了，送你一份 {n} 护理代金券，欢迎来新工作室看看。", wRule:"可用于正价护理（不适用于 Shelf Edit），不与其他优惠叠加，每次到店限用一项。", wUntil:"有效期至 {a}", wUsed:"已于 {a} 使用，谢谢你来新家看我们。",
+    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券", vNew:"新家见面礼", cgTitle:"居家护理手册", cgSub:"不同护理的居家照顾方式，点进去查看。", cgOpen:"查看完整居家指南 →", cgPre:"来之前，看看护理前准备 →", cgHere:"你现在在这里", cgDay:"护理后第 {d} 天", cgToday:"护理当天", cgBack:"关闭", cgContact:"微信联系我", cgS_pre:"护理前准备", cgS_day0:"护理当天", cgS_d1_3:"护理后第 1–3 天", cgS_d4_7:"护理后第 4–7 天", cgS_later:"之后", cgS_avoid:"这段时间请避免", cgS_contact:"出现以下情况请及时联系我", cgS_extra:"补充", kitTitle:"28 天居家护肤整理手册", kitBody:"会员专享。用 28 天看清现有护肤品、规划早晚步骤、记录皮肤变化。可打印，也可以导入平板直接书写。", kitZh:"下载中文版 PDF", kitEn:"下载英文版 PDF（English）", kitNote:"仅供个人使用，请勿转发或公开分享。", kitLocked:"成为 THE ONEA 会员后，就可以在这里下载中文版和英文版手册。", wTitle:"新家见面礼", wBody:"THE ONEA 搬新家了，送你一份 {n} 护理代金券，欢迎来新工作室看看。", wRule:"可用于正价护理（不适用于 Shelf Edit），不与其他优惠叠加，每次到店限用一项。", wUntil:"有效期至 {a}", wUsed:"已于 {a} 使用，谢谢你来新家看我们。",
     ckThis:"本季免费皮肤检测", ckUsed:"已用 · {a}", ckNotYet:"还没用，下次护理时可以做", balTermsH:"储值条款", seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
     acEyebrow:"Aftercare · 护理后", acTitle:"{n}后的注意事项", acDay:"护理后第 {d} 天", acToday:"今天刚做完护理", acContact:"有任何不舒服，直接微信联系我", acSee:"护理后注意事项",
     nxEyebrow:"Next visit · 下次护理", nxTitle:"下次护理", nxRange:"根据上次的{n}，建议 {a} – {b} 之间再来。", nxOne:"根据上次的{n}，建议 {a} 前后再来。", nxNow:"现在正是合适的时间。", nxLate:"已经过了建议的时间，皮肤准备好了随时可以来。", nxBooked:"已经约好了的话，可以忽略这条。",
@@ -515,7 +538,7 @@ const T = {
     delAsk:"Remove “{n}” from your shelf? You can remove products you've finished or thrown away.",
     sSaved:"Added to your shelf", sUpdated:"Updated", sDeleted:"Removed",
     eNameReq:"Please enter the product name", ePhoto:"That photo is too large — please try another", eTooMany:"Your shelf can hold up to 20 products", eSave:"Couldn't save — please try again",
-    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit", vNew:"New studio welcome gift", kitTitle:"28-Day Skincare Reset Kit", kitBody:"A member gift: 28 days to see what's on your shelf, plan your AM / PM steps and track how your skin changes. Print it, or import it to a tablet and write on it.", kitZh:"Download Chinese PDF (中文)", kitEn:"Download English PDF", kitNote:"For personal use only — please don't forward or share publicly.", kitLocked:"Become a THE ONEA member to download the kit here, in Chinese and English.", wTitle:"New Studio Welcome Gift", wBody:"THE ONEA has moved — here's a {n} treatment credit to welcome you to the new studio.", wRule:"Toward any full-price treatment (not Shelf Edit). Can't be combined with other offers; one offer per visit.", wUntil:"Valid until {a}", wUsed:"Used on {a} — thank you for visiting our new home.",
+    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit", vNew:"New studio welcome gift", cgTitle:"Aftercare guides", cgSub:"How to care for your skin at home after each type of treatment.", cgOpen:"See the full aftercare guide →", cgPre:"Before your visit: how to prepare →", cgHere:"You are here", cgDay:"Day {d} after your treatment", cgToday:"Treatment day", cgBack:"Close", cgContact:"Message me on WeChat", cgS_pre:"Before your treatment", cgS_day0:"Treatment day", cgS_d1_3:"Days 1–3", cgS_d4_7:"Days 4–7", cgS_later:"Later", cgS_avoid:"Please avoid", cgS_contact:"Contact me if you notice", cgS_extra:"Also", kitTitle:"28-Day Skincare Reset Kit", kitBody:"A member gift: 28 days to see what's on your shelf, plan your AM / PM steps and track how your skin changes. Print it, or import it to a tablet and write on it.", kitZh:"Download Chinese PDF (中文)", kitEn:"Download English PDF", kitNote:"For personal use only — please don't forward or share publicly.", kitLocked:"Become a THE ONEA member to download the kit here, in Chinese and English.", wTitle:"New Studio Welcome Gift", wBody:"THE ONEA has moved — here's a {n} treatment credit to welcome you to the new studio.", wRule:"Toward any full-price treatment (not Shelf Edit). Can't be combined with other offers; one offer per visit.", wUntil:"Valid until {a}", wUsed:"Used on {a} — thank you for visiting our new home.",
     ckThis:"This season's free skin check", ckUsed:"Used · {a}", ckNotYet:"Not used yet — ask at your next treatment", balTermsH:"Balance terms", seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
     acEyebrow:"Aftercare", acTitle:"After your {n}", acDay:"Day {d} after your treatment", acToday:"Today", acContact:"Anything feel off? Message me on WeChat", acSee:"Aftercare notes",
     nxEyebrow:"Next visit", nxTitle:"Your next visit", nxRange:"After your {n}, we suggest coming back between {a} and {b}.", nxOne:"After your {n}, we suggest coming back around {a}.", nxNow:"Now is a good time.", nxLate:"You're past the suggested window — come in whenever your skin is ready.", nxBooked:"Already booked? You can ignore this.",
@@ -640,6 +663,7 @@ function renderToday(){
     ${nextCard()}
     ${noteCard()}
     ${reminderCard()}
+    ${careLibrary()}
     <div class="foot">${t("footToday")}</div>`;
 }
 /* ================= 护理后注意事项 + 下次护理提醒 ================= */
@@ -659,6 +683,53 @@ function careList(h){
   const tips = (c.tips || []).map(x => `<li>${esc(L(x))}</li>`).join("");
   return `${L(h.careNote) ? `<p class="acnote">${esc(L(h.careNote))}</p>` : ""}<ul class="aclist">${tips}</ul>`;
 }
+/* ---------- 居家护理手册（内容在 config.js 的 careGuides） ---------- */
+const GUIDES = CFG.careGuides || {};
+const guideKey = k => (k === "ipl_patch" ? "ipl" : k);
+// 最近一次到店里、有居家指南的护理：用来高亮“我的”和当前阶段
+function myGuide(){
+  const v = lastVisit(); if (!v) return null;
+  const h = v.items.find(x => GUIDES[guideKey(x.care)]); if (!h) return null;
+  const since = daysBetween(v.day, ymd(today));
+  return since <= 21 ? { key: guideKey(h.care), since } : null;
+}
+function careLibrary(){
+  const order = (CFG.careGuideOrder || Object.keys(GUIDES)).filter(k => GUIDES[k]); if (!order.length) return "";
+  const mine = myGuide();
+  return `<section><div class="sec-head"><h2>${t("cgTitle")}</h2><span class="eyebrow">Aftercare</span></div>
+    <p class="sub">${t("cgSub")}</p>
+    <div class="cglist">${order.map(k => { const g = GUIDES[k], m = mine && mine.key === k;
+      return `<button type="button" class="${m ? "mine" : ""}" data-guide="${k}"><span>${esc(L(g))}${m ? ` <span class="vpill keep" style="font-size:10.5px">${mine.since ? t("cgDay", { d: mine.since }) : t("cgToday")}</span>` : ""}<small>${esc(L(g.covers))}</small></span><span style="color:var(--muted)">›</span></button>`; }).join("")}</div></section>`;
+}
+function openGuide(key, focus){
+  const g = GUIDES[key]; if (!g) return;
+  const mine = myGuide(), since = mine && mine.key === key ? mine.since : null;
+  const nowK = since == null ? null : ((g.stages || []).find(st => st.range && since >= st.range[0] && since <= st.range[1]) || {}).k;
+  const st = (g.stages || []).map((x, i) => {
+    const now = x.k === nowK, warn = x.k === "avoid" || x.k === "contact";
+    const items = (x.items || []).map(it => it.h ? `<li class="hd">${esc(L(it.h))}</li>` : `<li>${it.b ? `<b style="font-weight:600">${esc(L(it))}</b>` : esc(L(it))}</li>`).join("");
+    return `<div class="cgst ${now ? "now" : ""} ${warn ? "warn" : ""}" id="cg-${x.k}"><div class="cgh"><span class="cgn">${String(i + 1).padStart(2, "0")}</span><span class="cgt">${esc(x.title ? L(x.title) : t("cgS_" + x.k))}</span>${now ? `<span class="here">${t("cgHere")}</span>` : ""}</div>
+      <div class="cgbox"><ul>${items}</ul></div></div>`;
+  }).join("");
+  const el = document.createElement("div");
+  el.className = "cgsheet";
+  el.innerHTML = `<div class="cgtop"><span class="eyebrow">Aftercare guide</span><button type="button" class="btn ghost" data-cgclose style="padding:6px 14px">${t("cgBack")}</button></div>
+    <h1 style="margin-bottom:2px">${esc(L(g))}</h1><p class="sub">${esc(L(g.covers))}</p>
+    ${g.intro ? `<div class="cgintro">${esc(L(g.intro))}</div>` : ""}
+    ${since != null ? `<p class="sub" style="margin-top:8px">${since ? t("cgDay", { d: since }) : t("cgToday")}</p>` : ""}
+    ${st}
+    ${g.close ? `<p class="cgclose">${esc(L(g.close))}</p>` : ""}
+    <button type="button" class="btn solid full" data-copywx style="margin-top:14px">${t("cgContact")} · ${esc(CFG.wechatId || "")}</button>
+    <p class="sub" style="font-size:11.5px;margin-top:10px">${esc(CFG.studioLine || "The ONEA · 171 Queens Avenue, London, ON · theonea.ca")}</p>`;
+  document.body.appendChild(el);
+  document.documentElement.style.overflow = "hidden";
+  const target = focus ? el.querySelector(`#cg-${focus}`) : nowK ? el.querySelector(`#cg-${nowK}`) : null;
+  if (target) setTimeout(() => el.scrollTo({ top: target.offsetTop - 70, behavior: "smooth" }), 60);
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-cgclose]"); if (c) { const sh = c.closest(".cgsheet"); if (sh) sh.remove(); document.documentElement.style.overflow = ""; return; }
+  const g = e.target.closest("[data-guide]"); if (g) { e.preventDefault(); openGuide(g.dataset.guide, g.dataset.focus || null); }
+});
 function careCard(){
   const v = lastVisit(); if (!v) return "";
   const since = daysBetween(v.day, ymd(today));
@@ -669,6 +740,7 @@ function careCard(){
     <div class="ntop"><span class="eyebrow">${t("acEyebrow")}</span><span class="eyebrow">${since ? t("acDay", { d: since }) : t("acToday")}</span></div>
     ${multi ? "" : `<h2 style="margin-top:6px">${t("acTitle", { n: esc(careName(items[0])) })}</h2>`}
     ${items.map(h => `${multi ? `<h3 class="ach">${esc(careName(h))}</h3>` : ""}${careList(h)}`).join("")}
+    ${GUIDES[guideKey(items[0].care)] ? `<button type="button" class="btn ghost full" data-guide="${guideKey(items[0].care)}" style="margin-top:12px">${t("cgOpen")}</button>` : ""}
     <button type="button" class="linkbtn" data-copywx style="margin-top:10px">${t("acContact")} · ${esc(CFG.wechatId || "")}</button>
   </div></section>`;
 }
@@ -694,6 +766,7 @@ function nextCard(){
     <div class="eyebrow">${t("nxEyebrow")}</div>
     <p style="margin:8px 0 0;line-height:1.75">${main}</p>${state ? `<p style="margin-top:4px;font-weight:500">${state}</p>` : ""}
     <a class="btn ${td >= from ? "solid" : "ghost"}" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener" style="margin-top:14px">${t("book")}</a>
+    ${GUIDES[guideKey(h.care)] ? `<button type="button" class="linkbtn" data-guide="${guideKey(h.care)}" data-focus="pre" style="margin-top:10px">${t("cgPre")}</button>` : ""}
     <p class="sub" style="font-size:11.5px;margin-top:8px">${t("nxBooked")}</p>
   </div></section>`;
 }
