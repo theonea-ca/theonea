@@ -701,6 +701,35 @@
       if (error) throw new Error(String(error.message || "").includes("function") ? "请先在 Supabase 运行 shelf.sql" : error.message);
       return data;
     },
+    /* ---------- 护肤搭配提醒：成分表 / 处方 / 不适 / 后台成分标签（shelf-compat.sql） ---------- */
+    async shelfExtraList(phone, code) {   // 客人
+      if (!LIVE) { const c = demoFind(phone, code); return c ? { ok: true, items: shelfDemo.all().filter(r => r.client_id === c.id).map(shelfDemo.extra) } : { ok: false, error: "nomatch" }; }
+      return shelfRpc("shelf_extra_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfExtraSave(phone, code, id, extra) {   // 客人
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const all = shelfDemo.all(), r = all.find(x => x.id === id && x.client_id === c.id); if (!r) return { ok: false, error: "not_found" };
+        const nx = { ingr_text: (extra.ingr_text || "").trim() || null, rx: extra.rx || null, discomfort: !!extra.discomfort };
+        if (nx.ingr_text !== (r.ingr_text || null) || nx.rx !== (r.rx || null) || nx.discomfort !== !!r.discomfort) r.updated_at = new Date().toISOString();
+        Object.assign(r, nx); shelfDemo.put(all); return { ok: true }; }
+      return shelfRpc("shelf_extra_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id, p_extra: extra });
+    },
+    async shelfExtrasAdmin(clientId) {   // 后台：{ id: {...} }；还没运行 SQL 时返回 null
+      const rows = !LIVE ? shelfDemo.all().filter(r => r.client_id === clientId).map(shelfDemo.extra) : await (async () => {
+        const db = await sb();
+        const { data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,actives_admin").eq("client_id", clientId);
+        if (error) return null; return data || [];
+      })();
+      if (!rows) return null;
+      return Object.fromEntries(rows.map(r => [r.id, r]));
+    },
+    async shelfSetActives(id, actives) {   // 后台：null = 恢复自动识别
+      if (!LIVE) { const all = shelfDemo.all(), r = all.find(x => x.id === id); if (r) { r.actives_admin = actives; shelfDemo.put(all); } return { ok: true }; }
+      const db = await sb();
+      const { data, error } = await db.rpc("shelf_set_actives", { p_id: id, p_actives: actives });
+      if (error) throw new Error(/function|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 shelf-compat.sql" : error.message);
+      return data;
+    },
 
     async clientBalance(phone, code) {
       if (!LIVE) {
@@ -777,6 +806,7 @@
     put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); return true; } catch (e) { return false; } },
     photos() { try { return JSON.parse(localStorage.getItem(this.PKEY) || "{}"); } catch (e) { return {}; } },
     putPhotos(p) { try { localStorage.setItem(this.PKEY, JSON.stringify(p)); return true; } catch (e) { return false; } },
+    extra: r => ({ id: r.id, ingr_text: r.ingr_text || null, rx: r.rx || null, discomfort: !!r.discomfort, actives_admin: Array.isArray(r.actives_admin) ? r.actives_admin : null }),
     rows(cid) {   // 后台
       return this.all().filter(r => r.client_id === cid).map(r => ({ ...r, needs_review: needsReview(r) }))
         .sort((a, b) => a.created_at.localeCompare(b.created_at));

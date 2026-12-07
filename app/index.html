@@ -266,6 +266,24 @@ nav button.on{color:var(--ink)}
 .secard .seprice b{font-family:var(--serif-en);font-size:30px;font-weight:500}
 .secard .seprice span{font-size:12.5px;color:var(--muted)}
 .sform-acts{display:flex;gap:10px;margin-top:6px}
+/* 护肤搭配提醒 Routine Review */
+.rvcard .rv-tag{font-family:var(--serif-zh);font-size:13.5px;line-height:1.8;color:#5C564C;margin:6px 0 2px}
+.rvcard .rv-sum{font-size:13px;color:var(--muted);margin:10px 0 4px}
+.rv-f{padding:14px 0;border-top:1px solid var(--line)}
+.rv-f:first-of-type{border-top:0}
+.rv-lv{display:inline-block;font-size:10.5px;letter-spacing:.06em;padding:2px 9px;border-radius:999px;border:1px solid var(--sand);color:#5C564C;margin-bottom:6px}
+.rv-lv.priority{background:#A0563F;border-color:#A0563F;color:#fff}
+.rv-lv.care{border-color:#B79A7A;color:#7A5A3A}
+.rv-lv.info{border-style:dashed;color:var(--muted)}
+.rv-f h3{font-size:15px;font-weight:500;line-height:1.5}
+.rv-f .rv-it{font-size:12px;color:var(--muted);margin:3px 0 6px;line-height:1.6}
+.rv-f p{font-size:13px;line-height:1.75;color:#3D3A35}
+.rv-ok{font-size:13.5px;line-height:1.75;padding:10px 12px;border-radius:12px;background:var(--sand-soft);margin-top:10px}
+.rv-foot{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sitem .acts{font-size:11.5px;color:#7A5A3A;margin-top:4px}
+.ingr-found{font-size:12px;color:#7A5A3A;margin-top:6px}
+.field label.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.6;cursor:pointer;color:var(--ink)}
+.field label.chk input[type=checkbox]{margin:3px 0 0;width:17px;height:17px;flex:none;padding:0;accent-color:#1F1D1A}
 .sform-acts .btn{flex:1}
 /* 代金券 / 本季 Shelf Edit / 提醒 */
 .se-line{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
@@ -356,11 +374,13 @@ nav button.on{color:var(--ink)}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261130n"></script>
+<script src="store.js?v=20261206c"></script>
+<script src="compat.js?v=20261206c"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=3"></script>
 <script>
 const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf } = window.ONEA;
+const CMP = window.ONEA_COMPAT;
 
 /* ================= UI TEXT ================= */
 const T = {
@@ -409,6 +429,7 @@ const T = {
     seTitle:"Shelf Edit 护肤柜整理", seIntro:"把正在用的护肤品交给我们逐件查看：哪些保留、暂停、重复或停用，再为你整理一张本季的 Routine Card。每季度一次。", sePrice:"会员首次免费，之后 $29/季度 · 非会员 $49/季度", seHow:"付款后我们为你开通本季 Shelf Edit，开通后就可以在这里上传产品。", seContact:"微信联系开通（复制微信号）", seEmail:"邮件联系开通", seCopied:"已复制", seOpenTitle:"本季 Shelf Edit 已开通", seOpenNote:"上传最多 20 件正在用的产品，确认无误后点「提交」。提交后不能再修改，我们会在 5 天内完成。", seSubmit:"提交给护理师", seSubmitConfirm:"确认提交？提交后不能再增删或修改产品。", seSubTitle:"已提交 · {a}", seSubNote:"我们会在 {b} 前完成。完成后在本页查看每件产品的建议和 Routine Card。", seLocked:"已提交，产品暂时不能修改。", seClosed:"本季未开通，产品不能修改。", seDoneMsg:"本季 Shelf Edit 已完成，建议和 Routine Card 在本页。", seEmpty:"请先上传至少一件产品，再提交。", seAlready:"这个季度已经提交过了。", seErr:"提交没有成功，请稍后再试或微信联系我们。",
     fPhotos:"照片", fFront:"正面", fIngr:"成分表", fAddPhoto:"＋ 拍照", fRetake:"重拍", fRemove:"删除照片", fPhotoTip:"正面能看清品牌和名字；成分表拍清楚、不反光就好。", fLoading:"读取照片中…",
     fName:"产品名称", fBrand:"品牌", fCat:"类型", fUsage:"使用频率", fOpened:"开封日期", fNote:"想告诉护理师的（可选）",
+    fIngrText:"成分表（选填，粘贴文字）", fIngrTip:"可以从品牌官网或购物页面复制完整成分表，粘贴进来后会自动识别活性成分，用来检查搭配。", fIngrFound:"识别到：{a}", fIngrNone:"暂时没有识别到需要注意的活性成分", fIngrShort:"成分表好像不完整，请粘贴全部成分（至少 5 个），否则会等待护理师复核", fRx:"是不是医生开的处方？", rxNo:"不是", rxYes:"是，医生开的", rxUnsure:"不确定", fSore:"用后有刺痛、发红或脱皮等不适", actFound:"含 {a}", consultWx:"微信咨询护理师", consultMail:"邮件咨询",
     fNamePh:"例：修护精华 / B5 修复霜", fBrandPh:"例：理肤泉", fNotePh:"例：用了有点刺痛；朋友推荐但还没开始用", choose:"— 请选择 —",
     fSave:"保存", fSaving:"保存中…", fCancel:"取消", fDelete:"删除这件", fEditTitle:"修改护肤品", fNewTitle:"添加护肤品",
     delAsk:"确定从护肤柜删除「{n}」吗？用完或扔掉了都可以删除。",
@@ -470,6 +491,7 @@ const T = {
     seTitle:"Shelf Edit", seIntro:"Hand us the skincare you use and we'll go through every product — keep, pause, duplicate or stop — then put together your Routine Card for the season. Once per season.", sePrice:"Members: first one free, then $29/season · regular $49/season", seHow:"Once you've paid, we'll open this season's Shelf Edit for you and you can add your products here.", seContact:"Message us on WeChat (copy ID)", seEmail:"Email us to open it", seCopied:"Copied", seOpenTitle:"Your Shelf Edit is open this season", seOpenNote:"Add up to 20 products you're using, then tap Submit. After you submit, the list can't be changed, and we'll finish within 5 days.", seSubmit:"Submit to your therapist", seSubmitConfirm:"Submit now? You won't be able to add, remove or edit products afterwards.", seSubTitle:"Submitted · {a}", seSubNote:"We'll finish by {b}. Your notes and Routine Card will appear on this page.", seLocked:"Submitted — your products can't be changed for now.", seClosed:"Shelf Edit isn't open this season, so products can't be changed.", seDoneMsg:"This season's Shelf Edit is done — your notes and Routine Card are on this page.", seEmpty:"Please add at least one product before submitting.", seAlready:"You've already submitted this season.", seErr:"That didn't go through. Please try again later or message us.",
     fPhotos:"Photos", fFront:"Front", fIngr:"Ingredients", fAddPhoto:"＋ Photo", fRetake:"Retake", fRemove:"Remove photo", fPhotoTip:"Front: brand and name visible. Ingredients: clear, without glare.", fLoading:"Loading photos…",
     fName:"Product name", fBrand:"Brand", fCat:"Type", fUsage:"How often you use it", fOpened:"Date opened", fNote:"Anything to tell your therapist (optional)",
+    fIngrText:"Ingredient list (optional — paste the text)", fIngrTip:"Copy the full ingredient list from the brand's website or the shop page and paste it here. Active ingredients are picked up automatically to check how your products work together.", fIngrFound:"Found: {a}", fIngrNone:"No actives to watch were found", fIngrShort:"This list looks incomplete — paste the full list (at least 5 ingredients), otherwise it will wait for your therapist to review", fRx:"Was it prescribed by a doctor?", rxNo:"No", rxYes:"Yes, prescribed", rxUnsure:"Not sure", fSore:"It caused stinging, redness or peeling", actFound:"Contains {a}", consultWx:"Message your therapist on WeChat", consultMail:"Email us",
     fNamePh:"e.g. Repair serum / B5 balm", fBrandPh:"e.g. La Roche-Posay", fNotePh:"e.g. It stings a little; a friend recommended it but I haven't started", choose:"— Select —",
     fSave:"Save", fSaving:"Saving…", fCancel:"Cancel", fDelete:"Remove", fEditTitle:"Edit product", fNewTitle:"Add a product",
     delAsk:"Remove “{n}” from your shelf? You can remove products you've finished or thrown away.",
@@ -902,11 +924,16 @@ const SH = (group, k) => k && SHELF[group][k] ? L(SHELF[group][k]) : "";
 const creds = () => store.get("session", {}) || {};
 async function loadShelf(){
   const s = creds();
-  const [r, rt, st] = await Promise.all([DB.shelfList(s.phone, s.code), DB.routineGet(s.phone, s.code).catch(() => null), DB.shelfEditStatus(s.phone, s.code).catch(() => null)]);
+  const [r, rt, st, ex] = await Promise.all([DB.shelfList(s.phone, s.code), DB.routineGet(s.phone, s.code).catch(() => null), DB.shelfEditStatus(s.phone, s.code).catch(() => null), DB.shelfExtraList(s.phone, s.code).catch(() => null)]);
   if (!client) return;
   if (st && st.ok) { seStat = st; store.set("seStat", st); } else if (!seStat) seStat = store.get("seStat", null);
   if (rt && rt.ok) { routine = rt.card ? { ...rt.card, published_at: rt.published_at } : null; store.set("routine", routine); }
-  if (r && r.ok) { shelf = { limit: r.limit || SHELF.limit, items: r.items || [] }; shelfErr = ""; store.set("shelf", shelf); }
+  if (r && r.ok) {
+    // 成分表 / 处方 / 不适 / 后台成分标签（shelf-compat.sql 还没运行时没有这些，搭配提醒只用类别判断）
+    const xm = {}; ((ex && ex.ok && ex.items) || []).forEach(x => { xm[x.id] = x; });
+    shelf = { limit: r.limit || SHELF.limit, items: (r.items || []).map(it => ({ ...it, ...(xm[it.id] ? { ingr_text: xm[it.id].ingr_text, rx: xm[it.id].rx, discomfort: xm[it.id].discomfort, actives_admin: xm[it.id].actives_admin } : {}) })) };
+    shelfErr = ""; store.set("shelf", shelf);
+  }
   else shelfErr = r && r.error === "not_ready" ? "eNotReady" : "eLoad";
   if (!shelfEdit) renderShelf();
 }
@@ -920,7 +947,9 @@ function shelfItem(it){
   return `<div class="sitem" data-sid="${esc(it.id)}">${thumbBox(it.thumb, (it.name||"·").trim().slice(0,1))}
     <div class="info"><div class="nm">${esc(it.name)}</div>
       ${meta?`<div class="meta">${meta}</div>`:""}${meta2?`<div class="meta">${meta2}</div>`:""}
-      ${!it.has_ingredients?`<div class="meta" style="color:#A0563F">${t("noPhoto")}</div>`:""}
+      ${(() => { if (it.usage === "not_using") return ""; const p = CMP.profile(it), a = CMP.labels([...p.cls].filter(k => k !== "spf"), lang), so = CMP.SOURCES[p.src === "none" ? "pending" : p.src];
+        return `<div class="acts">${a.length ? t("actFound",{a:esc(a.join(" · "))}) + " · " : ""}${esc(lang === "en" ? so.en : so.zh)}</div>`; })()}
+      ${!it.has_ingredients && !(it.ingr_text||"").trim() ? `<div class="meta" style="color:#A0563F">${t("noPhoto")}</div>`:""}
       ${it.note?`<div class="cnote">“${esc(it.note)}”</div>`:""}
       <div>${vp}${wait}</div>
       ${advice?`<div class="advice"><small>${t("adviceBy")}</small>${esc(advice)}</div>`:""}
@@ -941,6 +970,35 @@ function routineCard(){
     <div class="rc-body">${grp("am","rcAm")}${grp("pm","rcPm")}${grp("weekly","rcWeekly")}${paused}${rhythm}</div>
     <button class="linkbtn rc-more" id="rc-more">${t(rcOpen?"rcHide":"rcShow")}</button>
     ${day?`<p class="sub" style="font-size:11.5px;margin-top:10px">${t("rcUpdated",{a:fmt(day)})}</p>`:""}
+  </div></section>`;
+}
+/* ---------- 护肤搭配提醒 Routine Review（规则在 compat.js） ---------- */
+function reviewCard(items){
+  if (!items.length) return "";
+  const R = CMP.review(items), L2 = o => lang === "en" ? o.en : o.zh;
+  if (R.status === "empty") return "";
+  const c = R.count, parts = [];
+  if (c.priority) parts.push(lang === "en" ? `${c.priority} priority` : `${c.priority} 项优先评估`);
+  if (c.care) parts.push(lang === "en" ? `${c.care} to use with care` : `${c.care} 项谨慎搭配`);
+  if (c.tip) parts.push(lang === "en" ? `${c.tip} tip${c.tip>1?"s":""}` : `${c.tip} 项护肤建议`);
+  const so = R.sources, srcTxt = ["admin","ingr","hint","pending"].filter(k => so[k]).map(k => lang === "en" ? `${CMP.SOURCES[k].en}: ${so[k]}` : `${CMP.SOURCES[k].zh} ${so[k]} 件`).join(lang === "en" ? " · " : " · ");
+  const sum = srcTxt + (parts.length ? (lang === "en" ? `<br>Found ${parts.join(", ")}` : `<br>发现 ${parts.join("、")}`) : "");
+  const body = R.status === "insufficient" ? `<div class="rv-ok">${L2(CMP.TEXT.insufficient)}</div>` + R.findings.map(fRow).join("")
+    : R.status === "clear" ? `<div class="rv-ok">${L2(CMP.TEXT.clear)}</div>` + R.findings.map(fRow).join("")
+    : R.findings.map(fRow).join("");
+  function fRow(f){ return `<div class="rv-f"><span class="rv-lv ${f.level}">${esc(L2(CMP.LEVELS[f.level]))}</span><h3>${esc(L2(f.title))}</h3>
+    <div class="rv-it">${f.items.map(esc).join(" · ")}</div><p>${esc(L2(f.body))}</p></div>`; }
+  const mail = CFG.contactEmail || "hello@theonea.ca", nm = (client && client.name) || "";
+  const href = `mailto:${mail}?subject=${encodeURIComponent("护肤搭配咨询 · Routine Review")}&body=${encodeURIComponent(`您好，我想咨询护肤柜里的搭配提醒。\nHi, I have a question about the Routine Review on my shelf.\n\n${nm}`)}`;
+  const wx = `<button type="button" class="btn ${lang==="en"?"ghost":"solid"} full" data-copywx>${t("consultWx")} · ${esc(CFG.wechatId || "")}</button>`;
+  const em = `<a class="btn ${lang==="en"?"solid":"ghost"} full" href="${esc(href)}">${t("consultMail")} · ${esc(mail)}</a>`;
+  return `<section><div class="card rvcard">
+    <div class="sec-head" style="margin-bottom:4px"><h2>${L2(CMP.TEXT.title)}</h2><span class="eyebrow">Routine Review</span></div>
+    <p class="rv-tag">${L2(CMP.TEXT.tagline)}</p>
+    <p class="rv-sum">${sum}</p>
+    ${body}
+    <div class="rv-foot">${L2(CMP.TEXT.disclaimer)}<br><b style="font-weight:500;color:var(--ink)">${L2(CMP.TEXT.consult)}</b></div>
+    <div style="display:grid;gap:10px;margin-top:12px">${lang==="en" ? em + wx : wx + em}</div>
   </div></section>`;
 }
 const seState = () => (seStat && seStat.season === seasonOf(ymd(today)).key && seStat.state) || "closed";
@@ -1000,12 +1058,13 @@ function renderShelf(){
     const grp = (k, arr) => arr.length ? `<div class="sgroup">${t(k)} · ${arr.length}</div>${arr.map(shelfItem).join("")}` : "";
     body += `<section style="margin-top:6px">${grp("grpAttention", items.filter(x=>["stop","pause","duplicate"].includes(x.verdict)))}${grp("grpWaiting", items.filter(x=>!x.verdict))}${grp("grpKeep", items.filter(x=>x.verdict==="keep"))}</section>`;
   }
-  box.innerHTML = head + routineCard() + body + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`;
+  box.innerHTML = head + routineCard() + reviewCard(items) + body + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`;
   const more = $("#rc-more"); if (more) more.onclick = () => { rcOpen = !rcOpen; renderShelf(); };
-  if ($("#shelf-add")) $("#shelf-add").onclick = () => { shelfEdit = { name:"", brand:"", category:"", usage:"", opened:"", note:"", front:null, ingredients:null, changed:{} }; renderShelf(); window.scrollTo({top:0}); };
+  if ($("#shelf-add")) $("#shelf-add").onclick = () => { shelfEdit = { name:"", brand:"", category:"", usage:"", opened:"", note:"", ingr_text:"", rx:"", discomfort:false, front:null, ingredients:null, changed:{} }; renderShelf(); window.scrollTo({top:0}); };
   if (editable) box.querySelectorAll(".sitem[data-sid]").forEach(el => el.onclick = () => {
     const it = items.find(x => String(x.id) === el.dataset.sid); if (!it) return;
     shelfEdit = { id: it.id, name: it.name||"", brand: it.brand||"", category: it.category||"", usage: it.usage||"", opened: it.opened||"", note: it.note||"",
+      ingr_text: it.ingr_text||"", rx: it.rx||"", discomfort: !!it.discomfort, xOrig: JSON.stringify([(it.ingr_text||"").trim(), it.rx||"", !!it.discomfort]),
       front: null, ingredients: null, changed: {}, loading: !!(it.has_front || it.has_ingredients), thumb: it.thumb };
     renderShelf(); window.scrollTo({top:0});
     if (shelfEdit.loading) { const id = it.id, s = creds();
@@ -1031,12 +1090,22 @@ function shelfForm(){
       <div class="field"><label>${t("fCat")}</label><select data-sf="category">${sel("category", e.category)}</select></div>
       <div class="field"><label>${t("fUsage")}</label><select data-sf="usage">${sel("usage", e.usage)}</select></div>
     </div>
+    <div class="field"><label>${t("fIngrText")}</label><textarea data-sf="ingr_text" rows="4" maxlength="8000" placeholder="Water, Glycerin, Niacinamide… / 水、甘油、烟酰胺…">${esc(e.ingr_text)}</textarea>
+      <p class="sub" style="font-size:12px;margin-top:6px">${t("fIngrTip")}</p><div class="ingr-found" id="sf-found">${ingrFound(e)}</div></div>
+    <div class="field"><label>${t("fRx")}</label><select data-sf="rx"><option value="">${t("choose")}</option>${["no","yes","unsure"].map(k=>`<option value="${k}" ${e.rx===k?"selected":""}>${t("rx"+k[0].toUpperCase()+k.slice(1))}</option>`).join("")}</select></div>
+    <div class="field"><label class="chk"><input type="checkbox" id="sf-sore" ${e.discomfort?"checked":""}><span>${t("fSore")}</span></label></div>
     <div class="field"><label>${t("fOpened")}</label><input type="date" data-sf="opened" value="${esc(e.opened)}" max="${ymd(today)}"></div>
     <div class="field"><label>${t("fNote")}</label><textarea data-sf="note" placeholder="${esc(t("fNotePh"))}" maxlength="1000">${esc(e.note)}</textarea></div>
     <div class="err" id="sf-err"></div>
     <div class="sform-acts"><button class="btn ghost" id="sf-cancel">${t("fCancel")}</button><button class="btn solid" id="sf-save" ${e.loading?"disabled":""}>${t("fSave")}</button></div>
     ${e.id?`<button class="btn ghost" style="width:100%;margin-top:12px;border-color:#C9A99A;color:#A0563F" id="sf-del">${t("fDelete")}</button>`:""}
   </div></section>`;
+}
+function ingrFound(e){
+  if (!(e.ingr_text||"").trim()) return "";
+  if (e.ingr_text.split(/[,，、;；\n|•]+/).filter(x => x.trim()).length < 5) return t("fIngrShort");
+  const a = CMP.labels(CMP.detect(e.ingr_text, e.category), lang);
+  return a.length ? t("fIngrFound",{a:esc(a.join(" · "))}) : t("fIngrNone");
 }
 function shrink(img, maxSide, limit){
   const s = Math.min(1, maxSide/Math.max(img.width, img.height)), c = document.createElement("canvas");
@@ -1048,7 +1117,9 @@ function shrink(img, maxSide, limit){
 function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 function bindShelfForm(){
   const box = $("#v-shelf");
-  box.querySelectorAll("[data-sf]").forEach(el => el.addEventListener("input", () => { shelfEdit[el.dataset.sf] = el.value; }));
+  box.querySelectorAll("[data-sf]").forEach(el => el.addEventListener("input", () => { shelfEdit[el.dataset.sf] = el.value;
+    if (el.dataset.sf === "ingr_text" || el.dataset.sf === "category") { const f = $("#sf-found"); if (f) f.innerHTML = ingrFound(shelfEdit); } }));
+  const sore = $("#sf-sore"); if (sore) sore.onchange = () => { shelfEdit.discomfort = sore.checked; };
   box.querySelectorAll("[data-photo]").forEach(inp => inp.onchange = async ev => {
     const f = ev.target.files[0], k = inp.dataset.photo; if (!f) return;
     const url = URL.createObjectURL(f);
@@ -1079,7 +1150,12 @@ function bindShelfForm(){
     const s = creds(), isNew = !e.id;
     const r = await DB.shelfSave(s.phone, s.code, e.id, item);
     shelfBusy = false;
-    if (r && r.ok) { shelfEdit = null; toast(t(isNew?"sSaved":"sUpdated")); await loadShelf(); renderShelf(); return; }
+    if (r && r.ok) {
+      // 成分表 / 处方 / 不适单独保存；新产品有内容、或者改过时才保存
+      const xNow = JSON.stringify([e.ingr_text.trim(), e.rx, !!e.discomfort]);
+      if (isNew ? (e.ingr_text.trim() || e.rx || e.discomfort) : xNow !== e.xOrig)
+        await DB.shelfExtraSave(s.phone, s.code, r.id || e.id, { ingr_text: e.ingr_text.trim(), rx: e.rx || null, discomfort: !!e.discomfort }).catch(() => null);
+      shelfEdit = null; toast(t(isNew?"sSaved":"sUpdated")); await loadShelf(); renderShelf(); return; }
     btn.disabled = false; btn.textContent = t("fSave");
     const ek = { name_required:"eNameReq", photo_too_big:"ePhoto", too_many:"eTooMany", not_ready:"eNotReady" }[r && r.error] || "eSave";
     $("#sf-err").textContent = t(ek);

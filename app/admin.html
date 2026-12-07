@@ -258,6 +258,16 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .sh-st.new{border:1px solid var(--warn);color:var(--warn)}
 .sh-st.done{background:var(--sand-soft);color:var(--muted)}
 .sh-body{margin-top:12px}
+/* 护肤搭配提醒 */
+.rv-adm{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 14px;background:#fff}
+.rv-adm .rv-f{padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.7}
+.rv-adm .rv-f:first-of-type{border-top:0}
+.rv-adm .lv{font-size:11px;border-radius:999px;padding:1px 8px;margin-right:6px;border:1px solid var(--sand)}
+.rv-adm .lv.priority{background:var(--warn);border-color:var(--warn);color:#fff}
+.rv-adm .lv.care{border-color:#B79A7A;color:#7A5A3A}
+.rv-adm .lv.info{border-style:dashed;color:var(--muted)}
+.sh-acts{font-size:11.5px;color:#7A5A3A;margin-top:3px}
+.sh-ingr{font-size:12px;line-height:1.7;color:#5C564C;background:var(--sand-soft);border-radius:10px;padding:8px 10px;max-height:140px;overflow:auto;white-space:pre-wrap;margin-bottom:10px}
 .sh-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;max-width:520px}
 .sh-photos figure{margin:0}
 .sh-photos img{width:100%;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;display:block;background:#fff}
@@ -356,7 +366,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261129k"></script>
-<script src="store.js?v=20261202b"></script>
+<script src="store.js?v=20261206c"></script>
+<script src="compat.js?v=20261206c"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -705,16 +716,18 @@ $("#editor").addEventListener("input", onComfortField);
 $("#editor").addEventListener("change", onComfortField);
 
 /* ========== 护肤柜（客人自己上传；你打标签 + 写中英文说明，单独保存） ========== */
-let shRows = [], shState = "ready", shOpen = null, shPhotos = {}, shDraft = {};
+let shRows = [], shState = "ready", shOpen = null, shPhotos = {}, shDraft = {}, shX = null, shActDraft = {};
+const CMP = window.ONEA_COMPAT;
+const shMerged = () => shRows.map(r => ({ ...r, ...((shX && shX[r.id]) || {}) }));
 const SHV = k => SHELF.verdict[k] ? `${SHELF.verdict[k].zh} · ${SHELF.verdict[k].en}` : "";
 const SHL = (g, k) => SHELF[g][k] ? SHELF[g][k].zh : "";
 // 草稿和已发布版本不一样 = 还没发布
 const shUnpub = r => !!r.verdict && (r.verdict !== r.pub_verdict || (r.advice_zh||"") !== (r.pub_advice_zh||"") || (r.advice_en||"") !== (r.pub_advice_en||""));
 async function loadShelfAdmin(id){
-  shRows = []; shOpen = null; shPhotos = {}; shDraft = {};
+  shRows = []; shOpen = null; shPhotos = {}; shDraft = {}; shX = null; shActDraft = {};
   if (!id) { shState = "ready"; return renderShelfAdmin(); }
   shState = "loading"; renderShelfAdmin();
-  try { const r = await DB.shelfForClient(id); if (!cur || cur.id !== id) return; shRows = r; shState = "ready"; }
+  try { const [r, x] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null)]); if (!cur || cur.id !== id) return; shRows = r; shX = x; shState = "ready"; }
   catch(e) { shState = "error"; }
   renderShelfAdmin();
 }
@@ -732,7 +745,8 @@ function renderShelfAdmin(){
   box.innerHTML = `<div class="sh-sum"><span class="sub">${shRows.length} / ${SHELF.limit} 件 · ${pend ? `<b style="color:var(--warn);font-weight:500">${pend} 件待看</b>` : "都看过了"}${unpub ? ` · ${unpub} 件标签未发布` : ""}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${unpub ? `<button type="button" class="btn solid sm" data-shpub>发布标签给客人（${unpub}）</button>` : ""}<button type="button" class="btn ghost sm" data-shmsg>复制通知消息</button></span></div>
     <p class="sub" style="font-size:12px;margin-bottom:6px">标签和说明先存成草稿，客人看不到；点「发布标签给客人」后才会显示在客人的护肤柜里。</p>
-    ${shRows.map(r => {
+    ${shReviewBox()}
+    ${shMerged().map(r => {
       const open = shOpen === r.id, d = shDraft[r.id] || { v: r.verdict || "", zh: r.advice_zh || "", en: r.advice_en || "" };
       const meta = [r.brand, SHL("category", r.category), SHL("usage", r.usage), r.opened ? "开封 " + fmtDay(r.opened) : ""].filter(Boolean).map(esc).join(" · ");
       const st = r.needs_review ? `<span class="sh-st new">${r.reviewed_at ? "客人改过 · 待看" : "待看"}</span>` : `<span class="sh-st done">${esc(SHV(r.verdict) || "已看")}${shUnpub(r) ? " · 未发布" : ""}</span>`;
@@ -741,10 +755,11 @@ function renderShelfAdmin(){
       return `<div class="sh-item">
         <div class="sh-top" data-shopen="${esc(r.id)}">
           <div class="sh-thumb" ${r.thumb ? `style="background-image:url('${esc(r.thumb)}')"` : ""}>${r.thumb ? "" : esc((r.name||"·").slice(0,1))}</div>
-          <div class="info"><div class="nm">${esc(r.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}${r.note ? `<div class="cn">客人：“${esc(r.note)}”</div>` : ""}</div>${st}
+          <div class="info"><div class="nm">${esc(r.name)}</div>${meta ? `<div class="meta">${meta}</div>` : ""}${r.note ? `<div class="cn">客人：“${esc(r.note)}”</div>` : ""}${shActLine(r)}</div>${st}
         </div>
         ${open ? `<div class="sh-body">
           <div class="sh-photos">${ph === undefined ? `<p class="sub">读取照片中…</p>` : ph === null ? `<p class="sub" style="color:var(--warn)">照片读取失败</p>` : fig(ph.front, "正面") + fig(ph.ingredients, "成分表")}</div>
+          ${shActEditor(r)}
           <label class="l">标签</label>
           <div class="chips" style="margin-bottom:12px">${Object.keys(SHELF.verdict).map(k => `<button type="button" class="chip ${d.v===k?"on":""}" data-shv="${k}" data-shid="${esc(r.id)}">${SHV(k)}</button>`).join("")}</div>
           <label class="l">说明（客人可见）</label>
@@ -762,6 +777,55 @@ function renderShelfAdmin(){
       </div>`;
     }).join("")}`;
 }
+/* ---------- 护肤搭配提醒（规则在 compat.js；客人在 app 里看到的是同一份） ---------- */
+const RX = { yes: "医生处方", no: "非处方", unsure: "不确定是否处方" };
+function shActLine(r){
+  const p = CMP.profile(r), a = CMP.labels([...p.cls], "zh");
+  const src = { admin: "护理师已确认", ingr: "系统识别", hint: "按类别推测", none: "待复核" }[p.src];
+  const bits = [a.length ? a.join(" · ") : (p.src === "none" ? "" : "无需注意的活性成分")].filter(Boolean);
+  if (src) bits.push(`（${src}）`);
+  if (r.rx) bits.push(RX[r.rx] || "");
+  return `${bits.length ? `<div class="sh-acts">${esc(bits.join(" "))}</div>` : ""}${r.discomfort ? `<div class="sh-acts" style="color:var(--warn)">客人标记：用后有不适</div>` : ""}`;
+}
+function shActEditor(r){
+  if (!shX) return `<p class="sub" style="font-size:12px;color:var(--warn);margin-bottom:10px">护肤搭配提醒还没启用：请在 Supabase 运行 shelf-compat.sql。</p>`;
+  const auto = CMP.profile({ ...r, actives_admin: null }), cur = shActDraft[r.id] || (Array.isArray(r.actives_admin) ? r.actives_admin : [...auto.cls].filter(k => !(k === "retinoid" && (auto.cls.has("tretinoin") || auto.cls.has("rxret")))));
+  const dirty = !!shActDraft[r.id];
+  return `${(r.ingr_text||"").trim() ? `<label class="l">客人粘贴的成分表</label><div class="sh-ingr">${esc(r.ingr_text)}</div>` : ""}
+    <label class="l">活性成分标签 ${Array.isArray(r.actives_admin) ? "· 护理师已确认" : "· 系统自动识别（点选后保存 = 确认）"}</label>
+    <div class="chips" style="margin-bottom:8px">${Object.keys(CMP.CLASSES).map(k => `<button type="button" class="chip ${cur.includes(k)?"on":""}" data-sha2="${k}" data-shid="${esc(r.id)}">${esc(CMP.CLASSES[k].zh)}</button>`).join("")}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      ${dirty || !Array.isArray(r.actives_admin) ? `<button type="button" class="btn solid sm" data-shactsave="${esc(r.id)}">${dirty ? "保存成分标签" : "确认无误"}</button>` : ""}
+      ${Array.isArray(r.actives_admin) ? `<button type="button" class="btn ghost sm" data-shactauto="${esc(r.id)}">恢复自动识别</button>` : ""}
+      <span class="sub" style="font-size:12px;align-self:center">看成分表照片后点选；保存后客人的搭配提醒会马上更新。</span>
+    </div>`;
+}
+function shReviewBox(){
+  const R = CMP.review(shMerged());
+  if (R.status === "empty") return "";
+  const so = R.sources, srcTxt = ["admin","ingr","hint","pending"].filter(k => so[k]).map(k => `${CMP.SOURCES[k].zh} ${so[k]}`).join(" · ");
+  const head = `<div class="sub" style="font-size:12.5px;margin-bottom:4px"><b style="font-weight:500;color:var(--ink)">护肤搭配提醒</b> · 客人在 app 里也能看到 · ${srcTxt}</div>`;
+  const rows = R.findings.map(f => `<div class="rv-f"><span class="lv ${f.level}">${esc(CMP.LEVELS[f.level].zh)}</span><b style="font-weight:500">${esc(f.title.zh)}</b><br><span class="sub" style="font-size:12px">${f.items.map(esc).join(" · ")}</span></div>`).join("");
+  return `<div class="rv-adm">${head}${rows || `<div class="rv-f sub">${R.status === "insufficient" ? "信息不足，暂时无法检测" : "暂未发现风险提示"}</div>`}</div>`;
+}
+$("#editor").addEventListener("click", async e => {
+  const t = e.target.closest("[data-sha2],[data-shactsave],[data-shactauto]"); if (!t) return;
+  const id = t.dataset.shid || t.dataset.shactsave || t.dataset.shactauto, r = shMerged().find(x => x.id === id); if (!r) return;
+  if (t.dataset.sha2) {
+    const auto = CMP.profile({ ...r, actives_admin: null });
+    const base = shActDraft[id] || (Array.isArray(r.actives_admin) ? r.actives_admin.slice() : [...auto.cls].filter(k => !(k === "retinoid" && (auto.cls.has("tretinoin") || auto.cls.has("rxret")))));
+    const k = t.dataset.sha2, i = base.indexOf(k); i > -1 ? base.splice(i, 1) : base.push(k);
+    shActDraft[id] = base; renderShelfAdmin(); return;
+  }
+  const autoNow = () => { const p = CMP.profile({ ...r, actives_admin: null }); return [...p.cls].filter(k => !(k === "retinoid" && (p.cls.has("tretinoin") || p.cls.has("rxret")))); };
+  const val = t.dataset.shactsave ? (shActDraft[id] || autoNow()) : null;
+  t.disabled = true;
+  try {
+    await DB.shelfSetActives(id, val);
+    shX[id] = { ...(shX[id] || {}), actives_admin: val }; delete shActDraft[id];
+    renderShelfAdmin(); toast(val ? "成分标签已保存" : "已恢复自动识别");
+  } catch(err) { t.disabled = false; toast("保存失败：" + (err.message || "网络问题")); }
+});
 $("#editor").addEventListener("input", e => {
   const el = e.target, k = el.dataset.sha; if (!k) return;
   const id = el.dataset.shid, r = shRows.find(x => x.id === id);
