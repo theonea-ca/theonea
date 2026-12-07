@@ -9,6 +9,7 @@
 --   · 新换的产品会变成「待查看」，你在 5 个工作日内回复
 --   · 用后不适可以写明哪里不舒服
 --   · 续订下一季时，上一季的产品都还在，客人在原来的基础上修改
+--   · 后台成分标签多了：香精/致敏香料、精油、常见致敏防腐剂、可能致痘成分
 -- ============================================================
 
 alter table public.shelf_items add column if not exists discomfort_note text;
@@ -135,6 +136,23 @@ begin
   perform set_config('onea.shelf_bypass', '0', true);
   return json_build_object('ok', true, 'id', new_id, 'swaps_used', used + 1);
 end $$;
+
+-- ---------- 后台成分标签：加上致敏 / 致痘类别 ----------
+create or replace function public.shelf_set_actives(p_id uuid, p_actives text[])
+returns json language plpgsql security definer set search_path = public as $$
+declare done uuid;
+begin
+  if not public._is_admin() then raise exception 'not_allowed'; end if;
+  if p_actives is not null and exists (select 1 from unnest(p_actives) x
+     where x not in ('retinoid','tretinoin','rxret','aha','bha','pha','vc','bpo','hq','scrub','spf','fragrance','eoil','preserv','comedo')) then
+    raise exception 'bad_active';
+  end if;
+  update public.shelf_items set actives_admin = p_actives where id = p_id returning id into done;
+  if done is null then raise exception 'not_found'; end if;
+  return json_build_object('ok', true);
+end $$;
+revoke all on function public.shelf_set_actives(uuid, text[]) from public, anon;
+grant execute on function public.shelf_set_actives(uuid, text[]) to authenticated;
 
 grant execute on function public.shelf_extra_list(text, text) to anon, authenticated;
 grant execute on function public.shelf_extra_save(text, text, uuid, json) to anon, authenticated;

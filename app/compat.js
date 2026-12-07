@@ -18,7 +18,12 @@
     bpo:       { zh: "过氧化苯甲酰",   en: "Benzoyl peroxide" },
     hq:        { zh: "氢醌",          en: "Hydroquinone" },
     scrub:     { zh: "磨砂颗粒",       en: "Physical scrub" },
-    spf:       { zh: "防晒",          en: "Sunscreen" }
+    spf:       { zh: "防晒",          en: "Sunscreen" },
+    // 以下只做提醒，不参与搭配冲突判断
+    fragrance: { zh: "香精 / 致敏香料", en: "Fragrance / fragrance allergens" },
+    eoil:      { zh: "精油",          en: "Essential oils" },
+    preserv:   { zh: "常见致敏防腐剂", en: "Allergy-prone preservatives" },
+    comedo:    { zh: "可能致痘成分",   en: "Potentially pore-clogging" }
   };
 
   // ---------- 成分词库：只认完整成分名 ----------
@@ -35,7 +40,20 @@
     ["vc",        ["ascorbic acid", "l-ascorbic acid", "抗坏血酸", "l-抗坏血酸"]],
     ["bpo",       ["benzoyl peroxide", "过氧化苯甲酰"]],
     ["hq",        ["hydroquinone", "氢醌", "对苯二酚"]],
-    ["scrub",     ["juglans regia shell powder", "prunus armeniaca seed powder", "prunus amygdalus dulcis shell powder", "pumice", "核桃壳粉", "杏仁壳粉", "杏核粉", "浮石粉"]]
+    ["scrub",     ["juglans regia shell powder", "prunus armeniaca seed powder", "prunus amygdalus dulcis shell powder", "pumice", "核桃壳粉", "杏仁壳粉", "杏核粉", "浮石粉"]],
+    // 香精和欧盟要求标注的常见致敏香料
+    ["fragrance", ["fragrance", "parfum", "aroma", "香精", "香料", "limonene", "linalool", "citronellol", "geraniol", "eugenol", "isoeugenol", "citral", "coumarin", "cinnamal", "cinnamyl alcohol",
+                   "hydroxycitronellal", "benzyl benzoate", "benzyl salicylate", "benzyl cinnamate", "farnesol", "amyl cinnamal", "hexyl cinnamal", "alpha-isomethyl ionone", "butylphenyl methylpropional", "anise alcohol", "evernia prunastri extract",
+                   "柠檬烯", "芳樟醇", "香茅醇", "香叶醇", "丁香酚", "异丁香酚", "柠檬醛", "香豆素", "肉桂醛", "肉桂醇", "羟基香茅醛", "苯甲酸苄酯", "水杨酸苄酯", "肉桂酸苄酯", "金合欢醇", "己基肉桂醛", "α-异甲基紫罗兰酮", "戊基肉桂醛"]],
+    ["eoil",      ["lavandula angustifolia oil", "lavandula angustifolia flower oil", "citrus aurantium dulcis peel oil", "citrus limon peel oil", "citrus aurantium bergamia fruit oil", "mentha piperita oil", "eucalyptus globulus leaf oil",
+                   "rosmarinus officinalis leaf oil", "melaleuca alternifolia leaf oil", "cananga odorata flower oil", "pelargonium graveolens oil", "pelargonium graveolens flower oil", "citrus aurantium amara flower oil", "rosa damascena flower oil",
+                   "薰衣草油", "狭叶薰衣草油", "狭叶薰衣草花油", "甜橙果皮油", "柠檬果皮油", "香柠檬果油", "椒样薄荷油", "蓝桉叶油", "迷迭香叶油", "互生叶白千层叶油", "依兰花油", "香叶天竺葵油", "苦橙花油", "大马士革玫瑰花油"]],
+    ["preserv",   ["methylisothiazolinone", "methylchloroisothiazolinone", "dmdm hydantoin", "imidazolidinyl urea", "diazolidinyl urea", "quaternium-15", "sodium hydroxymethylglycinate", "bronopol", "2-bromo-2-nitropropane-1", "formaldehyde",
+                   "甲基异噻唑啉酮", "甲基氯异噻唑啉酮", "dmdm乙内酰脲", "咪唑烷基脲", "双(羟甲基)咪唑烷基脲", "双咪唑烷基脲", "季铵盐-15", "羟甲基甘氨酸钠", "2-溴-2-硝基丙烷-1", "甲醛"]],
+    // 致痘性评分来自早年的动物实验，和浓度、配方关系很大，只作参考
+    ["comedo",    ["isopropyl myristate", "isopropyl palmitate", "isopropyl isostearate", "myristyl myristate", "acetylated lanolin", "acetylated lanolin alcohol", "laureth-4", "cocos nucifera oil", "theobroma cacao seed butter",
+                   "triticum vulgare germ oil", "decyl oleate", "isocetyl stearate", "oleth-3", "sodium lauryl sulfate",
+                   "肉豆蔻酸异丙酯", "棕榈酸异丙酯", "异硬脂酸异丙酯", "肉豆蔻醇肉豆蔻酸酯", "乙酰化羊毛脂", "乙酰化羊毛脂醇", "月桂醇聚醚-4", "椰子油", "可可籽脂", "小麦胚芽油", "油酸癸酯", "异鲸蜡醇硬脂酸酯", "油醇聚醚-3", "月桂醇硫酸酯钠"]]
     // 防晒不从成分判断：氧化锌、二氧化钛也常出现在粉底、带色乳霜里。只看类别、名称里的 SPF，或你在后台确认
   ];
   const norm = s => String(s || "").toLowerCase().replace(/[０-９ａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
@@ -122,9 +140,10 @@
       T("这些是医生开的处方产品。用后不适请直接联系开药的医生或药师，App 不会建议更改处方的用法。",
         "These were prescribed by a doctor. Please contact the doctor or pharmacist who prescribed them about any discomfort — this app won't suggest changes to how a prescription is used."), soreRx);
     const sore = using.filter(p => p.discomfort && !p.rx);
+    const soreAll = sore.filter(p => has(p, "fragrance", "eoil", "preserv"));
     if (sore.length) add("priority", "discomfort", T("用后有不适，建议先评估", "Discomfort after use"),
-      T("你标记了这些产品用后有刺痛、发红或脱皮等不适。建议先暂停使用，并联系护理师评估。如果出现明显红肿、灼痛或起疹，请咨询医生。",
-        "You noted stinging, redness or peeling after using these. We suggest pausing them and checking in with your therapist. If you have marked swelling, burning or a rash, please see a doctor."), sore);
+      T("你标记了这些产品用后有刺痛、发红或脱皮等不适。建议先暂停使用，并联系护理师评估。如果出现明显红肿、灼痛或起疹，请咨询医生。" + (soreAll.length ? `其中 ${soreAll.map(p => p.name).join("、")} 含香精、精油或常见致敏防腐剂，可能和不适有关。` : ""),
+        "You noted stinging, redness or peeling after using these. We suggest pausing them and checking in with your therapist. If you have marked swelling, burning or a rash, please see a doctor." + (soreAll.length ? ` ${soreAll.map(p => p.name).join(", ")} contain${soreAll.length > 1 ? "" : "s"} fragrance, essential oils or allergy-prone preservatives, which may be related.` : "")), sore);
 
     // 01 · 维A类 + 果酸/水杨酸
     let h = pair(isRet, isAcid);
@@ -180,6 +199,18 @@
     const preg = using.filter(p => has(p, "retinoid", "hq"));
     if (preg.length) add("tip", "pregnancy", T("孕期、备孕或哺乳", "Pregnancy, trying to conceive or breastfeeding"),
       T("这些产品含维A类或氢醌。如果你正在怀孕、备孕或哺乳，请先咨询医生再使用。", "These contain a retinoid or hydroquinone. If you're pregnant, trying to conceive or breastfeeding, please check with your doctor before using them."), preg);
+
+    // 可能致敏：香精 / 致敏香料 / 精油 / 常见致敏防腐剂（已在「用后不适」里提到的不重复）
+    const alg = using.filter(p => has(p, "fragrance", "eoil", "preserv") && !soreAll.includes(p));
+    if (alg.length) add("tip", "allergen", T("可能致敏的成分", "Possible allergens"),
+      T("这些产品含香精、致敏香料、精油或常见致敏防腐剂。大多数人可以正常使用；如果你是敏感肌、曾经过敏，或用后发痒、起红疹，请告诉护理师。",
+        "These contain fragrance, fragrance allergens, essential oils or allergy-prone preservatives. Most people use them without problems — if your skin is sensitive, you've had reactions before, or you notice itching or a rash, let your therapist know."), alg);
+
+    // 可能致痘（只看免洗产品）
+    const com = leaveOn.filter(p => has(p, "comedo"));
+    if (com.length) add("tip", "comedo", T("可能致痘的成分", "Potentially pore-clogging ingredients"),
+      T("这些免洗产品含有被认为可能致痘的成分。是否会长闭口、粉刺，和浓度、配方以及个人肤质关系很大，只作参考；容易长痘的话可以和护理师确认。",
+        "These leave-on products contain ingredients considered potentially pore-clogging. Whether they cause clogged pores depends a lot on the amount, the formula and your skin, so treat this as a guide — if you break out easily, check with your therapist."), com);
 
     // 处方产品
     const rx = using.filter(p => p.rx);
