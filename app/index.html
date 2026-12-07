@@ -238,6 +238,7 @@ nav button.on{color:var(--ink)}
 .wcard .wamt{font-family:var(--serif-en);font-size:46px;line-height:1.1;margin:8px 0 2px;letter-spacing:.02em}
 .wcard .wmeta{font-size:13px;color:#5C564C;display:flex;align-items:center;gap:8px;margin-top:6px}
 .wcard.used{border-color:var(--line);background:var(--card)}
+.kitcard{border:1px solid #D9D2C4}
 .rc-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .rc-save .btn{font-size:12.5px;padding:9px 8px}
 .imgov{position:fixed;inset:0;background:rgba(30,30,30,.86);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
@@ -452,7 +453,7 @@ const T = {
     delAsk:"确定从护肤柜删除「{n}」吗？用完或扔掉了都可以删除。",
     sSaved:"已放进护肤柜", sUpdated:"已更新", sDeleted:"已删除",
     eNameReq:"请填写产品名称", ePhoto:"照片太大，请换一张再试", eTooMany:"护肤柜最多放 20 件", eSave:"没有保存成功，请稍后再试",
-    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券", vNew:"新家见面礼", wTitle:"新家见面礼", wBody:"THE ONEA 搬新家了，送你一份 {n} 护理代金券，欢迎来新工作室看看。", wRule:"可用于正价护理（不适用于 Shelf Edit），不与其他优惠叠加，每次到店限用一项。", wUntil:"有效期至 {a}", wUsed:"已于 {a} 使用，谢谢你来新家看我们。",
+    vTitle:"我的代金券", vOpen:"可用", vUsed:"已使用", vExpired:"已过期", vUntil:"有效至 {a}", vUsedOn:"{a} 已使用", vRule:"可用于正价护理（不适用于 Shelf Edit），算作当次的一项优惠，每次到店限用一项。", vBd:"生日月额度", vRef:"介绍奖励", vSea:"季度代金券", vNew:"新家见面礼", kitTitle:"28 天居家护肤整理手册", kitBody:"会员专享。用 28 天看清现有护肤品、规划早晚步骤、记录皮肤变化。可打印，也可以导入平板直接书写。", kitZh:"下载中文版 PDF", kitEn:"下载英文版 PDF（English）", kitNote:"仅供个人使用，请勿转发或公开分享。", kitLocked:"成为 THE ONEA 会员后，就可以在这里下载中文版和英文版手册。", wTitle:"新家见面礼", wBody:"THE ONEA 搬新家了，送你一份 {n} 护理代金券，欢迎来新工作室看看。", wRule:"可用于正价护理（不适用于 Shelf Edit），不与其他优惠叠加，每次到店限用一项。", wUntil:"有效期至 {a}", wUsed:"已于 {a} 使用，谢谢你来新家看我们。",
     ckThis:"本季免费皮肤检测", ckUsed:"已用 · {a}", ckNotYet:"还没用，下次护理时可以做", balTermsH:"储值条款", seThis:"本季 Shelf Edit", seUsed:"已使用 · {a}", seBooked:"已开通 · {a}", seNotYet:"还没用", seBookLink:"查看 →",
     acEyebrow:"Aftercare · 护理后", acTitle:"{n}后的注意事项", acDay:"护理后第 {d} 天", acToday:"今天刚做完护理", acContact:"有任何不舒服，直接微信联系我", acSee:"护理后注意事项",
     nxEyebrow:"Next visit · 下次护理", nxTitle:"下次护理", nxRange:"根据上次的{n}，建议 {a} – {b} 之间再来。", nxOne:"根据上次的{n}，建议 {a} 前后再来。", nxNow:"现在正是合适的时间。", nxLate:"已经过了建议的时间，皮肤准备好了随时可以来。", nxBooked:"已经约好了的话，可以忽略这条。",
@@ -514,7 +515,7 @@ const T = {
     delAsk:"Remove “{n}” from your shelf? You can remove products you've finished or thrown away.",
     sSaved:"Added to your shelf", sUpdated:"Updated", sDeleted:"Removed",
     eNameReq:"Please enter the product name", ePhoto:"That photo is too large — please try another", eTooMany:"Your shelf can hold up to 20 products", eSave:"Couldn't save — please try again",
-    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit", vNew:"New studio welcome gift", wTitle:"New Studio Welcome Gift", wBody:"THE ONEA has moved — here's a {n} treatment credit to welcome you to the new studio.", wRule:"Toward any full-price treatment (not Shelf Edit). Can't be combined with other offers; one offer per visit.", wUntil:"Valid until {a}", wUsed:"Used on {a} — thank you for visiting our new home.",
+    vTitle:"My credits", vOpen:"Available", vUsed:"Used", vExpired:"Expired", vUntil:"Valid until {a}", vUsedOn:"Used {a}", vRule:"Toward any full-price treatment (not Shelf Edit). It counts as your one offer for that visit.", vBd:"Birthday credit", vRef:"Referral thank-you", vSea:"Seasonal credit", vNew:"New studio welcome gift", kitTitle:"28-Day Skincare Reset Kit", kitBody:"A member gift: 28 days to see what's on your shelf, plan your AM / PM steps and track how your skin changes. Print it, or import it to a tablet and write on it.", kitZh:"Download Chinese PDF (中文)", kitEn:"Download English PDF", kitNote:"For personal use only — please don't forward or share publicly.", kitLocked:"Become a THE ONEA member to download the kit here, in Chinese and English.", wTitle:"New Studio Welcome Gift", wBody:"THE ONEA has moved — here's a {n} treatment credit to welcome you to the new studio.", wRule:"Toward any full-price treatment (not Shelf Edit). Can't be combined with other offers; one offer per visit.", wUntil:"Valid until {a}", wUsed:"Used on {a} — thank you for visiting our new home.",
     ckThis:"This season's free skin check", ckUsed:"Used · {a}", ckNotYet:"Not used yet — ask at your next treatment", balTermsH:"Balance terms", seThis:"This season's Shelf Edit", seUsed:"Used · {a}", seBooked:"Open · {a}", seNotYet:"Not used yet", seBookLink:"See more →",
     acEyebrow:"Aftercare", acTitle:"After your {n}", acDay:"Day {d} after your treatment", acToday:"Today", acContact:"Anything feel off? Message me on WeChat", acSee:"Aftercare notes",
     nxEyebrow:"Next visit", nxTitle:"Your next visit", nxRange:"After your {n}, we suggest coming back between {a} and {b}.", nxOne:"After your {n}, we suggest coming back around {a}.", nxNow:"Now is a good time.", nxLate:"You're past the suggested window — come in whenever your skin is ready.", nxBooked:"Already booked? You can ignore this.",
@@ -838,6 +839,7 @@ function renderProfile(){
     <section>${memberCard(d)}</section>
     ${balanceCard()}
     ${voucherCard()}
+    ${kitCard(d)}
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
     <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid")}</div></section>
     ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow">Skin check</span></div>
@@ -925,6 +927,20 @@ function reminderCard(){
   return `<section><div class="card remcard"><div class="eyebrow" style="margin-bottom:8px">${t("remTitle")}</div><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></div></section>`;
 }
 
+// 会员专享：28 天居家护肤整理手册（中文版 / 英文版）。非会员只看到说明，没有下载链接
+const KIT_DIR = "kit/k7fc3f655f200/";
+function kitCard(d){
+  const isMember = memberOf(d, ymd(today)).status === "member";
+  if (!isMember) return `<section><div class="card kitcard"><div class="eyebrow">Members only</div><h2 style="margin-top:4px">${t("kitTitle")}</h2>
+    <p class="sub" style="margin-top:6px">${t("kitLocked")}</p></div></section>`;
+  return `<section><div class="card kitcard"><div class="eyebrow">Member gift · 28-Day Reset Kit</div><h2 style="margin-top:4px">${t("kitTitle")}</h2>
+    <p class="sub" style="margin:6px 0 12px">${t("kitBody")}</p>
+    <div style="display:grid;gap:8px">
+      <a class="btn solid full" href="${KIT_DIR}THE-ONEA-28-Day-Kit-Member-ZH.pdf" download="THE ONEA 28天居家护肤整理手册 会员版 中文.pdf" target="_blank" rel="noopener">${t("kitZh")}</a>
+      <a class="btn ghost full" href="${KIT_DIR}THE-ONEA-28-Day-Kit-Member-EN.pdf" download="THE ONEA 28-Day Skincare Reset Kit Member Edition English.pdf" target="_blank" rel="noopener">${t("kitEn")}</a>
+    </div>
+    <p class="sub" style="font-size:11.5px;margin-top:10px">${t("kitNote")}</p></div></section>`;
+}
 function memberCard(d){
   const rl = (CFG.memberRules||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
   const bt = (CFG.balanceTerms||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
