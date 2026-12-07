@@ -810,7 +810,9 @@ function shReviewBox(){
   if (R.status === "empty") return "";
   const so = R.sources, srcTxt = ["admin","ingr","hint","pending"].filter(k => so[k]).map(k => `${CMP.SOURCES[k].zh} ${so[k]}`).join(" · ");
   const head = `<div class="sub" style="font-size:12.5px;margin-bottom:4px"><b style="font-weight:500;color:var(--ink)">护肤搭配提醒</b> · 客人在 app 里也能看到 · ${srcTxt}</div>`;
-  const rows = R.findings.map(f => `<div class="rv-f"><span class="lv ${f.level}">${esc(CMP.LEVELS[f.level].zh)}</span><b style="font-weight:500">${esc(f.title.zh)}</b><br><span class="sub" style="font-size:12px">${f.items.map(esc).join(" · ")}</span></div>`).join("");
+  const rows = R.findings.map(f => `<div class="rv-f"><span class="lv ${f.level}">${esc(CMP.LEVELS[f.level].zh)}</span><b style="font-weight:500">${esc(f.title.zh)}</b><br><span class="sub" style="font-size:12px">${f.items.map(esc).join(" · ")}</span>
+    ${(f.details||[]).map(d => `<div class="sub" style="font-size:12px">${esc(d.name)}：${d.notes.map(n => esc(n.zh)).join("；")}</div>`).join("")}
+    ${CMP.REFS[f.code] ? `<div class="sub" style="font-size:11px;margin-top:2px;opacity:.8">依据：${esc(CMP.REFS[f.code])}</div>` : ""}</div>`).join("");
   return `<div class="rv-adm">${head}${rows || `<div class="rv-f sub">${R.status === "insufficient" ? "信息不足，暂时无法检测" : "暂未发现风险提示"}</div>`}</div>`;
 }
 $("#editor").addEventListener("click", async e => {

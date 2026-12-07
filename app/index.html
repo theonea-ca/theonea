@@ -1004,7 +1004,8 @@ function reviewCard(items){
     : R.status === "clear" ? `<div class="rv-ok">${L2(CMP.TEXT.clear)}</div>` + R.findings.map(fRow).join("")
     : R.findings.map(fRow).join("");
   function fRow(f){ return `<div class="rv-f"><span class="rv-lv ${f.level}">${esc(L2(CMP.LEVELS[f.level]))}</span><h3>${esc(L2(f.title))}</h3>
-    <div class="rv-it">${f.items.map(esc).join(" · ")}</div><p>${esc(L2(f.body))}</p></div>`; }
+    <div class="rv-it">${f.items.map(esc).join(" · ")}</div><p>${esc(L2(f.body))}</p>
+    ${(f.details||[]).map(d => `<p style="font-size:12px;color:var(--muted);margin-top:6px"><b style="font-weight:500;color:#5C564C">${esc(d.name)}</b>：${d.notes.map(n => esc(L2(n))).join("；")}</p>`).join("")}</div>`; }
   const mail = CFG.contactEmail || "hello@theonea.ca", nm = (client && client.name) || "";
   const href = `mailto:${mail}?subject=${encodeURIComponent("护肤搭配咨询 · Routine Review")}&body=${encodeURIComponent(`您好，我想咨询护肤柜里的搭配提醒。\nHi, I have a question about the Routine Review on my shelf.\n\n${nm}`)}`;
   const wx = `<button type="button" class="btn ${lang==="en"?"ghost":"solid"} full" data-copywx>${t("consultWx")} · ${esc(CFG.wechatId || "")}</button>`;
