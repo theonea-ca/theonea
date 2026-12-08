@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>你收到一份 The ONEA 礼物 · A Gift for You</title>
+<meta name="description" content="轻触打开你的礼品卡 · Tap to open your gift">
+<meta property="og:title" content="你收到一份 The ONEA 礼物 · A Gift for You">
+<meta property="og:description" content="轻触打开你的礼品卡 · Tap to open your gift">
+<style>
+  :root{--bg:#F7F6F2;--line:#D9D2C4;--ink:#1E1E1E;--soft:#6B655C;--clay:#A08A72}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+  .serif{font-family:"Songti SC","Noto Serif SC","STSong",Georgia,"Times New Roman",serif}
+  .wrap{max-width:440px;margin:0 auto;padding:28px 22px 48px;min-height:100%;display:flex;flex-direction:column}
+
+  .head{text-align:center;margin:10px 0 26px}
+  .brand{font-size:12px;letter-spacing:.38em;color:var(--soft)}
+  .hi{font-size:22px;margin-top:14px;letter-spacing:.04em}
+  .hi small{display:block;font-size:14px;color:var(--soft);font-family:Georgia,serif;font-style:italic;margin-top:4px;letter-spacing:.02em}
+
+  /* flip card */
+  .stage{perspective:1400px;margin:0 auto;width:100%;max-width:380px;cursor:pointer}
+  .card{position:relative;width:100%;aspect-ratio:1/1.32;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.75,.2,1)}
+  .stage.open .card{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+  .front{background:linear-gradient(150deg,#EFE9DF 0%,#D9D2C4 70%,#CFC6B5 100%);box-shadow:0 30px 60px -28px rgba(30,30,30,.45);padding:28px 26px;display:flex;flex-direction:column;justify-content:space-between}
+  .front::before{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(30,30,30,.12)}
+  .front::after{content:"";position:absolute;left:-60px;bottom:-120px;width:240px;height:240px;border-radius:50%;border:1px solid rgba(30,30,30,.08)}
+  .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-120%);animation:shine 3.6s ease-in-out 1s infinite}
+  @keyframes shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+  .f-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+  .logo{font-size:16px;letter-spacing:.36em}
+  .kind{font-size:10.5px;letter-spacing:.22em;color:var(--soft);text-align:right;line-height:1.7}
+  .amt{font-size:64px;line-height:1;position:relative}
+  .f-bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11.5px;color:var(--soft);letter-spacing:.06em;position:relative}
+  .code{font-family:"SF Mono",Menlo,monospace;color:var(--ink);letter-spacing:.12em;font-size:12px}
+
+  .back{transform:rotateY(180deg);background:#FFFDF9;border:1px solid var(--line);box-shadow:0 30px 60px -28px rgba(30,30,30,.35);padding:34px 28px 26px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .to-l{font-size:11px;letter-spacing:.26em;color:var(--soft)}
+  .to-n{font-size:28px;margin:8px 0 6px}
+  .rule{width:34px;height:1px;background:var(--clay);margin:10px auto 18px}
+  .msg{font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;flex:1;display:flex;align-items:center;justify-content:center}
+  .from{font-size:14px;color:var(--soft);margin-top:14px}
+  .b-amt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);width:100%;font-size:13px;color:var(--soft);line-height:1.7}
+  .b-amt b{color:var(--ink);font-weight:500}
+
+  .tap{text-align:center;margin-top:22px;font-size:14px;color:var(--soft);letter-spacing:.08em;animation:pulse 2.2s ease-in-out infinite}
+  .tap small{display:block;font-size:12px;font-family:Georgia,serif;font-style:italic}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .opened .tap{display:none}
+
+  .after{opacity:0;transform:translateY(10px);transition:opacity .8s ease .9s,transform .8s ease .9s;margin-top:28px;text-align:center}
+  .opened .after{opacity:1;transform:none}
+  .after p{font-size:14px;color:var(--soft);line-height:1.8;margin-bottom:4px}
+  .btn{display:block;text-decoration:none;background:var(--ink);color:var(--bg);padding:15px;margin:18px 0 8px;font-size:15px;letter-spacing:.06em;border-radius:2px}
+  .addr{font-size:12.5px;color:var(--soft)}
+  .sig{margin-top:26px;font-size:12px;letter-spacing:.22em}
+  .tag{font-size:12px;color:var(--soft);margin-top:2px}
+
+  .mute{position:fixed;right:16px;top:16px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.7);font-size:16px;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:9}
+  .opened .mute{display:flex}
+
+  /* floating light dots */
+  .dot{position:fixed;bottom:-20px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(212,196,170,.9) 60%,transparent 70%);pointer-events:none;opacity:0;animation:rise linear forwards;z-index:1}
+  @keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(var(--dx));opacity:0}}
+
+  .err{text-align:center;color:var(--soft);margin-top:40px;line-height:1.9}
+</style>
+</head>
+<body>
+<button class="mute" id="mute" aria-label="music">♪</button>
+<div class="wrap" id="app">
+
+  <div class="head">
+    <div class="brand serif">THE ONEA</div>
+    <div class="hi serif">你收到一份礼物<small>A gift for you</small></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="card">
+      <div class="face front">
+        <div class="shine"></div>
+        <div class="f-top"><div class="logo serif">THE ONEA</div><div class="kind">GIFT CARD<br>礼品卡</div></div>
+        <div class="amt serif" id="amt">$150</div>
+        <div class="f-bot"><span>Slow beauty, one ritual.</span><span class="code" id="code">ONEA-G001</span></div>
+      </div>
+      <div class="face back">
+        <div class="to-l">FOR · 送给</div>
+        <div class="to-n serif" id="to">—</div>
+        <div class="rule"></div>
+        <div class="msg serif" id="msg"></div>
+        <div class="from" id="from"></div>
+        <div class="b-amt"><b id="amt2">$150</b> 已存入你的 The ONEA 账户<br>has been added to your The ONEA account</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tap">轻触打开<small>Tap to open</small></div>
+
+  <div class="after">
+    <p>把一段慢下来的时光，留给自己。</p>
+    <p style="font-family:Georgia,serif;font-style:italic">Take some time to slow down, just for you.</p>
+    <a class="btn" href="https://theonea.ca/book">预约护理 · Book a Visit</a>
+    <div class="addr">📍 171 Queens Ave, London, ON · 长期有效 No expiry</div>
+    <div class="sig serif">THE ONEA SKIN RITUAL</div>
+    <div class="tag">Slow beauty, one ritual.</div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- read gift data from the link ---------- */
+function decode(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4)s+='=';
+  const bin=atob(s), bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+let d=null;
+try{ const q=new URLSearchParams(location.search).get('g'); if(q) d=decode(q); }catch(e){}
+if(!d){
+  document.getElementById('app').innerHTML='<div class="head"><div class="brand serif">THE ONEA</div></div><p class="err">这个礼品卡链接不完整，请联系赠送人重新发送。<br>This gift link seems incomplete. Please ask the sender to share it again.</p>';
+}else{
+  const amt='$'+(d.a||'');
+  document.getElementById('amt').textContent=amt;
+  document.getElementById('amt2').textContent=amt;
+  document.getElementById('code').textContent=d.c||'';
+  document.getElementById('to').textContent=d.t||'';
+  document.getElementById('msg').textContent=d.m||'';
+  document.getElementById('from').textContent=d.f?('— '+d.f):'';
+}
+
+/* ---------- music box (original melody, Web Audio) ---------- */
+let ctx=null, master=null, playing=false, timer=null;
+const N={C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,C6:1046.5,D6:1174.66,E6:1318.51,G4:392,A4:440,C4:261.63,G3:196,A3:220,F4:349.23,F3:174.61,E4:329.63};
+// [note, beats]
+const melody=[
+ ['E5',1],['G5',1],['C6',2], ['D6',1],['C6',1],['A5',2],
+ ['G5',1],['A5',1],['E5',2], ['D5',2],['E5',2],
+ ['E5',1],['G5',1],['C6',2], ['D6',1],['E6',1],['D6',2],
+ ['C6',1],['A5',1],['G5',1],['E5',1], ['C5',4]
+];
+const bass=[['C4',4],['A3',4],['F3',4],['G3',4],['C4',4],['A3',4],['F3',4],['G3',2],['C4',2]];
+function tone(f,t,dur,vol,type){
+  const o=ctx.createOscillator(), g=ctx.createGain(), o2=ctx.createOscillator(), g2=ctx.createGain();
+  o.type=type||'sine'; o.frequency.value=f;
+  o2.type='sine'; o2.frequency.value=f*2; // bell-like overtone
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  g2.gain.setValueAtTime(0,t); g2.gain.linearRampToValueAtTime(vol*0.25,t+0.01); g2.gain.exponentialRampToValueAtTime(0.0005,t+dur*0.5);
+  o.connect(g); o2.connect(g2); g.connect(master); g2.connect(master);
+  o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+}
+function loop(){
+  const beat=0.42; let t=ctx.currentTime+0.08, total=0;
+  melody.forEach(([n,b])=>{ tone(N[n],t,Math.max(1.4,b*beat*2),0.16); t+=b*beat; total+=b; });
+  let tb=ctx.currentTime+0.08;
+  bass.forEach(([n,b])=>{ tone(N[n],tb,b*beat*1.6,0.07,'triangle'); tb+=b*beat; });
+  timer=setTimeout(()=>{ if(playing) loop(); }, total*beat*1000);
+}
+function startMusic(){
+  try{
+    if(!ctx){
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain(); master.gain.value=0.9;
+      const dl=ctx.createDelay(); dl.delayTime.value=0.28; const fb=ctx.createGain(); fb.gain.value=0.28;
+      master.connect(ctx.destination); master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(ctx.destination);
+    }
+    ctx.resume(); playing=true; loop();
+    document.getElementById('mute').textContent='♪';
+  }catch(e){}
+}
+function stopMusic(){ playing=false; clearTimeout(timer); if(ctx) ctx.suspend(); document.getElementById('mute').textContent='✕'; }
+document.getElementById('mute').addEventListener('click',e=>{ e.stopPropagation(); playing?stopMusic():startMusic(); });
+
+/* ---------- open ---------- */
+function sparkle(){
+  for(let i=0;i<26;i++){
+    const s=document.createElement('div'); s.className='dot';
+    s.style.left=(Math.random()*100)+'vw';
+    s.style.setProperty('--dx',(Math.random()*80-40)+'px');
+    s.style.animationDuration=(5+Math.random()*5)+'s';
+    s.style.animationDelay=(Math.random()*3)+'s';
+    const z=3+Math.random()*5; s.style.width=s.style.height=z+'px';
+    document.body.appendChild(s); setTimeout(()=>s.remove(),14000);
+  }
+}
+const stage=document.getElementById('stage');
+if(stage) stage.addEventListener('click',()=>{
+  if(document.body.classList.contains('opened')){ stage.classList.toggle('open'); return; }
+  stage.classList.add('open'); document.body.classList.add('opened');
+  startMusic(); sparkle();
+});
+</script>
+</body>
+</html>

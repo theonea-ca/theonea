@@ -3,92 +3,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>礼品卡制作 · Gift Card Maker</title>
 <style>
   :root{--bg:#F7F6F2;--line:#D9D2C4;--ink:#1E1E1E;--soft:#6B655C;--clay:#A08A72}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#ECE9E2;color:var(--ink);font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;padding:20px 16px 40px}
-  .serif{font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+  body{background:#ECE9E2;color:var(--ink);font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;padding:20px 16px 60px}
   .wrap{max-width:420px;margin:0 auto}
-
-  .form{background:#fff;border:1px solid var(--line);padding:16px;border-radius:6px;margin-bottom:22px}
-  .form h1{font-size:15px;font-weight:600;margin-bottom:10px}
-  label{display:block;font-size:12px;color:var(--soft);margin:10px 0 4px}
-  input,textarea,select{width:100%;border:1px solid var(--line);padding:9px 10px;font-size:15px;font-family:inherit;border-radius:4px;background:#fff}
-  textarea{height:64px;resize:vertical}
+  .form{background:#fff;border:1px solid var(--line);padding:16px;border-radius:8px}
+  .form h1{font-size:16px;font-weight:600;margin-bottom:4px}
+  .form .sub{font-size:12px;color:var(--soft);margin-bottom:6px}
+  label{display:block;font-size:12px;color:var(--soft);margin:12px 0 4px}
+  input,textarea,select{width:100%;border:1px solid var(--line);padding:10px;font-size:16px;font-family:inherit;border-radius:6px;background:#fff}
+  textarea{height:78px;resize:vertical}
   .row{display:flex;gap:10px}.row>div{flex:1}
-  .hint{font-size:12px;color:var(--soft);margin-top:12px;line-height:1.6}
+  .btns{margin-top:18px;display:grid;gap:10px}
+  button,.lnk{display:block;width:100%;padding:14px;font-size:15px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+  button.o,.lnk.o{background:#fff;color:var(--ink)}
+  .tip{font-size:12px;color:var(--soft);margin-top:10px;line-height:1.7}
+  .ok{font-size:13px;color:#4C7A4C;text-align:center;margin-top:6px;min-height:18px}
 
-  /* the e-card to screenshot */
-  #card{background:var(--bg);padding:26px 22px 22px;border-radius:4px}
-  .gc{position:relative;aspect-ratio:1.6/1;border-radius:14px;background:linear-gradient(140deg,#EDE7DC 0%,#D9D2C4 100%);box-shadow:0 18px 40px -18px rgba(30,30,30,.35);padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-  .gc::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(30,30,30,.12)}
-  .gc .top{display:flex;justify-content:space-between}
-  .gc .logo{font-size:14px;letter-spacing:.34em}
-  .gc .kind{font-size:11px;letter-spacing:.22em;color:var(--soft)}
-  .gc .amt{font-size:42px;line-height:1}
-  .gc .bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--soft);letter-spacing:.06em}
-  .gc .code{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink);letter-spacing:.1em}
-
-  .note{text-align:center;padding:22px 6px 6px}
-  .to{font-size:13px;color:var(--soft);letter-spacing:.06em}
-  .name{font-size:22px;margin:4px 0 12px}
-  .msg{font-size:15px;line-height:1.8;white-space:pre-wrap}
-  .from{font-size:13px;color:var(--soft);margin-top:12px}
-  .how{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--soft);line-height:1.7;text-align:center}
-  .sig{text-align:center;margin-top:14px;font-size:12px;letter-spacing:.2em}
+  .ov{position:fixed;inset:0;background:rgba(20,20,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;z-index:9}
+  .ov.on{display:flex}
+  .ov img{max-width:100%;max-height:78vh;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);-webkit-touch-callout:default}
+  .ov p{color:#eee;font-size:14px;margin:14px 0 10px;text-align:center}
+  .ov button{max-width:220px;background:#fff;color:var(--ink);border-color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
-
   <div class="form">
-    <h1>填写礼品卡信息（只有你看得到这部分）</h1>
+    <h1>礼品卡制作</h1>
+    <p class="sub">只有你会用到这个页面，不会保存任何资料。</p>
     <div class="row">
-      <div><label>面额</label>
-        <select id="f-amt"><option>100</option><option selected>150</option><option>200</option></select></div>
-      <div><label>编号</label><input id="f-code" value="ONEA-G001"></div>
+      <div><label>面额</label><select id="f-amt"><option>100</option><option selected>150</option><option>200</option></select></div>
+      <div><label>编号</label><input id="f-code" value="ONEA-G001" autocapitalize="characters"></div>
     </div>
-    <label>收礼人 To</label><input id="f-to" value="Lily">
-    <label>送礼人 From</label><input id="f-from" value="Grace">
-    <label>祝福语（可中可英）</label><textarea id="f-msg">圣诞快乐！给自己留一段慢下来的时光吧。</textarea>
-    <p class="hint">填完后，截取下方卡片发给买家即可。<br>记得把编号、面额和买家姓名记在你的礼品卡记录表里。</p>
+    <label>收卡人 To</label><input id="f-to" placeholder="例如 Lily">
+    <label>买卡人 From</label><input id="f-from" placeholder="例如 Grace">
+    <label>祝福语（中英文都可以）</label><textarea id="f-msg" placeholder="例如：圣诞快乐！给自己留一段慢下来的时光吧。"></textarea>
+
+    <div class="btns">
+      <button id="b-img">① 生成高清图片</button>
+      <button class="o" id="b-link">② 复制动态礼卡链接</button>
+      <a class="lnk o" id="b-prev" target="_blank">预览动态礼卡（可点开、有音乐）</a>
+    </div>
+    <div class="ok" id="ok"></div>
+    <p class="tip">
+      · 高清图片：生成后长按图片，选择「保存」或「添加到照片」，再发给买卡人。<br>
+      · 动态礼卡：复制链接后发给买卡人，收卡人点开后轻触卡片，就能看到祝福并听到音乐。<br>
+      · 两种可以一起发：图片用来保存，链接用来打开。
+    </p>
   </div>
-
-  <div id="card">
-    <div class="gc">
-      <div class="top"><div class="logo serif">THE ONEA</div><div class="kind">GIFT CARD · 礼品卡</div></div>
-      <div class="amt serif" id="c-amt">$150</div>
-      <div class="bot"><span>Slow beauty, one ritual.</span><span class="code" id="c-code">ONEA-G001</span></div>
-    </div>
-
-    <div class="note">
-      <div class="to">FOR · 送给</div>
-      <div class="name serif" id="c-to">Lily</div>
-      <div class="msg serif" id="c-msg"></div>
-      <div class="from" id="c-from"></div>
-    </div>
-
-    <div class="how">
-      金额已存入您的 The ONEA 账户 · 预约 theonea.ca/book<br>
-      Already on your The ONEA account · Book at theonea.ca/book<br>
-      长期有效 · No expiry · 171 Queens Ave, London, ON
-    </div>
-    <div class="sig serif">THE ONEA SKIN RITUAL</div>
-  </div>
-
 </div>
+
+<div class="ov" id="ov">
+  <img id="ov-img" alt="The ONEA gift card">
+  <p>长按图片保存 · Long-press to save</p>
+  <button id="ov-close">关闭</button>
+</div>
+
+<canvas id="cv" width="1080" height="1440" style="display:none"></canvas>
+
 <script>
-  const $=id=>document.getElementById(id);
-  function render(){
-    $('c-amt').textContent='$'+$('f-amt').value;
-    $('c-code').textContent=$('f-code').value;
-    $('c-to').textContent=$('f-to').value;
-    $('c-msg').textContent=$('f-msg').value;
-    $('c-from').textContent=$('f-from').value?('— '+$('f-from').value):'';
-  }
-  ['f-amt','f-code','f-to','f-from','f-msg'].forEach(i=>$(i).addEventListener('input',render));
-  render();
+const $=id=>document.getElementById(id);
+const BASE='https://theonea.ca/gift-open.html';
+const SERIF='"Songti SC","Noto Serif SC","STSong",Georgia,"Times New Roman",serif';
+const SANS='"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif';
+
+function data(){
+  return {a:$('f-amt').value,c:$('f-code').value.trim(),t:$('f-to').value.trim(),f:$('f-from').value.trim(),m:$('f-msg').value.trim()};
+}
+function encode(o){
+  const bytes=new TextEncoder().encode(JSON.stringify(o)); let bin='';
+  bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function link(){ return BASE+'?g='+encode(data()); }
+function refresh(){ $('b-prev').href=link(); }
+['f-amt','f-code','f-to','f-from','f-msg'].forEach(i=>$(i).addEventListener('input',refresh)); refresh();
+
+/* ---------- copy link ---------- */
+$('b-link').addEventListener('click',async()=>{
+  const d=data(); if(!d.t){ $('ok').textContent='请先填写收卡人姓名'; return; }
+  const url=link();
+  const text='🎁 你收到一份 The ONEA 礼物，点开看看吧 · A gift for you, tap to open\n'+url;
+  try{ await navigator.clipboard.writeText(text); $('ok').textContent='已复制，可以直接粘贴到微信发送 ✓'; }
+  catch(e){ prompt('长按全选并复制：',text); }
+});
+
+/* ---------- high-res image ---------- */
+function spaced(ctx,txt,x,y,sp,align){
+  let w=0; for(const ch of txt) w+=ctx.measureText(ch).width+sp; w-=sp;
+  let cx = align==='center'? x-w/2 : align==='right'? x-w : x;
+  for(const ch of txt){ ctx.fillText(ch,cx,y); cx+=ctx.measureText(ch).width+sp; }
+}
+function wrap(ctx,txt,maxW){
+  const lines=[];
+  txt.split('\n').forEach(par=>{
+    let line='';
+    const tokens=par.match(/[A-Za-z0-9'’.,!?;:\-]+\s*|\s+|./g)||[''];
+    tokens.forEach(tk=>{
+      const test=line+tk;
+      if(ctx.measureText(test).width>maxW && line){ lines.push(line.trimEnd()); line=tk.trimStart(); }
+      else line=test;
+    });
+    lines.push(line.trimEnd());
+  });
+  return lines;
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function draw(){
+  const d=data(), cv=$('cv'), ctx=cv.getContext('2d'), W=1080, H=1440;
+  ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#F7F6F2'; ctx.fillRect(0,0,W,H);
+
+  // header
+  ctx.fillStyle='#6B655C'; ctx.font='30px '+SERIF; spaced(ctx,'THE ONEA',W/2,120,14,'center');
+
+  // card
+  const cx=110, cy=180, cw=860, ch=538;
+  ctx.save(); ctx.shadowColor='rgba(30,30,30,.28)'; ctx.shadowBlur=60; ctx.shadowOffsetY=30;
+  rr(ctx,cx,cy,cw,ch,40); const g=ctx.createLinearGradient(cx,cy,cx+cw,cy+ch);
+  g.addColorStop(0,'#EFE9DF'); g.addColorStop(.7,'#D9D2C4'); g.addColorStop(1,'#CFC6B5'); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+  ctx.save(); rr(ctx,cx,cy,cw,ch,40); ctx.clip();
+  ctx.strokeStyle='rgba(30,30,30,.12)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx+cw-10,cy+10,260,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle='rgba(30,30,30,.07)'; ctx.beginPath(); ctx.arc(cx+60,cy+ch+80,240,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='#1E1E1E'; ctx.font='34px '+SERIF; spaced(ctx,'THE ONEA',cx+60,cy+100,16,'left');
+  ctx.fillStyle='#6B655C'; ctx.font='22px '+SANS; spaced(ctx,'GIFT CARD · 礼品卡',cx+cw-60,cy+96,6,'right');
+  ctx.fillStyle='#1E1E1E'; ctx.font='150px '+SERIF; ctx.fillText('$'+d.a,cx+56,cy+340);
+  ctx.fillStyle='#6B655C'; ctx.font='24px '+SANS; ctx.fillText('Slow beauty, one ritual.',cx+60,cy+ch-56);
+  ctx.fillStyle='#1E1E1E'; ctx.font='26px Menlo,"SF Mono",monospace'; spaced(ctx,d.c,cx+cw-60,cy+ch-56,4,'right');
+
+  // note
+  let y=cy+ch+120;
+  ctx.fillStyle='#6B655C'; ctx.font='24px '+SANS; spaced(ctx,'FOR · 送给',W/2,y,8,'center');
+  y+=78; ctx.fillStyle='#1E1E1E'; ctx.font='56px '+SERIF; ctx.textAlign='center'; ctx.fillText(d.t||'',W/2,y);
+  y+=40; ctx.fillStyle='#A08A72'; ctx.fillRect(W/2-30,y,60,2);
+  ctx.font='36px '+SERIF; ctx.fillStyle='#1E1E1E';
+  const lines=wrap(ctx,d.m||'',760).slice(0,5); y+=70;
+  lines.forEach(l=>{ ctx.fillText(l,W/2,y); y+=60; });
+  if(d.f){ ctx.fillStyle='#6B655C'; ctx.font='30px '+SANS; ctx.fillText('— '+d.f,W/2,y+14); }
+
+  // footer
+  ctx.fillStyle='#D9D2C4'; ctx.fillRect(110,H-190,860,2);
+  ctx.fillStyle='#6B655C'; ctx.font='24px '+SANS;
+  ctx.fillText('$'+d.a+' 已存入您的 The ONEA 账户 · 长期有效',W/2,H-140);
+  ctx.fillText('Added to your The ONEA account · No expiry · theonea.ca/book',W/2,H-102);
+  ctx.fillStyle='#1E1E1E'; ctx.font='24px '+SERIF; ctx.textAlign='left'; spaced(ctx,'THE ONEA SKIN RITUAL',W/2,H-50,8,'center');
+  ctx.textAlign='left';
+  return cv.toDataURL('image/png');
+}
+$('b-img').addEventListener('click',async()=>{
+  if(!data().t){ $('ok').textContent='请先填写收卡人姓名'; return; }
+  if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+  $('ov-img').src=draw(); $('ov').classList.add('on'); $('ok').textContent='';
+});
+$('ov-close').addEventListener('click',()=>$('ov').classList.remove('on'));
 </script>
 </body>
 </html>
