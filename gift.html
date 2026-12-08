@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The ONEA 礼品卡 · Gift Card</title>
+<meta name="description" content="送一段慢下来的时光 · The ONEA 电子礼品卡 $100 / $150 / $200 | Give the gift of slow beauty">
+<meta property="og:title" content="The ONEA 礼品卡 · Gift Card">
+<meta property="og:description" content="送一段慢下来的时光 · Give the gift of slow beauty">
+<meta property="og:url" content="https://theonea.ca/gift.html">
+<style>
+  :root{--bg:#F7F6F2;--line:#D9D2C4;--ink:#1E1E1E;--soft:#6B655C;--card:#FFFFFF;--clay:#A08A72}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",Arial,sans-serif;line-height:1.75;font-size:16px;padding-bottom:48px}
+  .wrap{max-width:480px;margin:0 auto;padding:0 22px}
+  .serif{font-family:"Songti SC","Noto Serif SC","STSong",Georgia,"Times New Roman",serif}
+
+  .toggle{position:sticky;top:0;z-index:5;background:rgba(247,246,242,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:flex-end;padding:12px 22px;max-width:480px;margin:0 auto}
+  .toggle button{border:1px solid var(--line);background:transparent;color:var(--soft);font-size:13px;padding:5px 14px;cursor:pointer;letter-spacing:.05em;font-family:inherit}
+  .toggle button:first-child{border-right:none;border-radius:20px 0 0 20px}
+  .toggle button:last-child{border-radius:0 20px 20px 0}
+  .toggle button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  header{text-align:center;padding:24px 0 30px}
+  .brand{font-size:13px;letter-spacing:.38em;color:var(--soft)}
+  h1{font-size:30px;font-weight:500;margin:16px 0 8px;letter-spacing:.04em}
+  .sub{color:var(--soft);font-size:15px}
+
+  /* card visual */
+  .gc{position:relative;aspect-ratio:1.6/1;border-radius:14px;background:linear-gradient(140deg,#EDE7DC 0%,#D9D2C4 100%);box-shadow:0 18px 40px -18px rgba(30,30,30,.35);padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .gc::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(30,30,30,.12)}
+  .gc .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .gc .logo{font-size:14px;letter-spacing:.34em}
+  .gc .kind{font-size:11px;letter-spacing:.22em;color:var(--soft)}
+  .gc .amt{font-size:40px;line-height:1}
+  .gc .line{font-size:12px;color:var(--soft);letter-spacing:.06em}
+
+  section{padding:32px 0 4px}
+  h2{font-size:19px;font-weight:500;margin-bottom:12px;letter-spacing:.03em}
+  p{margin-bottom:12px}
+  .muted{color:var(--soft);font-size:15px}
+
+  .amts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 6px}
+  .amts>div{background:var(--card);border:1px solid var(--line);text-align:center;padding:16px 6px;border-radius:2px}
+  .amts .v{font-size:24px}
+  .amts .d{font-size:12px;color:var(--soft);line-height:1.5;margin-top:4px}
+
+  ol.steps{list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 40px;border-bottom:1px dashed var(--line);font-size:15px}
+  ol.steps li:last-child{border-bottom:none}
+  ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:Georgia,serif;color:var(--clay)}
+
+  .contact{background:var(--card);border:1px solid var(--line);padding:16px 18px;font-size:15px;border-radius:2px}
+  .contact div{padding:4px 0}
+  .contact a{color:var(--ink)}
+
+  ul.terms{list-style:none;font-size:14px;color:var(--soft)}
+  ul.terms li{padding:6px 0 6px 16px;position:relative}
+  ul.terms li::before{content:"·";position:absolute;left:2px}
+
+  .btn{display:block;text-align:center;text-decoration:none;padding:15px 18px;margin:16px 0 6px;font-size:16px;letter-spacing:.06em;border-radius:2px;background:var(--ink);color:var(--bg)}
+
+  footer{text-align:center;padding:36px 0 0;border-top:1px solid var(--line);margin-top:30px}
+  footer .sig{font-size:14px;letter-spacing:.2em}
+  footer .tag{font-size:13px;color:var(--soft);margin-top:4px}
+  footer a{color:var(--soft);font-size:13px}
+
+  [data-lang]{display:none}
+  body.zh [data-lang="zh"],body.en [data-lang="en"]{display:revert}
+</style>
+</head>
+<body class="zh">
+
+<div class="toggle">
+  <button id="b-zh" class="on" onclick="setLang('zh')">中文</button>
+  <button id="b-en" onclick="setLang('en')">EN</button>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand serif">THE ONEA</div>
+    <h1 class="serif"><span data-lang="zh">送一段慢下来的时光</span><span data-lang="en">The Gift of Slow Beauty</span></h1>
+    <div class="sub"><span data-lang="zh">The ONEA 电子礼品卡</span><span data-lang="en">The ONEA e-Gift Card</span></div>
+  </header>
+
+  <div class="gc">
+    <div class="top">
+      <div class="logo serif">THE ONEA</div>
+      <div class="kind">GIFT CARD</div>
+    </div>
+    <div class="amt serif">$150</div>
+    <div class="line">Slow beauty, one ritual.</div>
+  </div>
+
+  <section>
+    <p data-lang="zh">比起再送一瓶护肤品，不如送她一段不被打扰的时间。从专业的肤况评估开始，再由同一位美容师，为她量身完成一次护理。</p>
+    <p data-lang="en">Instead of another jar of skincare, give her uninterrupted time. Every visit begins with a professional skin assessment, followed by a ritual tailored to her skin, always with the same esthetician.</p>
+  </section>
+
+  <section>
+    <h2 class="serif"><span data-lang="zh">选择面额</span><span data-lang="en">Choose an Amount</span></h2>
+    <div class="amts">
+      <div><div class="v serif">$100</div><div class="d"><span data-lang="zh">适合入门护理</span><span data-lang="en">An introduction</span></div></div>
+      <div><div class="v serif">$150</div><div class="d"><span data-lang="zh">一次完整护理</span><span data-lang="en">A full ritual</span></div></div>
+      <div><div class="v serif">$200</div><div class="d"><span data-lang="zh">护理 + 加购</span><span data-lang="en">Ritual + add-on</span></div></div>
+    </div>
+    <p class="muted" data-lang="zh">可用于 The ONEA 任意护理及加购项目，余额可下次继续使用。</p>
+    <p class="muted" data-lang="en">Valid for any treatment or add-on at The ONEA. Any remaining balance stays on the card.</p>
+  </section>
+
+  <section>
+    <h2 class="serif"><span data-lang="zh">如何购买</span><span data-lang="en">How to Buy</span></h2>
+    <ol class="steps">
+      <li data-lang="zh">私信告诉我们面额、收礼人的姓名和手机号码，以及想写给 TA 的一句话</li>
+      <li data-lang="en">Message us with the amount, the recipient's name and phone number, and a short note for them</li>
+      <li data-lang="zh">通过 Interac e-Transfer 付款（如不方便，可私信沟通其他付款方式）</li>
+      <li data-lang="en">Pay by Interac e-Transfer (message us if you need another option)</li>
+      <li data-lang="zh">我们会把礼品卡金额存入收礼人的 The ONEA 账户，并把电子礼品卡发给您，由您转交给 TA</li>
+      <li data-lang="en">We'll load the amount onto the recipient's The ONEA account and send you a personalized e-gift card to pass on</li>
+    </ol>
+    <div class="contact">
+      <div data-lang="zh">💬 微信：私信 The ONEA</div>
+      <div data-lang="en">💬 WeChat: message The ONEA</div>
+      <div>✉️ <a href="mailto:hello@theonea.ca?subject=Gift%20Card%20%E7%A4%BC%E5%93%81%E5%8D%A1">hello@theonea.ca</a></div>
+      <div>📷 Instagram <a href="https://instagram.com/theonea.ca">@theonea.ca</a></div>
+    </div>
+    <p class="muted" style="margin-top:14px" data-lang="zh">🎄 想在圣诞节前送出，建议 12 月 23 日前下单。</p>
+    <p class="muted" style="margin-top:14px" data-lang="en">🎄 For Christmas delivery, we recommend ordering by December 23.</p>
+  </section>
+
+  <section>
+    <h2 class="serif"><span data-lang="zh">如何使用</span><span data-lang="en">How to Use</span></h2>
+    <p data-lang="zh">礼品卡金额已存入收礼人的账户。在线预约后，到店结账时直接从账户余额中抵扣，不需要记编号。</p>
+    <p data-lang="en">The gift amount is already on the recipient's account. Just book online and it's deducted from the balance at checkout. No code needed.</p>
+    <a class="btn" href="https://theonea.ca/book">
+      <span data-lang="zh">在线预约</span><span data-lang="en">Book Online</span>
+    </a>
+    <p class="muted" style="text-align:center;font-size:13px" data-lang="zh">📍 171 Queens Ave, London, ON · 12 月 16 日起</p>
+    <p class="muted" style="text-align:center;font-size:13px" data-lang="en">📍 171 Queens Ave, London, ON · From December 16</p>
+  </section>
+
+  <section>
+    <h2 class="serif"><span data-lang="zh">使用说明</span><span data-lang="en">Terms</span></h2>
+    <ul class="terms">
+      <li data-lang="zh">礼品卡长期有效，没有使用期限，也不收取任何手续费</li>
+      <li data-lang="en">No expiry date and no fees</li>
+      <li data-lang="zh">礼品卡视同现金支付，可与当次一项优惠同时使用</li>
+      <li data-lang="en">Works like cash and can be used together with one offer per visit</li>
+      <li data-lang="zh">不可兑换现金；余额保留在收礼人账户中，可分次使用</li>
+      <li data-lang="en">Not redeemable for cash; any remaining balance stays on the recipient's account</li>
+      <li data-lang="zh">收礼人的姓名和手机号码仅用于开通账户和核对礼品卡</li>
+      <li data-lang="en">The recipient's name and phone number are used only to set up their account and verify the gift</li>
+      <li data-lang="zh">预约仍需支付 $30 订金，订金将抵扣当次护理费用</li>
+      <li data-lang="en">A $30 booking deposit is still required and is applied to that treatment</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div class="sig serif">THE ONEA SKIN RITUAL</div>
+    <div class="tag">Slow beauty, one ritual.</div>
+    <p style="margin-top:14px"><a href="https://theonea.ca">theonea.ca</a></p>
+  </footer>
+
+</div>
+
+<script>
+  function setLang(l){
+    document.body.className=l;
+    document.documentElement.lang=l==='en'?'en':'zh-Hans';
+    document.getElementById('b-zh').classList.toggle('on',l==='zh');
+    document.getElementById('b-en').classList.toggle('on',l==='en');
+  }
+  if(/[?&]lang=en/.test(location.search))setLang('en');
+</script>
+</body>
+</html>
