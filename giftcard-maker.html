@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>礼品卡制作 · Gift Card Maker</title>
+<style>
+  :root{--bg:#F7F6F2;--line:#D9D2C4;--ink:#1E1E1E;--soft:#6B655C;--clay:#A08A72}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#ECE9E2;color:var(--ink);font-family:"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;padding:20px 16px 40px}
+  .serif{font-family:"Songti SC","Noto Serif SC",Georgia,serif}
+  .wrap{max-width:420px;margin:0 auto}
+
+  .form{background:#fff;border:1px solid var(--line);padding:16px;border-radius:6px;margin-bottom:22px}
+  .form h1{font-size:15px;font-weight:600;margin-bottom:10px}
+  label{display:block;font-size:12px;color:var(--soft);margin:10px 0 4px}
+  input,textarea,select{width:100%;border:1px solid var(--line);padding:9px 10px;font-size:15px;font-family:inherit;border-radius:4px;background:#fff}
+  textarea{height:64px;resize:vertical}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .hint{font-size:12px;color:var(--soft);margin-top:12px;line-height:1.6}
+
+  /* the e-card to screenshot */
+  #card{background:var(--bg);padding:26px 22px 22px;border-radius:4px}
+  .gc{position:relative;aspect-ratio:1.6/1;border-radius:14px;background:linear-gradient(140deg,#EDE7DC 0%,#D9D2C4 100%);box-shadow:0 18px 40px -18px rgba(30,30,30,.35);padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .gc::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(30,30,30,.12)}
+  .gc .top{display:flex;justify-content:space-between}
+  .gc .logo{font-size:14px;letter-spacing:.34em}
+  .gc .kind{font-size:11px;letter-spacing:.22em;color:var(--soft)}
+  .gc .amt{font-size:42px;line-height:1}
+  .gc .bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--soft);letter-spacing:.06em}
+  .gc .code{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink);letter-spacing:.1em}
+
+  .note{text-align:center;padding:22px 6px 6px}
+  .to{font-size:13px;color:var(--soft);letter-spacing:.06em}
+  .name{font-size:22px;margin:4px 0 12px}
+  .msg{font-size:15px;line-height:1.8;white-space:pre-wrap}
+  .from{font-size:13px;color:var(--soft);margin-top:12px}
+  .how{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--soft);line-height:1.7;text-align:center}
+  .sig{text-align:center;margin-top:14px;font-size:12px;letter-spacing:.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="form">
+    <h1>填写礼品卡信息（只有你看得到这部分）</h1>
+    <div class="row">
+      <div><label>面额</label>
+        <select id="f-amt"><option>100</option><option selected>150</option><option>200</option></select></div>
+      <div><label>编号</label><input id="f-code" value="ONEA-G001"></div>
+    </div>
+    <label>收礼人 To</label><input id="f-to" value="Lily">
+    <label>送礼人 From</label><input id="f-from" value="Grace">
+    <label>祝福语（可中可英）</label><textarea id="f-msg">圣诞快乐！给自己留一段慢下来的时光吧。</textarea>
+    <p class="hint">填完后，截取下方卡片发给买家即可。<br>记得把编号、面额和买家姓名记在你的礼品卡记录表里。</p>
+  </div>
+
+  <div id="card">
+    <div class="gc">
+      <div class="top"><div class="logo serif">THE ONEA</div><div class="kind">GIFT CARD · 礼品卡</div></div>
+      <div class="amt serif" id="c-amt">$150</div>
+      <div class="bot"><span>Slow beauty, one ritual.</span><span class="code" id="c-code">ONEA-G001</span></div>
+    </div>
+
+    <div class="note">
+      <div class="to">FOR · 送给</div>
+      <div class="name serif" id="c-to">Lily</div>
+      <div class="msg serif" id="c-msg"></div>
+      <div class="from" id="c-from"></div>
+    </div>
+
+    <div class="how">
+      金额已存入您的 The ONEA 账户 · 预约 theonea.ca/book<br>
+      Already on your The ONEA account · Book at theonea.ca/book<br>
+      长期有效 · No expiry · 171 Queens Ave, London, ON
+    </div>
+    <div class="sig serif">THE ONEA SKIN RITUAL</div>
+  </div>
+
+</div>
+<script>
+  const $=id=>document.getElementById(id);
+  function render(){
+    $('c-amt').textContent='$'+$('f-amt').value;
+    $('c-code').textContent=$('f-code').value;
+    $('c-to').textContent=$('f-to').value;
+    $('c-msg').textContent=$('f-msg').value;
+    $('c-from').textContent=$('f-from').value?('— '+$('f-from').value):'';
+  }
+  ['f-amt','f-code','f-to','f-from','f-msg'].forEach(i=>$(i).addEventListener('input',render));
+  render();
+</script>
+</body>
+</html>
