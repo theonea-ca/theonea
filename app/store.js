@@ -413,6 +413,32 @@
       if (error) throw error;
       return data;
     },
+    async listServices() {   // 后台代客预约：读可预约项目
+      if (!LIVE) return [
+        {id:"demo-first",cat:"first",name_zh:"初见护理",name_en:"First Visit",price:98,minutes:90},
+        {id:"demo-facial",cat:"facial",name_zh:"舒缓修护",name_en:"Calm & Restore",price:128,minutes:75},
+        {id:"demo-addon",cat:"addon",name_zh:"眼部加选",name_en:"Eye add-on",price:30,minutes:15}];
+      const db = await sb();
+      const { data, error } = await db.from("services").select("*").eq("active", true).order("sort");
+      if (error) throw error;
+      return data || [];
+    },
+    async addClientBooking(row) {   // 后台代客预约：先建「待付定金」，再改成「已确认」，和客人自己预约后你确认定金的流程一样（确认邮件照常发）
+      const email = row.email || null;
+      const base = Object.assign({}, row, { status: "pending", email: null, deposit_due: new Date(Date.now() + 3600e3).toISOString() });
+      if (!LIVE) {
+        const all = JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]");
+        const b = Object.assign(base, { id: "b" + Date.now(), status: "confirmed", email }); all.push(b);
+        localStorage.setItem("onea:demo-bookings", JSON.stringify(all)); return b;
+      }
+      const db = await sb();
+      let r = await db.from("bookings").insert(base).select().single();
+      if (r.error && /lang/.test(r.error.message || "")) { delete base.lang; r = await db.from("bookings").insert(base).select().single(); }
+      if (r.error) throw r.error;
+      const u = await db.from("bookings").update({ status: "confirmed", email }).eq("id", r.data.id).select().single();
+      if (u.error) { await db.from("bookings").delete().eq("id", r.data.id); throw u.error; }
+      return u.data;
+    },
     async addBlock(startISO, endISO, note) {
       const row = { ref: "BLOCK-" + Math.random().toString(36).slice(2,7).toUpperCase(), status: "blocked", name: note || "占用", phone: "-",
                     items: [], total_min: 0, total_price: 0, start_at: startISO, end_at: endISO, block_end: endISO };

@@ -61,6 +61,14 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--sand);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cbk-svcs{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.cbk-svc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13.5px}
+.cbk-svc:hover{background:var(--sand-soft)}
+.cbk-svc.on{background:var(--ink);color:var(--bg)}
+.cbk-svc .pr{margin-left:auto;font-size:12.5px;white-space:nowrap;opacity:.8}
+.cbk-cat{font-size:11.5px;color:var(--muted);letter-spacing:.06em;padding:8px 10px 2px}
+.cbk-up{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.cbk-up:last-child{border-bottom:0}
 .chip.custom{background:var(--sand-soft);border-style:dashed}
 .chip .x{margin-left:6px;opacity:.6}
 .addrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:12px}
@@ -367,7 +375,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261207b"></script>
+<script src="store.js?v=20261209a"></script>
 <script src="compat.js?v=20261207b"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
@@ -471,6 +479,7 @@ function openEdit(c, pre){
   d.note = Object.assign({text:bi(),date:""}, d.note||{});
   d.member = Object.assign({priorVisits:0, prepaid:false, prepaidSince:""}, d.member||{});
   $("#del").hidden = !cur.id;
+  cbkOpen = false; cbkBusy = false;
   renderEditor(); setDirty(!c && !!pre); show("s-edit");
   loadComfort(cur.id).then(()=>{ if (pre?.comfort) applyComfortPrefill(pre.comfort); });
   loadBalance(cur.id, pre?.balance);
@@ -585,6 +594,10 @@ function renderEditor(){
     <div style="margin-top:10px"><button type="button" class="btn ghost sm" id="copy-msg">复制消息</button></div>
   </div></div>
 
+  <div class="sec"><div class="sec-head"><h2>预约</h2><span class="eyebrow">Book for client</span></div>
+    <div class="card" id="cbk-box"></div>
+  </div>
+
   <div class="sec"><div class="sec-head"><h2>会员</h2><span class="eyebrow">Membership</span></div><div class="card">
     <div id="member-status">${memberStatusHtml()}</div>
     <div class="grid2">
@@ -655,6 +668,7 @@ function renderEditor(){
   </div>
   <p class="sub" style="margin-top:20px">英文栏可以点「译 EN」自动翻译，或用底部「译空白英文」一次翻完；留空时，客人切换到英文会显示中文内容。</p>`;
   renderComfort();
+  renderCbk();
   renderBalance();
   renderShelfAdmin();
   renderRoutine();
@@ -1331,6 +1345,124 @@ async function loadBalance(id, pre){
 function clientBookings(){
   return bookings.filter(b => ["confirmed","pending"].includes(b.status) && normPhone(b.phone) === normPhone(cur.phone));
 }
+
+/* ---------- 代客预约（客人档案里直接帮客人约） ---------- */
+const CBK_HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]};   // 和预约页一致，周一休息
+const CBK_CATS = [["first","初见"],["facial","面部护理"],["addon","加选护理"],["check","皮肤检测"],["ipl","超光子"],["dpl","DPL 脱毛"],["body","身体护理"],["shelf","Shelf Edit"]];
+let cbkSvcs = null, cbkOpen = false, cbkSel = [], cbkDate = "", cbkTime = "", cbkEmail = "", cbkNote = "", cbkBusy = false;
+const cbkSvc = id => (cbkSvcs||[]).find(x => x.id === id);
+const cbkFacial = () => cbkSel.some(id => ["first","facial"].includes(cbkSvc(id)?.cat));
+const cbkPrice = x => x.cat === "addon" && cbkFacial() ? Number(x.price) - 10 : Number(x.price);
+const cbkTot = () => cbkSel.reduce((a,id) => { const x = cbkSvc(id); if (x) { a.min += Number(x.minutes)||0; a.price += cbkPrice(x); } return a; }, {min:0, price:0});
+function cbkGuessEmail(){
+  const ph = normPhone(cur?.phone); if (!ph) return "";
+  const b = bookings.concat(calExtra).filter(x => x.email && normPhone(x.phone) === ph).sort((x,y) => Date.parse(y.start_at) - Date.parse(x.start_at))[0];
+  return b ? b.email : "";
+}
+function cbkSlots(){   // 这一天每 15 分钟一个时间，标出冲突和非营业时间
+  if (!cbkDate) return [];
+  const tot = cbkTot().min || 60, out = [], wd = (tParts(zonedTs(cbkDate, "12:00")).wd || 7), hr = CBK_HOURS[wd];
+  const busy = allBk().filter(b => ["pending","confirmed","blocked"].includes(b.status)).map(b => ({ s: Date.parse(b.start_at), e: Date.parse(b.block_end || b.end_at) + (b.block_end || b.status === "blocked" ? 0 : 30*60000) }));
+  for (let m = 9*60; m <= 21*60; m += 15) {
+    const t = `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`, st = zonedTs(cbkDate, t), en = st + (tot + 30)*60000;
+    const clash = busy.some(b => b.s < en && b.e > st);
+    const off = !hr || t < hr[0] || t > hr[1];
+    out.push({ t, clash, off, past: st < Date.now() });
+  }
+  return out;
+}
+function renderCbk(){
+  const box = $("#cbk-box"); if (!box) return;
+  if (!cur?.id) { box.innerHTML = `<p class="sub">先保存档案，才能帮客人预约。</p>`; return; }
+  const now = Date.now();
+  const up = clientBookings().filter(b => Date.parse(b.end_at) > now).sort((x,y) => Date.parse(x.start_at) - Date.parse(y.start_at));
+  const upHtml = up.length ? up.map(b => `<div class="cbk-up"><span>${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}<br><span class="sub" style="font-size:12px">${esc(bkItems(b))}</span></span><span class="sub" style="font-size:12px;text-align:right">${b.status === "pending" ? "待付定金" : "已确认"}<br>${esc(b.ref)}</span></div>`).join("")
+    : `<p class="sub" style="margin:0">目前没有即将到来的预约。</p>`;
+  if (!cbkOpen) {
+    box.innerHTML = `${upHtml}<div style="margin-top:12px"><button type="button" class="btn solid sm" data-cbk="open">＋ 帮 TA 预约</button></div>`;
+    return;
+  }
+  if (cbkSvcs === null) { box.innerHTML = `<p class="sub">读取护理项目…</p>`; return; }
+  const svcHtml = CBK_CATS.map(([k,zh]) => {
+    const list = cbkSvcs.filter(x => x.cat === k); if (!list.length) return "";
+    return `<div class="cbk-cat">${zh}</div>` + list.map(x => { const on = cbkSel.includes(x.id), p = cbkPrice(x);
+      return `<div class="cbk-svc ${on?"on":""}" data-cbk-svc="${esc(x.id)}"><span>${esc(x.name_zh)}<span class="sub" style="font-size:11.5px;${on?"color:inherit;opacity:.7":""}"> · ${esc(x.name_en||"")}</span></span><span class="pr">${x.minutes} min · $${p}${x.price_from?"+":""}</span></div>`; }).join("");
+  }).join("") + (() => { const other = cbkSvcs.filter(x => !CBK_CATS.some(c => c[0] === x.cat)); return other.length ? `<div class="cbk-cat">其他</div>` + other.map(x => `<div class="cbk-svc ${cbkSel.includes(x.id)?"on":""}" data-cbk-svc="${esc(x.id)}"><span>${esc(x.name_zh)}</span><span class="pr">${x.minutes} min · $${cbkPrice(x)}</span></div>`).join("") : ""; })();
+  const t = cbkTot(), slots = cbkSlots();
+  const timeOpts = `<option value="">— 选时间 —</option>` + slots.map(x => `<option value="${x.t}" ${x.t===cbkTime?"selected":""} ${x.clash||x.past?"disabled":""}>${x.t}${x.clash?"（已占用）":x.past?"（已过）":x.off?"（非营业时间）":""}</option>`).join("");
+  const today = dayKey(Date.now());
+  box.innerHTML = `${upHtml}
+    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+      <label class="l">护理项目（可多选，面部护理一次一项）</label>
+      <div class="cbk-svcs">${svcHtml || `<p class="sub">还没有可预约项目。</p>`}</div>
+      <p class="sub" style="margin:8px 0 0">${cbkSel.length ? `共 ${t.min} 分钟 · 合计 $${t.price}（结束后自动留 30 分钟整理时间）` : "请先选项目"}</p>
+      <div class="grid2" style="margin-top:12px">
+        <div class="field"><label class="l">日期</label><input type="date" data-cbk-f="date" min="${today}" value="${esc(cbkDate)}"></div>
+        <div class="field"><label class="l">开始时间</label><select data-cbk-f="time" ${cbkDate?"":"disabled"}>${timeOpts}</select></div>
+        <div class="field"><label class="l">客人邮箱（填了会自动发确认邮件，可不填）</label><input type="email" data-cbk-f="email" value="${esc(cbkEmail)}" placeholder="name@example.com"></div>
+        <div class="field"><label class="l">备注（只有你看得到）</label><input data-cbk-f="note" value="${esc(cbkNote)}" placeholder="例：已收定金 / 到店付"></div>
+      </div>
+      <p class="sub" style="margin:4px 0 0">代客预约直接是「已确认」，不需要客人付定金。</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" class="btn solid sm" data-cbk="save" ${cbkBusy?"disabled":""}>${cbkBusy?"预约中…":"确认预约"}</button>
+        <button type="button" class="btn ghost sm" data-cbk="close">取消</button>
+      </div>
+    </div>`;
+}
+$("#editor").addEventListener("click", async e => {
+  const sv = e.target.closest("[data-cbk-svc]");
+  if (sv) {
+    const id = sv.dataset.cbkSvc, x = cbkSvc(id), i = cbkSel.indexOf(id);
+    if (i > -1) cbkSel.splice(i, 1);
+    else { if (["first","facial"].includes(x?.cat)) cbkSel = cbkSel.filter(y => !["first","facial"].includes(cbkSvc(y)?.cat)); cbkSel.push(id); }
+    cbkTime = ""; renderCbk(); return;
+  }
+  const b = e.target.closest("[data-cbk]"); if (!b) return;
+  const act = b.dataset.cbk;
+  if (act === "open") {
+    cbkOpen = true; cbkSel = []; cbkDate = ""; cbkTime = ""; cbkNote = ""; cbkEmail = cbkGuessEmail();
+    renderCbk();
+    if (cbkSvcs === null) { try { cbkSvcs = await DB.listServices(); } catch(err) { cbkSvcs = []; toast("读取护理项目失败：" + (err.message || "网络问题")); } renderCbk(); }
+    return;
+  }
+  if (act === "close") { cbkOpen = false; renderCbk(); return; }
+  if (act === "save") {
+    if (!cbkSel.length) return toast("请先选护理项目");
+    if (!cbkDate || !cbkTime) return toast("请选日期和时间");
+    if (!normPhone(cur.phone)) return toast("这位客人没有手机号");
+    if (cbkEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cbkEmail)) return toast("邮箱格式不对");
+    const st = zonedTs(cbkDate, cbkTime), t = cbkTot(), en = st + t.min*60000;
+    const slot = cbkSlots().find(x => x.t === cbkTime);
+    if (slot?.clash) return toast("这个时间已被占用，请换一个");
+    const items = cbkSel.map(id => { const x = cbkSvc(id); return { id: x.id, zh: x.name_zh, en: x.name_en || x.name_zh, price: cbkPrice(x), min: Number(x.minutes)||0 }; });
+    if (!(await ask("确认帮客人预约？", `${cur.name || "客人"}：${dayLabel(st)} ${hm(st)}，${items.map(i=>i.zh).join(" + ")}，约 ${t.min} 分钟，$${t.price}。${slot?.off ? "注意：这是非营业时间。" : ""}${cbkEmail ? "客人会收到确认邮件。" : ""}`, "确认预约"))) return;
+    cbkBusy = true; renderCbk();
+    const ref = "A" + Array.from({length:5}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+    try {
+      const row = await DB.addClientBooking({ ref, name: cur.name || "客人", phone: normPhone(cur.phone), email: cbkEmail || null, lang: "zh",
+        items, total_min: t.min, total_price: t.price, note: ["后台代约", cbkNote].filter(Boolean).join(" · "),
+        start_at: new Date(st).toISOString(), end_at: new Date(en).toISOString(), block_end: new Date(en + 30*60000).toISOString() });
+      bookings.push(row); bookings.sort((x,y) => Date.parse(x.start_at) - Date.parse(y.start_at));
+      cbkOpen = false; cbkBusy = false; renderCbk(); renderBkCard();
+      if (row.email) toast("已预约 ✓ 客人会收到确认邮件");
+      else if (await ask("已预约 ✓", "要复制确认消息发给客人（微信）吗？", "复制消息")) copyText(confirmMsg(row));
+    } catch(err) {
+      cbkBusy = false; renderCbk();
+      const m = String(err.message || "");
+      toast(/overlap|exclu|conflict|23P01/i.test(m + (err.code||"")) ? "这个时间和其他预约冲突了，请换一个时间" : "预约失败：" + (m || "网络问题"));
+    }
+  }
+});
+$("#editor").addEventListener("change", e => {
+  const f = e.target.dataset?.cbkF; if (!f) return;
+  if (f === "date") { cbkDate = e.target.value; cbkTime = ""; renderCbk(); }
+  if (f === "time") cbkTime = e.target.value;
+});
+$("#editor").addEventListener("input", e => {
+  const f = e.target.dataset?.cbkF; if (!f) return;
+  if (f === "email") cbkEmail = e.target.value.trim();
+  if (f === "note") cbkNote = e.target.value;
+});
 
 function balFormHtml(s){
   if (balMode === "topup") {
