@@ -312,7 +312,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
-  <div class="search"><input id="q" placeholder="搜索名字或手机号"></div>
+  <div class="search"><input id="q" placeholder="搜索名字、手机号或微信名"></div>
   <div id="clist"></div>
   <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap">
     <a class="btn ghost" href="index.html" target="_blank" rel="noopener">打开客人端</a>
@@ -440,7 +440,7 @@ async function openList(){
 }
 function renderList(){
   const q = $("#q").value.trim().toLowerCase(), qd = normPhone(q);
-  const rows = clients.filter(c => !q || c.name.toLowerCase().includes(q) || (qd && c.phone.includes(qd)));
+  const rows = clients.filter(c => !q || c.name.toLowerCase().includes(q) || (qd && c.phone.includes(qd)) || String(c.data?.wechat || "").toLowerCase().includes(q));
   const nMember = clients.filter(c => membership(c.data).status === "member").length;
   const nShelf = Object.values(shelfPend).reduce((a,b)=>a+b,0);
   $("#list-count").textContent = `共 ${clients.length} 位客人 · 会员 ${nMember} 位` + (nShelf ? ` · 护肤柜 ${nShelf} 件待看` : "");
@@ -448,7 +448,7 @@ function renderList(){
     const j = c.data?.journey || [], n = j.filter(x=>x.done).length;
     const upd = c.updated_at ? new Date(c.updated_at).toLocaleDateString("zh-CN") : "";
     return `<div class="crow" data-id="${esc(c.id)}"><div class="avatar">${esc((c.name||"?").slice(0,1))}</div>
-      <div class="info"><div class="nm">${esc(c.name)}${memberTag(c.data)}${shelfPend[c.id]?`<span class="mtag shelf">护肤柜 ${shelfPend[c.id]} 件待看</span>`:""}</div><div class="meta">${fmtPhone(c.phone)} · 到店 ${membership(c.data).visits} 次 · 更新于 ${upd}</div></div>
+      <div class="info"><div class="nm">${esc(c.name)}${memberTag(c.data)}${shelfPend[c.id]?`<span class="mtag shelf">护肤柜 ${shelfPend[c.id]} 件待看</span>`:""}</div><div class="meta">${fmtPhone(c.phone)}${c.data?.wechat ? ` · 微信 ${esc(c.data.wechat)}` : ""} · 到店 ${membership(c.data).visits} 次 · 更新于 ${upd}</div></div>
       <div><div class="pbar">${j.map(x=>`<span class="${x.done?'d':''}"></span>`).join("")}</div><div class="meta" style="text-align:right;margin-top:5px">旅程 ${n}/7</div></div></div>`;
   }).join("") : `<p class="sub" style="padding:20px 0">${clients.length ? "没有找到匹配的客人" : "还没有客人，点右上角「新客人」开始。"}</p>`;
 }
@@ -575,6 +575,8 @@ function giftUsed(){
 function giftLeft(){ return (Number(CFG.softOpenGiftLimit) || 20) - giftUsed(); }
 function giftCountTxt(){ return `（已送 ${giftUsed()} / ${Number(CFG.softOpenGiftLimit) || 20}）`; }
 
+// 微信备注：名字 + 手机尾号，微信里一眼对应到 app 里的客人
+function wxRemark(){ const t = String(cur?.phone || "").slice(-4); return `${String(cur?.name || "").trim()}${t ? " " + t : ""} · ONEA`; }
 function loginMsg(){
   const url = CFG.appUrl || location.href.replace(/admin\.html.*$/,"");
   const n = cur.name || "", p = fmtPhone(cur.phone), c = cur.code;
@@ -596,6 +598,8 @@ function renderEditor(){
       <div class="field"><label class="l">名字（客人端显示）</label><input data-p="name" value="${esc(cur.name)}" placeholder="例：Mia / 林小姐"></div>
       <div class="field"><label class="l">建档日期</label><input type="date" data-p="data.since" value="${esc(d.since)}"></div>
       <div class="field"><label class="l">手机号（登录用）</label><input data-p="phone" type="tel" value="${esc(fmtPhone(cur.phone))}" placeholder="519 555 0123"></div>
+      <div class="field"><label class="l">微信名 / 微信号（只有你看得到）</label><input data-p="data.wechat" value="${esc(d.wechat || "")}" placeholder="例：Mia🌿 / mia_0123"></div>
+      <div class="field"><label class="l">微信备注建议（复制去微信改备注）</label><div style="display:flex;gap:8px"><input readonly id="wx-remark" value="${esc(wxRemark())}"><button type="button" class="btn ghost sm" id="copy-remark">复制</button></div></div>
       <div class="field"><label class="l">访问码（4–8 位数字）</label><div style="display:flex;gap:8px"><input data-p="code" inputmode="numeric" value="${esc(cur.code)}"><button type="button" class="btn ghost sm" id="regen">重新生成</button></div></div>
     </div>
     <label class="l" style="margin-top:6px">发给客人的开通消息（微信 / 短信）</label>
@@ -2223,6 +2227,7 @@ function onField(e){
     const ns = $(`#next-${hm[1]}`); if (ns) ns.innerHTML = nextOpts(it);
   }
   if (["name","phone","code"].includes(p)) $("#msg").textContent = loginMsg();
+  if (["name","phone"].includes(p)) { const r = $("#wx-remark"); if (r) r.value = wxRemark(); }
   if (p.startsWith("data.member") || p.startsWith("data.history")) refreshMember();
 }
 
@@ -2230,6 +2235,7 @@ $("#editor").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
   const d = cur.data;
   if (b.id==="regen") { cur.code=genCode(); renderEditor(); setDirty(true); return; }
+  if (b.id==="copy-remark") { copyText(wxRemark()); return; }
   if (b.id==="copy-msg") {
     try { await navigator.clipboard.writeText(loginMsg()); toast("已复制，可以直接粘贴到微信"); }
     catch(err){ const r=document.createRange(); r.selectNodeContents($("#msg")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("已选中文字，请长按复制"); }
