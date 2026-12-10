@@ -454,7 +454,7 @@ function renderList(){
 }
 function memberTag(data){
   const m = membership(data);
-  if (m.status === "member") return `<span class="mtag member">${m.prepaid ? "储值会员" : "会员"}</span>`;
+  if (m.status === "member") return `<span class="mtag member">${m.prepaid ? "储值会员" : m.via === "gift" ? "赠送会员" : "会员"}</span>`;
   if (m.status === "paused") return `<span class="mtag paused">会员暂停</span>`;
   return `<span class="mtag guest">还差 ${m.toGo} 次</span>`;
 }
@@ -477,7 +477,7 @@ function openEdit(c, pre){
   METRICS.forEach(m => { d.metrics[m.key] = Object.assign({first:null,now:null}, d.metrics?.[m.key]||{}); });
   d.ritual = Object.assign({am:[],pm:[]}, d.ritual||{});
   d.note = Object.assign({text:bi(),date:""}, d.note||{});
-  d.member = Object.assign({priorVisits:0, prepaid:false, prepaidSince:""}, d.member||{});
+  d.member = Object.assign({priorVisits:0, prepaid:false, prepaidSince:"", gifted:false, giftedSince:""}, d.member||{});
   $("#del").hidden = !cur.id;
   cbkOpen = false; cbkBusy = false;
   renderEditor(); setDirty(!c && !!pre); show("s-edit");
@@ -556,7 +556,7 @@ const fmtDay = s => s ? s.replaceAll("-", ".") : "";
 function memberStatusHtml(){
   const m = membership(cur.data);
   let txt;
-  if (m.status === "member") txt = `<b>${m.prepaid ? "储值会员" : "会员"}</b>${m.since ? ` · ${fmtDay(m.since)} 起` : ""}<small>${m.prepaid ? "储值会员一直有效" : `有效至 ${fmtDay(m.until)}（以最近一次到店 ${fmtDay(m.lastVisit)} 起算）`}</small>`;
+  if (m.status === "member") txt = `<b>${m.prepaid ? "储值会员" : m.via === "gift" ? "试营业赠送会员" : "会员"}</b>${m.since ? ` · ${fmtDay(m.since)} 起` : ""}<small>${m.prepaid ? "储值会员一直有效" : `有效至 ${fmtDay(m.until)}（以最近一次到店 ${fmtDay(m.lastVisit)} 起算）`}</small>`;
   else if (m.status === "paused") txt = `<b>会员暂停</b><small>最近一次到店 ${fmtDay(m.lastVisit)}，超过 ${CFG.memberActiveDays || 365} 天。下次到店后自动恢复。</small>`;
   else txt = `<b>还差 ${m.toGo} 次成为会员</b><small>满 ${m.need} 次自动成为会员，或选择储值</small>`;
   return `<div class="mstat"><div class="big">${m.visits}<small>次</small></div><div class="txt">${txt}</div></div>`;
@@ -564,7 +564,16 @@ function memberStatusHtml(){
 function refreshMember(){
   const box = $("#member-status"); if (box) box.innerHTML = memberStatusHtml();
   const pd = $("#prepaid-date"); if (pd) pd.hidden = !cur.data.member?.prepaid;
+  const gd = $("#gift-date"); if (gd) gd.hidden = !cur.data.member?.gifted;
+  const gc = $("#gift-count"); if (gc) gc.textContent = giftCountTxt();
+  const gb = $("#gift-cb"); if (gb) gb.disabled = !cur.data.member?.gifted && giftLeft() <= 0;
 }
+// 试营业赠送会员名额：其他客人已送的 + 当前这位（未保存的改动也算）
+function giftUsed(){
+  return clients.filter(c => c.id !== cur?.id && c.data?.member?.gifted).length + (cur?.data?.member?.gifted ? 1 : 0);
+}
+function giftLeft(){ return (Number(CFG.softOpenGiftLimit) || 20) - giftUsed(); }
+function giftCountTxt(){ return `（已送 ${giftUsed()} / ${Number(CFG.softOpenGiftLimit) || 20}）`; }
 
 function loginMsg(){
   const url = CFG.appUrl || location.href.replace(/admin\.html.*$/,"");
@@ -604,6 +613,8 @@ function renderEditor(){
       <div class="field"><label class="l">建档前的到店次数（app 记录之前来过几次）</label><input type="number" min="0" step="1" data-int data-p="data.member.priorVisits" value="${esc(d.member.priorVisits || 0)}"></div>
       <div class="field"><label class="l">储值会员</label><label class="check" style="padding:10px 0"><input type="checkbox" data-p="data.member.prepaid" ${d.member.prepaid?"checked":""}>已储值（储值当天即成为会员）</label></div>
       <div class="field"><label class="l">生日月份（会员生日月送 $${CFG.birthdayCredit || 20} 额度）</label><select data-int data-p="data.member.birthMonth"><option value="0">— 未填 —</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${Number(d.member.birthMonth)===i+1?"selected":""}>${i+1} 月</option>`).join("")}</select></div>
+      <div class="field"><label class="l">试营业赠送会员 <span id="gift-count">${giftCountTxt()}</span></label><label class="check" style="padding:10px 0"><input type="checkbox" id="gift-cb" data-p="data.member.gifted" ${d.member.gifted?"checked":""} ${!d.member.gifted && giftLeft() <= 0 ? "disabled" : ""}>送这位客人会员（勾选当天即成为会员）</label></div>
+      <div class="field" ${d.member.gifted?"":"hidden"} id="gift-date"><label class="l">赠送日期</label><input type="date" data-p="data.member.giftedSince" value="${esc(d.member.giftedSince)}"></div>
       <div class="field" ${d.member.prepaid?"":"hidden"} id="prepaid-date"><label class="l">储值日期</label><input type="date" data-p="data.member.prepaidSince" value="${esc(d.member.prepaidSince)}"></div>
     </div>
     <p class="sub">到店次数按下方「护理记录」里不重复的日期自动计算。满 ${CFG.memberVisits || 3} 次自动成为会员；最近一次到店后 ${CFG.memberActiveDays || 365} 天内有效，过期只是暂停，下次到店自动恢复。</p>
@@ -2198,6 +2209,8 @@ function onField(e){
   let v = el.type==="checkbox" ? el.checked : el.value;
   if (el.hasAttribute("data-num")) v = v==="" ? null : Math.max(0, Math.min(100, Number(v)));
   if (el.hasAttribute("data-int")) v = Math.max(0, Math.floor(Number(v)) || 0);
+  if (p==="data.member.gifted" && v && giftLeft() <= 0) { el.checked = false; alert(`试营业赠送会员名额已满（${Number(CFG.softOpenGiftLimit) || 20} 位）。`); return; }
+  if (p==="data.member.gifted" && v && !cur.data.member?.giftedSince) { setPath(cur, "data.member.giftedSince", todayStr()); const di=$('[data-p="data.member.giftedSince"]'); if (di) di.value = todayStr(); }
   if (p==="data.member.prepaid" && v && !cur.data.member?.prepaidSince) { setPath(cur, "data.member.prepaidSince", todayStr()); const di=$('[data-p="data.member.prepaidSince"]'); if (di) di.value = todayStr(); }
   if (p==="phone") v = normPhone(v);
   if (p==="code") v = String(v).replace(/\D/g,"").slice(0,8);
