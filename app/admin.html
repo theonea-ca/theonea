@@ -52,6 +52,14 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .subnav button{flex:none;font:400 12.5px var(--sans,system-ui);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .subnav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #editor .sec{scroll-margin-top:64px}
+/* 档案区块折叠：点标题收起 / 展开 */
+#editor .sec>.sec-head h2{cursor:pointer;user-select:none}
+#editor .sec>.sec-head h2::before{content:"▾";display:inline-block;width:1.1em;font-size:.8em;color:var(--muted,#999);transition:transform .15s}
+#editor .sec.fold>.sec-head h2::before{transform:rotate(-90deg)}
+#editor .sec.fold>:not(.sec-head){display:none!important}
+#editor .sec.fold{margin-top:14px}
+.subnav button.folded{color:var(--muted,#999)}
+.subnav button[data-all]{border-style:dashed}
 .trbtn{position:absolute;right:8px;bottom:8px;font:500 11px var(--sans,system-ui);letter-spacing:.04em;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:3px 9px;cursor:pointer;z-index:2}
 .trbtn:disabled{opacity:.5}
 .bi .tagz[data-l="EN"] input{padding-right:56px}
@@ -2353,7 +2361,7 @@ start();
   const all = $("#tr-all");
   if (all) all.onclick = () => {
     const pairs = [...document.querySelectorAll('#s-edit .bi .tagz[data-l="EN"]')].map(t => t.querySelector("input, textarea"))
-      .filter(en => en && !en.value.trim() && en.offsetParent !== null).map(en => [pairOf(en), en]).filter(([zh]) => zh && zh.value.trim());
+      .filter(en => en && !en.value.trim() && (en.offsetParent !== null || en.closest("#editor .sec.fold"))).map(en => [pairOf(en), en]).filter(([zh]) => zh && zh.value.trim());
     run(pairs, all);
   };
 })();
@@ -2366,17 +2374,44 @@ start();
   const nav = $("#subnav"), ed = $("#editor");
   const label = t => (SHORT.find(([k]) => t.includes(k)) || [, t.slice(0, 6)])[1];
   let secs = [];
+  // 折叠状态：记在这台设备上；没设置过的区块，不常用的默认收起
+  const FOLD_DEFAULT = ["储值", "代金券", "同意书", "Skin Journey", "护肤柜", "Routine Card"];
+  const FKEY = "onea.admin.fold";
+  let fold = {}; try { fold = JSON.parse(localStorage.getItem(FKEY) || "{}") || {}; } catch(e) {}
+  const keyOf = x => label(x.querySelector(".sec-head h2").textContent.trim());
+  const isFolded = k => k in fold ? !!fold[k] : FOLD_DEFAULT.includes(k);
+  const saveFold = () => { try { localStorage.setItem(FKEY, JSON.stringify(fold)); } catch(e) {} };
+  function setFold(x, on, remember = true){
+    const k = keyOf(x); x.classList.toggle("fold", on);
+    if (remember) { fold[k] = on; saveFold(); }
+    const b = nav.querySelector(`[data-sec="${secs.indexOf(x)}"]`); if (b) b.classList.toggle("folded", on);
+    paintAll();
+  }
+  function paintAll(){
+    const a = nav.querySelector("[data-all]"); if (!a) return;
+    a.textContent = secs.some(x => x.classList.contains("fold")) ? "全部展开" : "全部收起";
+  }
   function build(){
     secs = [...ed.querySelectorAll(":scope > .sec, :scope .sec")].filter(x => x.querySelector(".sec-head h2"));
     secs = secs.filter((x, i) => secs.indexOf(x) === i);
     if (!secs.length) { nav.classList.add("hidden"); return; }
-    nav.innerHTML = `<button type="button" data-top>↑ 顶部</button>` + secs.map((x, i) => `<button type="button" data-sec="${i}">${esc(label(x.querySelector(".sec-head h2").textContent.trim()))}</button>`).join("");
+    secs.forEach(x => x.classList.toggle("fold", isFolded(keyOf(x))));
+    nav.innerHTML = `<button type="button" data-top>↑ 顶部</button>` + secs.map((x, i) => `<button type="button" data-sec="${i}" class="${x.classList.contains("fold") ? "folded" : ""}">${esc(keyOf(x))}</button>`).join("") + `<button type="button" data-all></button>`;
+    paintAll();
     nav.classList.remove("hidden"); spy();
   }
   nav.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-top")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    const x = secs[+b.dataset.sec]; if (x) x.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (b.hasAttribute("data-all")) { const open = secs.some(x => x.classList.contains("fold")); secs.forEach(x => setFold(x, !open)); return; }
+    const x = secs[+b.dataset.sec]; if (!x) return;
+    if (x.classList.contains("fold")) setFold(x, false);
+    x.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  // 点区块标题：收起 / 展开（点标题里的按钮不算）
+  ed.addEventListener("click", e => {
+    const h = e.target.closest(".sec > .sec-head h2"); if (!h || e.target.closest("button, a, input, select, label")) return;
+    const x = h.closest(".sec"); if (secs.includes(x)) setFold(x, !x.classList.contains("fold"));
   });
   function spy(){
     if (nav.classList.contains("hidden")) return;
