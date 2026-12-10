@@ -186,20 +186,24 @@
     const prior = Math.max(0, Math.floor(Number(m.priorVisits) || 0));
     const visits = dates.length + prior;
     // 没有带日期的记录时，用建档日期代替最近到店日
-    const lastVisit = dates.at(-1) || (prior > 0 ? (data.since || "") : "");
+    // 试营业赠送会员：从赠送日起算，和到店会员一样「最近一次到店 / 赠送日」后 activeDays 天内有效
+    const gifted = !!m.gifted;
+    const giftDay = gifted ? (m.giftedSince || data.since || "") : "";
+    const lastVisit = [dates.at(-1) || (prior > 0 ? (data.since || "") : ""), giftDay].filter(Boolean).sort().at(-1) || "";
     let until = "";
     if (lastVisit) { const d = new Date(lastVisit + "T12:00:00"); d.setDate(d.getDate() + activeDays); until = ymd(d); }
     const prepaid = !!m.prepaid;
     const earned = visits >= need;
+    const earnedSince = !earned ? "" : prior >= need ? (data.since || "") : (dates.at(need - prior - 1) || "");
     let status = "guest";
     if (prepaid) status = "member";
-    else if (earned) status = (!until || until >= today) ? "member" : "paused";
+    else if (earned || gifted) status = (!until || until >= today) ? "member" : "paused";
     return {
-      status, prepaid, visits, need,
-      toGo: Math.max(0, need - visits),
-      via: prepaid ? "prepaid" : earned ? "visits" : "",
-      // 成为会员的日期：储值日，或刚好来满第 need 次的那天
-      since: prepaid ? (m.prepaidSince || "") : !earned ? "" : prior >= need ? (data.since || "") : (dates.at(need - prior - 1) || ""),
+      status, prepaid, gifted, visits, need,
+      toGo: gifted ? 0 : Math.max(0, need - visits),
+      via: prepaid ? "prepaid" : gifted ? "gift" : earned ? "visits" : "",
+      // 成为会员的日期：储值日，或赠送日，或刚好来满第 need 次的那天（取最早的）
+      since: prepaid ? (m.prepaidSince || "") : [giftDay, earnedSince].filter(Boolean).sort()[0] || "",
       lastVisit, until: prepaid ? "" : until
     };
   }

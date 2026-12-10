@@ -62,6 +62,8 @@ window.ONEA_CONFIG = {
   memberVisits: 3,
   // 最近一次到店后多少天内保持会员身份；过期只是暂停，下次到店自动恢复
   memberActiveDays: 365,
+  // 试营业赠送会员：最多送几位（后台客人档案里勾选「试营业赠送会员」）
+  softOpenGiftLimit: 20,
   // 会员福利（客人端显示，中英双语）
   memberPerks: [
     { zh: "每季度一次免费专业皮肤分析（搭配护理时做）", en: "A free professional skin analysis each season, with any treatment" },
