@@ -447,7 +447,7 @@ const T = {
     compare:"前后对比", upBefore:"上传「之前」", upAfter:"上传「现在」",
     photoTip:"建议同一光线、同一角度、素颜拍摄。照片只保存在你自己的手机上。",
     phBefore:"上传之前的照片", phAfter:"上传现在的照片", photoSaved:"照片已保存在本机", photoShown:"照片已显示（此浏览器无法保存）",
-    profileTitle:"我的皮肤档案", mpTitle:"我的会员", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
+    profileTitle:"我的皮肤档案", mpTitle:"我的会员", mpLead:"你的皮肤有人长期记着。每一次护理、每一季的变化，都留在这里，不用每次从头讲起。", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
     skinType:"肤质", sensitivity:"敏感程度", goal:"当前目标", together:"已陪伴", days:"{n} 天",
     focus:"目前关注", avoid:"暂时避开", analysis:"皮肤检测记录", first:"首次检测", latest:"最近一次", better:"变好",
     metricNote:"泛红、油脂数值越低越好；其余越高越好。", history:"护理记录", none:"暂无",
@@ -509,7 +509,7 @@ const T = {
     compare:"Before & after", upBefore:"Add before", upAfter:"Add now",
     photoTip:"Same light, same angle, bare skin works best. Photos stay on your own phone.",
     phBefore:"Add a before photo", phAfter:"Add a current photo", photoSaved:"Photo saved on this device", photoShown:"Photo shown (this browser can't save it)",
-    profileTitle:"My skin profile", mpTitle:"My membership", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", since:"Since {a}", updated:" · Updated {b}",
+    profileTitle:"My skin profile", mpTitle:"My membership", mpLead:"Your skin is remembered here. Every treatment and every season’s changes stay with you, so you never have to start from the beginning.", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", since:"Since {a}", updated:" · Updated {b}",
     skinType:"Skin type", sensitivity:"Sensitivity", goal:"Current goal", together:"Together for", days:"{n} days",
     focus:"Current focus", avoid:"Avoid for now", analysis:"Skin check history", first:"First", latest:"Latest", better:"better",
     metricNote:"For redness and sebum, lower is better; for the rest, higher is better.", history:"Treatment history", none:"Nothing yet",
@@ -929,6 +929,7 @@ function renderMember(){
   $("#v-member").innerHTML = `
     <a href="#" class="mpback" data-goprofile>${t("mpBack")}</a>
     <div class="eyebrow">Membership</div><h1>${t("mpTitle")}</h1>
+    <p class="sub">${t("mpLead")}</p>
     <section>${memberCard(d)}</section>
     ${balanceCard()}
     ${voucherCard()}
