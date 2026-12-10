@@ -211,6 +211,7 @@ nav button.on{color:var(--ink)}
 .btx small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .btx .a{white-space:nowrap;font-family:var(--serif-en);font-size:15px}
 .mrules{margin-top:12px}
+.mpback{display:inline-block;margin:0 0 14px;font-size:13px;color:var(--muted);text-decoration:none}
 .mrules-h{margin:14px 0 0;font-size:12.5px;color:var(--ink)}
 .mrules summary{font-size:13px;color:var(--ink);cursor:pointer;list-style:none}
 .mrules summary::-webkit-details-marker{display:none}
@@ -401,6 +402,7 @@ nav button.on{color:var(--ink)}
     <div class="view" id="v-journey"></div>
     <div class="view" id="v-shelf"></div>
     <div class="view" id="v-profile"></div>
+    <div class="view" id="v-member"></div>
     <div class="view" id="v-studio"></div>
   </main>
   <nav>
@@ -445,7 +447,7 @@ const T = {
     compare:"前后对比", upBefore:"上传「之前」", upAfter:"上传「现在」",
     photoTip:"建议同一光线、同一角度、素颜拍摄。照片只保存在你自己的手机上。",
     phBefore:"上传之前的照片", phAfter:"上传现在的照片", photoSaved:"照片已保存在本机", photoShown:"照片已显示（此浏览器无法保存）",
-    profileTitle:"我的皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
+    profileTitle:"我的皮肤档案", mpTitle:"我的会员", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
     skinType:"肤质", sensitivity:"敏感程度", goal:"当前目标", together:"已陪伴", days:"{n} 天",
     focus:"目前关注", avoid:"暂时避开", analysis:"皮肤检测记录", first:"首次检测", latest:"最近一次", better:"变好",
     metricNote:"泛红、油脂数值越低越好；其余越高越好。", history:"护理记录", none:"暂无",
@@ -507,7 +509,7 @@ const T = {
     compare:"Before & after", upBefore:"Add before", upAfter:"Add now",
     photoTip:"Same light, same angle, bare skin works best. Photos stay on your own phone.",
     phBefore:"Add a before photo", phAfter:"Add a current photo", photoSaved:"Photo saved on this device", photoShown:"Photo shown (this browser can't save it)",
-    profileTitle:"My skin profile", since:"Since {a}", updated:" · Updated {b}",
+    profileTitle:"My skin profile", mpTitle:"My membership", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", since:"Since {a}", updated:" · Updated {b}",
     skinType:"Skin type", sensitivity:"Sensitivity", goal:"Current goal", together:"Together for", days:"{n} days",
     focus:"Current focus", avoid:"Avoid for now", analysis:"Skin check history", first:"First", latest:"Latest", better:"better",
     metricNote:"For redness and sebum, lower is better; for the rest, higher is better.", history:"Treatment history", none:"Nothing yet",
@@ -910,18 +912,40 @@ function renderProfile(){
     <div class="eyebrow">Skin Profile</div><h1>${t("profileTitle")}</h1>
     <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?t("updated",{b:fmt(last)}):""}</p>
     <section><div class="facts">${facts.map(([k,v])=>`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div></section>
-    <section>${memberCard(d)}</section>
-    ${balanceCard()}
-    ${voucherCard()}
-    ${kitCard(d)}
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
     <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid")}</div></section>
     ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow">Skin check</span></div>
       <div class="card"><ul class="history">${checks.map(c=>`<li><div><div class="n">${c.date?fmt(c.date):""}</div>${L(c.notes)?`<small style="white-space:pre-line">${esc(L(c.notes))}</small>`:""}</div></li>`).join("")}</ul></div></section>`:""}
     <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow">History</span></div>
       <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div style="flex:1"><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}${CARE[h.care]?`<details class="acdet"><summary>${t("acSee")} →</summary>${careList(h)}</details>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="empty">${t("none")}</div>`}</div></section>
+    <section><div class="card list"><a href="#" data-gomember><div>${t("mpTitle")}<small>${t("mpLinkSub")}</small></div><span class="arrow">→</span></a></div></section>
     <div class="foot">${t("footProfile")}</div>`;
+  renderMember();
 }
+
+/* ---------- 会员页（从皮肤档案进入，不占底部标签） ---------- */
+function renderMember(){
+  const d = client.data;
+  $("#v-member").innerHTML = `
+    <a href="#" class="mpback" data-goprofile>${t("mpBack")}</a>
+    <div class="eyebrow">Membership</div><h1>${t("mpTitle")}</h1>
+    <section>${memberCard(d)}</section>
+    ${balanceCard()}
+    ${voucherCard()}
+    ${kitCard(d)}
+    <div class="foot">Slow beauty, one ritual.</div>`;
+}
+function showView(v){
+  view = v;
+  const tab = v === "member" ? "profile" : v;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===tab));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="v-"+v));
+  window.scrollTo({top:0});
+}
+document.addEventListener("click", e => {
+  const gm = e.target.closest("[data-gomember]"); if (gm) { e.preventDefault(); showView("member"); return; }
+  const gp = e.target.closest("[data-goprofile]"); if (gp) { e.preventDefault(); showView("profile"); }
+});
 
 function balanceCard(){
   const b = balance;
@@ -944,7 +968,7 @@ function balanceCard(){
     ${terms?`<details><summary>${t("balTerms")} →</summary><ol class="bterms">${terms}</ol></details>`:""}
   </div></section>`;
 }
-document.addEventListener("click", e => { if (e.target.id === "bal-more") { balAll = true; renderProfile(); } });
+document.addEventListener("click", e => { if (e.target.id === "bal-more") { balAll = true; renderMember(); } });
 
 /* ---------- 代金券 / 本季 Shelf Edit / 季末提醒 ---------- */
 const money0 = c => "$" + (c % 100 ? (c/100).toFixed(2) : c/100);
@@ -1273,7 +1297,7 @@ document.addEventListener("click", e => {
   const sk = e.target.closest("#se-back"); if (sk) { seConfirm = false; renderShelf(); return; }
   const sa = e.target.closest("[data-sact]"); if (sa) { e.stopPropagation(); shelfAct(sa.dataset.sact, sa.dataset.id); return; }
   const wx = e.target.closest("[data-copywx]"); if (wx) { try { navigator.clipboard.writeText(CFG.wechatId || ""); toast(t("seCopied")); } catch (x) {} return; }
-  const gr = e.target.closest("[data-gorules]"); if (gr) { e.preventDefault(); const nb = document.querySelector('[data-v="profile"]'); if (nb) nb.click(); setTimeout(() => { const r = $("#mrules"); if (r) { r.open = true; r.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 60); return; }
+  const gr = e.target.closest("[data-gorules]"); if (gr) { e.preventDefault(); showView("member"); setTimeout(() => { const r = $("#mrules"); if (r) { r.open = true; r.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 60); return; }
   const gs = e.target.closest("[data-goshelf]"); if (gs) { e.preventDefault(); const nb = document.querySelector('[data-v="shelf"]'); if (nb) nb.click(); }
 });
 function renderShelf(){
