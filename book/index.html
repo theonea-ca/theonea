@@ -130,6 +130,7 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
   <div id="s2" class="hidden">
     <h1><span class="zh">选择时间</span><span class="en">Pick a time</span></h1>
     <p class="lead"><span class="zh">以下都是多伦多当地时间。</span><span class="en">All times are local (Toronto) time.</span></p>
+    <div class="memnote" id="opennote" hidden></div>
     <div class="days" id="days"></div>
     <div class="daytitle" id="daytitle"></div>
     <div id="times"></div>
@@ -176,11 +177,12 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="../app/config.js?v=20261129i"></script>
+<script src="../app/config.js?v=20261210a"></script>
 <script>
 (function(){
 const CFG = window.ONEA_CONFIG || {};
 const TZ = "America/Toronto", BUFFER = 30, STEP = 30, MIN_NOTICE_H = 2;
+const OPEN_FROM = /^\d{4}-\d{2}-\d{2}$/.test(CFG.openFrom||"") ? CFG.openFrom : "";   // 新工作室开放预约的第一天
 const DAYS_AHEAD = Number(CFG.memberDaysAhead) || 42, PUBLIC_DAYS = Number(CFG.publicDaysAhead) || 28;   // 会员 6 周，非会员 4 周
 const HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]}; // ISO 周几，周一休息
 const DEPOSIT = CFG.depositAmount || 30;
@@ -279,7 +281,9 @@ function dayList(){
   const now = Date.now(), p0 = parts(now), out = [];
   for (let i=0;i<=DAYS_AHEAD;i++){
     const t = zoned(p0.y,p0.m,p0.d+i,12,0), p = parts(t), w = ISO_WD[p.wd];
-    out.push({y:p.y,m:p.m,d:p.d,w,key:`${p.y}-${pad(p.m)}-${pad(p.d)}`, mem: i > PUBLIC_DAYS});   // 4 周以后：会员专享
+    const key = `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+    if (OPEN_FROM && key < OPEN_FROM) continue;   // 开业前的日期不显示
+    out.push({y:p.y,m:p.m,d:p.d,w,key, mem: i > PUBLIC_DAYS});   // 4 周以后：会员专享
   }
   return out;
 }
@@ -304,6 +308,10 @@ let DAYS = [];
 function renderDays(){
   DAYS = dayList();
   if (!state.day || !DAYS.find(d=>d.key===state.day)) { const first = DAYS.find(d=>slotsFor(d).length); state.day = first ? first.key : DAYS[0].key; }
+  const todayKey = (()=>{ const p=parts(Date.now()); return `${p.y}-${pad(p.m)}-${pad(p.d)}`; })();
+  const [oy,om,od] = (OPEN_FROM||"0-0-0").split("-").map(Number);
+  const opn = $("#opennote"); if (opn) { opn.hidden = !(OPEN_FROM && todayKey < OPEN_FROM);
+    opn.innerHTML = bi(`新工作室 ${om} 月 ${od} 日起开放预约，可以先选 ${om} 月 ${od} 日以后的时间。`, `Our new studio opens for bookings on ${new Date(Date.UTC(oy,om-1,od,12)).toLocaleDateString("en-CA",{timeZone:"UTC",month:"long",day:"numeric"})}. You can book any time from that day on.`); }
   $("#days").innerHTML = DAYS.map(d => {
     const n = slotsFor(d).length, mo = L==="en" ? new Date(zoned(d.y,d.m,d.d,12,0)).toLocaleDateString("en-CA",{timeZone:TZ,month:"short"}) : `${d.m}月`;
     return `<div class="day ${state.day===d.key?"on":""} ${n?"":"off"}" data-day="${d.key}"><div class="wd">${L==="en"?WD_EN[d.w]:WD_ZH[d.w]}</div><div class="dd">${d.d}</div><div class="mo">${mo}</div>${d.mem?`<div class="mem">${L==="en"?"Members":"会员"}</div>`:""}</div>`;

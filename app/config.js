@@ -384,6 +384,7 @@ window.ONEA_CONFIG = {
   shelfEditDays: 5,
   publicDaysAhead: 28,   // 非会员最多提前几天预约
   memberDaysAhead: 42,   // 会员最多提前几天预约
+  openFrom: "2026-12-16",   // 新工作室开放预约的第一天；这天之前的日期不显示。开业后可以留着，不影响
   skinCheckPrice: 20,    // 18 项皮肤检测：新客首次（初见）和会员每季一次免费，其他 $20      // Shelf Edit：收到付款后几天内完成
 
   // ---------- 储值 Prepaid balance ----------
