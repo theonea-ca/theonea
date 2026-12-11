@@ -111,6 +111,14 @@
          font-size:14px;letter-spacing:.08em}
   footer small{display:block;font-family:var(--sans);font-size:11.5px;margin-top:6px;letter-spacing:0}
   @media (max-width:420px){ h1{font-size:29px} section{padding:24px 18px} }
+  .rq-new,.opt-ret{font-style:normal}
+  body.ret .rq-new{display:none}
+  body:not(.ret) .opt-ret{display:none}
+  .opt-ret{color:var(--muted);font-weight:300}
+  .senderr{margin:14px 0 0;padding:14px 16px;border:1px solid #A0563F;border-radius:14px;font-size:14px;line-height:1.7;color:#A0563F}
+  .senderr p{margin:4px 0 0;color:inherit}
+  .senderr details{margin-top:8px;color:var(--ink,#1E1E1E)}
+  .senderr summary{cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
@@ -124,7 +132,7 @@
     <div class="hero">
       <div class="eyebrow">Pre-Visit Form</div>
       <h1><span class="zh">到店前，先认识你的皮肤</span><span class="en">Before your visit,<br>let us know your skin</span></h1>
-      <p><span class="zh">大约 5 分钟。提前了解你的皮肤与习惯，到店后我们就能把时间留给真正的护理。</span><span class="en">About 5 minutes. Knowing your skin and routine ahead of time means more of your visit goes to the ritual itself.</span></p>
+      <p id="timeline"><span class="zh">大约 5 分钟。提前了解你的皮肤与习惯，到店后我们就能把时间留给真正的护理。</span><span class="en">About 5 minutes. Knowing your skin and routine ahead of time means more of your visit goes to the ritual itself.</span></p>
       <div class="rule"></div>
     </div>
 
@@ -172,7 +180,7 @@ const FORM = [
    {k:"姓名",type:"text",t:T("姓名","Name"),req:1},
    {k:"电话",type:"tel",t:T("手机号码","Phone number"),req:1,ph:T("用于预约联系","For appointment contact")},
    {k:"微信号",type:"text",t:T("微信号（选填）","WeChat ID (optional)"),show:"new"},
-   {k:"邮箱",type:"email",t:T("邮箱","Email"),req:1,ph:T("用于接收预约确认和提醒","For booking confirmations and reminders")},
+   {k:"邮箱",type:"email",t:T("邮箱","Email"),reqNew:1,ph:T("用于接收预约确认和提醒","For booking confirmations and reminders")},
    {k:"生日",type:"text",t:T("生日（月/日，选填）","Birthday (MM/DD, optional)"),ph:T("例如 08/26，生日月有小惊喜","e.g. 08/26 — a little gift in your birthday month"),show:"new"},
    {k:"预约日期",type:"date",t:T("预约日期","Appointment date")},
    {k:"了解渠道",type:"radio",t:T("你是怎么知道 The ONEA 的？","How did you hear about us?"),show:"new",o:[
@@ -206,8 +214,10 @@ const FORM = [
    {k:"饮水",type:"radio",t:T("每天喝水","Daily water intake"),o:[T("充足","Plenty"),T("一般","Average"),T("偏少","Not much")]},
  ]},
  {n:"04", t:T("近况更新","What's New"), show:"return", fields:[
-   {k:"上次护理后感受",type:"textarea",t:T("上次护理后，皮肤状态怎么样？","How has your skin been since your last visit?")},
-   {k:"近期变化",type:"textarea",t:T("最近有没有换新产品、作息变化或其他新情况？","Any new products, routine changes or anything new lately?")},
+   {k:"上次护理后感受",type:"check",t:T("上次护理后，皮肤状态怎么样？（可多选）","How has your skin been since your last visit? (select all that apply)"),o:[
+     T("都很好","All good"),T("有点干 / 紧绷","A bit dry / tight"),T("有点泛红 / 刺痛","Some redness / stinging"),T("长了痘 / 闭口","Breakouts / bumps"),T("其他","Something else")],detail:T("具体说说（选填）","Tell us a little more (optional)")},
+   {k:"近期变化",type:"check",t:T("最近有没有新情况？（可多选）","Anything new lately? (select all that apply)"),o:[
+     T("没有变化","Nothing new"),T("换了新护肤品","New skincare products"),T("作息 / 压力变化","Changes in sleep or stress"),T("晒了太阳 / 去旅行","Sun exposure / travel"),T("其他","Something else")],detail:T("具体说说（选填）","Tell us a little more (optional)")},
  ]},
  {n:"05", t:T("期待与偏好","Your Preferences"), show:"all", fields:[
    {k:"这次想改善",type:"textarea",t:T("这次最想改善或放松的是什么？","What would you most like from this visit?"),ph:T("例如：最近下巴爆痘、想整体提亮、单纯想放松……","e.g. chin breakouts, a brighter look, simply to unwind…")},
@@ -225,8 +235,8 @@ let uid = 0;
 
 function fieldHTML(f){
   const show = f.show ? ` data-show="${f.show}"` : "";
-  let h = `<div class="f" data-k="${esc(f.k)}" data-type="${f.type}"${f.req?' data-req="1"':''}${show}>`;
-  h += `<span class="lbl">${bi(f.t)}${f.req?'<i>*</i>':''}</span>`;
+  let h = `<div class="f" data-k="${esc(f.k)}" data-type="${f.type}"${f.req?' data-req="1"':''}${f.reqNew?' data-req-new="1"':''}${show}>`;
+  h += `<span class="lbl">${bi(f.t)}${f.req?'<i>*</i>':''}${f.reqNew?`<i class="rq-new">*</i><span class="opt-ret">${bi(T("（选填）"," (optional)"))}</span>`:''}</span>`;
   if(f.hint) h += `<p class="hint">${bi(f.hint)}</p>`;
   const ph = f.ph ? ` data-ph-zh="${esc(f.ph.zh)}" data-ph-en="${esc(f.ph.en)}"` : "";
   if(["text","tel","email","date"].includes(f.type)){
@@ -241,7 +251,7 @@ function fieldHTML(f){
     h += `<div class="opts">` + f.o.map(o=>`<label><input type="${it}" name="${esc(f.k)}" value="${esc(o.zh)}"><span class="c">${bi(o)}</span></label>`).join("") + `</div>`;
     if(f.detail) h += `<div class="detail"><input type="text" name="${esc(f.k)}_说明" data-ph-zh="${esc(f.detail.zh)}" data-ph-en="${esc(f.detail.en)}"></div>`;
   }
-  if(f.req) h += `<div class="errmsg">${bi(f.type==="email" ? T("请填写正确的邮箱地址","Please enter a valid email address") : f.type==="tel" ? T("请填写 10 位手机号码","Please enter a 10-digit phone number") : T("请填写这一项","Please answer this question"))}</div>`;
+  if(f.req || f.reqNew) h += `<div class="errmsg">${bi(f.type==="email" ? T("请填写正确的邮箱地址","Please enter a valid email address") : f.type==="tel" ? T("请填写 10 位手机号码","Please enter a 10-digit phone number") : T("请填写这一项","Please answer this question"))}</div>`;
   return h + `</div>`;
 }
 
@@ -256,9 +266,10 @@ form.innerHTML = FORM.map(s=>{
   <div class="privacy">${bi(T("你的信息只用于为你制定护理方案，不会出售或分享给任何第三方用于营销。如需查看或删除你的资料，随时告诉我们。<a href=\"/privacy/\" target=\"_blank\">完整隐私政策</a>",
     "Your information is used only to plan your care and is never sold or shared with third parties for marketing. Ask us anytime to view or delete it. <a href=\"/privacy/\" target=\"_blank\">Full privacy policy</a>"))}</div>
   <div class="f" data-k="photo" data-type="radio">
-    <span class="lbl">${bi(T("护理前后拍照记录","Before & after photos"))}</span>
+    <span class="lbl">${bi(T("护理前后可以拍照作内部记录吗？","May we take before & after photos for your records?"))}</span>
+    <p class="hint">${bi(T("只用来对比你的皮肤变化，不会公开。如果之后想用于分享，我们会先给你看具体照片，另外征求你的同意。","Only used to track how your skin changes, never shared. If we ever hope to share a photo, we'll show you the exact photo and ask you separately first."))}</p>
     <div class="opts">
-      ${[T("不拍照","No photos"),T("仅作内部记录","For my records only"),T("可匿名用于分享","OK to share anonymously")].map(o=>`<label><input type="radio" name="拍照授权" value="${o.zh}"><span class="c">${bi(o)}</span></label>`).join("")}
+      ${[T("同意内部记录","Yes, for my records"),T("不拍照","No photos")].map(o=>`<label><input type="radio" name="拍照授权" value="${o.zh}"><span class="c">${bi(o)}</span></label>`).join("")}
     </div>
   </div>
   <div style="height:18px"></div>
@@ -270,6 +281,13 @@ form.innerHTML = FORM.map(s=>{
 </section>
 <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <button type="submit" class="submit" id="submitBtn">${bi(T("提交问卷","Submit"))}</button>
+<div class="senderr" id="sendErr" hidden>
+  <b>${bi(T("还没有提交成功","Not submitted yet"))}</b>
+  <p>${bi(T("网络好像出了点问题，你填的内容都还在。请检查网络后，再点一次「提交问卷」。","Something went wrong with the connection, but your answers are still here. Please check your connection and tap Submit again."))}</p>
+  <details><summary>${bi(T("试了几次还是不行？","Tried a few times and it still won't send?"))}</summary>
+    <p>${bi(T("可以先跳过，到店时我们当面一起填；或者微信 _yyy1r / 邮件 hello@theonea.ca 告诉我们，我们再发一个新链接给你。","You can skip it and we'll fill it in together when you arrive, or message us (WeChat _yyy1r, email hello@theonea.ca) and we'll send you a fresh link."))}</p>
+  </details>
+</div>
 <p class="formerr" id="formErr">${bi(T("还有必填项没完成，请看标红的地方。","Some required answers are missing — see the highlighted questions."))}</p>`;
 
 // ----- language -----
@@ -288,6 +306,11 @@ try{ const s=localStorage.getItem("onea-lang"); if(s) setLang(s); else setLang((
 const visitVal = ()=>document.querySelector('input[name=visit]:checked').value;
 function applyVisit(){
   const v = visitVal(); let i = 0;
+  document.body.classList.toggle("ret", v==="return");
+  const tl = document.getElementById("timeline");
+  if(tl) tl.innerHTML = v==="return"
+    ? bi(T("大约 2 分钟。只更新上次之后的变化，到店后我们就能把时间留给真正的护理。","About 2 minutes. Just tell us what's changed since last time, so more of your visit goes to the ritual itself."))
+    : bi(T("大约 5 分钟。提前了解你的皮肤与习惯，到店后我们就能把时间留给真正的护理。","About 5 minutes. Knowing your skin and routine ahead of time means more of your visit goes to the ritual itself."));
   document.querySelectorAll("section").forEach(s=>{
     const on = s.dataset.show==="all" || s.dataset.show===v;
     s.classList.toggle("hide", !on);
@@ -307,7 +330,7 @@ form.addEventListener("change", e=>{
   const type = f.dataset.type;
   if(type==="check" && e.target.type==="checkbox"){
     const boxes = [...f.querySelectorAll('.opts input')];
-    const noneVals = ["都没有","暂时没有"];
+    const noneVals = ["都没有","暂时没有","都很好","没有变化"];
     if(e.target.checked){
       if(noneVals.includes(e.target.value)) boxes.forEach(b=>{ if(b!==e.target) b.checked=false });
       else boxes.forEach(b=>{ if(noneVals.includes(b.value)) b.checked=false });
@@ -347,7 +370,8 @@ function collect(){
     } else {
       val = f.querySelector("input,textarea").value.trim();
     }
-    if(f.dataset.req && !val){ f.classList.add("bad"); ok=false }
+    const req = f.dataset.req || (f.dataset.reqNew && visitVal()==="new");   // 邮箱：新客必填，老客选填
+    if(req && !val){ f.classList.add("bad"); ok=false }
     if(type==="email" && val && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)){ f.classList.add("bad"); ok=false }
     if(type==="tel" && val && String(val).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"").length!==10){ f.classList.add("bad"); ok=false }
     if(val) out[k] = val;
@@ -394,7 +418,13 @@ form.addEventListener("submit", async e=>{
           date:data["预约日期"]||"",type:data["客户类型"]||"",details:"有新的到店前问卷，请到后台查看：https://theonea.ca/app/admin.html"}).toString()});
     }catch(_){}
   }
-  showDone(data, sent);
+  if(!sent){   // 没有保存成功：留在问卷页，内容保留，提示重试，不显示「收到啦」
+    btn.disabled = false;
+    const se = document.getElementById("sendErr"); se.hidden = false; se.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  document.getElementById("sendErr").hidden = true;
+  showDone(data, true);
 });
 
 function showDone(data, sent){
