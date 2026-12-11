@@ -578,6 +578,15 @@
       }
       return shelfRpc("shelf_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id || null, p_item: item });
     },
+    // 客人：自己的下一次预约（upcoming.sql）。演示模式读本机的演示预约。
+    async clientUpcoming(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        let all = []; try { all = JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]"); } catch (e) {}
+        const now = Date.now();
+        return { ok: true, bookings: all.filter(b => String(b.phone || "").replace(/\D/g, "").slice(-10) === c.phone && ["pending","confirmed"].includes(b.status) && !b.completed_at && Date.parse(b.end_at) > now)
+          .sort((x, y) => Date.parse(x.start_at) - Date.parse(y.start_at)).slice(0, 3) }; }
+      return shelfRpc("client_upcoming", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
     // 前后对比照片：存在客人账户里（skin-photos.sql）。演示模式存在本机。
     async skinPhotosGet(phone, code) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };

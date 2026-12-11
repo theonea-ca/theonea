@@ -672,6 +672,9 @@ function renderEditor(){
         <div class="field"><label class="l">敏感程度</label><select data-p="data.sensitivity">${opt("sensitivity", d.sensitivity)}</select></div>
       </div>
       <label class="l">当前目标</label>${biField("data.goal", d.goal, {ph:["例：稳定屏障 · 减少泛红","e.g. Calm the barrier"]})}
+      <label class="l" style="margin-top:16px;display:block">当前阶段 <span class="sub" style="font-size:12px">· 显示在客人「肌肤档案」最上面，留空就不显示</span></label>${biField("data.stage", d.stage, {ph:["例：温和维稳","e.g. Gentle stabilising"]})}
+      <label class="l" style="margin-top:10px;display:block">阶段说明</label>${biField("data.stageNote", d.stageNote, {area:true, ph:["例：减少不必要的护肤步骤，观察皮肤耐受情况。","e.g. Fewer steps for now while we watch how your skin settles."]})}
+      <label class="l" style="margin-top:16px;display:block">护理师寄语 <span class="sub" style="font-size:12px">· 写给客人的一段话，客人「肌肤档案」里可见，留空就不显示</span></label>${biField("data.esthNote", d.esthNote, {area:true, ph:["例：这一阶段不急于增加新的功效型产品，我们先观察现有方案的耐受情况。","English（可点「译 EN」自动翻译）"]})}
       <label class="l" style="margin-top:16px;display:block">目前关注</label>${chipSection("concerns")}
       <label class="l" style="margin-top:16px;display:block">暂时避开</label>${chipSection("avoid")}
     </div>
@@ -2402,6 +2405,7 @@ function onField(e){
   if (p==="email") v = String(v).trim().toLowerCase();
   if (p==="code") v = String(v).replace(/\D/g,"").slice(0,8);
   setPath(cur, p, v); setDirty(true);
+  if (/^data\.esthNote\.(zh|en)$/.test(p)) setPath(cur, "data.esthNoteAt", todayStr());   // 寄语更新日期，客人端显示
   const hm = p.match(/^data\.history\.(\d+)\.(name\.zh|name\.en|care)$/);
   if (hm) {
     const it = cur.data.history[+hm[1]];
