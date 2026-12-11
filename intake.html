@@ -77,7 +77,7 @@
   .detail.show{display:block}
 
   .f.bad .lbl{color:var(--err)}
-  .f.bad input[type=text],.f.bad input[type=tel]{border-color:var(--err)}
+  .f.bad input[type=text],.f.bad input[type=tel],.f.bad input[type=email]{border-color:var(--err)}
   .errmsg{display:none;font-size:12px;color:var(--err);margin-top:6px}
   .f.bad .errmsg{display:block}
 
@@ -172,7 +172,7 @@ const FORM = [
    {k:"姓名",type:"text",t:T("姓名","Name"),req:1},
    {k:"电话",type:"tel",t:T("手机号码","Phone number"),req:1,ph:T("用于预约联系","For appointment contact")},
    {k:"微信号",type:"text",t:T("微信号（选填）","WeChat ID (optional)"),show:"new"},
-   {k:"邮箱",type:"email",t:T("邮箱（选填）","Email (optional)"),show:"new"},
+   {k:"邮箱",type:"email",t:T("邮箱","Email"),req:1,ph:T("用于接收预约确认和提醒","For booking confirmations and reminders")},
    {k:"生日",type:"text",t:T("生日（月/日，选填）","Birthday (MM/DD, optional)"),ph:T("例如 08/26，生日月有小惊喜","e.g. 08/26 — a little gift in your birthday month"),show:"new"},
    {k:"预约日期",type:"date",t:T("预约日期","Appointment date")},
    {k:"了解渠道",type:"radio",t:T("你是怎么知道 The ONEA 的？","How did you hear about us?"),show:"new",o:[
@@ -241,7 +241,7 @@ function fieldHTML(f){
     h += `<div class="opts">` + f.o.map(o=>`<label><input type="${it}" name="${esc(f.k)}" value="${esc(o.zh)}"><span class="c">${bi(o)}</span></label>`).join("") + `</div>`;
     if(f.detail) h += `<div class="detail"><input type="text" name="${esc(f.k)}_说明" data-ph-zh="${esc(f.detail.zh)}" data-ph-en="${esc(f.detail.en)}"></div>`;
   }
-  if(f.req) h += `<div class="errmsg">${bi(T("请填写这一项","Please answer this question"))}</div>`;
+  if(f.req) h += `<div class="errmsg">${bi(f.type==="email" ? T("请填写正确的邮箱地址","Please enter a valid email address") : f.type==="tel" ? T("请填写 10 位手机号码","Please enter a 10-digit phone number") : T("请填写这一项","Please answer this question"))}</div>`;
   return h + `</div>`;
 }
 
@@ -348,6 +348,8 @@ function collect(){
       val = f.querySelector("input,textarea").value.trim();
     }
     if(f.dataset.req && !val){ f.classList.add("bad"); ok=false }
+    if(type==="email" && val && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)){ f.classList.add("bad"); ok=false }
+    if(type==="tel" && val && String(val).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"").length!==10){ f.classList.add("bad"); ok=false }
     if(val) out[k] = val;
   });
   out["填写语言"] = lang==="en" ? "English" : "中文";

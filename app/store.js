@@ -351,21 +351,29 @@
     async listClients() {
       if (!LIVE) return JSON.parse(JSON.stringify(demoLoad()));
       const db = await sb();
-      const { data, error } = await db.from("clients").select("id,name,phone,code,data,updated_at").order("updated_at", { ascending: false });
+      let { data, error } = await db.from("clients").select("id,name,phone,code,email,data,updated_at").order("updated_at", { ascending: false });
+      if (error && /email/.test(String(error.message || ""))) {   // 还没运行 client-email.sql
+        ({ data, error } = await db.from("clients").select("id,name,phone,code,data,updated_at").order("updated_at", { ascending: false }));
+      }
       if (error) throw error;
       return data;
     },
     async saveClient(c) {
       const row = { name: c.name, phone: normPhone(c.phone), code: String(c.code).trim(), data: JSON.parse(JSON.stringify(c.data)), updated_at: new Date().toISOString() };
+      if (c.email !== undefined) row.email = String(c.email || "").trim().toLowerCase() || null;
       if (!LIVE) {
         const all = demoLoad();
         if (c.id) { const i = all.findIndex(x => x.id === c.id); all[i] = { ...all[i], ...row }; return all[i]; }
         const n = { id: "c" + Date.now().toString(36), ...row }; all.unshift(n); demoSave(); return n;
       }
       const db = await sb();
-      const q = c.id ? db.from("clients").update(row).eq("id", c.id).select().single()
-                     : db.from("clients").insert(row).select().single();
-      const { data, error } = await q;
+      const run = r => c.id ? db.from("clients").update(r).eq("id", c.id).select().single()
+                            : db.from("clients").insert(r).select().single();
+      let { data, error } = await run(row);
+      if (error && "email" in row && /email/.test(String(error.message || ""))) {
+        if (row.email) throw new Error("请先在 Supabase 运行 client-email.sql，才能保存邮箱");
+        delete row.email; ({ data, error } = await run(row));
+      }
       if (error) throw error;
       return data;
     },
@@ -635,6 +643,18 @@
     async noteDraw(phone, code, total) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return noteDemo.draw(c.id, total); }
       return shelfRpc("note_draw", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_total: total });
+    },
+    /* ---------- 客人联系方式：邮箱 ---------- */
+    async clientContact(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return { ok: true, phone: c.phone, email: c.email || null }; }
+      return shelfRpc("client_contact", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async clientSetEmail(phone, code, email) {
+      if (!LIVE) { const all = demoLoad(), c = all.find(x => x.phone === normPhone(phone) && x.code === String(code || "").trim()); if (!c) return { ok: false, error: "nomatch" };
+        const e = String(email || "").trim().toLowerCase();
+        if (e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return { ok: false, error: "bad_email" };
+        c.email = e || null; demoSave(); return { ok: true, email: c.email }; }
+      return shelfRpc("client_set_email", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_email: email });
     },
     /* ---------- 礼品卡：客人在 app 申请，后台处理 ---------- */
     async giftMine(phone, code) {
