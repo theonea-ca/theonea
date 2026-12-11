@@ -94,7 +94,7 @@
       <div class="rt-draw">
         <div class="rt-cap"><div class="e">The ONEA · Healing Notes</div>${en ? `<div class="n" style="font-size:21px;margin-top:10px">A gentle note, just for you</div>` : `<div class="z">今天，抽一张给自己的温柔提醒</div><div class="n">A gentle note, just for you</div>`}</div>
         <div class="rt-vessel idle"><div class="rt-slips"><div class="rt-slip">ONEA</div><div class="rt-slip">ONEA</div><div class="rt-slip">ONEA</div><div class="rt-slip hero">ONEA</div></div><div class="rt-mouth"></div><div class="rt-body"><span>ONEA</span></div><div class="rt-shadow"></div></div>
-        <button class="rt-go">${L("摇一摇签筒", "Tap to shake")}</button>
+        <button class="rt-go">${L("轻触签筒，摇出一签", "Tap the vessel to draw")}</button>
       </div>
       <div class="rt-cardwrap">
         <div class="rt-card" title="翻面 Flip"><div class="rt-inner">
