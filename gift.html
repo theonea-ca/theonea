@@ -66,6 +66,22 @@
   footer .tag{font-size:13px;color:var(--soft);margin-top:4px}
   footer a{color:var(--soft);font-size:13px}
 
+
+  .amts>div{cursor:pointer;transition:.2s}
+  .amts>div.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .form{background:var(--card);border:1px solid var(--line);padding:18px;border-radius:2px;margin-top:14px}
+  .form label{display:block;font-size:13px;color:var(--soft);margin:12px 0 4px;letter-spacing:.03em}
+  .form label:first-child{margin-top:0}
+  .form input,.form textarea{width:100%;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:16px;padding:10px 12px;border-radius:2px;color:var(--ink)}
+  .form textarea{min-height:72px;resize:vertical}
+  .form .hint{font-size:12px;color:var(--soft);margin-top:4px}
+  .btn.o{background:transparent;color:var(--ink);border:1px solid var(--ink);width:100%;font-family:inherit;cursor:pointer}
+  button.btn{width:100%;border:none;font-family:inherit;cursor:pointer}
+  .err{color:#9A4B3C;font-size:14px;min-height:20px;margin-top:8px}
+  .done{background:var(--card);border:1px solid var(--line);padding:16px 18px;font-size:15px;margin-top:12px;display:none}
+  .done.show{display:block}
+  .back{display:inline-block;font-size:14px;color:var(--soft);text-decoration:none;margin:4px 0 0}
+
   [data-lang]{display:none}
   body.zh [data-lang="zh"],body.en [data-lang="en"]{display:revert}
 </style>
@@ -78,6 +94,7 @@
 </div>
 
 <div class="wrap">
+  <a class="back" id="backapp" href="/app/" style="display:none"><span data-lang="zh">← 返回 App</span><span data-lang="en">← Back to app</span></a>
 
   <header>
     <div class="brand serif">THE ONEA</div>
@@ -101,10 +118,10 @@
 
   <section>
     <h2 class="serif"><span data-lang="zh">选择面额</span><span data-lang="en">Choose an Amount</span></h2>
-    <div class="amts">
-      <div><div class="v serif">$100</div><div class="d"><span data-lang="zh">适合入门护理</span><span data-lang="en">An introduction</span></div></div>
-      <div><div class="v serif">$150</div><div class="d"><span data-lang="zh">一次完整护理</span><span data-lang="en">A full ritual</span></div></div>
-      <div><div class="v serif">$200</div><div class="d"><span data-lang="zh">护理 + 加购</span><span data-lang="en">Ritual + add-on</span></div></div>
+    <div class="amts" id="amts">
+      <div data-amt="100"><div class="v serif">$100</div><div class="d"><span data-lang="zh">适合入门护理</span><span data-lang="en">An introduction</span></div></div>
+      <div data-amt="150" class="on"><div class="v serif">$150</div><div class="d"><span data-lang="zh">一次完整护理</span><span data-lang="en">A full ritual</span></div></div>
+      <div data-amt="200"><div class="v serif">$200</div><div class="d"><span data-lang="zh">护理 + 加购</span><span data-lang="en">Ritual + add-on</span></div></div>
     </div>
     <p class="muted" data-lang="zh">可用于 The ONEA 任意护理及加购项目，余额可下次继续使用。</p>
     <p class="muted" data-lang="en">Valid for any treatment or add-on at The ONEA. Any remaining balance stays on the card.</p>
@@ -113,16 +130,48 @@
   <section>
     <h2 class="serif"><span data-lang="zh">如何购买</span><span data-lang="en">How to Buy</span></h2>
     <ol class="steps">
-      <li data-lang="zh">私信告诉我们面额、收礼人的姓名和手机号码，以及想写给 TA 的一句话</li>
-      <li data-lang="en">Message us with the amount, the recipient's name and phone number, and a short note for them</li>
-      <li data-lang="zh">通过 Interac e-Transfer 付款（如不方便，可私信沟通其他付款方式）</li>
-      <li data-lang="en">Pay by Interac e-Transfer (message us if you need another option)</li>
-      <li data-lang="zh">我们会把礼品卡金额存入收礼人的 The ONEA 账户，并把电子礼品卡发给您，由您转交给 TA</li>
-      <li data-lang="en">We'll load the amount onto the recipient's The ONEA account and send you a personalized e-gift card to pass on</li>
+      <li data-lang="zh">在上方选择面额，并在下面填写礼品卡信息</li>
+      <li data-lang="en">Pick an amount above and fill in the details below</li>
+      <li data-lang="zh">点「复制并去微信发送」，粘贴给 The ONEA；或者用邮件发送</li>
+      <li data-lang="en">Tap "Send by email", or copy the details and send them to us on WeChat</li>
+      <li data-lang="zh">收到信息后，我们会告诉你付款方式（Interac e-Transfer，或私信安排微信 / 支付宝）</li>
+      <li data-lang="en">We'll reply with payment details (Interac e-Transfer, or another option by message)</li>
+      <li data-lang="zh">确认收款后，我们把金额存入收礼人的 The ONEA 账户，并把电子礼品卡发给你，由你转交给 TA</li>
+      <li data-lang="en">Once paid, we load the amount onto the recipient's The ONEA account and send you a personalized e-gift card to pass on</li>
     </ol>
-    <div class="contact">
-      <div data-lang="zh">💬 微信：私信 The ONEA</div>
-      <div data-lang="en">💬 WeChat: message The ONEA</div>
+
+    <div class="form" id="gform">
+      <label><span data-lang="zh">面额</span><span data-lang="en">Amount</span></label>
+      <div id="amt-show" class="serif" style="font-size:22px">$150</div>
+
+      <label for="g-to"><span data-lang="zh">收礼人姓名 *</span><span data-lang="en">Recipient's name *</span></label>
+      <input id="g-to" autocomplete="off">
+      <label for="g-tophone"><span data-lang="zh">收礼人手机号码 *</span><span data-lang="en">Recipient's phone number *</span></label>
+      <input id="g-tophone" type="tel" inputmode="tel" autocomplete="off">
+      <div class="hint"><span data-lang="zh">用来为 TA 开通账户；TA 用这个号码登录 App 查看余额。</span><span data-lang="en">Used to set up their account. They'll log in to the app with this number to see the balance.</span></div>
+      <label for="g-msg"><span data-lang="zh">想对 TA 说的一句话（可选，会印在电子礼品卡上）</span><span data-lang="en">A short note for them (optional, printed on the e-gift card)</span></label>
+      <textarea id="g-msg"></textarea>
+
+      <label for="g-from"><span data-lang="zh">你的名字 *</span><span data-lang="en">Your name *</span></label>
+      <input id="g-from" autocomplete="name">
+      <label for="g-contact"><span data-lang="zh">你的联系方式 *（手机 / 微信号 / 邮箱）</span><span data-lang="en">How to reach you * (phone / WeChat / email)</span></label>
+      <input id="g-contact" autocomplete="off">
+
+      <div class="err" id="g-err"></div>
+      <button class="btn" type="button" id="g-wechat"><span data-lang="zh">复制并去微信发送</span><span data-lang="en">Copy details for WeChat</span></button>
+      <button class="btn o" type="button" id="g-mail"><span data-lang="zh">用邮件发送</span><span data-lang="en">Send by email</span></button>
+      <div class="done" id="g-done">
+        <div data-lang="zh">✓ 已复制。打开微信，找到 The ONEA（微信号 <b>_yyy1r</b>），粘贴发送即可。收到后我们会尽快回复付款方式。</div>
+        <div data-lang="en">✓ Copied. Open WeChat, find The ONEA (WeChat ID <b>_yyy1r</b>) and paste. We'll reply with payment details soon.</div>
+        <button class="btn o" type="button" data-copy="_yyy1r" style="margin-top:12px"><span data-lang="zh">复制微信号 _yyy1r</span><span data-lang="en">Copy WeChat ID _yyy1r</span></button>
+      </div>
+      <p class="muted" style="font-size:13px;margin:12px 0 0" data-lang="zh">此页面不会保存你填写的内容，只是帮你整理好信息再发给我们。</p>
+      <p class="muted" style="font-size:13px;margin:12px 0 0" data-lang="en">Nothing is saved on this page. It just puts your details together so you can send them to us.</p>
+    </div>
+
+    <div class="contact" style="margin-top:14px">
+      <div data-lang="zh">也可以直接联系我们：</div>
+      <div data-lang="en">Or reach us directly:</div>
       <div>✉️ <a href="mailto:hello@theonea.ca?subject=Gift%20Card%20%E7%A4%BC%E5%93%81%E5%8D%A1">hello@theonea.ca</a></div>
       <div>📷 Instagram <a href="https://instagram.com/theonea.ca">@theonea.ca</a></div>
     </div>
@@ -173,6 +222,41 @@
     document.getElementById('b-en').classList.toggle('on',l==='en');
   }
   if(/[?&]lang=en/.test(location.search))setLang('en');
+
+  if(/[?&]from=app/.test(location.search)) document.getElementById('backapp').style.display='inline-block';
+  let amt='150';
+  const $=id=>document.getElementById(id);
+  document.querySelectorAll('#amts>div').forEach(el=>el.addEventListener('click',()=>{
+    document.querySelectorAll('#amts>div').forEach(x=>x.classList.remove('on'));
+    el.classList.add('on'); amt=el.dataset.amt; $('amt-show').textContent='$'+amt; document.querySelector('.gc .amt').textContent='$'+amt;
+  }));
+  function order(){
+    const v=id=>$(id).value.trim();
+    const d={to:v('g-to'),ph:v('g-tophone'),msg:v('g-msg'),from:v('g-from'),c:v('g-contact')};
+    const en=document.body.className==='en';
+    if(!d.to||!d.ph||!d.from||!d.c){ $('g-err').textContent=en?'Please fill in the fields marked *.':'请填写带 * 的内容。'; return null; }
+    if(d.ph.replace(/\D/g,'').length<10){ $('g-err').textContent=en?'Please check the recipient\'s phone number.':'请检查收礼人的手机号码。'; return null; }
+    $('g-err').textContent='';
+    return [
+      '🎁 The ONEA 礼品卡订单 · Gift Card Order',
+      '面额 Amount: $'+amt,
+      '收礼人 Recipient: '+d.to,
+      '收礼人手机 Recipient phone: '+d.ph,
+      d.msg?('祝福语 Note: '+d.msg):'',
+      '购买人 From: '+d.from,
+      '联系方式 Contact: '+d.c
+    ].filter(Boolean).join('\n');
+  }
+  async function copy(t){
+    try{ await navigator.clipboard.writeText(t); return true; }
+    catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select();
+      let ok=false; try{ ok=document.execCommand('copy'); }catch(_){} a.remove(); if(!ok) prompt('',t); return ok; }
+  }
+  $('g-wechat').addEventListener('click',async()=>{ const t=order(); if(!t) return; await copy(t); $('g-done').classList.add('show'); $('g-done').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+  $('g-mail').addEventListener('click',()=>{ const t=order(); if(!t) return;
+    location.href='mailto:hello@theonea.ca?subject='+encodeURIComponent('Gift Card 礼品卡 $'+amt)+'&body='+encodeURIComponent(t); });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+    await copy(b.dataset.copy); const o=b.innerHTML; b.innerHTML=document.body.className==='en'?'Copied ✓':'已复制 ✓'; setTimeout(()=>b.innerHTML=o,1600); }));
 </script>
 </body>
 </html>
