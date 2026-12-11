@@ -130,6 +130,7 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
   <div id="s2" class="hidden">
     <h1><span class="zh">选择时间</span><span class="en">Pick a time</span></h1>
     <p class="lead"><span class="zh">以下都是多伦多当地时间。</span><span class="en">All times are local (Toronto) time.</span></p>
+    <div class="memnote" id="depnote"></div>
     <div class="memnote" id="opennote" hidden></div>
     <div class="days" id="days"></div>
     <div class="daytitle" id="daytitle"></div>
@@ -158,12 +159,13 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
       <div style="font:400 11px var(--sans);letter-spacing:.3em;color:var(--mute)">BOOKING NUMBER</div>
       <div class="ref" id="ref"></div>
       <p class="lead" style="margin:0"><span class="zh">时段已为你保留，付完定金即完成预约。</span><span class="en">Your time is on hold — pay the deposit to complete your booking.</span></p>
+      <p class="lead" style="margin:10px 0 0;font-size:14px"><span class="zh">新工作室：171 Queens Ave，请从大楼旁边 Lash Fairies Salon 的玻璃门进入，停车在旁边 Lot 5。</span><span class="en">New studio: 171 Queens Ave — come in through the Lash Fairies Salon glass doors beside the building. Parking is at Lot 5 next door.</span></p>
     </div>
     <div class="pay" id="pay"></div>
     <div class="summary" id="sum4"></div>
     <div class="next">
       <a class="btn" href="../intake.html"><span class="zh">填写到店前问卷</span><span class="en">Fill in the pre-visit form</span></a>
-      <a class="btn o" href="../guide/"><span class="zh">查看到店指南</span><span class="en">View visit guide</span></a>
+      <a class="btn o" href="../guide/"><span class="zh">入口与停车（到店指南）</span><span class="en">Entrance &amp; parking (visit guide)</span></a>
     </div>
   </div>
 </div>
@@ -198,6 +200,7 @@ const $ = s => document.querySelector(s);
 const h = document.documentElement;
 let L = "zh";
 const bi = (zh,en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
+{ const dn = document.getElementById("depnote"); if (dn) dn.innerHTML = bi(`<b>$${DEPOSIT} 定金锁定预约</b>，可抵扣护理费用。取消或改期请提前 24 小时告知，否则定金不退。`, `<b>A $${DEPOSIT} deposit holds your booking</b> and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule, otherwise the deposit is non-refundable.`); }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + (Math.round(n*100)/100).toString().replace(/\.0+$/,"");
 const priceTag = (p, from) => Number(p) === 0 && !from ? bi("免费","Free") : money(p) + (from ? "+" : "");
