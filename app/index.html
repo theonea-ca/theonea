@@ -447,7 +447,7 @@ const T = {
     compare:"前后对比", upBefore:"上传「之前」", upAfter:"上传「现在」",
     photoTip:"建议同一光线、同一角度、素颜拍摄。照片只保存在你自己的手机上。",
     phBefore:"上传之前的照片", phAfter:"上传现在的照片", photoSaved:"照片已保存在本机", photoShown:"照片已显示（此浏览器无法保存）",
-    profileTitle:"我的皮肤档案", mpTitle:"我的会员", mpLead:"这是属于你的皮肤档案。每一次护理、每一点变化，都是更了解自己的过程。", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
+    profileTitle:"我的肌肤档案", mpTitle:"我的会员", mpLead:"这是属于你的皮肤档案。每一次护理、每一点变化，都是更了解自己的过程。", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
     skinType:"肤质", sensitivity:"敏感程度", goal:"当前目标", together:"已陪伴", days:"{n} 天",
     focus:"目前关注", avoid:"暂时避开", analysis:"皮肤检测记录", first:"首次检测", latest:"最近一次", better:"变好",
     metricNote:"泛红、油脂数值越低越好；其余越高越好。", history:"护理记录", none:"暂无",
@@ -456,7 +456,7 @@ const T = {
     address:"工作室地址", install:"添加到主屏幕",
     installText:"<b>iPhone：</b>用 Safari 打开 → 点底部「分享」按钮 → 选择「添加到主屏幕」<br><b>安卓：</b>用 Chrome 打开 → 点右上角「⋮」→ 选择「添加到主屏幕」或「安装应用」<br><span style='color:var(--muted)'>之后就能像 App 一样，从桌面直接打开。</span>",
     logout:"退出登录",
-    navToday:"今日", navJourney:"旅程", navProfile:"档案", navStudio:"工作室",
+    navToday:"今日", navJourney:"旅程", navProfile:"肌肤档案", navStudio:"工作室",
     footToday:"Slow beauty, one ritual.", footProfile:"好的护肤，始于理解。",
     memberTitle:"THE ONEA 会员", memberBadge:"会员", prepaidBadge:"储值会员", memberSince:"{a} 成为会员",
     memberUntil:"会员有效至 {a}", memberForever:"储值会员持续有效", visitsCount:"已到店 {n} 次",
@@ -509,7 +509,7 @@ const T = {
     compare:"Before & after", upBefore:"Add before", upAfter:"Add now",
     photoTip:"Same light, same angle, bare skin works best. Photos stay on your own phone.",
     phBefore:"Add a before photo", phAfter:"Add a current photo", photoSaved:"Photo saved on this device", photoShown:"Photo shown (this browser can't save it)",
-    profileTitle:"My skin profile", mpTitle:"My membership", mpLead:"This is your own skin record. Every treatment and every change helps you understand your skin a little better.", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", since:"Since {a}", updated:" · Updated {b}",
+    profileTitle:"My Skin", mpTitle:"My Membership", mpLead:"This is your own skin record. Every treatment and every change helps you understand your skin a little better.", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", since:"Since {a}", updated:" · Updated {b}",
     skinType:"Skin type", sensitivity:"Sensitivity", goal:"Current goal", together:"Together for", days:"{n} days",
     focus:"Current focus", avoid:"Avoid for now", analysis:"Skin check history", first:"First", latest:"Latest", better:"better",
     metricNote:"For redness and sebum, lower is better; for the rest, higher is better.", history:"Treatment history", none:"Nothing yet",
@@ -518,7 +518,7 @@ const T = {
     address:"Studio address", install:"Add to home screen",
     installText:"<b>iPhone:</b> open in Safari → tap Share → “Add to Home Screen”<br><b>Android:</b> open in Chrome → tap “⋮” → “Add to Home screen” or “Install app”<br><span style='color:var(--muted)'>Then open it from your home screen like any app.</span>",
     logout:"Sign out",
-    navToday:"Today", navJourney:"Journey", navProfile:"Profile", navStudio:"Studio",
+    navToday:"Today", navJourney:"Journey", navProfile:"My Skin", navStudio:"Studio",
     footToday:"Slow beauty, one ritual.", footProfile:"Good skincare begins with understanding.",
     memberTitle:"THE ONEA Member", memberBadge:"Member", prepaidBadge:"Prepaid member", memberSince:"Member since {a}",
     memberUntil:"Active until {a}", memberForever:"Prepaid membership stays active", visitsCount:"{n} visits so far",
@@ -909,7 +909,7 @@ function renderProfile(){
   const checks = [...(d.checks||[])].filter(c => c && (c.date || L(c.notes))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const hist = [...(d.history||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#v-profile").innerHTML = `
-    <div class="eyebrow">Skin Profile</div><h1>${t("profileTitle")}</h1>
+    <div class="eyebrow">My Skin</div><h1>${t("profileTitle")}</h1>
     <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?t("updated",{b:fmt(last)}):""}</p>
     <section><div class="facts">${facts.map(([k,v])=>`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div></section>
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
@@ -928,7 +928,7 @@ function renderMember(){
   const d = client.data;
   $("#v-member").innerHTML = `
     <a href="#" class="mpback" data-goprofile>${t("mpBack")}</a>
-    <div class="eyebrow">Membership</div><h1>${t("mpTitle")}</h1>
+    <div class="eyebrow">My Membership</div><h1>${t("mpTitle")}</h1>
     <p class="sub">${t("mpLead")}</p>
     <section>${memberCard(d)}</section>
     ${balanceCard()}
