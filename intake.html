@@ -60,6 +60,8 @@
     width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;
     padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:.2s}
   textarea{min-height:84px;resize:vertical}
+  input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:left}   /* iPhone 上日期框不超出 */
+  input[type=date]::-webkit-date-and-time-value{text-align:left}
   input:focus,textarea:focus{border-color:var(--ink)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
@@ -182,7 +184,7 @@ const FORM = [
    {k:"微信号",type:"text",t:T("微信号（选填）","WeChat ID (optional)"),show:"new"},
    {k:"邮箱",type:"email",t:T("邮箱","Email"),reqNew:1,ph:T("用于接收预约确认和提醒","For booking confirmations and reminders")},
    {k:"生日",type:"text",t:T("生日（月/日，选填）","Birthday (MM/DD, optional)"),ph:T("例如 08/26，生日月有小惊喜","e.g. 08/26 — a little gift in your birthday month"),show:"new"},
-   {k:"预约日期",type:"date",t:T("预约日期","Appointment date")},
+   {k:"预约日期",type:"date",t:T("预约日期（选填，已经约好再填）","Appointment date (optional, if you've already booked)")},
    {k:"了解渠道",type:"radio",t:T("你是怎么知道 The ONEA 的？","How did you hear about us?"),show:"new",o:[
      T("小红书","Xiaohongshu"),T("微信 / 朋友圈","WeChat"),T("朋友推荐","Friend referral"),T("Google / 地图","Google / Maps"),T("Instagram","Instagram"),T("其他","Other")]},
  ]},
