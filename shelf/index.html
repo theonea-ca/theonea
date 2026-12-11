@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F6F2">
+<title>The ONEA · 护肤柜整理 Shelf Edit</title>
+<meta name="description" content="远程护肤柜整理，$49/季，仅限加拿大 | Remote Shelf Edit — your skincare, reviewed product by product. $49 per season, Canada only.">
+<meta property="og:title" content="The ONEA · 护肤柜整理 Shelf Edit">
+<meta property="og:description" content="不用到店，逐件帮你看清楚护肤柜 | Your skincare, edited — from home. $49/season, Canada only.">
+<link rel="canonical" href="https://theonea.ca/shelf/">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400&family=Noto+Serif+SC:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#F7F6F2;--card:#FBFAF7;--sand:#D9D2C4;--line:#E4DED2;--soft:#EFEBE3;--ink:#1E1E1E;--mute:#6b665c;--warm:#A27B55;
+  --serif:"Noto Serif SC","Songti SC",Georgia,serif;--disp:"Italiana","Cormorant Garamond",Georgia,serif;--sans:"Jost","Helvetica Neue",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.8 var(--serif);-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+html[data-lang=zh] .en,html[data-lang=en] .zh{display:none!important}
+.w{max-width:640px;margin:0 auto;padding:0 22px}
+.top{position:fixed;top:0;right:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 0}
+.top button{font:400 13px var(--sans);letter-spacing:.08em;background:var(--bg);color:var(--ink);border:1px solid var(--sand);border-radius:99px;padding:6px 14px;cursor:pointer}
+p{margin:0 0 12px}
+h2{font:400 26px/1.4 var(--serif);letter-spacing:.06em;margin:0 0 6px}
+html[data-lang=en] h2{font-family:var(--disp);font-size:31px;letter-spacing:.03em}
+.eyebrow{font:400 11px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.lead{color:var(--mute);font-size:14.5px;margin-bottom:26px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 14px var(--sans);letter-spacing:.08em;padding:14px 24px;border-radius:99px;background:var(--ink);color:var(--bg);text-decoration:none;border:1px solid var(--ink);cursor:pointer}
+.btn.o{background:transparent;color:var(--ink)}
+.btn.sm{padding:9px 16px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* hero */
+.hero{text-align:center;padding:84px 0 44px}
+.logo{display:block;width:min(58%,220px);height:auto;margin:0 auto 26px}
+.hero h1{font:400 30px/1.3 var(--serif);letter-spacing:.12em;margin:0 0 10px}
+html[data-lang=en] .hero h1{font:400 40px/1.2 var(--disp);letter-spacing:.04em}
+.hero p{color:var(--mute);font-size:14.5px;max-width:24em;margin:0 auto 28px}
+.hero .actions{display:grid;gap:10px;max-width:340px;margin:0 auto}
+.hero .actions .btn{width:100%;padding:16px}
+.hero .note{font:300 12.5px/1.7 var(--sans);color:var(--mute);margin-top:12px}
+
+/* address card */
+.addr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:30px}
+.addr .a{font:400 19px/1.55 var(--serif);margin-bottom:6px}
+.addr .h{font:300 13.5px/1.8 var(--sans);color:var(--mute);margin-bottom:16px}
+
+/* steps */
+.step{margin-bottom:34px}
+.step:last-child{margin-bottom:0}
+.step-h{display:flex;gap:14px;align-items:baseline;margin-bottom:10px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:400 14px/30px var(--sans);text-align:center;transform:translateY(-2px)}
+.step-h h3{font:500 18px/1.5 var(--serif);margin:0}
+html[data-lang=en] .step-h h3{font-family:var(--disp);font-size:23px;font-weight:400}
+.step-b{padding-left:44px}
+.step-b p{font-size:15px;color:#3c3934}
+.step-b .sub{font:300 13px/1.7 var(--sans);color:var(--mute)}
+.pic{position:relative;margin:14px 0 6px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.pic img{display:block;width:100%;height:auto}
+.pic.tall{max-width:360px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--warm);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pin::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--warm);animation:ping 1.8s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.tag{position:absolute;transform:translate(-50%,0);background:rgba(251,250,247,.96);color:var(--ink);font:400 13px/1.3 var(--sans);letter-spacing:.04em;padding:7px 12px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.tag::before{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:inherit}
+.tag.up::before{top:auto;bottom:-6px}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:300 12.5px var(--sans);color:var(--mute);background:var(--soft);border-radius:12px;padding:12px;margin-top:30px}
+.flow b{font-weight:400;color:var(--ink)}
+
+/* checklist */
+.check{list-style:none;margin:0;padding:0}
+.check li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check li:last-child{border-bottom:0}
+.check .when{font:400 12px/2 var(--sans);letter-spacing:.06em;color:var(--warm)}
+.callout{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:22px;font-size:14.5px}
+
+/* policies */
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:16px 2px;font:400 16px/1.5 var(--serif)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:300 22px/1 var(--sans);color:var(--mute);transition:.2s}
+details[open] summary::after{transform:rotate(45deg)}
+summary small{font:300 13px var(--sans);color:var(--mute);margin-left:10px}
+details p{font-size:14.5px;color:#3c3934;padding:0 2px 16px;margin:0}
+
+/* contact */
+.contact{background:var(--ink);color:var(--bg);border-top:0}
+.contact .eyebrow,.contact .lead{color:#b3ad9f}
+.contact .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.contact .btn.o{background:transparent;color:var(--bg);border-color:#5b574f}
+.foot{font:300 12px var(--sans);letter-spacing:.2em;color:#8f897d;margin-top:34px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font:400 13px var(--sans);padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:40}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.pin::after{animation:none}}
+
+/* shelf page */
+.price{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;margin:0 auto;max-width:340px}
+.price .n{font:400 44px/1.1 var(--disp);letter-spacing:.02em}
+.price .u{font:300 13px/1.7 var(--sans);color:var(--mute)}
+.feat{list-style:none;margin:0;padding:0}
+.feat li{padding:16px 0;border-bottom:1px solid var(--line)}
+.feat li:last-child{border-bottom:0}
+.feat h3{font:500 16.5px/1.5 var(--serif);margin:0 0 4px}
+html[data-lang=en] .feat h3{font-family:var(--disp);font-size:21px;font-weight:400}
+.feat p{font-size:14.5px;color:#3c3934;margin:0}
+.steps-flow{font:300 12.5px/1.8 var(--sans);color:var(--mute);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="top"><button id="lt" type="button">EN</button></div>
+
+<header class="hero w">
+  <img class="logo" src="../guide/img/logo.png" alt="The ONEA Facial &amp; Skin Studio" width="220" height="212">
+  <div class="eyebrow">Shelf Edit · Remote</div>
+  <h1><span class="zh">护肤柜整理</span><span class="en">Shelf Edit</span></h1>
+  <p><span class="zh">不用到店，也不用再买新的。把你正在用的护肤品交给我们，逐件帮你看清楚：哪些留下、哪些先停、怎么搭配着用。</span><span class="en">No visit needed, and nothing new to buy. Show us the skincare you already use and we'll go through every product — what to keep, what to pause, and how to use them together.</span></p>
+  <div class="price">
+    <div class="n">$49</div>
+    <div class="u"><span class="zh">每季一次 · 远程完成 · 仅限加拿大</span><span class="en">Once per season · done online · Canada only</span></div>
+  </div>
+  <div class="actions" style="margin-top:22px">
+    <a class="btn" href="#contact"><span class="zh">联系开通</span><span class="en">Get started</span></a>
+    <a class="btn o" href="#how"><span class="zh">怎么进行</span><span class="en">How it works</span></a>
+  </div>
+</header>
+
+<section><div class="w">
+  <div class="eyebrow">What you get</div>
+  <h2><span class="zh">你会得到什么</span><span class="en">What you get</span></h2>
+  <p class="lead"><span class="zh">由从业 10 年的医学美容师逐件查看，不是自动生成的清单。</span><span class="en">Every product is reviewed by a medical esthetician with 10 years of experience — not an auto-generated list.</span></p>
+  <ul class="feat">
+    <li><h3><span class="zh">逐件建议</span><span class="en">A note on every product</span></h3><p><span class="zh">每一件都会标出保留、先停、重复或不再需要，并写明原因。</span><span class="en">Each one is marked keep, pause, duplicate or stop, with the reason why.</span></p></li>
+    <li><h3><span class="zh">早晚护肤卡 Routine Card</span><span class="en">Morning &amp; evening Routine Card</span></h3><p><span class="zh">按步骤排好早晚用哪一件、多久用一次（比如 A 醇、酸类、面膜），可以存成图片随时看。</span><span class="en">Which product goes at each step, morning and evening, and how often — for retinoids, acids and masks too. Save it as an image to check anytime.</span></p></li>
+    <li><h3><span class="zh">搭配提醒</span><span class="en">Routine check</span></h3><p><span class="zh">留意哪些产品不适合同一时间叠加使用，帮你避开刺激和浪费。</span><span class="en">We flag products that shouldn't be layered at the same time, so you avoid irritation and waste.</span></p></li>
+    <li><h3><span class="zh">本季可替换 5 件</span><span class="en">Up to 5 swaps this season</span></h3><p><span class="zh">提交后如果停用了某件，或者买了新的，本季内可以换上最多 5 件新产品，我们同样会回复。</span><span class="en">If you stop using something or buy something new, you can swap in up to 5 new products this season — we'll review those too.</span></p></li>
+  </ul>
+</div></section>
+
+<section id="how"><div class="w">
+  <div class="eyebrow">How it works</div>
+  <h2><span class="zh">怎么进行</span><span class="en">How it works</span></h2>
+  <p class="lead"><span class="zh">全程在手机上完成。</span><span class="en">Everything happens on your phone.</span></p>
+
+  <div class="step"><div class="step-h"><span class="num">1</span><h3><span class="zh">联系我们并付款</span><span class="en">Message us and pay</span></h3></div>
+    <div class="step-b"><p><span class="zh">通过微信、邮件、小红书或 Instagram 联系我们，告诉我们你的名字、加拿大手机号和邮箱。付款 $49：Interac e-Transfer，或私信安排微信 / 支付宝。</span><span class="en">Reach us on WeChat, email, Xiaohongshu or Instagram with your name, Canadian phone number and email. Pay $49 by Interac e-Transfer, or arrange WeChat Pay / Alipay by message.</span></p></div></div>
+
+  <div class="step"><div class="step-h"><span class="num">2</span><h3><span class="zh">收到你的专属 App</span><span class="en">Get your own app</span></h3></div>
+    <div class="step-b"><p><span class="zh">我们为你开通 The ONEA App，并发给你登录方式（手机号 + 访问码），可以添加到手机主屏幕。</span><span class="en">We'll open your The ONEA app and send you your login (phone number + access code). Add it to your home screen.</span></p></div></div>
+
+  <div class="step"><div class="step-h"><span class="num">3</span><h3><span class="zh">按步骤上传护肤品</span><span class="en">Add your products, step by step</span></h3></div>
+    <div class="step-b"><p><span class="zh">在「我的护肤柜」里按护肤顺序上传最多 20 件：拍一张产品照片，粘贴成分表。确认无误后点提交。</span><span class="en">In My Shelf, add up to 20 products in routine order — a photo of each and its ingredient list. When everything's in, submit.</span></p>
+    <p class="sub"><span class="zh">提交后清单会锁定，所以提交前请确认已经放齐。</span><span class="en">Your list locks once submitted, so make sure everything is in first.</span></p></div></div>
+
+  <div class="step"><div class="step-h"><span class="num">4</span><h3><span class="zh">5 个工作日内收到建议</span><span class="en">Your edit within 5 business days</span></h3></div>
+    <div class="step-b"><p><span class="zh">逐件建议和早晚护肤卡会直接出现在你的 App 里。</span><span class="en">Your product notes and Routine Card appear right in your app.</span></p></div></div>
+</div></section>
+
+<section><div class="w">
+  <div class="eyebrow">Good to know</div>
+  <h2><span class="zh">须知</span><span class="en">Good to know</span></h2>
+  <details><summary><span class="zh">「每季一次」是指？</span><span class="en">What does “once per season” mean?</span></summary>
+    <p><span class="zh">按自然季节计算：冬季 12–2 月、春季 3–5 月、夏季 6–8 月、秋季 9–11 月。每季可以做一次，不累积到下一季。季节结束后本季的上传会关闭，但你之前收到的建议和护肤卡会一直保留在 App 里。</span><span class="en">We go by calendar seasons: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov. One Shelf Edit per season, with no carry-over. Uploads close when the season ends, but your past notes and Routine Cards stay in your app.</span></p></details>
+  <details><summary><span class="zh">为什么只限加拿大？</span><span class="en">Why Canada only?</span></summary>
+    <p><span class="zh">App 目前用加拿大手机号登录，付款也以 e-Transfer 为主，所以暂时只服务加拿大的客人。</span><span class="en">The app currently signs in with a Canadian phone number and payment is mainly by e-Transfer, so for now we can only serve clients in Canada.</span></p></details>
+  <details><summary><span class="zh">会员价格</span><span class="en">Member pricing</span></summary>
+    <p><span class="zh">The ONEA 会员（到店满 3 次或储值）第一次 Shelf Edit 免费，之后每季 $29。非会员每季 $49。</span><span class="en">The ONEA members (3 visits, or prepaid balance) get their first Shelf Edit free, then $29 a season. Non-members pay $49 a season.</span></p></details>
+  <details><summary><span class="zh">可以退款吗？会自动续费吗？</span><span class="en">Refunds and renewal</span></summary>
+    <p><span class="zh">Shelf Edit 开通后不退款。它是每季单独购买，不会自动续费；下一季不想做，不付款就可以，之前的建议和护肤卡照样保留在 App 里。</span><span class="en">Once your Shelf Edit is opened, it can't be refunded. Each season is a separate purchase and nothing renews automatically — if you'd like to skip a season, simply don't pay for it. Your past notes and Routine Cards stay in your app.</span></p></details>
+  <details><summary><span class="zh">这是医疗建议吗？</span><span class="en">Is this medical advice?</span></summary>
+    <p><span class="zh">不是。Shelf Edit 是专业的日常护肤建议，不能代替医生的诊断或处方。如果你有皮肤疾病或正在用处方药，请告诉我们，并以医生的建议为准。</span><span class="en">No. Shelf Edit is professional everyday skincare guidance and doesn't replace a doctor's diagnosis or prescription. If you have a skin condition or use prescription products, let us know and follow your doctor's advice.</span></p></details>
+</div></section>
+
+<section class="contact" id="contact"><div class="w">
+  <div class="eyebrow">Get started</div>
+  <h2><span class="zh">联系开通</span><span class="en">Get started</span></h2>
+  <p class="lead"><span class="zh">发消息告诉我们「想做 Shelf Edit」，附上名字、加拿大手机号和邮箱。</span><span class="en">Send us a message saying “Shelf Edit”, with your name, Canadian phone number and email.</span></p>
+  <div class="row">
+    <button class="btn" type="button" data-copy="_yyy1r"><span class="zh">复制微信号 _yyy1r</span><span class="en">Copy WeChat ID: _yyy1r</span></button>
+    <a class="btn o" href="mailto:hello@theonea.ca?subject=Shelf%20Edit">hello@theonea.ca</a>
+    <a class="btn o" href="https://www.instagram.com/theonea.ca/" target="_blank" rel="noopener">Instagram @theonea.ca</a>
+    <button class="btn o" type="button" data-copy="theonea"><span class="zh">复制小红书号 theonea</span><span class="en">Copy Xiaohongshu ID: theonea</span></button>
+  </div>
+  <div class="foot"><a href="../" style="color:inherit;text-decoration:none">THE ONEA · SLOW BEAUTY · ONE RITUAL</a></div>
+</div></section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var h=document.documentElement, lt=document.getElementById("lt");
+  function set(l){ h.setAttribute("data-lang",l); h.lang=l==="zh"?"zh-CN":"en"; lt.textContent=l==="zh"?"EN":"中文"; try{localStorage.setItem("onea-lang",l)}catch(e){} }
+  var l0=null; try{l0=localStorage.getItem("onea-lang")}catch(e){}
+  if(!l0){ l0=(navigator.language||"zh").toLowerCase().indexOf("en")===0?"en":"zh"; }
+  set(l0);
+  lt.onclick=function(){ set(h.getAttribute("data-lang")==="zh"?"en":"zh"); };
+  var t=document.getElementById("toast"), tm;
+  function say(m){ t.textContent=m; t.classList.add("show"); clearTimeout(tm); tm=setTimeout(function(){t.classList.remove("show")},2200); }
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      var txt=b.getAttribute("data-copy"), zh=h.getAttribute("data-lang")==="zh";
+      try{ await navigator.clipboard.writeText(txt); say(zh?"已复制 ✓":"Copied ✓"); }
+      catch(e){ window.prompt(zh?"请长按复制":"Long-press to copy", txt); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
