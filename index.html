@@ -462,6 +462,23 @@ html[lang="zh-CN"] .node .en{display:block;margin:2px 0 0;font-size:12.5px}
 .mcard.on .perks,.mcard.on .se-line{border-top-color:var(--line)}
 .mface{margin:0 0 16px;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,#A8957A,#76664F);border:1px solid #8E7D65;box-shadow:0 10px 24px -14px rgba(94,82,69,.55)}
 .mf-mark{color:#FBF6EC}.mf-tier,.mf-row{color:#EFE6D6}.mf-name{color:#FFFDF8}
+
+/* ---- texture, aftercare carousel, nav ---- */
+.tphoto{display:none;margin:4px 0 18px;border-radius:20px;overflow:hidden;aspect-ratio:16/10;background:var(--stone)}
+.tphoto.on{display:block}
+.tphoto img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.78) sepia(.08) brightness(1.02)}
+.stage,.mface{isolation:isolate}
+.stage::after,.mface::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;opacity:.22;mix-blend-mode:multiply;pointer-events:none;z-index:-1}
+.mface::after{opacity:.35;mix-blend-mode:overlay}
+.cglist{display:grid;grid-auto-flow:column;grid-auto-columns:62%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;margin:12px -22px 0;padding:2px 22px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cglist::-webkit-scrollbar{display:none}
+.cglist button{scroll-snap-align:start;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:132px;padding:16px;border-radius:16px;background:var(--card)}
+.cglist button small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.cglist button.mine{background:linear-gradient(150deg,#F3ECE0,#E9DFCF);border-color:#CDBFA8}
+.cgarr{align-self:flex-end;color:var(--muted);font-family:var(--serif-en);font-size:17px;margin-top:8px}
+nav{background:rgba(247,246,242,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top-color:rgba(226,220,208,.7)}
+nav button{position:relative}
+nav button.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--deep)}
 </style>
 </head>
 <body>
@@ -759,6 +776,7 @@ function renderToday(){
       ${j[lastI].date?`<div class="next"><span>${t("jWhen")} <b>${fmt(j[lastI].date)}</b></span><span></span></div>`:""}`;
 
   $("#v-today").innerHTML = `
+    <div class="tphoto"><img src="today.jpg" alt="" onload="this.parentNode.classList.add('on')" onerror="this.parentNode.remove()"></div>
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     ${welcomeCard()}
@@ -800,10 +818,11 @@ function myGuide(){
 function careLibrary(){
   const order = (CFG.careGuideOrder || Object.keys(GUIDES)).filter(k => GUIDES[k]); if (!order.length) return "";
   const mine = myGuide();
+  if (mine && order.includes(mine.key)) { order.splice(order.indexOf(mine.key), 1); order.unshift(mine.key); }
   return `<section><div class="sec-head"><h2>${t("cgTitle")}</h2><span class="eyebrow dup">Aftercare</span></div>
     <p class="sub">${t("cgSub")}</p>
     <div class="cglist">${order.map(k => { const g = GUIDES[k], m = mine && mine.key === k;
-      return `<button type="button" class="${m ? "mine" : ""}" data-guide="${k}"><span>${esc(L(g))}${m ? ` <span class="vpill keep" style="font-size:10.5px">${mine.since ? t("cgDay", { d: mine.since }) : t("cgToday")}</span>` : ""}<small>${esc(L(g.covers))}</small></span><span style="color:var(--muted)">›</span></button>`; }).join("")}</div></section>`;
+      return `<button type="button" class="${m ? "mine" : ""}" data-guide="${k}"><span>${esc(L(g))}${m ? ` <span class="vpill keep" style="font-size:10.5px">${mine.since ? t("cgDay", { d: mine.since }) : t("cgToday")}</span>` : ""}<small>${esc(L(g.covers))}</small></span><span class="cgarr">→</span></button>`; }).join("")}</div></section>`;
 }
 function openGuide(key, focus){
   const g = GUIDES[key]; if (!g) return;
