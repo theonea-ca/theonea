@@ -94,6 +94,11 @@ details p{font-size:14.5px;color:#3c3934;padding:0 2px 16px;margin:0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font:400 13px var(--sans);padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:40}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.pin::after{animation:none}}
+.where{list-style:none;margin:18px auto 14px;padding:12px 16px;max-width:340px;box-sizing:border-box;text-align:left;border:1px solid currentColor;border-radius:14px;font-size:15px;line-height:1.7}
+.where li{padding:2px 0}
+.where li+li{border-top:1px dashed rgba(0,0,0,.12)}
+.note a{color:inherit}
+.doornote{margin:14px 0 6px;padding:12px 14px;border-radius:12px;background:rgba(160,138,114,.14);font-size:15px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -103,18 +108,23 @@ details p{font-size:14.5px;color:#3c3934;padding:0 2px 16px;margin:0}
   <img class="logo" src="img/logo.png" alt="The ONEA Facial &amp; Skin Studio" width="220" height="212">
   <h1><span class="zh">到店指南</span><span class="en">Visit Guide</span></h1>
   <p><span class="zh">感谢预约 The ONEA。到店前花两分钟看一下，就能轻松找到我们。</span><span class="en">Thank you for booking with The ONEA. Two minutes here and you'll find us with ease.</span></p>
+  <ul class="where">
+    <li><b>171 Queens Ave</b></li>
+    <li><span class="zh">从 <b>Lash Fairies Salon</b> 的玻璃门进，不走大楼正门</span><span class="en">Enter through the <b>Lash Fairies Salon</b> glass doors, not the building's main doors</span></li>
+    <li><span class="zh">停车：<b>Lot 5</b>（185 Queens Ave，就在旁边）</span><span class="en">Parking: <b>Lot 5</b> (185 Queens Ave, right next door)</span></li>
+  </ul>
   <div class="actions">
-    <a class="btn" href="../intake.html"><span class="zh">填写到店前问卷</span><span class="en">Fill in the pre-visit form</span></a>
-    <a class="btn o" href="#find"><span class="zh">怎么找到我们</span><span class="en">How to find us</span></a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=171+Queens+Avenue+London+ON+N6A+5J7" target="_blank" rel="noopener"><span class="zh">导航到工作室</span><span class="en">Directions to the studio</span></a>
+    <a class="btn o" href="../intake.html"><span class="zh">填写到店前问卷</span><span class="en">Pre-visit form</span></a>
   </div>
-  <p class="note"><span class="zh">问卷约 5 分钟，请在到店前完成。</span><span class="en">The form takes about 5 minutes — please complete it before your visit.</span></p>
+  <p class="note"><span class="zh">用 iPhone 地图？<a href="https://maps.apple.com/?q=171+Queens+Avenue+London+ON+N6A+5J7" target="_blank" rel="noopener">在 Apple 地图打开</a> · 问卷约 5 分钟，请在到店前完成。</span><span class="en">Prefer Apple Maps? <a href="https://maps.apple.com/?q=171+Queens+Avenue+London+ON+N6A+5J7" target="_blank" rel="noopener">Open in Apple Maps</a> · The form takes about 5 minutes — please complete it before your visit.</span></p>
 </header>
 
 <!-- 1. FIND US -->
 <section id="find"><div class="w">
   <div class="eyebrow">Find us</div>
   <h2><span class="zh">地址与路线</span><span class="en">Getting here</span></h2>
-  <p class="lead"><span class="zh">建议提前 10 分钟到达，留出停车和步行的时间。</span><span class="en">Please arrive about 10 minutes early to park and walk over.</span></p>
+  <p class="lead"><span class="zh">建议提前 10 分钟到停车场，按预约时间走到门口就好，我们会准时开门。</span><span class="en">Aim to reach the parking lot about 10 minutes early, then come to the door at your appointment time. We'll be there to let you in.</span></p>
 
   <div class="addr">
     <div class="a">171 Queens Avenue<br>London, ON N6A 5J7</div>
@@ -130,6 +140,10 @@ details p{font-size:14.5px;color:#3c3934;padding:0 2px 16px;margin:0}
     <div class="step-h"><span class="num">1</span><h3><span class="zh">停在旁边的 Lot 5 停车场</span><span class="en">Park in Lot 5, right next door</span></h3></div>
     <div class="step-b">
       <p><span class="zh">大楼旁边就是市政停车场 Municipal Lot 5（185 Queens Ave），看到绿色「P · Lot 5」标牌就从那里开进去。按现场标识用 HONK app 缴费即可。</span><span class="en">Municipal Lot 5 (185 Queens Ave) is right beside our building — turn in at the green "P · Lot 5" sign. Pay with the HONK app as posted on site.</span></p>
+      <div class="row" style="margin:0 0 14px">
+        <a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=185+Queens+Avenue+London+ON" target="_blank" rel="noopener"><span class="zh">导航到 Lot 5（Google 地图）</span><span class="en">Directions to Lot 5 (Google Maps)</span></a>
+        <a class="btn o sm" href="https://maps.apple.com/?q=Municipal+Lot+5,+185+Queens+Avenue+London+ON" target="_blank" rel="noopener"><span class="zh">Apple 地图</span><span class="en">Apple Maps</span></a>
+      </div>
       <div class="pic tall"><img src="img/1-parking.jpg" alt="Lot 5 停车场入口与步行方向" width="800" height="1421" loading="lazy"></div>
       <p class="sub"><span class="zh">下车时请把手机、钱包、包袋带在身上，不要留在车里。附近也有路边停车位，收费以现场标识为准。</span><span class="en">Please take your phone, wallet and bags with you. Street parking is also nearby — check posted signs for rates.</span></p>
     </div>
@@ -149,13 +163,14 @@ details p{font-size:14.5px;color:#3c3934;padding:0 2px 16px;margin:0}
   <div class="step">
     <div class="step-h"><span class="num">3</span><h3><span class="zh">从 Lash Fairies 的玻璃大门进入</span><span class="en">Come in through the Lash Fairies glass doors</span></h3></div>
     <div class="step-b">
-      <p><span class="zh">招牌下方、雨棚里的黑框玻璃双开门就是入口，推门进来就到了。The ONEA 就在 Lash Fairies Salon 里面。</span><span class="en">The black-framed glass double doors under the overhang are the entrance — just come on in. The ONEA is inside Lash Fairies Salon.</span></p>
+      <p><span class="zh">招牌下方、雨棚里的黑框玻璃双开门就是入口。The ONEA 就在 Lash Fairies Salon 里面。</span><span class="en">The black-framed glass double doors under the overhang are the entrance. The ONEA is inside Lash Fairies Salon.</span></p>
       <div class="pic">
         <img src="img/3-door.jpg" alt="Lash Fairies Salon 的黑框玻璃双开门入口" width="900" height="468" loading="lazy">
         <span class="pin" style="left:61%;top:55%"></span>
         <span class="tag up" style="left:61%;top:22%"><span class="zh">从这里进</span><span class="en">Enter here</span></span>
       </div>
-      <p class="sub"><span class="zh">找不到或门关着，微信告诉我们一声，我们出来接你。</span><span class="en">Can't find us, or the door is closed? Message us on WeChat and we'll come out to meet you.</span></p>
+      <p class="doornote"><span class="zh"><b>门平时是锁着的</b>（整间店都是预约制）。请按预约时间到门口，我们会准时在门口接你进来，不用敲门或打电话。</span><span class="en"><b>The door is usually locked</b> (everyone here works by appointment). Just come to the door at your appointment time — we'll be there to let you in. No need to knock or call.</span></p>
+      <p class="sub"><span class="zh">预约时间过了几分钟还没看到我们？微信 _yyy1r 或 Instagram @theonea.ca 私信我们。</span><span class="en">It's a few minutes past your time and we're not there yet? Message us on Instagram @theonea.ca (or WeChat _yyy1r).</span></p>
     </div>
   </div>
 
