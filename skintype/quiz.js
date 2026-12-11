@@ -13,23 +13,25 @@
   const L = o => (o && (o[lang] ?? o.zh)) || "";
   const T = {
     zh: { eyebrow: "THE ONEA · SKIN PERSONALITY", title: "测一测，你是哪一种护肤人格？", sub: "8 种护肤人格，探索你与皮肤的关系。",
-      meta: ["12 道题", "2 分钟", "永久免费", "无需注册"], start: "开始测试", lines: ["有人一瓶精华用到见底，有人护肤柜里永远缺下一瓶。", "有人买之前研究成分表，有人长一颗痘就启动全套应急预案。", "有人享受护肤的每一分钟，也有人觉得睡觉比什么都重要。", "没有哪一种护肤人格更好，我们只是有着不同的爱自己的方式。"],
+      meta: ["19 道题", "3 分钟", "永久免费", "无需注册"], start: "开始测试", lines: ["有人一瓶精华用到见底，有人护肤柜里永远缺下一瓶。", "有人买之前研究成分表，有人长一颗痘就启动全套应急预案。", "有人享受护肤的每一分钟，也有人觉得睡觉比什么都重要。", "没有哪一种护肤人格更好，我们只是有着不同的爱自己的方式。"],
       sharedHead: "她是{n}，你呢？", sharedSub: "8 种护肤人格，哪一种最像你？", sharedGo: "发现我的护肤人格", qOf: "QUESTION {a} / {b}", back: "← 上一题",
       yours: "MY SKIN PERSONALITY", second: "你也有一点 <b>{n}</b> 的影子。", dual: "你同时是 <b>{a}</b> 和 <b>{b}</b>——两种人格不分上下。",
       about: "人格解析", plus: "你的护肤优势", trap: "容易踩的坑", tip: "一个小建议", nextH: "适合你的下一步", more: "了解更多",
       dm: "私信领取", dmHow: "在小红书搜索 theonea，或微信添加 {w}，私信“手册”即可。", copyWx: "复制微信号", copied: "已复制",
       shareH: "分享你的护肤人格", story: "保存分享图（Story）", post: "保存分享图（帖子）", link: "分享我的结果链接", again: "重新测试",
-      book: "预约 THE ONEA 护理", disclaimer: "这是一个关于护肤习惯的趣味测试，不是肤质检测，也不是皮肤诊断。",
+      book: "预约 THE ONEA 护理", disclaimer: "护肤人格是关于护肤习惯的趣味测试；肤质倾向来自你的自评，仅供参考，不是皮肤诊断。",
+      skinH: "你的肤质倾向", skinNote: "根据你的自评得出，仅供参考。想准确了解自己的皮肤，可以到店做专业皮肤检测。", skinBook: "预约专业皮肤检测",
       privacy: "我们只匿名统计测试人数和结果分布，不收集姓名、联系方式等任何个人信息。", saveHint: "长按图片，选择「存储图像」/「保存到相册」。", close: "关闭",
       cardAsk: "你是哪一种护肤人格？", linkTxt: "我是{n}，你呢？测一测你的护肤人格 →" },
     en: { eyebrow: "THE ONEA · SKIN PERSONALITY", title: "What's your skin personality?", sub: "8 personalities. One relationship with your skin.",
-      meta: ["12 questions", "2 minutes", "Always free", "No sign-up"], start: "Start the quiz", lines: ["Some finish every last drop. Some are always one serum short.", "Some read the label before buying. Some go into crisis mode over one pimple.", "Some savour every minute of skincare. Some would rather sleep.", "No personality is better than another — we just care for ourselves differently."],
+      meta: ["19 questions", "3 minutes", "Always free", "No sign-up"], start: "Start the quiz", lines: ["Some finish every last drop. Some are always one serum short.", "Some read the label before buying. Some go into crisis mode over one pimple.", "Some savour every minute of skincare. Some would rather sleep.", "No personality is better than another — we just care for ourselves differently."],
       sharedHead: "She's {n}. What about you?", sharedSub: "8 skincare personalities — which one is you?", sharedGo: "Find my skin personality", qOf: "QUESTION {a} / {b}", back: "← Back",
       yours: "MY SKIN PERSONALITY", second: "There's a little <b>{n}</b> in you, too.", dual: "You're equal parts <b>{a}</b> and <b>{b}</b>.",
       about: "About you", plus: "Your strength", trap: "Watch out for", tip: "One small tip", nextH: "A good next step for you", more: "Learn more",
       dm: "Message us", dmHow: "Send “kit” to @theonea.ca on Instagram.", copyWx: "Open Instagram", copied: "Copied",
       shareH: "Share your skin personality", story: "Save image (Story)", post: "Save image (Post)", link: "Share my result link", again: "Take it again",
-      book: "Book a THE ONEA treatment", disclaimer: "This is a fun quiz about skincare habits — not a skin type test or a skin diagnosis.",
+      book: "Book a THE ONEA treatment", disclaimer: "Your skin personality is a fun read on your skincare habits. Your skin tendency comes from your own answers — for reference only, not a skin diagnosis.",
+      skinH: "Your skin leans", skinNote: "Based on your own answers, for reference only. For an accurate read, book a professional skin analysis.", skinBook: "Book a skin analysis",
       privacy: "We only count quiz takes and results anonymously. We don't collect your name, contact details or any personal information.", saveHint: "Press and hold the image, then choose Save to Photos.", close: "Close",
       cardAsk: "What's your skin personality?", linkTxt: "I'm {n}. What's your skin personality? →" }
   };
@@ -53,6 +55,8 @@
   const params = new URLSearchParams(location.search);
   const sharedKey = (() => { const s = (params.get("type") || "").toLowerCase(); return D.order.find(k => D.types[k].slug === s) || null; })();
   let answers = [], step = 0, order = [], result = null;
+  const NP = D.questions.length;
+  const ALLQ = D.questions.concat(D.basics);   // 人格 12 题 + 肌肤基础 7 题，一次答完
   const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
   function setTheme(k) {
@@ -90,13 +94,13 @@
       <div class="lines">${T[lang].lines.map(l => `<p>${esc(l)}</p>`).join("")}</div>
       <p class="note">${esc(t("disclaimer"))}<br>${esc(t("privacy"))}</p>
     </div>`;
-    $("#go").onclick = () => { answers = []; step = 0; order = D.questions.map(q => shuffle(q.a.map((_, i) => i))); view = "quiz"; track("start", sharedKey ? { ptype: sharedKey, ref: "shared" } : {}); render(); scrollTo(0, 0); };
+    $("#go").onclick = () => { answers = []; step = 0; order = ALLQ.map((q, qi) => qi < NP ? shuffle(q.a.map((_, i) => i)) : q.a.map((_, i) => i)); view = "quiz"; track("start", sharedKey ? { ptype: sharedKey, ref: "shared" } : {}); render(); scrollTo(0, 0); };
   }
 
   // ---------- 答题 ----------
   function renderQ() {
     setTheme(null);
-    const q = D.questions[step], n = D.questions.length;
+    const q = ALLQ[step], n = ALLQ.length;
     $("#main").innerHTML = `<div class="fade">
       <div class="qtop"><span class="e">${esc(t("qOf", { a: String(step + 1).padStart(2, "0"), b: n }))}</span>${step ? `<button class="back" id="back">${esc(t("back"))}</button>` : ""}</div>
       <div class="bar"><i style="width:${Math.round(step / n * 100)}%"></i></div>
@@ -112,14 +116,9 @@
 
   // ---------- 计分 ----------
   function score() {
-    const s = {}, core = {};
-    D.order.forEach(k => { s[k] = 0; core[k] = 0; });
-    D.questions.forEach((q, qi) => { const p = q.a[answers[qi]].p; s[p]++; if (q.core) core[p]++; });
-    const ranked = D.order.slice().sort((a, b) => (s[b] - s[a]) || (core[b] - core[a]));
-    const [a, b] = ranked;
-    const dual = s[a] === s[b] && core[a] === core[b];
-    const second = !dual && s[b] >= s[a] - 1 && s[b] >= 2 ? b : null;   // 副人格：只在分数接近时显示
-    return { main: a, other: dual ? b : second, dual, scores: s };
+    const r = D.scorePersonality(answers.slice(0, NP));
+    r.skin = D.skinResult(answers.slice(NP));
+    return r;
   }
   function finish() {
     result = score();
@@ -147,6 +146,7 @@
         <div class="tags">${L(ty.tags).map(x => `<span>${esc(x)}</span>`).join("")}</div>
       </div>
       ${result.other ? `<div class="second">${result.dual ? t("dual", { a: esc(nameOf(k)), b: esc(nameOf(result.other)) }) : t("second", { n: esc(nameOf(result.other)) })}</div>` : ""}
+      ${result.skin && result.skin.skin ? `<div class="skin"><div class="e">${esc(t("skinH"))}</div><div class="sv">${esc(D.skinLine(result.skin, lang))}</div><p>${esc(t("skinNote"))}</p><a class="btn sm ghost" href="${BOOK}" target="_blank" rel="noopener" id="skinbook">${esc(t("skinBook"))}</a></div>` : ""}
       <div class="sec"><h3>${esc(t("about"))}</h3><p>${esc(L(ty.about))}</p></div>
       <div class="sec"><h3>${esc(t("plus"))}</h3><p>${esc(L(ty.plus))}</p></div>
       <div class="sec"><h3>${esc(t("trap"))}</h3><p>${esc(L(ty.trap))}</p></div>
@@ -163,6 +163,7 @@
     $("#slink").onclick = shareLink;
     $("#again").onclick = () => { history.replaceState(null, "", location.pathname); view = "home"; render(); scrollTo(0, 0); };
     $("#bookbtn").onclick = () => track("cta_book", { ptype: k });
+    if ($("#skinbook")) $("#skinbook").onclick = () => track("cta_book", { ptype: k, ref: "skin" });
     document.querySelectorAll("[data-cta=next]").forEach(b => b.addEventListener("click", () => track("cta_next", { ptype: k, ref: ty.next })));
     if ($("#cpwx")) $("#cpwx").onclick = () => copy(CFG.wechatId || "_yyy1r");
   }

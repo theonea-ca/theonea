@@ -386,8 +386,9 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261209a"></script>
+<script src="store.js?v=20261211c"></script>
 <script src="compat.js?v=20261207b"></script>
+<script src="../skintype/data.js?v=3"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -509,6 +510,7 @@ function openEdit(c, pre){
   loadRoutine(cur.id);
   loadPerks(cur.id);
   loadConsent(cur.id);
+  loadQuizAdmin(cur.id);
 }
 
 const biField = (path, obj, {area=false, ph=["中文","English（可选）"]}={}) => {
@@ -667,6 +669,7 @@ function renderEditor(){
 
   <div class="sec"><div class="sec-head"><h2>皮肤检测</h2><span class="eyebrow">Skin check</span></div>
     <div class="card">
+      <div id="quiz-box" style="margin-bottom:14px"></div>
       <div class="grid2">
         <div class="field"><label class="l">肤质</label><select data-p="data.skinType">${opt("skinType", d.skinType)}</select></div>
         <div class="field"><label class="l">敏感程度</label><select data-p="data.sensitivity">${opt("sensitivity", d.sensitivity)}</select></div>
@@ -714,6 +717,64 @@ function renderEditor(){
   renderShelfAdmin();
   renderRoutine();
   renderPerks();
+  renderQuizAdmin();
+}
+
+/* ========== 护肤人格测试结果（客人在 app 里自评） ========== */
+let quizRow = null, quizState = "ready";   // ready | loading | error | notready
+const QZ_SKIN = { dry: "dry", combo: "combo", oily: "oily", normal: "normal" };       // 测试结果 → 档案「肤质」
+const QZ_SENS = { none: "none", mild: "mild", moderate: "moderate" };                  // 测试结果 → 档案「敏感程度」
+async function loadQuizAdmin(id){
+  quizRow = null;
+  if (!id) { quizState = "ready"; return renderQuizAdmin(); }
+  quizState = "loading"; renderQuizAdmin();
+  try {
+    const r = await DB.adminSkinQuiz(id);
+    if (!cur || cur.id !== id) return;
+    quizRow = r; quizState = "ready";
+  } catch (e) { quizState = /skin_quiz|relation|schema cache/.test(String(e.message || e)) ? "notready" : "error"; }
+  renderQuizAdmin();
+}
+function renderQuizAdmin(){
+  const box = $("#quiz-box"); if (!box) return;
+  const D = window.SKIN_P;
+  if (quizState === "loading") { box.innerHTML = `<p class="sub">护肤人格测试结果读取中…</p>`; return; }
+  if (quizState === "notready") { box.innerHTML = `<p class="sub" style="color:var(--warn)">护肤人格测试：请先在 Supabase 运行 skin-quiz.sql。</p>`; return; }
+  if (quizState === "error") { box.innerHTML = `<p class="sub" style="color:var(--warn)">护肤人格测试结果读取失败，请稍后刷新。</p>`; return; }
+  if (!cur || !cur.id || !D) { box.innerHTML = ""; return; }
+  const r = quizRow;
+  if (!r) { box.innerHTML = `<p class="sub">护肤人格测试：客人还没在 app 里做过。</p>`; return; }
+  const ty = D.types[r.ptype] || {}, ty2 = r.ptype2 ? D.types[r.ptype2] : null;
+  const S = D.skinLabels, lv = ["不会", "偶尔", "经常"];
+  const spf = { 2: "每天", 1: "出门或晴天才涂", 0: "很少涂" }, act = { none: "不用", low: "每周 1–2 次", high: "每周 3 次以上", unsure: "不确定" };
+  const rows = [
+    ["护肤人格", `${esc(ty.zh || r.ptype)}${ty2 ? `<span class="sub"> · ${r.dual ? "并列" : "副人格"}：${esc(ty2.zh)}</span>` : ""}`],
+    ["肤质倾向", r.skin && S.skin[r.skin] ? S.skin[r.skin].zh : "—"],
+    ["敏感程度", r.sens && S.sens[r.sens] ? S.sens[r.sens].zh : "—"],
+    ["易泛红", r.flush != null ? lv[r.flush] : "—"],
+    ["冒痘", r.acne != null ? ["几乎不长", "每月几颗", "每周都有"][r.acne] : "—"],
+    ["防晒", r.spf != null ? spf[r.spf] : "—"],
+    ["A 醇 / 酸类", r.actives ? act[r.actives] : "—"]
+  ];
+  const wantSkin = QZ_SKIN[r.skin] || "", wantSens = QZ_SENS[r.sens] || "";
+  const same = (!wantSkin || cur.data.skinType === wantSkin) && (!wantSens || cur.data.sensitivity === wantSens);
+  box.innerHTML = `<div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFAF7">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-weight:500">护肤人格测试 · 客人自评</b><span class="sub" style="font-size:12px">${r.at ? fmtDay(String(r.at).slice(0, 10)) : ""}</span></div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:8px;font-size:13.5px">${rows.map(([k, v]) => `<span class="sub">${k}</span><span>${v}</span>`).join("")}</div>
+    ${(wantSkin || wantSens) ? (same
+      ? `<p class="sub" style="margin-top:10px;font-size:12px">下面的肤质和敏感程度已经和测试结果一致。</p>`
+      : `<button type="button" class="btn ghost sm" id="quiz-apply" style="margin-top:10px">用测试结果填入下面的肤质和敏感程度</button>
+         <p class="sub" style="margin-top:6px;font-size:12px">只是客人的自评。你检测后的判断优先，填入后可以再改；记得点保存。</p>`) : ""}
+  </div>`;
+  const b = $("#quiz-apply");
+  if (b) b.onclick = () => {
+    [["data.skinType", wantSkin], ["data.sensitivity", wantSens]].forEach(([path, v]) => {
+      if (!v) return;
+      const el = $(`#editor [data-p="${path}"]`);
+      if (el) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+    renderQuizAdmin();
+  };
 }
 
 /* ========== 顾客偏好档案（仅后台） ========== */
