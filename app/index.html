@@ -422,13 +422,14 @@ html[lang="en"] .sec-head{margin-bottom:10px}
 .node .row{align-items:center;min-height:36px}
 .node .dot{left:-52px;top:0;width:36px;height:36px;display:grid;place-items:center;border:1px dashed var(--sand);background:var(--bg)}
 .node .dot svg{width:17px;height:17px;fill:none;stroke:#BDB4A4;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.node.done .dot{background:var(--ink);border:1px solid var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--sand);animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
+.node.done .dot{background:#E4DCCD;border:1px solid #B9AC96;box-shadow:0 0 0 3px var(--bg),0 0 0 4px #DDD5C6;animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
 .node.done .dot::after{display:none}
-.node.done .dot svg{stroke:var(--sand)}
+.node.done .dot svg{stroke:#5C5244;stroke-width:1.4}
 .node.done .name{color:var(--ink)}
 @keyframes stamp{from{transform:scale(1.25) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 html[lang="zh-CN"] .node .en{display:block;margin:2px 0 0;font-size:12.5px}
 .node .row>div{min-width:0;padding-right:8px}
+.jshare{margin-top:6px}
 /* membership: a card worth a screenshot */
 .mface{position:relative;aspect-ratio:1.586;margin:-4px -4px 16px;padding:18px 18px 16px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
   background:radial-gradient(120% 90% at 100% 0%,rgba(217,210,196,.18),transparent 55%),linear-gradient(135deg,#2A2826,#161514);border:1px solid #3A3733}
@@ -440,6 +441,44 @@ html[lang="zh-CN"] .node .en{display:block;margin:2px 0 0;font-size:12.5px}
 .mf-row{white-space:nowrap;gap:10px;display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#B8B0A1;letter-spacing:.04em}
 .mf-row i{font-style:normal;text-transform:uppercase;letter-spacing:.18em;font-size:9.5px;margin-right:4px}
 .mf-tag{font-family:var(--serif-en);font-style:italic;font-size:11.5px}
+
+/* ---- warmer palette: fewer black blocks ---- */
+:root{--ink:#2A2622;--deep:#6E6151;--deep-2:#5E5245;--stone:#E4DCCD;--sage:#A7B09A;--sage-soft:#EEF0E8}
+.btn.solid,.mbadge,.toast,.gord .st.sent,.vpill.stop,.node.now .tag{background:var(--deep);border-color:var(--deep);color:#FBF8F2}
+.btn.solid:active{background:var(--deep-2)}
+.step.done .check{background:var(--deep);border-color:var(--deep)}
+.node.now .dot,.bar .now{background:var(--deep);border-color:var(--deep)}
+/* Today: Skin Journey card in warm sand instead of black */
+.stage{background:linear-gradient(135deg,#ECE4D6 0%,#DDD1BD 100%);color:var(--ink);border:1px solid #D6CAB5}
+.stage .eyebrow{color:#7E7262}.stage h2{color:var(--ink)}.stage .sub,.stage .next{color:#6F665A}.stage .next b{color:var(--ink)}
+.progress span{background:rgba(255,255,255,.6)}
+.progress span.done{background:var(--deep)}
+.progress span.now{background:linear-gradient(90deg,var(--deep) 40%,rgba(255,255,255,.6) 40%)}
+/* Healing notes: a quiet touch of sage */
+.ncard{background:linear-gradient(160deg,var(--sage-soft),#F6F5EF 70%);border-color:#DCE0D3}
+/* Membership: light panel, the card itself carries the colour */
+.mcard.on{background:var(--card);border-color:var(--line);color:var(--ink)}
+.mcard.on .mmeta,.mcard.on .eyebrow,.mcard.on .perks small{color:var(--muted)}
+.mcard.on .perks,.mcard.on .se-line{border-top-color:var(--line)}
+.mface{margin:0 0 16px;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,#A8957A,#76664F);border:1px solid #8E7D65;box-shadow:0 10px 24px -14px rgba(94,82,69,.55)}
+.mf-mark{color:#FBF6EC}.mf-tier,.mf-row{color:#EFE6D6}.mf-name{color:#FFFDF8}
+
+/* ---- texture, aftercare carousel, nav ---- */
+.tphoto{display:none;margin:4px 0 18px;border-radius:20px;overflow:hidden;aspect-ratio:16/10;background:var(--stone)}
+.tphoto.on{display:block}
+.tphoto img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.78) sepia(.08) brightness(1.02)}
+.stage,.mface{isolation:isolate}
+.stage::after,.mface::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;opacity:.22;mix-blend-mode:multiply;pointer-events:none;z-index:-1}
+.mface::after{opacity:.35;mix-blend-mode:overlay}
+.cglist{display:grid;grid-auto-flow:column;grid-auto-columns:62%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;margin:12px -22px 0;padding:2px 22px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cglist::-webkit-scrollbar{display:none}
+.cglist button{scroll-snap-align:start;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:132px;padding:16px;border-radius:16px;background:var(--card)}
+.cglist button small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.cglist button.mine{background:linear-gradient(150deg,#F3ECE0,#E9DFCF);border-color:#CDBFA8}
+.cgarr{align-self:flex-end;color:var(--muted);font-family:var(--serif-en);font-size:17px;margin-top:8px}
+nav{background:rgba(247,246,242,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top-color:rgba(226,220,208,.7)}
+nav button{position:relative}
+nav button.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--deep)}
 </style>
 </head>
 <body>
@@ -737,6 +776,7 @@ function renderToday(){
       ${j[lastI].date?`<div class="next"><span>${t("jWhen")} <b>${fmt(j[lastI].date)}</b></span><span></span></div>`:""}`;
 
   $("#v-today").innerHTML = `
+    <div class="tphoto"><img src="today.jpg" alt="" onload="this.parentNode.classList.add('on')" onerror="this.parentNode.remove()"></div>
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     ${welcomeCard()}
@@ -778,10 +818,11 @@ function myGuide(){
 function careLibrary(){
   const order = (CFG.careGuideOrder || Object.keys(GUIDES)).filter(k => GUIDES[k]); if (!order.length) return "";
   const mine = myGuide();
+  if (mine && order.includes(mine.key)) { order.splice(order.indexOf(mine.key), 1); order.unshift(mine.key); }
   return `<section><div class="sec-head"><h2>${t("cgTitle")}</h2><span class="eyebrow dup">Aftercare</span></div>
     <p class="sub">${t("cgSub")}</p>
     <div class="cglist">${order.map(k => { const g = GUIDES[k], m = mine && mine.key === k;
-      return `<button type="button" class="${m ? "mine" : ""}" data-guide="${k}"><span>${esc(L(g))}${m ? ` <span class="vpill keep" style="font-size:10.5px">${mine.since ? t("cgDay", { d: mine.since }) : t("cgToday")}</span>` : ""}<small>${esc(L(g.covers))}</small></span><span style="color:var(--muted)">›</span></button>`; }).join("")}</div></section>`;
+      return `<button type="button" class="${m ? "mine" : ""}" data-guide="${k}"><span>${esc(L(g))}${m ? ` <span class="vpill keep" style="font-size:10.5px">${mine.since ? t("cgDay", { d: mine.since }) : t("cgToday")}</span>` : ""}<small>${esc(L(g.covers))}</small></span><span class="cgarr">→</span></button>`; }).join("")}</div></section>`;
 }
 function openGuide(key, focus){
   const g = GUIDES[key]; if (!g) return;
@@ -939,7 +980,9 @@ function renderJourney(){
       return `<div class="node ${cls}"><span class="dot">${JICON[(JOURNEY[i]||{}).key]||""}</span>
         <div class="row"><div><span class="name">${L(JOURNEY[i])}</span>${lang==="zh"?`<span class="en">${JOURNEY[i].en}</span>`:""}</div>
         <span class="date">${x.done ? (x.date?fmt(x.date):"✓") : t("notYet")}</span></div>
-        ${body?`<div class="body">${esc(body)}</div>`:""}</div>`;}).join("")}</div></section>
+        ${body?`<div class="body">${esc(body)}</div>`:""}</div>`;}).join("")}</div>
+      ${j.some(x=>x.done)?`<button type="button" class="btn ghost full jshare" data-jimg>${lang==="zh"?"保存我的旅程卡":"Save my journey card"}</button>
+      <p class="sub" style="margin-top:8px;font-size:12px;text-align:center">${lang==="zh"?"一张中英双语的小卡，可以发朋友圈或小红书。":"A bilingual card to share on Instagram or with friends."}</p>`:""}</section>
     <section>
       <div class="sec-head"><h2>${t("compare")}</h2><span class="eyebrow dup">Before · After</span></div>
       <div class="compare" id="compare">
@@ -1416,6 +1459,78 @@ async function saveRoutineImage(kind){
   document.body.appendChild(ov);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-rcimg]"); if (b) { e.preventDefault(); saveRoutineImage(b.dataset.rcimg); } });
+
+/* ---------- 皮肤旅程分享卡 Journey share card (1080×1440, 3:4) ---------- */
+function jIconImg(key, color){
+  return new Promise(res => {
+    const svg = (JICON[key]||"").replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" fill="none" stroke="${color}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" `);
+    if (!svg) return res(null);
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null);
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+async function journeyImage(){
+  const { j } = journeyState();
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1440, M = 88, SC = "'Noto Serif SC', serif", EN = "'Cormorant Garamond', serif", SANS = "'Noto Sans SC', -apple-system, sans-serif";
+  const ink = "#1E1E1E", muted = "#8A8478", sand = "#D9D2C4", bg = "#F7F6F2";
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+  const done = j.filter(x => x.done).length, nm = ((client && client.name) || "").trim();
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W, 0, 0, W, 0, 900); g.addColorStop(0, "rgba(217,210,196,.45)"); g.addColorStop(1, "rgba(217,210,196,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const T = (str, font, color, x, y, align) => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.fillText(str, x, y); };
+  T("T H E   O N E A", `500 30px ${EN}`, ink, M, 120);
+  T("SKIN JOURNEY", `400 20px ${SANS}`, muted, W - M, 118, "right");
+  T(nm ? `${nm} 的皮肤旅程` : "我的皮肤旅程", `400 60px ${SC}`, ink, M, 236);
+  T(nm ? `${nm}'s Skin Journey` : "My Skin Journey", `italic 400 40px ${EN}`, muted, M, 294);
+  T(String(done), `400 150px ${EN}`, ink, M - 6, 470);
+  ctx.font = `400 150px ${EN}`; const cw = ctx.measureText(String(done)).width;
+  T(`/ ${j.length}`, `400 54px ${EN}`, muted, M + cw + 10, 468);
+  T("已收集的「第一次」", `400 28px ${SC}`, "#5C564C", M + cw + 120, 430);
+  T("firsts collected", `italic 400 30px ${EN}`, muted, M + cw + 120, 468);
+  // stamps: 4 + 3
+  const R = 66, rows = [[0,1,2,3],[4,5,6]], colW = (W - M * 2) / 4;
+  const icons = await Promise.all(j.map((x, i) => jIconImg((JOURNEY[i]||{}).key, x.done ? "#5C5244" : "#BDB4A4")));
+  rows.forEach((row, ri) => {
+    const off = row.length === 3 ? colW / 2 : 0, cy = 640 + ri * 300;
+    row.forEach((i, ci) => {
+      const x = j[i]; if (!x) return; const cx = M + off + colW * ci + colW / 2;
+      ctx.setLineDash(x.done ? [] : [6, 6]); ctx.lineWidth = 2;
+      if (x.done) {
+        ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, Math.PI * 2); ctx.strokeStyle = "#DDD5C6"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = "#E4DCCD"; ctx.fill(); ctx.strokeStyle = "#B9AC96"; ctx.stroke();
+      } else { ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = "#CFC7B8"; ctx.stroke(); }
+      ctx.setLineDash([]);
+      if (icons[i]) ctx.drawImage(icons[i], cx - 30, cy - 30, 60, 60);
+      const jz = (JOURNEY[i].zh || "").replace("第一次", ""), je = (JOURNEY[i].en || "").replace(/^First /, "");
+      T(jz, `400 27px ${SC}`, x.done ? ink : "#A39C90", cx, cy + R + 52, "center");
+      T(je, `italic 400 25px ${EN}`, muted, cx, cy + R + 86, "center");
+    });
+  });
+  ctx.fillStyle = "#E2DCD0"; ctx.fillRect(M, 1200, W - M * 2, 2);
+  T("从理解开始，而不是叠加。", `400 30px ${SC}`, "#5C564C", M, 1262);
+  T("It starts with understanding, not layering.", `italic 400 30px ${EN}`, muted, M, 1304);
+  T("Skin first. Treatment second.", `italic 400 26px ${EN}`, muted, M, 1370);
+  T("theonea.ca", `500 26px ${EN}`, ink, W - M, 1370, "right");
+  ctx.textAlign = "left";
+  return cv;
+}
+async function saveCanvasImage(cv, name){
+  const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+  try {
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const url = URL.createObjectURL(blob), ov = document.createElement("div");
+  ov.className = "imgov";
+  ov.innerHTML = `<img src="${url}" alt=""><p>${lang==="zh"?"长按图片，选择「存储到照片」/「保存图片」。":"Press and hold the image and choose Save to Photos."}</p><div style="display:flex;gap:10px"><a class="btn solid" href="${url}" download="${name}">PNG</a><button type="button" class="btn ghost" style="background:#fff">${t("rcSaveClose")}</button></div>`;
+  ov.querySelector("button").onclick = () => { ov.remove(); URL.revokeObjectURL(url); };
+  document.body.appendChild(ov);
+}
+document.addEventListener("click", async e => { const b = e.target.closest("[data-jimg]"); if (!b) return; e.preventDefault();
+  if (b.disabled) return; b.disabled = true;
+  try { await saveCanvasImage(await journeyImage(), "THE-ONEA-Skin-Journey.png"); } finally { b.disabled = false; } });
 /* ---------- 护肤搭配提醒 Routine Review（规则在 compat.js） ---------- */
 function reviewCard(items){
   if (!items.length) return "";
