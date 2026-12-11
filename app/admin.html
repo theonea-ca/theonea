@@ -446,9 +446,19 @@ async function openList(){
     else toast("没找到预约 " + m[1]);
   }
 }
+// 按名字首字母排序：英文名按字母，中文名按拼音首字母，混在一起 A–Z
+const nameColl = new Intl.Collator("zh-Hans-u-co-pinyin", { sensitivity: "base", numeric: true });
+const PY = [["A","阿"],["B","八"],["C","嚓"],["D","哒"],["E","妸"],["F","发"],["G","旮"],["H","哈"],["J","讥"],["K","咔"],["L","垃"],["M","妈"],["N","拿"],["O","哦"],["P","啪"],["Q","七"],["R","然"],["S","仨"],["T","他"],["W","哇"],["X","夕"],["Y","丫"],["Z","匝"]];
+function initialOf(name){
+  const ch = String(name || "").trim().charAt(0);
+  if (/[a-z]/i.test(ch)) return ch.toUpperCase();
+  if (/[\u4e00-\u9fff]/.test(ch)) { let L = "#"; for (const [k, c] of PY) { if (nameColl.compare(ch, c) >= 0) L = k; else break; } return L; }
+  return "~";   // 数字、符号、没填名字的排最后
+}
+const byName = (a, b) => initialOf(a.name).localeCompare(initialOf(b.name)) || nameColl.compare(String(a.name || "").trim(), String(b.name || "").trim());
 function renderList(){
   const q = $("#q").value.trim().toLowerCase(), qd = normPhone(q);
-  const rows = clients.filter(c => !q || c.name.toLowerCase().includes(q) || (qd && c.phone.includes(qd)) || String(c.data?.wechat || "").toLowerCase().includes(q));
+  const rows = clients.filter(c => !q || c.name.toLowerCase().includes(q) || (qd && c.phone.includes(qd)) || String(c.data?.wechat || "").toLowerCase().includes(q)).sort(byName);
   const nMember = clients.filter(c => membership(c.data).status === "member").length;
   const nShelf = Object.values(shelfPend).reduce((a,b)=>a+b,0);
   $("#list-count").textContent = `共 ${clients.length} 位客人 · 会员 ${nMember} 位` + (nShelf ? ` · 护肤柜 ${nShelf} 件待看` : "");
