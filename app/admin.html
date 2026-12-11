@@ -316,7 +316,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -436,7 +436,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadSReq();
+  loadSReq(); loadGifts();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -1143,6 +1143,78 @@ $("#sreq").addEventListener("click", async e => {
     if (!(await ask("标记为已完成？", "请确认产品标签和 Routine Card 都已经发布给客人。", "完成"))) return;
     try { await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, status: "done" }); sReqs = sReqs.filter(x => x.id !== r.id); renderSReq(); toast("已完成"); }
     catch(err) { toast("操作失败：" + (err.message || "")); }
+  }
+});
+
+/* ---------- 礼品卡订单（客人在 app 里申请） ---------- */
+let gOrders = [], gErr = false, gShowAll = false;
+const G_ST = { requested: "新申请 · 待付款", paid: "已收款 · 待发卡", sent: "已发送", cancelled: "已取消" };
+const gm = c => "$" + (c/100);
+const gDay = x => new Date(x).toLocaleDateString("en-CA", { timeZone: "America/Toronto" });   // 多伦多当地日期
+async function loadGifts(){
+  try { gOrders = await DB.giftOrdersAll(); gErr = false; }
+  catch(e){ gOrders = []; gErr = !/gift_orders|relation|schema cache/.test(String(e.message||"")) ? true : "setup"; }
+  renderGifts();
+}
+function renderGifts(){ _renderGifts(); renderDash(); }
+function gPayMsg(g, buyer){
+  const n = buyer?.name || "", a = gm(g.amount_cents);
+  return `${n}您好，收到你的 The ONEA 礼品卡申请啦：送给 ${g.to_name}，面额 ${a}。\n付款方式：Interac e-Transfer 到 ${CFG.emtEmail || ""}（备注：礼品卡 ${g.to_name}），不方便的话也可以微信 / 支付宝付款。收到后我会为 TA 开通账户，再把做好的电子礼卡发给你 🎁\n\n`
+    + `Hi ${n || "there"}, thank you for your The ONEA gift card request: ${a} for ${g.to_name}.\nPlease send ${a} by Interac e-Transfer to ${CFG.emtEmail || ""} (message: Gift card ${g.to_name}). Once it's received, I'll set up their account and send you the e-gift card to pass on.`;
+}
+function gMakerUrl(g, buyer){
+  const q = new URLSearchParams({ a: String(g.amount_cents/100), t: g.to_name, f: buyer?.name || "", m: g.message || "", c: g.card_code || "" });
+  return "/giftcard-maker.html?" + q.toString();
+}
+function _renderGifts(){
+  const box = $("#gifts"); if (!box) return;
+  if (gErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">礼品卡订单读取失败。${gErr === "setup" ? "如果是第一次用，请先在 Supabase 运行 app/gift.sql。" : "请刷新再试。"}</p></div>`; return; }
+  const open = gOrders.filter(g => g.status === "requested" || g.status === "paid").sort((a,b) => String(a.created_at).localeCompare(String(b.created_at)));
+  const past = gOrders.filter(g => g.status === "sent" || g.status === "cancelled");
+  const buyerOf = g => clients.find(c => c.id === g.buyer_id);
+  const row = g => {
+    const b = buyerOf(g), rc = clientByPhone(g.to_phone);
+    const meta = `<div class="sub" style="font-size:12px;line-height:1.7">送卡人 ${esc(b?.name || "客人")}${b?.phone ? " · " + esc(fmtPhone(b.phone)) : ""}<br>
+      收礼人 <b style="font-weight:500;color:var(--ink)">${esc(g.to_name)}</b> · ${esc(fmtPhone(g.to_phone))}${rc ? "（已有账户）" : "（还没有账户）"}
+      ${g.message ? `<br>祝福语：“${esc(g.message)}”` : ""}<br>申请 ${fmtDay(gDay(g.created_at))}${g.paid_at ? ` · 收款 ${fmtDay(gDay(g.paid_at))}${g.pay_method ? "（" + esc(g.pay_method) + "）" : ""}` : ""}${g.sent_at ? ` · 发卡 ${fmtDay(gDay(g.sent_at))}` : ""}${g.card_code ? ` · 编号 ${esc(g.card_code)}` : ""}</div>`;
+    let acts = "";
+    if (g.status === "requested") acts = `<button type="button" class="btn ghost sm" data-g="msg" data-id="${esc(g.id)}">复制付款消息</button>
+      <select data-g-method="${esc(g.id)}" style="font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card)"><option>e-Transfer</option><option>微信</option><option>支付宝</option><option>现金</option><option>其他</option></select>
+      <button type="button" class="btn solid sm" data-g="paid" data-id="${esc(g.id)}">已收款</button>
+      <button type="button" class="btn ghost sm" data-g="cancel" data-id="${esc(g.id)}">取消</button>`;
+    if (g.status === "paid") acts = `<button type="button" class="btn ghost sm" data-g="rcpt" data-id="${esc(g.id)}">${rc ? "打开收礼人档案（充值）" : "新建收礼人账户"}</button>
+      <button type="button" class="btn ghost sm" data-g="code" data-id="${esc(g.id)}">${g.card_code ? "改编号" : "填礼卡编号"}</button>
+      <a class="btn ghost sm" style="text-decoration:none" href="${esc(gMakerUrl(g, b))}" target="_blank" rel="noopener">制作礼卡 ↗</a>
+      <button type="button" class="btn solid sm" data-g="sent" data-id="${esc(g.id)}">已发送</button>`;
+    return `<div class="bal-row" style="flex-wrap:wrap"><div style="flex:1 1 220px;min-width:0"><div>${gm(g.amount_cents)} · <span class="sub">${G_ST[g.status]}</span></div>${meta}</div>
+      ${acts ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">${acts}</div>` : ""}</div>`;
+  };
+  const shown = gShowAll ? past : past.slice(0, 5);
+  box.innerHTML = `<div class="card" style="margin:0 0 14px">
+    <div class="sec-head"><h2>礼品卡 <span class="sub">· 新申请 ${open.filter(g=>g.status==="requested").length} · 待发卡 ${open.filter(g=>g.status==="paid").length}</span></h2><span class="eyebrow">Gift cards</span></div>
+    <p class="sub" style="margin-top:6px">流程：复制付款消息发给送卡人 → 收到钱点「已收款」→ 为收礼人开账户、充值 → 制作礼卡，把链接发给送卡人 → 点「已发送」。</p>
+    <div style="margin-top:10px">${open.length ? open.map(row).join("") : `<p class="sub">没有待处理的申请。</p>`}</div>
+    ${past.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">已完成 / 已取消 · ${past.length}</b></div>${shown.map(row).join("")}
+      ${past.length > 5 && !gShowAll ? `<button type="button" class="btn ghost sm" data-g="more" style="margin-top:8px">显示全部</button>` : ""}` : ""}</div>`;
+}
+$("#gifts").addEventListener("click", async e => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  if (b.dataset.g === "more") { gShowAll = true; _renderGifts(); return; }
+  const g = gOrders.find(x => x.id === b.dataset.id); if (!g) return;
+  const buyer = clients.find(c => c.id === g.buyer_id);
+  const save = async (patch, ok) => { try { Object.assign(g, await DB.giftOrderSave(g.id, patch)); renderGifts(); toast(ok); } catch(err) { toast("操作失败：" + (err.message || "")); } };
+  if (b.dataset.g === "msg") { const txt = gPayMsg(g, buyer); try { await navigator.clipboard.writeText(txt); toast("已复制，可以粘贴到微信"); } catch(_) { prompt("复制这段消息：", txt); } return; }
+  if (b.dataset.g === "paid") {
+    const m = document.querySelector(`[data-g-method="${g.id}"]`)?.value || "";
+    if (!(await ask("确认已收款？", `${buyer?.name || "客人"} 的礼品卡 ${gm(g.amount_cents)}，付款方式：${m}。`, "已收款"))) return;
+    return save({ status: "paid", paid_at: new Date().toISOString(), pay_method: m }, "已标记收款。下一步：为收礼人开账户、充值");
+  }
+  if (b.dataset.g === "cancel") { if (!(await ask("取消这张申请？", "客人在 app 里会看到「已取消」。", "取消申请"))) return; return save({ status: "cancelled", cancelled_at: new Date().toISOString() }, "已取消"); }
+  if (b.dataset.g === "code") { const v = prompt("礼卡编号（和礼卡制作页一致，例如 ONEA-G001）", g.card_code || ""); if (v === null) return; return save({ card_code: v.trim().toUpperCase() || null }, "已保存编号"); }
+  if (b.dataset.g === "rcpt") { const c = clientByPhone(g.to_phone); openEdit(c || null, c ? null : { name: g.to_name, phone: normPhone(g.to_phone) }); return; }
+  if (b.dataset.g === "sent") {
+    if (!(await ask("礼卡已经发给送卡人了吗？", "请确认收礼人的账户已经充值，礼卡链接也发给送卡人了。", "已发送"))) return;
+    return save({ status: "sent", sent_at: new Date().toISOString() }, "完成 ✓");
   }
 });
 
@@ -1856,6 +1928,7 @@ function renderDash(){
   const members = clients.filter(c => membership(c.data).status === "member"), bd = members.filter(isBdMonth);
   const got = new Set(allVouchers.filter(v => v.season_key === bdKey(t)).map(v => v.client_id)), bdTodo = bd.filter(c => !got.has(c.id)).length;
   const srSub = sReqs.filter(r => r.submitted_at).length;
+  const gNew = gOrders.filter(g => g.status === "requested").length, gPaid = gOrders.filter(g => g.status === "paid").length;
   let last = null; try { last = localStorage.getItem("onea:lastBackup"); } catch(e){}
   const days = last ? Math.floor((now - Date.parse(last)) / 864e5) : null, due = days === null || days >= 30;
   const todays = bookings.filter(b => b.status !== "blocked" && ["pending","confirmed"].includes(b.status) && dayKey(Date.parse(b.start_at)) === dayKey(now))
@@ -1876,8 +1949,9 @@ function renderDash(){
     + tile("inbox", "到店前问卷", intakeErr ? "—" : freshIn ? `${freshIn} 份新` : "没有新的", intakeErr ? "读取失败" : "点开查看", !!freshIn, !!freshIn)
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
     + ((sReqs.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : `本季开通 ${sReqs.length} 位`, !!srSub, !!srSub) : "")
+    + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["sreq","vcard","inbox"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["sreq","gifts","vcard","inbox"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
 $("#dash").onclick = e => {
   const id = e.target.closest("[data-dash]")?.dataset.dash; if (!id) return;

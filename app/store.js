@@ -324,7 +324,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -636,6 +636,33 @@
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return noteDemo.draw(c.id, total); }
       return shelfRpc("note_draw", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_total: total });
     },
+    /* ---------- 礼品卡：客人在 app 申请，后台处理 ---------- */
+    async giftMine(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        return { ok: true, orders: giftDemo.all().filter(g => g.buyer_id === c.id).map(giftDemo.pub) }; }
+      return shelfRpc("gift_orders_mine", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async giftCreate(phone, code, o) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return giftDemo.create(c.id, o); }
+      return shelfRpc("gift_order_create", { p_phone: normPhone(phone), p_code: String(code || "").trim(),
+        p_amount: o.amount, p_to_name: o.to_name, p_to_phone: o.to_phone, p_message: o.message || null });
+    },
+    async giftCancel(phone, code, id) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return giftDemo.cancel(c.id, id); }
+      return shelfRpc("gift_order_cancel", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id });
+    },
+    async giftOrdersAll() {   // 后台：所有礼品卡订单
+      if (!LIVE) return giftDemo.all().sort((a, b) => b.created_at.localeCompare(a.created_at));
+      const db = await sb();
+      const { data, error } = await db.from("gift_orders").select("*").order("created_at", { ascending: false }).limit(500);
+      if (error) throw error; return data;
+    },
+    async giftOrderSave(id, patch) {   // 后台：改状态 / 编号 / 备注
+      if (!LIVE) return giftDemo.save(id, patch);
+      const db = await sb();
+      const { data, error } = await db.from("gift_orders").update(patch).eq("id", id).select().single();
+      if (error) throw error; return data;
+    },
     /* ---------- 中文 → 英文翻译（后台，DeepL） ---------- */
     async translate(texts) {
       if (!LIVE) return texts.map(t => "[EN] " + t);
@@ -918,6 +945,30 @@
     }
   };
 
+  /* ---------- 礼品卡：演示模式 ---------- */
+  const giftDemo = {
+    KEY: "onea:demo-gifts",
+    all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
+    put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); } catch (e) {} },
+    pub: g => ({ id: g.id, amount: g.amount_cents, to_name: g.to_name, to_phone: g.to_phone, message: g.message, status: g.status, created_at: g.created_at, paid_at: g.paid_at, sent_at: g.sent_at }),
+    create(cid, o) {
+      const ph = String(o.to_phone || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+      if (![10000, 15000, 20000].includes(o.amount)) return { ok: false, error: "bad_amount" };
+      if (!String(o.to_name || "").trim()) return { ok: false, error: "bad_name" };
+      if (ph.length !== 10) return { ok: false, error: "bad_phone" };
+      const all = this.all();
+      if (all.filter(g => g.buyer_id === cid && g.status === "requested").length >= 3) return { ok: false, error: "too_many" };
+      const g = { id: "g" + Date.now().toString(36), buyer_id: cid, amount_cents: o.amount, to_name: String(o.to_name).trim(), to_phone: ph,
+        message: String(o.message || "").trim() || null, status: "requested", created_at: new Date().toISOString(), paid_at: null, sent_at: null };
+      all.push(g); this.put(all); return { ok: true, order: this.pub(g) };
+    },
+    cancel(cid, id) {
+      const all = this.all(), g = all.find(x => x.id === id && x.buyer_id === cid && x.status === "requested");
+      if (!g) return { ok: false, error: "not_cancellable" };
+      Object.assign(g, { status: "cancelled", cancelled_at: new Date().toISOString() }); this.put(all); return { ok: true };
+    },
+    save(id, patch) { const all = this.all(), g = all.find(x => x.id === id); if (!g) throw new Error("not_found"); Object.assign(g, patch); this.put(all); return g; }
+  };
   const perkDemo = {
     K: { v: "onea:demo-vouchers", e: "onea:demo-shelfedits" },
     all(t) { try { return JSON.parse(localStorage.getItem(this.K[t]) || "[]"); } catch (e) { return []; } },
