@@ -578,6 +578,21 @@
       }
       return shelfRpc("shelf_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id || null, p_item: item });
     },
+    // 前后对比照片：存在客人账户里（skin-photos.sql）。演示模式存在本机。
+    async skinPhotosGet(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        try { return { ok: true, photos: JSON.parse(localStorage.getItem("onea:demo-skinphotos:" + c.id) || "{}") }; } catch (e) { return { ok: true, photos: {} }; } }
+      return shelfRpc("skin_photos_get", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async skinPhotoSave(phone, code, slot, data) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const k = "onea:demo-skinphotos:" + c.id; let all = {}; try { all = JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) {}
+        const d = new Date(), on = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+        if (data) all[slot] = { data, taken_on: on }; else delete all[slot];
+        try { localStorage.setItem(k, JSON.stringify(all)); } catch (e) { return { ok: false, error: "photo_too_big" }; }
+        return { ok: true, taken_on: on }; }
+      return shelfRpc("skin_photo_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_slot: slot, p_data: data || "" });
+    },
     async shelfDelete(phone, code, id) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; shelfDemo.del(c.id, id); return { ok: true }; }
       return shelfRpc("shelf_delete", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id });

@@ -479,6 +479,15 @@ html[lang="zh-CN"] .node .en{display:block;margin:2px 0 0;font-size:12.5px}
 nav{background:rgba(247,246,242,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top-color:rgba(226,220,208,.7)}
 nav button{position:relative}
 nav button.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--deep)}
+
+/* ---- empty states, photo meta, member badge link ---- */
+.fact.pending{background:transparent;border-style:dashed}
+.fact .vh{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
+.ehint{font-size:13.5px;color:var(--muted);line-height:1.75}
+.ehist{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.pmeta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--muted);min-height:18px}
+.pmeta .linkbtn{font-size:12px;margin-left:6px}
+a.mbadge{text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
@@ -530,7 +539,7 @@ nav button.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261209a"></script>
+<script src="store.js?v=20261211a"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=5"></script>
@@ -557,7 +566,7 @@ const T = {
     note:"护理师留言", noteBy:"ONEA 护理师",
     journeyTitle:"你的皮肤旅程", journeySub:"从理解开始，而不是叠加。每一个节点，都是一次重新认识自己的皮肤。",
     compare:"前后对比", upBefore:"上传「之前」", upAfter:"上传「现在」",
-    photoTip:"建议同一光线、同一角度、素颜拍摄。照片只保存在你自己的手机上。",
+    photoTip:"建议同一光线、同一角度、素颜拍摄。照片保存在你的 The ONEA 账户里，只有你本人和你的护理师可以查看；换手机或清理浏览器也不会丢失。", photoSavedAcct:"照片已保存到你的账户", photoDel:"移除", photoDelAsk:"确定移除这张照片吗？", photoDeleted:"已移除", photoErr:"没有保存成功，请稍后再试", photoBig:"照片太大，请换一张再试", photoTaken:"{a} 上传", photoLoading:"正在读取照片…", eFact:"首次皮肤分析后更新", eTogether:"首次到店后开始", eFocus:"你的护理师会在皮肤分析后，标出现阶段最需要关注的问题。", eAvoid:"如果有需要暂时避开的成分或护理，会写在这里。", eHist:"完成第一次护理后，每次护理的项目和护理师建议都会记录在这里。",
     phBefore:"上传之前的照片", phAfter:"上传现在的照片", photoSaved:"照片已保存在本机", photoShown:"照片已显示（此浏览器无法保存）",
     profileTitle:"我的肌肤档案", mpTitle:"我的会员", mpLead:"这是属于你的皮肤档案。每一次护理、每一点变化，都是更了解自己的过程。", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", giftTitle:"购买 The ONEA 礼卡", giftSub:"送给朋友家人，金额直接存入 TA 的账户，长期有效", giftPending:"你有 {n} 张礼品卡订单在处理中", gBack:"← 返回工作室", ctTitle:"联系方式", ctPhone:"手机号（登录用）", ctEmail:"邮箱", ctEmailNone:"还没有填写", ctWhy:"用来接收预约确认和提醒邮件。", ctMissing:"填写邮箱后，可以收到预约确认和前一天的提醒邮件。", ctAdd:"填写邮箱", ctEdit:"修改", ctSave:"保存", ctCancel:"取消", ctSaved:"邮箱已保存", ctBad:"请填写正确的邮箱地址", ctErr:"没有保存成功，请稍后再试", ctPhoneNote:"手机号如需更改，请联系我们。", gH:"送一段慢下来的时光", gLead:"比起再送一瓶护肤品，不如送 TA 一段不被打扰的时间。每次护理都从专业的肤况评估开始，再为 TA 量身完成。", gAmtH:"选择面额", gA1:"送她一份护理心意", gA2:"推荐送礼面额", gA3:"让她有更多护理选择", gAmtNote:"可抵扣 The ONEA 的护理及加购项目，余额可以留到下次用。", gHowH:"怎么购买", gS1:"选面额，填写收礼人的姓名和手机号，提交申请", gS2:"我们收到后会联系你付款（Interac e-Transfer，或私信安排微信 / 支付宝）", gS3:"确认收款后，我们把金额存入收礼人的 The ONEA 账户", gS4:"再把做好的电子礼品卡链接发给你，由你转交给 TA", gFormH:"收礼人信息", gFrom:"送卡人", gFromNote:"已自动关联你的账户", gToName:"收礼人姓名 *", gToPhone:"收礼人手机号码 *", gToPhoneHint:"用来为 TA 开通账户，TA 用这个号码登录 App 查看余额。", gMsg:"想对 TA 说的一句话（可选，会印在礼卡上）", gNext:"下一步：确认订单", gConfH:"请确认", gConfSum:"送给 {to}（{ph}）一张 {a} 的 The ONEA 礼品卡。", gConfNote:"提交后我们会联系你付款，付款前可以随时取消。确认收款后，我们把金额存入收礼人的账户，并把个性化电子礼卡发给你，由你亲自转送给 TA。收礼人预约时仍需先付 $30 定金，到店时抵扣。", gConfGo:"提交购买申请", gConfBack:"返回修改", gErrName:"请填写收礼人姓名。", gErrPhone:"请检查收礼人的手机号码（10 位）。", gErrMany:"你已有 3 张待付款的申请，请先完成付款或取消一张。", gErrReady:"礼品卡功能还在准备中，请先微信联系我们。", gErr:"提交没有成功，请稍后再试或微信联系我们。", gOk:"申请已提交，我们会尽快联系你", gMineH:"我的礼品卡订单", gNone:"还没有礼品卡订单。", gSt_requested:"等待付款", gSt_paid:"已收款 · 礼卡制作中", gSt_sent:"礼卡已发送", gSt_cancelled:"已取消", gNote_requested:"我们会尽快联系你付款。", gNote_paid:"金额会存入收礼人的账户，礼卡做好后发给你。", gNote_sent:"电子礼卡已经发给你，转交给 TA 就好。", gTo:"送给 {n}", gOn:"{a} 申请", gCancel:"取消这张申请", gCancelAsk:"确定取消这张礼品卡申请吗？", gCancelled:"已取消", gTermsH:"使用说明", gT1:"礼品卡长期有效，没有使用期限，也不收取任何手续费", gT2:"礼品卡视同现金支付，可与当次一项优惠同时使用", gT3:"不可兑换现金；余额保留在收礼人账户中，可分次使用", gT4:"收礼人的姓名和手机号码只用于开通账户和核对礼品卡", gT5:"预约仍需支付 $30 订金，订金抵扣当次护理费用", gT6:"礼品卡金额不计入会员储值，不会让收礼人自动成为会员", since:"建档于 {a}", updated:" · 最近更新 {b}",
     skinType:"肤质", sensitivity:"敏感程度", goal:"当前目标", together:"已陪伴", days:"{n} 天",
@@ -619,7 +628,7 @@ const T = {
     note:"From your therapist", noteBy:"ONEA therapist",
     journeyTitle:"Your skin journey", journeySub:"It starts with understanding, not layering. Each step is a chance to know your skin again.",
     compare:"Before & after", upBefore:"Add before", upAfter:"Add now",
-    photoTip:"Same light, same angle, bare skin works best. Photos stay on your own phone.",
+    photoTip:"Same light, same angle, bare skin works best. Photos are saved to your The ONEA account — only you and your esthetician can view them, and they stay even if you change phones or clear your browser.", photoSavedAcct:"Photo saved to your account", photoDel:"Remove", photoDelAsk:"Remove this photo?", photoDeleted:"Removed", photoErr:"That didn't save. Please try again later", photoBig:"That photo is too large. Please try another one", photoTaken:"Added {a}", photoLoading:"Loading your photos…", eFact:"Added after your first skin analysis", eTogether:"Starts at your first visit", eFocus:"After your skin analysis, your esthetician will note what to focus on for now.", eAvoid:"Any ingredients or treatments to pause for now will be listed here.", eHist:"After your first treatment, each visit and your esthetician's notes will be recorded here.",
     phBefore:"Add a before photo", phAfter:"Add a current photo", photoSaved:"Photo saved on this device", photoShown:"Photo shown (this browser can't save it)",
     profileTitle:"My Skin", mpTitle:"My Membership", mpLead:"This is your own skin record. Every treatment and every change helps you understand your skin a little better.", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", giftTitle:"Buy a Gift Card", giftSub:"For friends and family. Loaded straight onto their account, no expiry.", giftPending:"{n} gift card order(s) in progress", gBack:"← Back to Studio", ctTitle:"Contact details", ctPhone:"Phone (for signing in)", ctEmail:"Email", ctEmailNone:"Not added yet", ctWhy:"For booking confirmations and reminders.", ctMissing:"Add your email to get booking confirmations and a reminder the day before.", ctAdd:"Add email", ctEdit:"Edit", ctSave:"Save", ctCancel:"Cancel", ctSaved:"Email saved", ctBad:"Please enter a valid email address", ctErr:"That didn't save. Please try again later", ctPhoneNote:"To change your phone number, please message us.", gH:"The Gift of Slow Beauty", gLead:"Instead of another jar of skincare, give them uninterrupted time. Every visit begins with a professional skin assessment, followed by a ritual tailored to their skin.", gAmtH:"Choose an amount", gA1:"A thoughtful treat", gA2:"Our most-gifted amount", gA3:"More room to choose", gAmtNote:"Applies to any treatment or add-on at The ONEA. Any remaining balance stays for next time.", gHowH:"How it works", gS1:"Pick an amount, add the recipient's name and phone number, and send your request", gS2:"We'll contact you to pay (Interac e-Transfer, or another option by message)", gS3:"Once paid, we load the amount onto the recipient's The ONEA account", gS4:"Then we send you a personalized e-gift card link to pass on", gFormH:"Recipient", gFrom:"From", gFromNote:"Linked to your account", gToName:"Recipient's name *", gToPhone:"Recipient's phone number *", gToPhoneHint:"Used to set up their account. They'll log in to the app with this number to see the balance.", gMsg:"A short note for them (optional, printed on the card)", gNext:"Next: review your order", gConfH:"Please confirm", gConfSum:"A {a} The ONEA gift card for {to} ({ph}).", gConfNote:"We'll contact you to pay, and you can cancel any time before paying. Once payment is confirmed, we load the amount onto the recipient's account and send you a personalized e-gift card to pass on yourself. When booking, the recipient still pays the $30 deposit, which is applied at the visit.", gConfGo:"Send request", gConfBack:"Go back and edit", gErrName:"Please add the recipient's name.", gErrPhone:"Please check the recipient's phone number (10 digits).", gErrMany:"You already have 3 unpaid requests. Please pay for or cancel one first.", gErrReady:"Gift cards aren't ready in the app yet. Please message us.", gErr:"That didn't go through. Please try again later or message us.", gOk:"Request sent. We'll be in touch soon", gMineH:"My gift card orders", gNone:"No gift card orders yet.", gSt_requested:"Awaiting payment", gSt_paid:"Paid · card in progress", gSt_sent:"Gift card sent", gSt_cancelled:"Cancelled", gNote_requested:"We'll contact you soon about payment.", gNote_paid:"We'll load the amount onto their account and send you the card.", gNote_sent:"Your e-gift card has been sent to you. Just pass it on.", gTo:"For {n}", gOn:"Requested {a}", gCancel:"Cancel this request", gCancelAsk:"Cancel this gift card request?", gCancelled:"Cancelled", gTermsH:"Terms", gT1:"No expiry date and no fees", gT2:"Works like cash and can be used together with one offer per visit", gT3:"Not redeemable for cash; any remaining balance stays on the recipient's account", gT4:"The recipient's name and phone number are used only to set up their account and verify the gift", gT5:"A $30 booking deposit is still required and is applied to that treatment", gT6:"Gift card amounts don't count as prepaid membership top-ups", since:"Since {a}", updated:" · Updated {b}",
     skinType:"Skin type", sensitivity:"Sensitivity", goal:"Current goal", together:"Together for", days:"{n} days",
@@ -778,7 +787,7 @@ function renderToday(){
   $("#v-today").innerHTML = `
     <div class="tphoto"><img src="today.jpg" alt="" onload="this.parentNode.classList.add('on')" onerror="this.parentNode.remove()"></div>
     <div class="eyebrow">${dateLine}</div>
-    <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<span class="mbadge">${t(m.prepaid?"prepaidBadge":"memberBadge")}</span>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
+    <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<a href="#" class="mbadge" data-gomember>${t(m.prepaid?"prepaidBadge":"memberBadge")} ›</a>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     ${welcomeCard()}
     <section><div class="stage">${stage}</div></section>
     ${careCard()}
@@ -989,6 +998,7 @@ function renderJourney(){
         <div class="layer before" id="img-before"></div><div class="layer after" id="img-after"></div>
         <div class="handle" id="handle"></div><span class="lbl l">BEFORE</span><span class="lbl r">AFTER</span>
       </div>
+      <div class="pmeta"><span id="pm-before"></span><span id="pm-after"></span></div>
       <div class="uploads">
         <label class="btn ghost">${t("upBefore")}<input type="file" accept="image/*" data-slot="before"></label>
         <label class="btn ghost">${t("upAfter")}<input type="file" accept="image/*" data-slot="after"></label>
@@ -1004,8 +1014,30 @@ function setupCompare(){
   const ph = which => `url("data:image/svg+xml;utf8,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${which==='b'?'#E4DCCF':'#EFEAE1'}'/><stop offset='1' stop-color='${which==='b'?'#D3C8B6':'#E2DACB'}'/></linearGradient></defs><rect width='300' height='400' fill='url(#g)'/><ellipse cx='150' cy='180' rx='78' ry='100' fill='none' stroke='#B8AD9A' stroke-width='1.2'/><path d='M60 400c10-70 45-100 90-100s80 30 90 100' fill='none' stroke='#B8AD9A' stroke-width='1.2'/></svg>`)}")`;
   const pk = slot => `photo:${client.id}:${slot}`;
-  const b=store.get(pk("before"),null), a=store.get(pk("after"),null);
-  before.style.backgroundImage = b?`url(${b})`:ph("b"); after.style.backgroundImage = a?`url(${a})`:ph("a");
+  const layer = slot => slot === "before" ? before : after;
+  const show = (slot, p) => {
+    layer(slot).style.backgroundImage = p && p.data ? `url(${p.data})` : ph(slot === "before" ? "b" : "a");
+    const m = $("#pm-" + slot); if (!m) return;
+    m.innerHTML = p && p.data ? `${p.taken_on ? esc(t("photoTaken", { a: fmt(p.taken_on) })) : ""} <button type="button" class="linkbtn" data-pdel="${slot}">${t("photoDel")}</button>` : "";
+  };
+  show("before", null); show("after", null);
+  const s = creds();
+  (async () => {
+    const r = await DB.skinPhotosGet(s.phone, s.code).catch(() => null);
+    if (!client) return;
+    const cloud = r && r.ok ? (r.photos || {}) : null;
+    for (const slot of ["before", "after"]) {
+      const local = store.get(pk(slot), null);
+      if (cloud && cloud[slot]) { show(slot, cloud[slot]); continue; }
+      if (local) {
+        show(slot, { data: local });
+        if (cloud) {   // 以前存在本机的照片：自动搬到账户里
+          const w = await DB.skinPhotoSave(s.phone, s.code, slot, local).catch(() => null);
+          if (w && w.ok) { store.del(pk(slot)); show(slot, { data: local, taken_on: w.taken_on }); }
+        }
+      }
+    }
+  })();
   const setPos = x => { const r=box.getBoundingClientRect(); const p=Math.max(0,Math.min(100,(x-r.left)/r.width*100)); after.style.clipPath=`inset(0 0 0 ${p}%)`; handle.style.left=p+"%"; };
   let drag=false;
   box.onpointerdown=e=>{drag=true;box.setPointerCapture(e.pointerId);setPos(e.clientX);};
@@ -1014,16 +1046,27 @@ function setupCompare(){
   document.querySelectorAll(".uploads input").forEach(inp=>inp.onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
     const img=new Image(), url=URL.createObjectURL(f);
-    img.onload=()=>{
-      const s=Math.min(1,900/Math.max(img.width,img.height)), c=document.createElement("canvas");
-      c.width=img.width*s; c.height=img.height*s; c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      const data=c.toDataURL("image/jpeg",.82), slot=inp.dataset.slot;
-      const ok=store.set(pk(slot),data);
-      (slot==="before"?before:after).style.backgroundImage=`url(${data})`;
-      toast(t(ok?"photoSaved":"photoShown")); URL.revokeObjectURL(url);
+    img.onload=async ()=>{
+      const sc=Math.min(1,900/Math.max(img.width,img.height)), c=document.createElement("canvas");
+      c.width=img.width*sc; c.height=img.height*sc; c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      let data=c.toDataURL("image/jpeg",.82); if (data.length > 650000) data=c.toDataURL("image/jpeg",.6);
+      const slot=inp.dataset.slot; URL.revokeObjectURL(url); inp.value="";
+      show(slot,{data});
+      const w = await DB.skinPhotoSave(s.phone, s.code, slot, data).catch(() => null);
+      if (w && w.ok) { store.del(pk(slot)); show(slot,{data,taken_on:w.taken_on}); toast(t("photoSavedAcct")); }
+      else if (w && w.error === "photo_too_big") toast(t("photoBig"));
+      else if (w && w.error === "not_ready") { const ok=store.set(pk(slot),data); toast(t(ok?"photoSaved":"photoShown")); }   // 数据库还没准备好：暂存本机
+      else toast(t("photoErr"));
     };
     img.src=url;
   });
+  const wrap = box.closest("section");
+  if (wrap) wrap.onclick = async e => {
+    const d = e.target.closest("[data-pdel]"); if (!d) return;
+    if (!confirm(t("photoDelAsk"))) return;
+    const slot = d.dataset.pdel, w = await DB.skinPhotoSave(s.phone, s.code, slot, "").catch(() => null);
+    if (w && (w.ok || w.error === "not_ready")) { store.del(pk(slot)); show(slot, null); toast(t("photoDeleted")); } else toast(t("photoErr"));
+  };
 }
 
 function renderProfile(){
@@ -1032,24 +1075,24 @@ function renderProfile(){
   const last = [...doneDates, ...(d.history||[]).map(h=>h.date), ...(d.checks||[]).map(c=>c.date)].filter(Boolean).sort().pop();
   const daysWith = d.since ? Math.max(1, Math.round((today-parse(d.since))/864e5)) : null;
   const facts = [
-    [t("skinType"), d.skinType ? P("skinType", d.skinType) : "—"],
-    [t("sensitivity"), d.sensitivity ? P("sensitivity", d.sensitivity) : "—"],
-    [t("goal"), L(d.goal) || "—"],
-    [t("together"), daysWith ? t("days",{n:daysWith}) : "—"]
+    [t("skinType"), d.skinType ? P("skinType", d.skinType) : null, "eFact"],
+    [t("sensitivity"), d.sensitivity ? P("sensitivity", d.sensitivity) : null, "eFact"],
+    [t("goal"), L(d.goal) || null, "eFact"],
+    [t("together"), daysWith ? t("days",{n:daysWith}) : null, "eTogether"]
   ];
-  const chips = (arr, group, cls) => (arr||[]).length ? arr.map(x=>`<span class="chip ${cls}">${esc(P(group,x))}</span>`).join("") : `<span class="empty">${t("none")}</span>`;
+  const chips = (arr, group, cls, hint) => (arr||[]).length ? arr.map(x=>`<span class="chip ${cls}">${esc(P(group,x))}</span>`).join("") : `<p class="ehint">${t(hint)}</p>`;
   const checks = [...(d.checks||[])].filter(c => c && (c.date || L(c.notes))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const hist = [...(d.history||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#v-profile").innerHTML = `
     <div class="eyebrow dup">My Skin</div><h1>${t("profileTitle")}</h1>
-    <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?t("updated",{b:fmt(last)}):""}</p>
-    <section><div class="facts">${facts.map(([k,v])=>`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div></section>
-    <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow dup">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
-    <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow dup">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid")}</div></section>
+    <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?(d.since?t("updated",{b:fmt(last)}):t("updated",{b:fmt(last)}).replace(/^\s*·\s*/,"")):""}</p>
+    <section><div class="facts">${facts.map(([k,v,e])=>v?`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`:`<div class="fact pending"><div class="k">${k}</div><div class="vh">${t(e)}</div></div>`).join("")}</div></section>
+    <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow dup">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","","eFocus")}</div></section>
+    <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow dup">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid","eAvoid")}</div></section>
     ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow dup">Skin check</span></div>
       <div class="card"><ul class="history">${checks.map(c=>`<li><div><div class="n">${c.date?fmt(c.date):""}</div>${L(c.notes)?`<small style="white-space:pre-line">${esc(L(c.notes))}</small>`:""}</div></li>`).join("")}</ul></div></section>`:""}
     <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow dup">History</span></div>
-      <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div style="flex:1"><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}${CARE[h.care]?`<details class="acdet"><summary>${t("acSee")} →</summary>${careList(h)}</details>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="empty">${t("none")}</div>`}</div></section>
+      <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div style="flex:1"><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}${CARE[h.care]?`<details class="acdet"><summary>${t("acSee")} →</summary>${careList(h)}</details>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="ehist"><p class="ehint">${t("eHist")}</p><a class="btn ghost" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">${t("book")}</a></div>`}</div></section>
     <section><div class="card list"><a href="#" data-gomember><div>${t("mpTitle")}<small>${t("mpLinkSub")}</small></div><span class="arrow">→</span></a></div></section>
     <div class="foot">${t("footProfile")}</div>`;
   renderMember();
