@@ -1531,7 +1531,7 @@ function renderCbk(){
   if (!cur?.id) { box.innerHTML = `<p class="sub">先保存档案，才能帮客人预约。</p>`; return; }
   const now = Date.now();
   const up = clientBookings().filter(b => Date.parse(b.end_at) > now).sort((x,y) => Date.parse(x.start_at) - Date.parse(y.start_at));
-  const upHtml = up.length ? up.map(b => `<div class="cbk-up click ${cbkB===b.id?"on":""}" data-cbkb="${esc(b.id)}" role="button" tabindex="0"><span>${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}<br><span class="sub" style="font-size:12px">${esc(bkItems(b))}</span></span><span class="sub" style="font-size:12px;text-align:right">${b.status === "pending" ? "待付定金" : "已确认"}<br>${esc(b.ref)} <span style="font-size:14px">${cbkB===b.id?"▴":"▾"}</span></span></div>${cbkB===b.id ? cbkActions(b) : ""}`).join("")
+  const upHtml = up.length ? up.map(b => `<div class="cbk-up click ${cbkB===b.id?"on":""}" data-cbkb="${esc(b.id)}" role="button" tabindex="0"><span>${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}<br><span class="sub" style="font-size:12px">${esc(bkItems(b))}</span></span><span class="sub" style="font-size:12px;text-align:right">${b.status === "pending" ? "待付定金" : "已确认 · 定金已付"}<br>${esc(b.ref)} <span style="font-size:14px">${cbkB===b.id?"▴":"▾"}</span></span></div>${cbkB===b.id ? cbkActions(b) : ""}`).join("")
     : `<p class="sub" style="margin:0">目前没有即将到来的预约。</p>`;
   if (!cbkOpen) {
     box.innerHTML = `${upHtml}<div style="margin-top:12px"><button type="button" class="btn solid sm" data-cbk="open">＋ 帮 TA 预约</button></div>`;
@@ -1557,7 +1557,7 @@ function renderCbk(){
         <div class="field"><label class="l">客人邮箱（填了会自动发确认邮件，可不填）</label><input type="email" data-cbk-f="email" value="${esc(cbkEmail)}" placeholder="name@example.com"></div>
         <div class="field"><label class="l">备注（只有你看得到）</label><input data-cbk-f="note" value="${esc(cbkNote)}" placeholder="例：已收定金 / 到店付"></div>
       </div>
-      <p class="sub" style="margin:4px 0 0">代客预约直接是「已确认」，不需要客人付定金。</p>
+      <p class="sub" style="margin:4px 0 0">代客预约默认<b style="font-weight:500;color:var(--ink)">已收 $${CFG.depositAmount||30} 定金</b>，直接是「已确认」；填了邮箱，客人会收到「已收到定金，预约已确认」的邮件。护理完成记账时会自动扣掉这 $${CFG.depositAmount||30} 定金。</p>
       <div style="display:flex;gap:8px;margin-top:12px">
         <button type="button" class="btn solid sm" data-cbk="save" ${cbkBusy?"disabled":""}>${cbkBusy?"预约中…":"确认预约"}</button>
         <button type="button" class="btn ghost sm" data-cbk="close">取消</button>

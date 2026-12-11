@@ -447,14 +447,14 @@
       const base = Object.assign({}, row, { status: "pending", email: null, deposit_due: new Date(Date.now() + 3600e3).toISOString() });
       if (!LIVE) {
         const all = JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]");
-        const b = Object.assign(base, { id: "b" + Date.now(), status: "confirmed", email }); all.push(b);
+        const b = Object.assign(base, { id: "b" + Date.now(), status: "confirmed", confirmed_at: new Date().toISOString(), email }); all.push(b);
         localStorage.setItem("onea:demo-bookings", JSON.stringify(all)); return b;
       }
       const db = await sb();
       let r = await db.from("bookings").insert(base).select().single();
       if (r.error && /lang/.test(r.error.message || "")) { delete base.lang; r = await db.from("bookings").insert(base).select().single(); }
       if (r.error) throw r.error;
-      const u = await db.from("bookings").update({ status: "confirmed", email }).eq("id", r.data.id).select().single();
+      const u = await db.from("bookings").update({ status: "confirmed", confirmed_at: new Date().toISOString(), email }).eq("id", r.data.id).select().single();   // 代客预约默认已收定金
       if (u.error) { await db.from("bookings").delete().eq("id", r.data.id); throw u.error; }
       return u.data;
     },
