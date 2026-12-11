@@ -37,12 +37,9 @@ footer .f{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14p
 <body>
 <img class="logo" src="../guide/img/logo.png" alt="The ONEA · Facial & Skin Studio">
 <main id="main"></main>
-<footer id="foot">
-  在 app 里登录，抽过的签都会收进你的签册<br><i style="font-family:'Cormorant Garamond',serif;font-size:14px">Sign in to the app to keep every note you draw</i><br>
-  <a href="../app/">THE ONEA app →</a>
-</footer>
+<footer id="foot"></footer>
 <script src="notes.js?v=1"></script>
-<script src="ritual.js?v=3"></script>
+<script src="ritual.js?v=4"></script>
 <script>
 const NOTES = window.ONEA_NOTES, TOTAL = NOTES.length, KEY = "onea:notes-guest";
 const todayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -87,6 +84,10 @@ function render() {
     <h1>一签一念</h1><div class="en">A little moment for you</div>
     <p class="sub">深呼吸，抽一张属于今天的温柔提醒。<br><i>Take a breath, and draw a gentle note for today.</i></p>
     <button class="btn" id="draw">开始抽签 · Begin</button>`;
+  // 底部提示：抽之前只说「不用登录」；抽完再轻轻提 app 签册
+  if (!EN) document.getElementById("foot").innerHTML = done
+    ? `已有 The ONEA 账号？在 app 里抽的签会收进你的签册<br><i style="font-family:'Cormorant Garamond',serif;font-size:14px">Have a The ONEA account? Notes you draw in the app are kept in your collection</i><br><a href="../app/">THE ONEA app →</a>`
+    : `不用登录，先抽一张<br><i style="font-family:'Cormorant Garamond',serif;font-size:14px">No sign-in needed — just draw one</i>`;
   const again = document.getElementById("again"), draw = document.getElementById("draw");
   if (again) again.onclick = () => ONEA_RITUAL.show(done, opts(t));
   if (draw) draw.onclick = () => {
