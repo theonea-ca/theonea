@@ -458,7 +458,7 @@ function initialOf(name){
 const byName = (a, b) => initialOf(a.name).localeCompare(initialOf(b.name)) || nameColl.compare(String(a.name || "").trim(), String(b.name || "").trim());
 function renderList(){
   const q = $("#q").value.trim().toLowerCase(), qd = normPhone(q);
-  const rows = clients.filter(c => !q || c.name.toLowerCase().includes(q) || (qd && c.phone.includes(qd)) || String(c.data?.wechat || "").toLowerCase().includes(q)).sort(byName);
+  const rows = clients.filter(c => !q || c.name.toLowerCase().includes(q) || (qd && c.phone.includes(qd)) || String(c.email || "").includes(q) || String(c.data?.wechat || "").toLowerCase().includes(q)).sort(byName);
   const nMember = clients.filter(c => membership(c.data).status === "member").length;
   const nShelf = Object.values(shelfPend).reduce((a,b)=>a+b,0);
   $("#list-count").textContent = `共 ${clients.length} 位客人 · 会员 ${nMember} 位` + (nShelf ? ` · 护肤柜 ${nShelf} 件待看` : "");
@@ -487,7 +487,8 @@ function genCode(){ return String(Math.floor(100000 + Math.random()*900000)); }
 
 function openEdit(c, pre){
   if (c) { cur = clone(c); cur.data = Object.assign(blankData(), migrateJourney(cur.data || {})); }
-  else cur = { name:pre?.name||"", phone:pre?.phone||"", code:genCode(), data: blankData() };
+  else cur = { name:pre?.name||"", phone:pre?.phone||"", email:pre?.email||"", code:genCode(), data: blankData() };
+  if (!cur.email) { const g = emailFromRecords(cur.phone); if (g) { cur.email = g; cur._emailGuess = true; } }
   // make sure structure is complete
   const d = cur.data;
   d.journey = JOURNEY.map((_,i)=> Object.assign({date:"",done:false,body:bi()}, d.journey?.[i]||{}));
@@ -616,6 +617,7 @@ function renderEditor(){
       <div class="field"><label class="l">名字（客人端显示）</label><input data-p="name" value="${esc(cur.name)}" placeholder="例：Mia / 林小姐"></div>
       <div class="field"><label class="l">建档日期</label><input type="date" data-p="data.since" value="${esc(d.since)}"></div>
       <div class="field"><label class="l">手机号（登录用）</label><input data-p="phone" type="tel" value="${esc(fmtPhone(cur.phone))}" placeholder="519 555 0123"></div>
+      <div class="field"><label class="l">邮箱（接收预约确认和提醒邮件）${cur._emailGuess ? ` <span style="color:var(--warn)">· 从预约 / 问卷自动带入，保存后生效</span>` : ""}</label><input data-p="email" type="email" inputmode="email" autocapitalize="off" value="${esc(cur.email || "")}" placeholder="name@example.com"></div>
       <div class="field"><label class="l">微信名 / 微信号（只有你看得到）</label><input data-p="data.wechat" value="${esc(d.wechat || "")}" placeholder="例：Mia🌿 / mia_0123"></div>
       <div class="field"><label class="l">微信备注建议（复制去微信改备注）</label><div style="display:flex;gap:8px"><input readonly id="wx-remark" value="${esc(wxRemark())}"><button type="button" class="btn ghost sm" id="copy-remark">复制</button></div></div>
       <div class="field"><label class="l">访问码（4–8 位数字）</label><div style="display:flex;gap:8px"><input data-p="code" inputmode="numeric" value="${esc(cur.code)}"><button type="button" class="btn ghost sm" id="regen">重新生成</button></div></div>
@@ -1459,7 +1461,16 @@ const cbkSvc = id => (cbkSvcs||[]).find(x => x.id === id);
 const cbkFacial = () => cbkSel.some(id => ["first","facial"].includes(cbkSvc(id)?.cat));
 const cbkPrice = x => x.cat === "addon" && cbkFacial() ? Number(x.price) - 10 : Number(x.price);
 const cbkTot = () => cbkSel.reduce((a,id) => { const x = cbkSvc(id); if (x) { a.min += Number(x.minutes)||0; a.price += cbkPrice(x); } return a; }, {min:0, price:0});
+// 这个手机号在预约或到店前问卷里留过的邮箱（最新的优先）
+function emailFromRecords(phone){
+  const ph = normPhone(phone); if (!ph) return "";
+  const b = bookings.concat(typeof calExtra !== "undefined" ? calExtra : []).filter(x => x.email && normPhone(x.phone) === ph).sort((x,y) => Date.parse(y.start_at) - Date.parse(x.start_at))[0];
+  if (b) return String(b.email).trim().toLowerCase();
+  const i = intakes.filter(x => normPhone(x.phone) === ph && x.answers?.["邮箱"]).sort((x,y) => String(y.created_at).localeCompare(String(x.created_at)))[0];
+  return i ? String(i.answers["邮箱"]).trim().toLowerCase() : "";
+}
 function cbkGuessEmail(){
+  if (cur?.email) return cur.email;
   const ph = normPhone(cur?.phone); if (!ph) return "";
   const b = bookings.concat(calExtra).filter(x => x.email && normPhone(x.phone) === ph).sort((x,y) => Date.parse(y.start_at) - Date.parse(x.start_at))[0];
   return b ? b.email : "";
@@ -1808,7 +1819,7 @@ function openIntake(id, from){
   };
   if ($("#it-open")) $("#it-open").onclick = async () => {
     if (!it.handled) { try { await DB.setIntakeHandled(it.id, true); it.handled = true; } catch(e){} }
-    openEdit(c || null, { name: it.name, phone: normPhone(it.phone), comfort: intakeComfort(a) });
+    openEdit(c || null, { name: it.name, phone: normPhone(it.phone), email: a?.["邮箱"] || "", comfort: intakeComfort(a) });
   };
   show("s-intake");
 }
@@ -2181,7 +2192,7 @@ $("#bk-list").onclick = async e => {
       openEdit(c, { balance: { ref: b.ref, zh: (b.items||[]).map(i=>i.zh).join(" + "), en: (b.items||[]).map(i=>i.en).join(" + "), amount: Math.max(0, Number(b.total_price) - Number(CFG.depositAmount||30)) } });
       return;
     }
-    if (act === "client") { const c = clientByPhone(b.phone); openEdit(c || null, c ? null : { name: b.name, phone: normPhone(b.phone) }); }
+    if (act === "client") { const c = clientByPhone(b.phone); openEdit(c || null, c ? null : { name: b.name, phone: normPhone(b.phone), email: b.email || "" }); }
     if (act === "intake") { const it = intakes.find(i => normPhone(i.phone) === normPhone(b.phone)); if (it) openIntake(it.id, "s-book"); }
   } catch(err) {
     const m = String(err.message||"");
@@ -2309,6 +2320,7 @@ function onField(e){
   if (p==="data.member.gifted" && v && !cur.data.member?.giftedSince) { setPath(cur, "data.member.giftedSince", todayStr()); const di=$('[data-p="data.member.giftedSince"]'); if (di) di.value = todayStr(); }
   if (p==="data.member.prepaid" && v && !cur.data.member?.prepaidSince) { setPath(cur, "data.member.prepaidSince", todayStr()); const di=$('[data-p="data.member.prepaidSince"]'); if (di) di.value = todayStr(); }
   if (p==="phone") v = normPhone(v);
+  if (p==="email") v = String(v).trim().toLowerCase();
   if (p==="code") v = String(v).replace(/\D/g,"").slice(0,8);
   setPath(cur, p, v); setDirty(true);
   const hm = p.match(/^data\.history\.(\d+)\.(name\.zh|name\.en|care)$/);
@@ -2369,6 +2381,8 @@ $("#save").onclick = async () => {
   cur.name = (cur.name||"").trim(); cur.phone = normPhone(cur.phone);
   if (!cur.name) return toast("请填写名字");
   if (cur.phone.length !== 10) return toast("手机号需要 10 位数字");
+  cur.email = String(cur.email || "").trim().toLowerCase();
+  if (cur.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cur.email)) return toast("邮箱格式不对");
   if (!/^\d{4,8}$/.test(cur.code)) return toast("访问码需要 4–8 位数字");
   if (clients.some(c => c.phone===cur.phone && c.id!==cur.id)) return toast("这个手机号已经有档案了");
   // drop empty list rows
@@ -2378,7 +2392,7 @@ $("#save").onclick = async () => {
   $("#save").disabled = true;
   try {
     const saved = await DB.saveClient(cur);
-    cur.id = saved.id; cur.updated_at = saved.updated_at;
+    cur.id = saved.id; cur.updated_at = saved.updated_at; delete cur._emailGuess;
     const i = clients.findIndex(c=>c.id===saved.id); i>-1 ? clients[i]=clone(cur) : clients.unshift(clone(cur));
     let comfortErr = null;
     if (comfortDirty && comfortState !== "error") {
