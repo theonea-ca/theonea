@@ -197,6 +197,36 @@ nav button.on{color:var(--ink)}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.7;text-align:center;margin-top:18px}
 .demo{margin-top:22px;padding:12px 14px;border:1px dashed var(--sand);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.7;text-align:center}
 .btn.full{width:100%;padding:14px}
+/* 礼品卡 */
+.field textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink);outline:none;min-height:84px;resize:vertical}
+.field textarea:focus{border-color:var(--ink)}
+.gcv{position:relative;aspect-ratio:1.6/1;border-radius:18px;background:linear-gradient(140deg,#EDE7DC 0%,#D9D2C4 100%);padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 16px 34px -20px rgba(30,30,30,.45)}
+.gcv::after{content:"";position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;border:1px solid rgba(30,30,30,.12)}
+.gcv .top{display:flex;justify-content:space-between;font-family:var(--serif-en);font-size:13px;letter-spacing:.32em}
+.gcv .top small{font-family:var(--sans);font-size:10.5px;letter-spacing:.2em;color:var(--muted)}
+.gcv .amt{font-family:var(--serif-en);font-size:42px;line-height:1}
+.gcv .ln{font-size:12px;color:var(--muted);font-family:var(--serif-en);font-style:italic}
+.gamts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gamts button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 6px;font:inherit;color:var(--ink);cursor:pointer;text-align:center}
+.gamts button b{display:block;font-family:var(--serif-en);font-weight:400;font-size:22px}
+.gamts button small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.gamts button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.gsteps{list-style:none;counter-reset:g}
+.gsteps li{counter-increment:g;position:relative;padding:9px 0 9px 32px;font-size:13.5px;line-height:1.75;border-bottom:1px dashed var(--line)}
+.gsteps li:last-child{border-bottom:0}
+.gsteps li::before{content:counter(g);position:absolute;left:0;top:10px;width:20px;height:20px;border-radius:50%;border:1px solid var(--sand);font:400 11px/19px var(--serif-en);text-align:center;color:var(--muted)}
+.gfrom{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:12px 14px;border-radius:14px;background:var(--sand-soft);font-size:13.5px;margin-bottom:14px}
+.gfrom small{color:var(--muted);font-size:12px}
+.gord{padding:13px 0;border-bottom:1px solid var(--line)}
+.gord:last-child{border-bottom:0}
+.gord .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px}
+.gord .r1 b{font-family:var(--serif-en);font-weight:400;font-size:17px}
+.gord .st{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--sand);margin-top:6px}
+.gord .st.req{border-color:var(--ink);border-style:dashed}
+.gord .st.sent{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gord .st.x{color:var(--muted)}
+.gord small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.6}
+.gord .lnk{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;padding:0;margin-top:6px;cursor:pointer}
 .btn:disabled{opacity:.5}
 .empty{font-size:13px;color:var(--muted);padding:6px 0}
 .logout{margin-top:14px;width:100%}
@@ -403,6 +433,7 @@ nav button.on{color:var(--ink)}
     <div class="view" id="v-shelf"></div>
     <div class="view" id="v-profile"></div>
     <div class="view" id="v-member"></div>
+    <div class="view" id="v-gift"></div>
     <div class="view" id="v-studio"></div>
   </main>
   <nav>
@@ -447,7 +478,7 @@ const T = {
     compare:"前后对比", upBefore:"上传「之前」", upAfter:"上传「现在」",
     photoTip:"建议同一光线、同一角度、素颜拍摄。照片只保存在你自己的手机上。",
     phBefore:"上传之前的照片", phAfter:"上传现在的照片", photoSaved:"照片已保存在本机", photoShown:"照片已显示（此浏览器无法保存）",
-    profileTitle:"我的肌肤档案", mpTitle:"我的会员", mpLead:"这是属于你的皮肤档案。每一次护理、每一点变化，都是更了解自己的过程。", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", since:"建档于 {a}", updated:" · 最近更新 {b}",
+    profileTitle:"我的肌肤档案", mpTitle:"我的会员", mpLead:"这是属于你的皮肤档案。每一次护理、每一点变化，都是更了解自己的过程。", mpLinkSub:"会员福利、余额、代金券与 28 天手册", mpBack:"← 返回皮肤档案", giftTitle:"送一份 The ONEA", giftSub:"电子礼品卡，金额直接存入 TA 的账户，长期有效", giftPending:"你有 {n} 张礼品卡订单在处理中", gBack:"← 返回我的会员", gH:"送一段慢下来的时光", gLead:"比起再送一瓶护肤品，不如送 TA 一段不被打扰的时间。每次护理都从专业的肤况评估开始，再为 TA 量身完成。", gAmtH:"选择面额", gA1:"适合入门护理", gA2:"一次完整护理", gA3:"护理 + 加购", gAmtNote:"可用于 The ONEA 任意护理及加购项目，余额可以分次使用。", gHowH:"怎么购买", gS1:"选面额，填写收礼人的姓名和手机号，提交申请", gS2:"我们收到后会联系你付款（Interac e-Transfer，或私信安排微信 / 支付宝）", gS3:"确认收款后，我们把金额存入收礼人的 The ONEA 账户", gS4:"再把做好的电子礼品卡链接发给你，由你转交给 TA", gFormH:"收礼人信息", gFrom:"送卡人", gFromNote:"已自动关联你的账户", gToName:"收礼人姓名 *", gToPhone:"收礼人手机号码 *", gToPhoneHint:"用来为 TA 开通账户，TA 用这个号码登录 App 查看余额。", gMsg:"想对 TA 说的一句话（可选，会印在礼卡上）", gNext:"下一步：确认订单", gConfH:"请确认", gConfSum:"送给 {to}（{ph}）一张 {a} 的 The ONEA 礼品卡。", gConfNote:"提交后我们会联系你付款，付款前可以随时取消。", gConfGo:"提交购买申请", gConfBack:"返回修改", gErrName:"请填写收礼人姓名。", gErrPhone:"请检查收礼人的手机号码（10 位）。", gErrMany:"你已有 3 张待付款的申请，请先完成付款或取消一张。", gErrReady:"礼品卡功能还在准备中，请先微信联系我们。", gErr:"提交没有成功，请稍后再试或微信联系我们。", gOk:"申请已提交，我们会尽快联系你", gMineH:"我的礼品卡订单", gNone:"还没有礼品卡订单。", gSt_requested:"等待付款", gSt_paid:"已收款 · 礼卡制作中", gSt_sent:"礼卡已发送", gSt_cancelled:"已取消", gNote_requested:"我们会尽快联系你付款。", gNote_paid:"金额会存入收礼人的账户，礼卡做好后发给你。", gNote_sent:"电子礼卡已经发给你，转交给 TA 就好。", gTo:"送给 {n}", gOn:"{a} 申请", gCancel:"取消这张申请", gCancelAsk:"确定取消这张礼品卡申请吗？", gCancelled:"已取消", gTermsH:"使用说明", gT1:"礼品卡长期有效，没有使用期限，也不收取任何手续费", gT2:"礼品卡视同现金支付，可与当次一项优惠同时使用", gT3:"不可兑换现金；余额保留在收礼人账户中，可分次使用", gT4:"收礼人的姓名和手机号码只用于开通账户和核对礼品卡", gT5:"预约仍需支付 $30 订金，订金抵扣当次护理费用", gT6:"礼品卡金额不计入会员储值，不会让收礼人自动成为会员", since:"建档于 {a}", updated:" · 最近更新 {b}",
     skinType:"肤质", sensitivity:"敏感程度", goal:"当前目标", together:"已陪伴", days:"{n} 天",
     focus:"目前关注", avoid:"暂时避开", analysis:"皮肤检测记录", first:"首次检测", latest:"最近一次", better:"变好",
     metricNote:"泛红、油脂数值越低越好；其余越高越好。", history:"护理记录", none:"暂无",
@@ -509,7 +540,7 @@ const T = {
     compare:"Before & after", upBefore:"Add before", upAfter:"Add now",
     photoTip:"Same light, same angle, bare skin works best. Photos stay on your own phone.",
     phBefore:"Add a before photo", phAfter:"Add a current photo", photoSaved:"Photo saved on this device", photoShown:"Photo shown (this browser can't save it)",
-    profileTitle:"My Skin", mpTitle:"My Membership", mpLead:"This is your own skin record. Every treatment and every change helps you understand your skin a little better.", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", since:"Since {a}", updated:" · Updated {b}",
+    profileTitle:"My Skin", mpTitle:"My Membership", mpLead:"This is your own skin record. Every treatment and every change helps you understand your skin a little better.", mpLinkSub:"Benefits, balance, credits and the 28-day kit", mpBack:"← Back to skin profile", giftTitle:"Gift The ONEA", giftSub:"An e-gift card loaded straight onto their account. No expiry.", giftPending:"{n} gift card order(s) in progress", gBack:"← Back to My Membership", gH:"The Gift of Slow Beauty", gLead:"Instead of another jar of skincare, give them uninterrupted time. Every visit begins with a professional skin assessment, followed by a ritual tailored to their skin.", gAmtH:"Choose an amount", gA1:"An introduction", gA2:"A full ritual", gA3:"Ritual + add-on", gAmtNote:"Valid for any treatment or add-on at The ONEA. Any remaining balance can be used later.", gHowH:"How it works", gS1:"Pick an amount, add the recipient's name and phone number, and send your request", gS2:"We'll contact you to pay (Interac e-Transfer, or another option by message)", gS3:"Once paid, we load the amount onto the recipient's The ONEA account", gS4:"Then we send you a personalized e-gift card link to pass on", gFormH:"Recipient", gFrom:"From", gFromNote:"Linked to your account", gToName:"Recipient's name *", gToPhone:"Recipient's phone number *", gToPhoneHint:"Used to set up their account. They'll log in to the app with this number to see the balance.", gMsg:"A short note for them (optional, printed on the card)", gNext:"Next: review your order", gConfH:"Please confirm", gConfSum:"A {a} The ONEA gift card for {to} ({ph}).", gConfNote:"We'll contact you to pay. You can cancel any time before paying.", gConfGo:"Send request", gConfBack:"Go back and edit", gErrName:"Please add the recipient's name.", gErrPhone:"Please check the recipient's phone number (10 digits).", gErrMany:"You already have 3 unpaid requests. Please pay for or cancel one first.", gErrReady:"Gift cards aren't ready in the app yet. Please message us.", gErr:"That didn't go through. Please try again later or message us.", gOk:"Request sent. We'll be in touch soon", gMineH:"My gift card orders", gNone:"No gift card orders yet.", gSt_requested:"Awaiting payment", gSt_paid:"Paid · card in progress", gSt_sent:"Gift card sent", gSt_cancelled:"Cancelled", gNote_requested:"We'll contact you soon about payment.", gNote_paid:"We'll load the amount onto their account and send you the card.", gNote_sent:"Your e-gift card has been sent to you. Just pass it on.", gTo:"For {n}", gOn:"Requested {a}", gCancel:"Cancel this request", gCancelAsk:"Cancel this gift card request?", gCancelled:"Cancelled", gTermsH:"Terms", gT1:"No expiry date and no fees", gT2:"Works like cash and can be used together with one offer per visit", gT3:"Not redeemable for cash; any remaining balance stays on the recipient's account", gT4:"The recipient's name and phone number are used only to set up their account and verify the gift", gT5:"A $30 booking deposit is still required and is applied to that treatment", gT6:"Gift card amounts don't count as prepaid membership top-ups", since:"Since {a}", updated:" · Updated {b}",
     skinType:"Skin type", sensitivity:"Sensitivity", goal:"Current goal", together:"Together for", days:"{n} days",
     focus:"Current focus", avoid:"Avoid for now", analysis:"Skin check history", first:"First", latest:"Latest", better:"better",
     metricNote:"For redness and sebum, lower is better; for the rest, higher is better.", history:"Treatment history", none:"Nothing yet",
@@ -562,6 +593,7 @@ const store = {
 };
 let lang = store.get("lang", (navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en");
 let balance = null, balAll = false, perks = null, notes = null, noteBusy = false;
+let gifts = null, gAmt = 15000, gConfirm = false, gBusy = false, gDraft = { to_name: "", to_phone: "", message: "" };
 // 有充值且没有全部退款，就算储值会员——即使档案里的「储值」开关还没保存
 const topupDay = () => ((balance && balance.ok && balance.tx) || []).filter(x => x.type === "topup").map(x => String(x.at || "").slice(0,10)).sort()[0] || "";
 const memberOf = (d, iso) => { const m = membership(d, iso);
@@ -605,6 +637,8 @@ async function doLogin(phone, code, silent){
     DB.clientBalance(phone, code).then(b => { if (b && b.ok && client) { balance = b; store.set("balance", b); renderProfile(); renderToday(); } }).catch(()=>{});
     shelf = store.get("shelf", null); routine = store.get("routine", null); shelfErr = ""; shelfEdit = null; seStat = store.get("seStat", null);
     perks = store.get("perks", null);
+    gifts = store.get("gifts", null);
+    DB.giftMine(phone, code).then(x => { if (x && x.ok && client) { gifts = x.orders || []; store.set("gifts", gifts); renderMember(); renderGift(); } }).catch(()=>{});
     notes = store.get("notes", null);
     DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
     DB.perksGet(phone, code).then(x => { if (x && x.ok && client) { perks = x; store.set("perks", x); renderToday(); renderProfile(); } }).catch(()=>{});
@@ -934,18 +968,104 @@ function renderMember(){
     ${balanceCard()}
     ${voucherCard()}
     ${kitCard(d)}
+    ${(()=>{ const n = (gifts||[]).filter(g => g.status === "requested" || g.status === "paid").length;
+      return `<section><div class="card list"><a href="#" data-gogift><div>${t("giftTitle")}<small>${n ? t("giftPending",{n}) : t("giftSub")}</small></div><span class="arrow">→</span></a></div></section>`; })()}
     <div class="foot">Slow beauty, one ritual.</div>`;
+  renderGift();
 }
 function showView(v){
   view = v;
-  const tab = v === "member" ? "profile" : v;
+  const tab = v === "member" || v === "gift" ? "profile" : v;
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===tab));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="v-"+v));
   window.scrollTo({top:0});
 }
 document.addEventListener("click", e => {
   const gm = e.target.closest("[data-gomember]"); if (gm) { e.preventDefault(); showView("member"); return; }
-  const gp = e.target.closest("[data-goprofile]"); if (gp) { e.preventDefault(); showView("profile"); }
+  const gp = e.target.closest("[data-goprofile]"); if (gp) { e.preventDefault(); showView("profile"); return; }
+  const gg = e.target.closest("[data-gogift]"); if (gg) { e.preventDefault(); gConfirm = false; renderGift(); showView("gift"); return; }
+  const gb = e.target.closest("[data-gomember2]"); if (gb) { e.preventDefault(); showView("member"); }
+});
+
+/* ---------- 礼品卡：在 app 里申请购买（送卡人 = 登录的客人） ---------- */
+const G_AMTS = [[10000,"gA1"],[15000,"gA2"],[20000,"gA3"]];
+const gMoney = c => "$" + (c/100);
+const gPhone = p => { const d = String(p||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,""); return d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : p; };
+function renderGift(){
+  const box = $("#v-gift"); if (!box || !client) return;
+  const list = gifts || [];
+  const ord = g => `<div class="gord"><div class="r1"><span>${t("gTo",{n:esc(g.to_name)})}</span><b>${gMoney(g.amount)}</b></div>
+    <span class="st ${g.status==="requested"?"req":g.status==="sent"?"sent":g.status==="cancelled"?"x":""}">${t("gSt_"+g.status)}</span>
+    <small>${t("gOn",{a:fmt(new Date(g.created_at).toLocaleDateString("en-CA",{timeZone:"America/Toronto"}))})}${g.status!=="cancelled"?" · "+t("gNote_"+g.status):""}</small>
+    ${g.status==="requested"?`<button type="button" class="lnk" data-gcancel="${esc(g.id)}">${t("gCancel")}</button>`:""}</div>`;
+  const conf = gConfirm ? `<div class="card" id="g-conf" style="border-color:var(--ink);margin-top:14px">
+      <b style="font-weight:500">${t("gConfH")}</b>
+      <p class="sub" style="margin:6px 0 4px;color:var(--ink)">${t("gConfSum",{a:gMoney(gAmt), to:esc(gDraft.to_name), ph:esc(gPhone(gDraft.to_phone))})}</p>
+      ${gDraft.message?`<p class="sub" style="margin:0 0 4px">“${esc(gDraft.message)}”</p>`:""}
+      <p class="sub" style="margin:0 0 12px">${t("gConfNote")}</p>
+      <div style="display:grid;gap:10px"><button type="button" class="btn solid full" id="g-go" ${gBusy?"disabled":""}>${t("gConfGo")}</button>
+      <button type="button" class="btn ghost full" id="g-edit">${t("gConfBack")}</button></div></div>` : "";
+  box.innerHTML = `
+    <a href="#" class="mpback" data-gomember2>${t("gBack")}</a>
+    <div class="eyebrow">Gift Card</div><h1>${t("gH")}</h1>
+    <p class="sub">${t("gLead")}</p>
+    <section><div class="gcv"><div class="top"><span>THE ONEA</span><small>GIFT CARD</small></div><div class="amt" id="g-big">${gMoney(gAmt)}</div><div class="ln">Slow beauty, one ritual.</div></div></section>
+    <section><div class="sec-head"><h2>${t("gAmtH")}</h2><span class="eyebrow">Amount</span></div>
+      <div class="gamts">${G_AMTS.map(([c,k])=>`<button type="button" data-gamt="${c}" class="${c===gAmt?"on":""}" ${gConfirm?"disabled":""}><b>${gMoney(c)}</b><small>${t(k)}</small></button>`).join("")}</div>
+      <p class="sub" style="margin-top:8px">${t("gAmtNote")}</p></section>
+    <section><div class="sec-head"><h2>${t("gHowH")}</h2><span class="eyebrow">How it works</span></div>
+      <div class="card"><ol class="gsteps"><li>${t("gS1")}</li><li>${t("gS2")}</li><li>${t("gS3")}</li><li>${t("gS4")}</li></ol></div></section>
+    <section id="g-form"><div class="sec-head"><h2>${t("gFormH")}</h2><span class="eyebrow">Details</span></div>
+      <div class="card">
+        <div class="gfrom"><span>${t("gFrom")}：<b style="font-weight:500">${esc(client.name || "")}</b></span><small>✓ ${t("gFromNote")}</small></div>
+        <div class="field"><label for="g-to">${t("gToName")}</label><input id="g-to" maxlength="60" autocomplete="off" value="${esc(gDraft.to_name)}" ${gConfirm?"disabled":""}></div>
+        <div class="field"><label for="g-ph">${t("gToPhone")}</label><input id="g-ph" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="${esc(gDraft.to_phone)}" ${gConfirm?"disabled":""}>
+          <div class="sub" style="font-size:12px;margin-top:6px">${t("gToPhoneHint")}</div></div>
+        <div class="field"><label for="g-msg">${t("gMsg")}</label><textarea id="g-msg" maxlength="200" ${gConfirm?"disabled":""}>${esc(gDraft.message)}</textarea></div>
+        <div class="err" id="g-err"></div>
+        ${gConfirm ? "" : `<button type="button" class="btn solid full" id="g-next">${t("gNext")}</button>`}
+      </div>${conf}</section>
+    <section><div class="sec-head"><h2>${t("gMineH")}</h2><span class="eyebrow">Orders</span></div>
+      <div class="card">${list.length ? list.map(ord).join("") : `<div class="sub">${t("gNone")}</div>`}</div></section>
+    <details class="card mrules" style="margin-top:26px"><summary>${t("gTermsH")} →</summary><ol class="bterms">${["gT1","gT2","gT3","gT4","gT5","gT6"].map(k=>`<li>${t(k)}</li>`).join("")}</ol></details>
+    <div class="foot">Slow beauty, one ritual.</div>`;
+}
+$("#v-gift").addEventListener("input", e => {
+  if (e.target.id === "g-to") gDraft.to_name = e.target.value;
+  if (e.target.id === "g-ph") gDraft.to_phone = e.target.value;
+  if (e.target.id === "g-msg") gDraft.message = e.target.value;
+});
+$("#v-gift").addEventListener("click", async e => {
+  const a = e.target.closest("[data-gamt]");
+  if (a) { gAmt = +a.dataset.gamt; document.querySelectorAll("#v-gift [data-gamt]").forEach(x => x.classList.toggle("on", x === a)); $("#g-big").textContent = gMoney(gAmt); return; }
+  if (e.target.closest("#g-next")) {
+    const err = $("#g-err"), d = String(gDraft.to_phone).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");
+    gDraft.to_name = gDraft.to_name.trim(); gDraft.message = gDraft.message.trim();
+    if (!gDraft.to_name) { err.textContent = t("gErrName"); return; }
+    if (d.length !== 10) { err.textContent = t("gErrPhone"); return; }
+    gConfirm = true; renderGift(); const c = $("#g-conf"); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); return;
+  }
+  if (e.target.closest("#g-edit")) { gConfirm = false; renderGift(); return; }
+  if (e.target.closest("#g-go")) {
+    if (gBusy) return; gBusy = true; renderGift();
+    const s = creds(), r = await DB.giftCreate(s.phone, s.code, { amount: gAmt, ...gDraft }).catch(() => null);
+    gBusy = false;
+    if (r && r.ok) {
+      gifts = [r.order, ...(gifts||[])]; store.set("gifts", gifts);
+      gConfirm = false; gDraft = { to_name: "", to_phone: "", message: "" }; renderMember(); toast(t("gOk"));
+      const m = $("#v-gift .gord"); if (m) m.scrollIntoView({ block: "center", behavior: "smooth" }); return;
+    }
+    gConfirm = false; renderGift();
+    const er = r && r.error, msg = er === "too_many" ? "gErrMany" : er === "bad_phone" ? "gErrPhone" : er === "bad_name" ? "gErrName" : er === "not_ready" ? "gErrReady" : "gErr";
+    $("#g-err").textContent = t(msg); return;
+  }
+  const c = e.target.closest("[data-gcancel]");
+  if (c) {
+    if (!confirm(t("gCancelAsk"))) return;
+    const s = creds(), r = await DB.giftCancel(s.phone, s.code, c.dataset.gcancel).catch(() => null);
+    if (r && r.ok) { gifts = (gifts||[]).map(g => g.id === c.dataset.gcancel ? { ...g, status: "cancelled" } : g); store.set("gifts", gifts); renderMember(); toast(t("gCancelled")); }
+    else toast(t("gErr"));
+  }
 });
 
 function balanceCard(){
@@ -1466,7 +1586,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("gifts"); gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */
