@@ -53,8 +53,8 @@ if (EN) {
   document.documentElement.lang = "en";
   document.title = "THE ONEA · Healing Notes";
   document.getElementById("foot").innerHTML = `
-    Opening soon in London, ON<br>
-    <a href="https://www.instagram.com/theonea.ca/" target="_blank" rel="noopener">Follow @theonea.ca to be the first to know →</a>
+    ${todayKey() < "2026-12-16" ? "Opening December 16 at 171 Queens Ave, London, ON" : "Now open at 171 Queens Ave, London, ON"}<br>
+    <a href="https://www.instagram.com/theonea.ca/" target="_blank" rel="noopener">Follow @theonea.ca →</a>
     <div class="f">Slow beauty, one ritual. · <a href="./">中文</a></div>`;
 }
 
