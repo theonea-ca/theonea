@@ -76,6 +76,9 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .cbk-svc .pr{margin-left:auto;font-size:12.5px;white-space:nowrap;opacity:.8}
 .cbk-cat{font-size:11.5px;color:var(--muted);letter-spacing:.06em;padding:8px 10px 2px}
 .cbk-up{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.cbk-up.click{cursor:pointer;border-radius:10px;padding:9px 8px;margin:0 -8px}
+.cbk-up.click:hover,.cbk-up.on{background:var(--sand-soft)}
+.cbk-acts{padding:10px 0 14px;border-bottom:1px solid var(--line)}
 .cbk-up:last-child{border-bottom:0}
 .chip.custom{background:var(--sand-soft);border-style:dashed}
 .chip .x{margin-left:6px;opacity:.6}
@@ -498,7 +501,7 @@ function openEdit(c, pre){
   d.note = Object.assign({text:bi(),date:""}, d.note||{});
   d.member = Object.assign({priorVisits:0, prepaid:false, prepaidSince:"", gifted:false, giftedSince:""}, d.member||{});
   $("#del").hidden = !cur.id;
-  cbkOpen = false; cbkBusy = false;
+  cbkOpen = false; cbkBusy = false; cbkB = null; cbkMove = false;
   renderEditor(); setDirty(!c && !!pre); show("s-edit");
   loadComfort(cur.id).then(()=>{ if (pre?.comfort) applyComfortPrefill(pre.comfort); });
   loadBalance(cur.id, pre?.balance);
@@ -1456,6 +1459,7 @@ function clientBookings(){
 /* ---------- 代客预约（客人档案里直接帮客人约） ---------- */
 const CBK_HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]};   // 和预约页一致，周一休息
 const CBK_CATS = [["first","初见"],["facial","面部护理"],["addon","加选护理"],["check","皮肤检测"],["ipl","超光子"],["dpl","DPL 脱毛"],["body","身体护理"],["shelf","Shelf Edit"]];
+let cbkB = null, cbkMove = false, cbkMvDate = "", cbkMvTime = "";   // 档案里：展开的预约 / 改期
 let cbkSvcs = null, cbkOpen = false, cbkSel = [], cbkDate = "", cbkTime = "", cbkEmail = "", cbkNote = "", cbkBusy = false;
 const cbkSvc = id => (cbkSvcs||[]).find(x => x.id === id);
 const cbkFacial = () => cbkSel.some(id => ["first","facial"].includes(cbkSvc(id)?.cat));
@@ -1487,12 +1491,47 @@ function cbkSlots(){   // 这一天每 15 分钟一个时间，标出冲突和�
   }
   return out;
 }
+// 档案里每个预约的操作：改期 / 取消 / 发邮件 / 复制消息
+function cbkMail(b){ return String(b.email || cur?.email || "").trim(); }
+function bookingMsg(b){
+  if (b.status === "confirmed") return confirmMsg(b);
+  const s = Date.parse(b.start_at), p = tParts(s), dep = CFG.depositAmount || 30;
+  const zh = `${b.name} 您好，已收到您的预约 🌿\n预约号：${b.ref}\n时间：${p.m}月${p.d}日 ${WDZ[p.wd]} ${hm(s)}（约 ${b.total_min} 分钟）\n项目：${bkItems(b)}\n请通过 Interac e-Transfer 支付 $${dep} 定金到 ${CFG.emtEmail || ""}，收到后预约即确认，定金会抵扣当次护理费用。\n如需改期请提前 24 小时告知。`;
+  const en = `Hi ${b.name}, thank you for your booking 🌿\nBooking: ${b.ref}\nTime: ${new Date(s).toLocaleDateString("en-CA",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"})}, ${hm(s)} (about ${b.total_min} min)\nTreatment: ${(b.items||[]).map(i=>i.en).join(" + ")}\nPlease send the $${dep} deposit by Interac e-Transfer to ${CFG.emtEmail || ""}. Your booking is confirmed once it's received, and the deposit is applied to your treatment.\nPlease give 24 hours' notice to reschedule.`;
+  return zh + "\n\n" + en;
+}
+function cbkMoveOpts(b){   // 改期可选时间：标出和其他预约冲突的时段
+  if (!cbkMvDate) return `<option value="">— 先选日期 —</option>`;
+  const others = bookings.concat(typeof calExtra !== "undefined" ? calExtra : []).filter(x => x.id !== b.id && bkAlive(x));
+  return `<option value="">— 选时间 —</option>` + halfHours().map(t => {
+    const ns = zonedTs(cbkMvDate, t), ne = ns + (b.total_min + 30) * 60000;
+    const clash = others.some(x => Date.parse(x.start_at) < ne && Date.parse(x.block_end || x.end_at) + (x.block_end ? 0 : 30*60000) > ns);
+    const past = ns < Date.now();
+    return `<option value="${t}" ${t===cbkMvTime?"selected":""} ${clash||past?"disabled":""}>${t}${clash?"（已占用）":past?"（已过）":""}</option>`; }).join("");
+}
+function cbkActions(b){
+  const em = cbkMail(b);
+  return `<div class="cbk-acts">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn ghost sm" data-cbkx="move" data-id="${esc(b.id)}">${cbkMove ? "收起改期" : "改期"}</button>
+      <button type="button" class="btn ghost sm" data-cbkx="cancel" data-id="${esc(b.id)}">取消预约</button>
+      <button type="button" class="btn ${em?"solid":"ghost"} sm" data-cbkx="mail" data-id="${esc(b.id)}">系统重新发送预约邮件</button>
+      <button type="button" class="btn ghost sm" data-cbkx="copy" data-id="${esc(b.id)}">复制消息（微信）</button>
+    </div>
+    <p class="sub" style="font-size:12px;margin:8px 0 0">${em ? `发到：${esc(em)}（和自动邮件一样，从 booking@theonea.ca 发出，客人回复到 hello@theonea.ca）` : "这位客人还没有邮箱：在上面「基本信息」填写邮箱并保存后，就可以发邮件。"}${b.status==="pending" ? " · 待付定金，到「预约」页确认收款" : ""}</p>
+    ${cbkMove ? `<div class="grid2" style="margin-top:10px">
+      <div class="field"><label class="l">新日期</label><input type="date" data-cbkx-f="date" min="${dayKey(Date.now())}" value="${esc(cbkMvDate)}"></div>
+      <div class="field"><label class="l">新开始时间（约 ${b.total_min} 分钟 + 30 分钟整理）</label><select data-cbkx-f="time" ${cbkMvDate?"":"disabled"}>${cbkMoveOpts(b)}</select></div>
+    </div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn solid sm" data-cbkx="move-save" data-id="${esc(b.id)}">保存改期</button></div>` : ""}
+  </div>`;
+}
 function renderCbk(){
   const box = $("#cbk-box"); if (!box) return;
   if (!cur?.id) { box.innerHTML = `<p class="sub">先保存档案，才能帮客人预约。</p>`; return; }
   const now = Date.now();
   const up = clientBookings().filter(b => Date.parse(b.end_at) > now).sort((x,y) => Date.parse(x.start_at) - Date.parse(y.start_at));
-  const upHtml = up.length ? up.map(b => `<div class="cbk-up"><span>${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}<br><span class="sub" style="font-size:12px">${esc(bkItems(b))}</span></span><span class="sub" style="font-size:12px;text-align:right">${b.status === "pending" ? "待付定金" : "已确认"}<br>${esc(b.ref)}</span></div>`).join("")
+  const upHtml = up.length ? up.map(b => `<div class="cbk-up click ${cbkB===b.id?"on":""}" data-cbkb="${esc(b.id)}" role="button" tabindex="0"><span>${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}<br><span class="sub" style="font-size:12px">${esc(bkItems(b))}</span></span><span class="sub" style="font-size:12px;text-align:right">${b.status === "pending" ? "待付定金" : "已确认 · 定金已付"}<br>${esc(b.ref)} <span style="font-size:14px">${cbkB===b.id?"▴":"▾"}</span></span></div>${cbkB===b.id ? cbkActions(b) : ""}`).join("")
     : `<p class="sub" style="margin:0">目前没有即将到来的预约。</p>`;
   if (!cbkOpen) {
     box.innerHTML = `${upHtml}<div style="margin-top:12px"><button type="button" class="btn solid sm" data-cbk="open">＋ 帮 TA 预约</button></div>`;
@@ -1518,7 +1557,7 @@ function renderCbk(){
         <div class="field"><label class="l">客人邮箱（填了会自动发确认邮件，可不填）</label><input type="email" data-cbk-f="email" value="${esc(cbkEmail)}" placeholder="name@example.com"></div>
         <div class="field"><label class="l">备注（只有你看得到）</label><input data-cbk-f="note" value="${esc(cbkNote)}" placeholder="例：已收定金 / 到店付"></div>
       </div>
-      <p class="sub" style="margin:4px 0 0">代客预约直接是「已确认」，不需要客人付定金。</p>
+      <p class="sub" style="margin:4px 0 0">代客预约默认<b style="font-weight:500;color:var(--ink)">已收 $${CFG.depositAmount||30} 定金</b>，直接是「已确认」；填了邮箱，客人会收到「已收到定金，预约已确认」的邮件。护理完成记账时会自动扣掉这 $${CFG.depositAmount||30} 定金。</p>
       <div style="display:flex;gap:8px;margin-top:12px">
         <button type="button" class="btn solid sm" data-cbk="save" ${cbkBusy?"disabled":""}>${cbkBusy?"预约中…":"确认预约"}</button>
         <button type="button" class="btn ghost sm" data-cbk="close">取消</button>
@@ -1526,6 +1565,43 @@ function renderCbk(){
     </div>`;
 }
 $("#editor").addEventListener("click", async e => {
+  const xb = e.target.closest("[data-cbkx]");
+  if (xb) {
+    const b = bookings.find(x => x.id === xb.dataset.id); if (!b) return;
+    const act = xb.dataset.cbkx, when = `${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}`;
+    if (act === "move") { cbkMove = !cbkMove; cbkMvDate = dayKey(Date.parse(b.start_at)); cbkMvTime = ""; renderCbk(); return; }
+    if (act === "copy") { await copyText(bookingMsg(b)); return; }
+    if (act === "mail") {
+      const em = cbkMail(b); if (!em) return toast("这位客人还没有邮箱，请先在档案里填写并保存");
+      const kind = b.status === "confirmed" ? "预约信息邮件（地址、停车、到店指南）" : "请支付定金的邮件";
+      if (!(await ask("重新发送预约邮件？", `发给 ${b.name}（${em}）：${kind}，${when}。${b.email ? "" : "这个邮箱也会存进这个预约，之后改期、取消、前一天提醒都会自动发到这里。"}`, "发送"))) return;
+      try {
+        const r = await DB.bookingResendMail(b.id, em);
+        if (r && r.ok) { if (!b.email) b.email = r.to; renderCbk(); toast(`已发送到 ${r.to} ✓`); }
+        else toast(r?.error === "no_email" ? "没有可用的邮箱" : r?.error === "bad_status" ? "这个预约已取消，不能发送" : "发送失败，请稍后再试");
+      } catch(err) { toast("发送失败：" + (err.message || "")); }
+      return;
+    }
+    try {
+      if (act === "cancel") {
+        if (!(await ask("取消这个预约？", `${b.name} · ${when}。取消后这个时段马上重新开放给别人预约${b.email?"，客人会收到取消邮件":""}。定金是否退还请按你的规则另行处理。`, "确定取消"))) return;
+        Object.assign(b, await DB.updateBooking(b.id, { status:"cancelled" })); cbkB = null; cbkMove = false;
+        renderCbk(); renderBkCard(); renderDash(); toast("已取消，时段已释放"); return;
+      }
+      if (act === "move-save") {
+        if (!cbkMvDate || !cbkMvTime) return toast("请选择新日期和时间");
+        const ns = zonedTs(cbkMvDate, cbkMvTime); if (isNaN(ns)) return toast("请选择新日期和时间");
+        const ne = ns + b.total_min*60000;
+        if (!(await ask("确认改期？", `${b.name}：${when} → ${dayLabel(ns)} ${hm(ns)}。原来的时段会马上释放${b.email?"，客人会收到改期邮件":""}。`, "确认改期"))) return;
+        Object.assign(b, await DB.updateBooking(b.id, { start_at:new Date(ns).toISOString(), end_at:new Date(ne).toISOString(), block_end:new Date(ne+30*60000).toISOString() }));
+        bookings.sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at)); cbkMove = false;
+        renderCbk(); renderBkCard(); renderDash(); toast("已改期 ✓"); return;
+      }
+    } catch(err) { const m = String(err.message || ""); toast(/overlap|exclu|conflict|23P01/i.test(m + (err.code||"")) ? "这个时间和其他预约冲突了，请换一个时间" : "操作失败：" + m); }
+    return;
+  }
+  const ub = e.target.closest("[data-cbkb]");
+  if (ub) { cbkB = cbkB === ub.dataset.cbkb ? null : ub.dataset.cbkb; cbkMove = false; renderCbk(); return; }
   const sv = e.target.closest("[data-cbk-svc]");
   if (sv) {
     const id = sv.dataset.cbkSvc, x = cbkSvc(id), i = cbkSel.indexOf(id);
@@ -1559,7 +1635,7 @@ $("#editor").addEventListener("click", async e => {
         items, total_min: t.min, total_price: t.price, note: ["后台代约", cbkNote].filter(Boolean).join(" · "),
         start_at: new Date(st).toISOString(), end_at: new Date(en).toISOString(), block_end: new Date(en + 30*60000).toISOString() });
       bookings.push(row); bookings.sort((x,y) => Date.parse(x.start_at) - Date.parse(y.start_at));
-      cbkOpen = false; cbkBusy = false; renderCbk(); renderBkCard();
+      cbkOpen = false; cbkBusy = false; cbkB = null; cbkMove = false; renderCbk(); renderBkCard();
       if (row.email) toast("已预约 ✓ 客人会收到确认邮件");
       else if (await ask("已预约 ✓", "要复制确认消息发给客人（微信）吗？", "复制消息")) copyText(confirmMsg(row));
     } catch(err) {
@@ -1570,6 +1646,9 @@ $("#editor").addEventListener("click", async e => {
   }
 });
 $("#editor").addEventListener("change", e => {
+  const mf = e.target.dataset?.cbkxF;
+  if (mf === "date") { cbkMvDate = e.target.value; cbkMvTime = ""; renderCbk(); return; }
+  if (mf === "time") { cbkMvTime = e.target.value; return; }
   const f = e.target.dataset?.cbkF; if (!f) return;
   if (f === "date") { cbkDate = e.target.value; cbkTime = ""; renderCbk(); }
   if (f === "time") cbkTime = e.target.value;

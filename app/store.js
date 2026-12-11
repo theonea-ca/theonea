@@ -425,6 +425,13 @@
       if (error) throw error;
       return data;
     },
+    async bookingResendMail(id, email) {   // 后台：系统重新发送预约邮件（和自动邮件同一套模板）
+      if (!LIVE) return { ok: true, to: email || "demo@example.com", kind: "demo" };
+      const db = await sb();
+      const { data, error } = await db.rpc("booking_resend_mail", { p_id: id, p_email: email || null });
+      if (error) throw new Error(/function|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 booking-resend.sql" : /not_allowed/.test(error.message || "") ? "请先登录后台" : error.message);
+      return data;
+    },
     async listServices() {   // 后台代客预约：读可预约项目
       if (!LIVE) return [
         {id:"demo-first",cat:"first",name_zh:"初见护理",name_en:"First Visit",price:98,minutes:90},
@@ -440,14 +447,14 @@
       const base = Object.assign({}, row, { status: "pending", email: null, deposit_due: new Date(Date.now() + 3600e3).toISOString() });
       if (!LIVE) {
         const all = JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]");
-        const b = Object.assign(base, { id: "b" + Date.now(), status: "confirmed", email }); all.push(b);
+        const b = Object.assign(base, { id: "b" + Date.now(), status: "confirmed", confirmed_at: new Date().toISOString(), email }); all.push(b);
         localStorage.setItem("onea:demo-bookings", JSON.stringify(all)); return b;
       }
       const db = await sb();
       let r = await db.from("bookings").insert(base).select().single();
       if (r.error && /lang/.test(r.error.message || "")) { delete base.lang; r = await db.from("bookings").insert(base).select().single(); }
       if (r.error) throw r.error;
-      const u = await db.from("bookings").update({ status: "confirmed", email }).eq("id", r.data.id).select().single();
+      const u = await db.from("bookings").update({ status: "confirmed", confirmed_at: new Date().toISOString(), email }).eq("id", r.data.id).select().single();   // 代客预约默认已收定金
       if (u.error) { await db.from("bookings").delete().eq("id", r.data.id); throw u.error; }
       return u.data;
     },
