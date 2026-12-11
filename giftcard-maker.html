@@ -36,7 +36,7 @@
     <h1>礼品卡制作</h1>
     <p class="sub">只有你会用到这个页面，不会保存任何资料。</p>
     <div class="row">
-      <div><label>面额</label><select id="f-amt"><option>100</option><option selected>150</option><option>200</option></select></div>
+      <div><label>面额</label><input id="f-amt" type="number" inputmode="numeric" min="50" max="1000" step="1" value="100" list="amt-list"><datalist id="amt-list"><option value="100"><option value="200"></datalist></div>
       <div><label>编号</label><input id="f-code" value="ONEA-G001" autocapitalize="characters"></div>
     </div>
     <label>收卡人 To</label><input id="f-to" placeholder="例如 Lily">
@@ -83,7 +83,7 @@ function link(){ return BASE+'?g='+encode(data()); }
 function refresh(){ $('b-prev').href=link(); }
 /* 从后台「制作礼卡」打开时，自动填好订单信息 */
 (()=>{ const q=new URLSearchParams(location.search);
-  if(q.get('a')&&[...$('f-amt').options].some(o=>o.value===q.get('a'))) $('f-amt').value=q.get('a');
+  if(q.get('a')&&/^\d{2,4}$/.test(q.get('a'))) $('f-amt').value=q.get('a');
   if(q.get('c')) $('f-code').value=q.get('c');
   if(q.get('t')) $('f-to').value=q.get('t');
   if(q.get('f')) $('f-from').value=q.get('f');

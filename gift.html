@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The ONEA 礼品卡 · Gift Card</title>
-<meta name="description" content="送一段慢下来的时光 · The ONEA 电子礼品卡 $100 / $150 / $200 | Give the gift of slow beauty">
+<meta name="description" content="送一段慢下来的时光 · The ONEA 电子礼品卡 $100 / $200 / 自定义面额 Custom amount | Give the gift of slow beauty">
 <meta property="og:title" content="The ONEA 礼品卡 · Gift Card">
 <meta property="og:description" content="送一段慢下来的时光 · Give the gift of slow beauty">
 <meta property="og:url" content="https://theonea.ca/gift.html">
@@ -69,6 +69,10 @@
 
   .amts>div{cursor:pointer;transition:.2s}
   .amts>div.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .camt{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:2px 14px;background:var(--card);border:1px solid var(--ink);border-radius:2px}
+  .camt[hidden]{display:none}
+  .camt span{font-size:24px}
+  .camt input{flex:1;border:0;background:none;font:inherit;font-size:22px;padding:10px 0;outline:none;min-width:0}
   .form{background:var(--card);border:1px solid var(--line);padding:18px;border-radius:2px;margin-top:14px}
   .form label{display:block;font-size:13px;color:var(--soft);margin:12px 0 4px;letter-spacing:.03em}
   .form label:first-child{margin-top:0}
@@ -112,7 +116,7 @@
       <div class="logo serif">THE ONEA</div>
       <div class="kind">GIFT CARD</div>
     </div>
-    <div class="amt serif">$150</div>
+    <div class="amt serif">$100</div>
     <div class="line">Slow beauty, one ritual.</div>
   </div>
 
@@ -124,10 +128,11 @@
   <section>
     <h2 class="serif"><span data-lang="zh">选择面额</span><span data-lang="en">Choose an Amount</span></h2>
     <div class="amts" id="amts">
-      <div data-amt="100"><div class="v serif">$100</div><div class="d"><span data-lang="zh">送她一份护理心意</span><span data-lang="en">A thoughtful treat</span></div></div>
-      <div data-amt="150" class="on"><div class="v serif">$150</div><div class="d"><span data-lang="zh">推荐送礼面额</span><span data-lang="en">Our most-gifted amount</span></div></div>
+      <div data-amt="100" class="on"><div class="v serif">$100</div><div class="d"><span data-lang="zh">送她一份护理心意</span><span data-lang="en">A thoughtful treat</span></div></div>
       <div data-amt="200"><div class="v serif">$200</div><div class="d"><span data-lang="zh">让她有更多护理选择</span><span data-lang="en">More room to choose</span></div></div>
+      <div data-amt="custom"><div class="v serif"><span data-lang="zh">自定义</span><span data-lang="en">Custom</span></div><div class="d"><span data-lang="zh">自己填写面额</span><span data-lang="en">Choose your own</span></div></div>
     </div>
+    <div class="camt" id="camt" hidden><span class="serif">$</span><input id="g-camt" type="number" inputmode="numeric" min="50" max="1000" step="1" placeholder="50 – 1000"></div>
     <p class="muted" data-lang="zh">可抵扣 The ONEA 的护理及加购项目，余额可以留到下次用。</p>
     <p class="muted" data-lang="en">Applies to any treatment or add-on at The ONEA. Any remaining balance stays for next time.</p>
   </section>
@@ -147,7 +152,7 @@
 
     <div class="form" id="gform">
       <label><span data-lang="zh">面额</span><span data-lang="en">Amount</span></label>
-      <div id="amt-show" class="serif" style="font-size:22px">$150</div>
+      <div id="amt-show" class="serif" style="font-size:22px">$100</div>
 
       <label for="g-to"><span data-lang="zh">收礼人姓名 *</span><span data-lang="en">Recipient's name *</span></label>
       <input id="g-to" autocomplete="off">
@@ -169,7 +174,7 @@
         <p data-lang="zh">✓ 收礼人预约时仍需先付 $30 定金，到店时抵扣。</p>
         <p data-lang="en">✓ When booking, the recipient still pays the $30 deposit, which is applied at the visit.</p>
       </div>
-      <button class="btn" type="button" id="g-wechat"><span data-lang="zh">通过微信购买 <b class="g-a">$150</b> 礼卡</span><span data-lang="en">Buy a <b class="g-a">$150</b> gift card via WeChat</span></button>
+      <button class="btn" type="button" id="g-wechat"><span data-lang="zh">通过微信购买 <b class="g-a">$100</b> 礼卡</span><span data-lang="en">Buy a <b class="g-a">$100</b> gift card via WeChat</span></button>
       <p class="hint2"><span data-lang="zh">会先帮你复制好购买信息，打开微信粘贴发给我们即可</span><span data-lang="en">We'll copy your order details so you can paste them to us</span></p>
       <button class="btn o" type="button" id="g-mail"><span data-lang="zh">用邮件购买</span><span data-lang="en">Buy by email</span></button>
       <div class="done" id="g-done">
@@ -237,16 +242,21 @@
   if(/[?&]lang=en/.test(location.search))setLang('en');
 
   if(/[?&]from=app/.test(location.search)) document.getElementById('backapp').style.display='inline-block';
-  let amt='150';
+  let amt='100';
+  const showAmt=()=>{ const t=amt?'$'+amt:'$—'; $('amt-show').textContent=t; document.querySelector('.gc .amt').textContent=t; document.querySelectorAll('.g-a').forEach(x=>x.textContent=t); };
+  const readCustom=()=>{ const v=Math.round(Number($('g-camt').value)); amt=v>=50&&v<=1000?String(v):''; showAmt(); };
   const $=id=>document.getElementById(id);
   document.querySelectorAll('#amts>div').forEach(el=>el.addEventListener('click',()=>{
     document.querySelectorAll('#amts>div').forEach(x=>x.classList.remove('on'));
-    el.classList.add('on'); amt=el.dataset.amt; $('amt-show').textContent='$'+amt; document.querySelector('.gc .amt').textContent='$'+amt; document.querySelectorAll('.g-a').forEach(x=>x.textContent='$'+amt);
+    el.classList.add('on'); const cu=el.dataset.amt==='custom'; $('camt').hidden=!cu;
+    if(cu){ readCustom(); $('g-camt').focus(); } else { amt=el.dataset.amt; showAmt(); }
   }));
+  $('g-camt').addEventListener('input',readCustom);
   function order(){
     const v=id=>$(id).value.trim();
     const d={to:v('g-to'),ph:v('g-tophone'),msg:v('g-msg'),from:v('g-from'),c:v('g-contact')};
     const en=document.body.className==='en';
+    if(!amt){ $('g-err').textContent=en?'Please enter a whole-dollar amount between $50 and $1000.':'请输入 $50–$1000 之间的整数面额。'; $('camt').hidden=false; $('g-camt').focus(); return null; }
     if(!d.to||!d.ph||!d.from||!d.c){ $('g-err').textContent=en?'Please fill in the fields marked *.':'请填写带 * 的内容。'; return null; }
     if(d.ph.replace(/\D/g,'').length<10){ $('g-err').textContent=en?'Please check the recipient\'s phone number.':'请检查收礼人的手机号码。'; return null; }
     $('g-err').textContent='';
