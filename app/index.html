@@ -401,6 +401,45 @@ nav button.on{color:var(--ink)}
 .nlist .nslip{margin-top:10px}
 .nlist .nd{font-size:11.5px;color:var(--muted);margin-top:4px}
 .hidden{display:none!important}
+
+/* ---- Dec 2026 visual refinements ---- */
+/* English mode: hide labels that only repeat the title (kept in Chinese mode as the bilingual accent) */
+html[lang="en"] .eyebrow.dup{display:none}
+html[lang="en"] .sec-head{margin-bottom:10px}
+/* one title voice: serif for names, sans for dates and notes */
+.list a>div,.list div.item>div,.cglist button>span{font-family:var(--serif-zh);font-size:15.5px;letter-spacing:.01em}
+.list small,.cglist button small{font-family:var(--sans);letter-spacing:0}
+.history .n{font-family:var(--serif-zh);font-size:15px}
+.history .d{font-family:var(--sans);font-size:12px;letter-spacing:.02em}
+/* Skin Journey: collected "firsts" as stamps */
+.jcount{display:flex;align-items:baseline;gap:6px;margin-top:16px}
+.jcount b{font-family:var(--serif-en);font-weight:400;font-size:34px;line-height:1}
+.jcount span{font-family:var(--serif-en);font-size:16px;color:var(--muted)}
+.jcount em{font-style:normal;font-size:12px;color:var(--muted);margin-left:6px;letter-spacing:.04em}
+.timeline{padding-left:52px}
+.timeline::before{left:17px;top:18px;bottom:18px;background:none;border-left:1px dashed var(--sand)}
+.node{padding-bottom:20px;min-height:36px}
+.node .row{align-items:center;min-height:36px}
+.node .dot{left:-52px;top:0;width:36px;height:36px;display:grid;place-items:center;border:1px dashed var(--sand);background:var(--bg)}
+.node .dot svg{width:17px;height:17px;fill:none;stroke:#BDB4A4;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.node.done .dot{background:var(--ink);border:1px solid var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--sand);animation:stamp .5s cubic-bezier(.3,1.6,.5,1) both}
+.node.done .dot::after{display:none}
+.node.done .dot svg{stroke:var(--sand)}
+.node.done .name{color:var(--ink)}
+@keyframes stamp{from{transform:scale(1.25) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+html[lang="zh-CN"] .node .en{display:block;margin:2px 0 0;font-size:12.5px}
+.node .row>div{min-width:0;padding-right:8px}
+/* membership: a card worth a screenshot */
+.mface{position:relative;aspect-ratio:1.586;margin:-4px -4px 16px;padding:18px 18px 16px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(217,210,196,.18),transparent 55%),linear-gradient(135deg,#2A2826,#161514);border:1px solid #3A3733}
+.mface::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 48%,transparent 60%);pointer-events:none}
+.mf-top{display:flex;justify-content:space-between;align-items:baseline}
+.mf-mark{font-family:var(--serif-en);font-size:15px;letter-spacing:.34em;color:var(--sand);font-weight:500}
+.mf-tier{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#B8B0A1}
+.mf-name{font-family:var(--serif-en);font-size:24px;letter-spacing:.06em;color:var(--bg)}
+.mf-row{white-space:nowrap;gap:10px;display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#B8B0A1;letter-spacing:.04em}
+.mf-row i{font-style:normal;text-transform:uppercase;letter-spacing:.18em;font-size:9.5px;margin-right:4px}
+.mf-tag{font-family:var(--serif-en);font-style:italic;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -739,7 +778,7 @@ function myGuide(){
 function careLibrary(){
   const order = (CFG.careGuideOrder || Object.keys(GUIDES)).filter(k => GUIDES[k]); if (!order.length) return "";
   const mine = myGuide();
-  return `<section><div class="sec-head"><h2>${t("cgTitle")}</h2><span class="eyebrow">Aftercare</span></div>
+  return `<section><div class="sec-head"><h2>${t("cgTitle")}</h2><span class="eyebrow dup">Aftercare</span></div>
     <p class="sub">${t("cgSub")}</p>
     <div class="cglist">${order.map(k => { const g = GUIDES[k], m = mine && mine.key === k;
       return `<button type="button" class="${m ? "mine" : ""}" data-guide="${k}"><span>${esc(L(g))}${m ? ` <span class="vpill keep" style="font-size:10.5px">${mine.since ? t("cgDay", { d: mine.since }) : t("cgToday")}</span>` : ""}<small>${esc(L(g.covers))}</small></span><span style="color:var(--muted)">›</span></button>`; }).join("")}</div></section>`;
@@ -880,19 +919,29 @@ function renderRitual(){
   $("#ritual-count").textContent = !list.length ? "" : n===list.length ? t("complete") : t("doneCount",{n,m:list.length});
 }
 
+const JICON = (()=>{ const s=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; return {
+  analysis: s('<circle cx="11" cy="11" r="5.5"/><path d="M15 15l4.5 4.5"/>'),
+  facial: s('<path d="M12 3.5c3.8 0 6.5 3 6.5 7.2 0 4.8-3.2 9.8-6.5 9.8s-6.5-5-6.5-9.8C5.5 6.5 8.2 3.5 12 3.5z"/><path d="M9.6 14.6c1.3.9 3.5.9 4.8 0"/>'),
+  eye: s('<path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.4"/>'),
+  hand: s('<path d="M8 20v-8.5M8 11.5V6.2a1.3 1.3 0 0 1 2.6 0V11M10.6 10.5V4.8a1.3 1.3 0 0 1 2.6 0v5.7M13.2 10.5V5.8a1.3 1.3 0 0 1 2.6 0v6.4M15.8 12.2V9a1.2 1.2 0 0 1 2.4 0v4.6c0 3.6-2.4 6.4-5.6 6.4H11c-1.7 0-3-.9-3.9-2.2L5.3 15a1.3 1.3 0 0 1 2.2-1.3L8 14.6"/>'),
+  body: s('<circle cx="12" cy="5" r="2"/><path d="M8 9.5c2.6 1 5.4 1 8 0M12 10v5M12 15l-3 5.5M12 15l3 5.5"/>'),
+  ipl: s('<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.6"/>'),
+  dpl: s('<path d="M4 15c2.7-3 5.3 3 8 0s5.3 3 8 0M4 10c2.7-3 5.3 3 8 0s5.3 3 8 0"/>')
+}; })();
 function renderJourney(){
   const { j, idx } = journeyState();
   $("#v-journey").innerHTML = `
-    <div class="eyebrow">Skin Journey</div><h1>${t("journeyTitle")}</h1><p class="sub">${t("journeySub")}</p>
+    <div class="eyebrow dup">Skin Journey</div><h1>${t("journeyTitle")}</h1><p class="sub">${t("journeySub")}</p>
+    <div class="jcount"><b>${j.filter(x=>x.done).length}</b><span>/ ${j.length}</span><em>${lang==="zh"?"已收集的「第一次」":"firsts collected"}</em></div>
     <section><div class="timeline" id="timeline">${j.map((x,i)=>{
       const cls = x.done ? "done" : "upcoming";
       const body = L(x.body);
-      return `<div class="node ${cls}"><span class="dot"></span>
+      return `<div class="node ${cls}"><span class="dot">${JICON[(JOURNEY[i]||{}).key]||""}</span>
         <div class="row"><div><span class="name">${L(JOURNEY[i])}</span>${lang==="zh"?`<span class="en">${JOURNEY[i].en}</span>`:""}</div>
         <span class="date">${x.done ? (x.date?fmt(x.date):"✓") : t("notYet")}</span></div>
         ${body?`<div class="body">${esc(body)}</div>`:""}</div>`;}).join("")}</div></section>
     <section>
-      <div class="sec-head"><h2>${t("compare")}</h2><span class="eyebrow">Before · After</span></div>
+      <div class="sec-head"><h2>${t("compare")}</h2><span class="eyebrow dup">Before · After</span></div>
       <div class="compare" id="compare">
         <div class="layer before" id="img-before"></div><div class="layer after" id="img-after"></div>
         <div class="handle" id="handle"></div><span class="lbl l">BEFORE</span><span class="lbl r">AFTER</span>
@@ -949,14 +998,14 @@ function renderProfile(){
   const checks = [...(d.checks||[])].filter(c => c && (c.date || L(c.notes))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const hist = [...(d.history||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   $("#v-profile").innerHTML = `
-    <div class="eyebrow">My Skin</div><h1>${t("profileTitle")}</h1>
+    <div class="eyebrow dup">My Skin</div><h1>${t("profileTitle")}</h1>
     <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?t("updated",{b:fmt(last)}):""}</p>
     <section><div class="facts">${facts.map(([k,v])=>`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div></section>
-    <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
-    <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid")}</div></section>
-    ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow">Skin check</span></div>
+    <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow dup">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","")}</div></section>
+    <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow dup">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid")}</div></section>
+    ${checks.length?`<section><div class="sec-head"><h2>${t("analysis")}</h2><span class="eyebrow dup">Skin check</span></div>
       <div class="card"><ul class="history">${checks.map(c=>`<li><div><div class="n">${c.date?fmt(c.date):""}</div>${L(c.notes)?`<small style="white-space:pre-line">${esc(L(c.notes))}</small>`:""}</div></li>`).join("")}</ul></div></section>`:""}
-    <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow">History</span></div>
+    <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow dup">History</span></div>
       <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div style="flex:1"><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}${CARE[h.care]?`<details class="acdet"><summary>${t("acSee")} →</summary>${careList(h)}</details>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="empty">${t("none")}</div>`}</div></section>
     <section><div class="card list"><a href="#" data-gomember><div>${t("mpTitle")}<small>${t("mpLinkSub")}</small></div><span class="arrow">→</span></a></div></section>
     <div class="foot">${t("footProfile")}</div>`;
@@ -968,7 +1017,7 @@ function renderMember(){
   const d = client.data;
   $("#v-member").innerHTML = `
     <a href="#" class="mpback" data-goprofile>${t("mpBack")}</a>
-    <div class="eyebrow">My Membership</div><h1>${t("mpTitle")}</h1>
+    <div class="eyebrow dup">My Membership</div><h1>${t("mpTitle")}</h1>
     <p class="sub">${t("mpLead")}</p>
     <section>${memberCard(d)}</section>
     ${contactCard()}
@@ -1015,12 +1064,12 @@ function renderGift(){
     <div class="eyebrow">Gift Card</div><h1>${t("gH")}</h1>
     <p class="sub">${t("gLead")}</p>
     <section><div class="gcv"><div class="top"><span>THE ONEA</span><small>GIFT CARD</small></div><div class="amt" id="g-big">${gMoney(gAmt)}</div><div class="ln">Slow beauty, one ritual.</div></div></section>
-    <section><div class="sec-head"><h2>${t("gAmtH")}</h2><span class="eyebrow">Amount</span></div>
+    <section><div class="sec-head"><h2>${t("gAmtH")}</h2><span class="eyebrow dup">Amount</span></div>
       <div class="gamts">${G_AMTS.map(([c,k])=>`<button type="button" data-gamt="${c}" class="${c===gAmt?"on":""}" ${gConfirm?"disabled":""}><b>${gMoney(c)}</b><small>${t(k)}</small></button>`).join("")}</div>
       <p class="sub" style="margin-top:8px">${t("gAmtNote")}</p></section>
-    <section><div class="sec-head"><h2>${t("gHowH")}</h2><span class="eyebrow">How it works</span></div>
+    <section><div class="sec-head"><h2>${t("gHowH")}</h2><span class="eyebrow dup">How it works</span></div>
       <div class="card"><ol class="gsteps"><li>${t("gS1")}</li><li>${t("gS2")}</li><li>${t("gS3")}</li><li>${t("gS4")}</li></ol></div></section>
-    <section id="g-form"><div class="sec-head"><h2>${t("gFormH")}</h2><span class="eyebrow">Details</span></div>
+    <section id="g-form"><div class="sec-head"><h2>${t("gFormH")}</h2><span class="eyebrow dup">Details</span></div>
       <div class="card">
         <div class="gfrom"><span>${t("gFrom")}：<b style="font-weight:500">${esc(client.name || "")}</b></span><small>✓ ${t("gFromNote")}</small></div>
         <div class="field"><label for="g-to">${t("gToName")}</label><input id="g-to" maxlength="60" autocomplete="off" value="${esc(gDraft.to_name)}" ${gConfirm?"disabled":""}></div>
@@ -1030,7 +1079,7 @@ function renderGift(){
         <div class="err" id="g-err"></div>
         ${gConfirm ? "" : `<button type="button" class="btn solid full" id="g-next">${t("gNext")}</button>`}
       </div>${conf}</section>
-    <section><div class="sec-head"><h2>${t("gMineH")}</h2><span class="eyebrow">Orders</span></div>
+    <section><div class="sec-head"><h2>${t("gMineH")}</h2><span class="eyebrow dup">Orders</span></div>
       <div class="card">${list.length ? list.map(ord).join("") : `<div class="sub">${t("gNone")}</div>`}</div></section>
     <details class="card mrules" style="margin-top:26px"><summary>${t("gTermsH")} →</summary><ol class="bterms">${["gT1","gT2","gT3","gT4","gT5","gT6"].map(k=>`<li>${t(k)}</li>`).join("")}</ol></details>
     <div class="foot">Slow beauty, one ritual.</div>`;
@@ -1085,7 +1134,7 @@ function contactCard(){
        ${em ? `<p class="sub" style="margin-top:4px">${t("ctWhy")}</p>` : `<p class="sub" style="margin-top:4px;color:var(--ink)">${t("ctMissing")}</p>`}
        <button type="button" class="btn ${em?"ghost":"solid"} full" id="ct-edit" style="margin-top:12px">${em ? t("ctEdit") : t("ctAdd")}</button>`;
   return `<section><div class="card" id="ct-card"${!em && !ctEditing ? ' style="border-color:var(--ink)"' : ""}>
-    <div class="sec-head" style="margin-bottom:8px"><h2>${t("ctTitle")}</h2><span class="eyebrow">Contact</span></div>
+    <div class="sec-head" style="margin-bottom:8px"><h2>${t("ctTitle")}</h2><span class="eyebrow dup">Contact</span></div>
     <div class="ct-row"><span>${t("ctPhone")}</span><b>${esc(phTxt)}</b></div>
     <p class="sub" style="font-size:12px;margin:2px 0 10px">${t("ctPhoneNote")}</p>
     ${body}</div></section>`;
@@ -1145,7 +1194,7 @@ function shelfEditLine(){
 function voucherCard(){
   const vs = (perks && perks.vouchers) || []; if (!vs.length) return "";
   const lab = { open: "vOpen", used: "vUsed", expired: "vExpired" };
-  return `<section><div class="sec-head"><h2>${t("vTitle")}</h2><span class="eyebrow">Credits</span></div>
+  return `<section><div class="sec-head"><h2>${t("vTitle")}</h2><span class="eyebrow dup">Credits</span></div>
     <div class="card">${vs.map(v => { const st = vSt(v); return `<div class="vrow ${st}"><div><div class="vamt">${money0(v.amount_cents)}${v.season_key ? ` <small style="font-size:12px;opacity:.7">· ${t(/-birthday$/.test(v.season_key) ? "vBd" : /^ref-/.test(v.season_key) ? "vRef" : /^newhome-/.test(v.season_key) ? "vNew" : "vSea")}</small>` : ""}</div>
       <small>${st === "used" ? t("vUsedOn", { a: fmt(String(v.used_at).slice(0,10)) }) : t("vUntil", { a: fmt(v.expires_on) })}</small></div>
       <span class="vpill ${st === "open" ? "keep" : "wait"}">${t(lab[st])}</span></div>`; }).join("")}
@@ -1207,7 +1256,11 @@ function memberCardMain(d){
   const perkList = (CFG.memberPerks||[]).map(x=>`<li>${esc(L(x))}</li>`).join("");
   if (m.status === "member") {
     const meta = [t("visitsCount",{n:m.visits}), m.since ? t("memberSince",{a:fmt(m.since)}) : "", m.prepaid ? t("memberForever") : m.until ? t("memberUntil",{a:fmt(m.until)}) : ""].filter(Boolean).join(" · ");
-    return `<div class="card mcard on"><div class="mhead"><span class="mname">${t("memberTitle")}</span><span class="eyebrow">${m.prepaid?"Prepaid":"Member"}</span></div>
+    return `<div class="card mcard on"><div class="mface">
+        <div class="mf-top"><span class="mf-mark">THE ONEA</span><span class="mf-tier">${m.prepaid?"Prepaid Member":"Member"}</span></div>
+        <div class="mf-name">${esc((client && client.name) || "")}</div>
+        <div class="mf-row"><span>${m.since ? `<i>Member since</i>${fmt(m.since)}` : ""}</span><span class="mf-tag">Slow Beauty</span></div>
+      </div>
       <div class="mmeta">${meta}</div>
       ${checkLine(d)}
       ${shelfEditLine()}
@@ -1460,7 +1513,7 @@ document.addEventListener("click", e => {
 });
 function renderShelf(){
   const box = $("#v-shelf"); if (!box || !client) return;
-  const head = `<div class="eyebrow">My Shelf</div><h1>${t("shelfTitle")}</h1><p class="sub">${t("shelfSub")}</p>`;
+  const head = `<div class="eyebrow dup">My Shelf</div><h1>${t("shelfTitle")}</h1><p class="sub">${t("shelfSub")}</p>`;
   if (shelfEdit) { box.innerHTML = head + shelfForm(); bindShelfForm(); return; }
   if (!shelf) { box.innerHTML = head + `<section><p class="empty">${shelfErr ? t(shelfErr) : "…"}</p></section>`; return; }
   const items = shelf.items || [], lim = shelf.limit || SHELF.limit, full = items.length >= lim;
@@ -1621,7 +1674,7 @@ function renderStudio(){
       ${a(CFG.websiteUrl, t("site"), t("siteSub"))}
       <div class="item"><div>${t("address")}<small>171 Queens Avenue, London ON N6A 5J7</small></div></div>
     </div></section>
-    <section><div class="sec-head"><h2>${t("install")}</h2><span class="eyebrow">Install</span></div>
+    <section><div class="sec-head"><h2>${t("install")}</h2><span class="eyebrow dup">Install</span></div>
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
