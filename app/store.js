@@ -425,6 +425,13 @@
       if (error) throw error;
       return data;
     },
+    async bookingResendMail(id, email) {   // 后台：系统重新发送预约邮件（和自动邮件同一套模板）
+      if (!LIVE) return { ok: true, to: email || "demo@example.com", kind: "demo" };
+      const db = await sb();
+      const { data, error } = await db.rpc("booking_resend_mail", { p_id: id, p_email: email || null });
+      if (error) throw new Error(/function|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 booking-resend.sql" : /not_allowed/.test(error.message || "") ? "请先登录后台" : error.message);
+      return data;
+    },
     async listServices() {   // 后台代客预约：读可预约项目
       if (!LIVE) return [
         {id:"demo-first",cat:"first",name_zh:"初见护理",name_en:"First Visit",price:98,minutes:90},

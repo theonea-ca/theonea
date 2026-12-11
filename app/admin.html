@@ -1515,10 +1515,10 @@ function cbkActions(b){
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="btn ghost sm" data-cbkx="move" data-id="${esc(b.id)}">${cbkMove ? "收起改期" : "改期"}</button>
       <button type="button" class="btn ghost sm" data-cbkx="cancel" data-id="${esc(b.id)}">取消预约</button>
-      <button type="button" class="btn ${em?"solid":"ghost"} sm" data-cbkx="mail" data-id="${esc(b.id)}">发送预约信息到邮箱</button>
+      <button type="button" class="btn ${em?"solid":"ghost"} sm" data-cbkx="mail" data-id="${esc(b.id)}">系统重新发送预约邮件</button>
       <button type="button" class="btn ghost sm" data-cbkx="copy" data-id="${esc(b.id)}">复制消息（微信）</button>
     </div>
-    <p class="sub" style="font-size:12px;margin:8px 0 0">${em ? `邮箱：${esc(em)}` : "这位客人还没有邮箱：在上面「基本信息」填写邮箱并保存后，就可以发邮件。"}${b.status==="pending" ? " · 待付定金，到「预约」页确认收款" : ""}</p>
+    <p class="sub" style="font-size:12px;margin:8px 0 0">${em ? `发到：${esc(em)}（和自动邮件一样，从 booking@theonea.ca 发出，客人回复到 hello@theonea.ca）` : "这位客人还没有邮箱：在上面「基本信息」填写邮箱并保存后，就可以发邮件。"}${b.status==="pending" ? " · 待付定金，到「预约」页确认收款" : ""}</p>
     ${cbkMove ? `<div class="grid2" style="margin-top:10px">
       <div class="field"><label class="l">新日期</label><input type="date" data-cbkx-f="date" min="${dayKey(Date.now())}" value="${esc(cbkMvDate)}"></div>
       <div class="field"><label class="l">新开始时间（约 ${b.total_min} 分钟 + 30 分钟整理）</label><select data-cbkx-f="time" ${cbkMvDate?"":"disabled"}>${cbkMoveOpts(b)}</select></div>
@@ -1573,9 +1573,14 @@ $("#editor").addEventListener("click", async e => {
     if (act === "copy") { await copyText(bookingMsg(b)); return; }
     if (act === "mail") {
       const em = cbkMail(b); if (!em) return toast("这位客人还没有邮箱，请先在档案里填写并保存");
-      const subj = `The ONEA 预约信息 · Booking details ${b.ref}`;
-      location.href = `mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(bookingMsg(b))}`;
-      toast("已打开邮件，确认内容后点发送"); return;
+      const kind = b.status === "confirmed" ? "预约信息邮件（地址、停车、到店指南）" : "请支付定金的邮件";
+      if (!(await ask("重新发送预约邮件？", `发给 ${b.name}（${em}）：${kind}，${when}。${b.email ? "" : "这个邮箱也会存进这个预约，之后改期、取消、前一天提醒都会自动发到这里。"}`, "发送"))) return;
+      try {
+        const r = await DB.bookingResendMail(b.id, em);
+        if (r && r.ok) { if (!b.email) b.email = r.to; renderCbk(); toast(`已发送到 ${r.to} ✓`); }
+        else toast(r?.error === "no_email" ? "没有可用的邮箱" : r?.error === "bad_status" ? "这个预约已取消，不能发送" : "发送失败，请稍后再试");
+      } catch(err) { toast("发送失败：" + (err.message || "")); }
+      return;
     }
     try {
       if (act === "cancel") {
