@@ -61,6 +61,16 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
 .svc .p s{color:var(--mute);font-size:13px;margin-right:4px}
 
 /* date & time */
+/* party: me + a friend */
+.party{display:flex;gap:8px;margin:0 0 12px}
+.party button{flex:1;font:400 14px var(--sans);border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 8px;cursor:pointer;color:var(--ink)}
+.party button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who{display:flex;gap:8px;margin:0 0 14px}
+.who button{flex:1;min-width:0;text-align:left;font:300 12px/1.45 var(--sans);color:var(--mute);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;cursor:pointer}
+.who button b{display:block;font:400 14.5px var(--sans);color:var(--ink);margin-bottom:1px}
+.who button span.s{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.summary .who-h{font:400 12.5px var(--sans);color:var(--mute);margin:10px 0 2px;letter-spacing:.04em}
 .days{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 18px;padding:2px 20px 8px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;width:62px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 0;text-align:center;cursor:pointer;font-family:var(--sans)}
@@ -136,6 +146,9 @@ body.s3{padding-bottom:170px}
   <div id="s1">
     <h1><span class="zh">选择护理</span><span class="en">Choose your ritual</span></h1>
     <p class="lead"><span class="zh">不确定选哪个？第一次来建议选「新客皮肤初见」，我们先看皮肤再定方案。</span><span class="en">Not sure? First-time guests start with the First Visit Skin Ritual — skin first, treatment second.</span></p>
+    <div class="party" id="party"></div>
+    <div class="memnote" id="partynote" hidden></div>
+    <div class="who" id="who" hidden></div>
     <div class="tabs" id="tabs"></div>
     <div id="catnote"></div>
     <div id="svcs"><div class="loading"><span class="zh">读取中…</span><span class="en">Loading…</span></div></div>
@@ -160,6 +173,10 @@ body.s3{padding-bottom:170px}
     <div class="f" data-k="name"><label><span class="zh">姓名</span><span class="en">Name</span> <i>*</i></label><input id="i-name" autocomplete="name"></div>
     <div class="f" data-k="phone"><label><span class="zh">手机号</span><span class="en">Phone</span> <i>*</i></label><input id="i-phone" type="tel" autocomplete="tel" placeholder="519 555 0123"></div>
     <div class="f" data-k="email"><label><span class="zh">邮箱</span><span class="en">Email</span> <i>*</i> <span style="font-size:12px">· <span class="zh">预约确认会发到这里</span><span class="en">we'll send your confirmation here</span></span></label><input id="i-email" type="email" autocomplete="email" inputmode="email"></div>
+    <div id="friendf" hidden>
+      <div class="f" data-k="fname"><label><span class="zh">朋友姓名</span><span class="en">Your friend's name</span> <i>*</i></label><input id="i-fname" autocomplete="off"></div>
+      <div class="f" data-k="fphone"><label><span class="zh">朋友手机号</span><span class="en">Your friend's phone</span> <i>*</i> <span style="font-size:12px">· <span class="zh">方便我们为朋友建立档案</span><span class="en">so we can set up her client profile</span></span></label><input id="i-fphone" type="tel" autocomplete="off" placeholder="519 555 0123"></div>
+    </div>
     <details class="more"><summary><span class="zh">补充信息（选填）· 微信、介绍人、备注</span><span class="en">More details (optional) · WeChat, referral, notes</span></summary>
     <div class="f"><label><span class="zh">微信号（选填）</span><span class="en">WeChat ID (optional)</span></label><input id="i-wechat"></div>
     <div class="f"><label><span class="zh">介绍人（选填）</span><span class="en">Referred by (optional)</span> <span style="font-size:12px">· <span class="zh">朋友介绍来的，填上 TA 的名字</span><span class="en">your friend’s name, if someone sent you</span></span></label><input id="i-ref" autocomplete="off"></div>
@@ -225,7 +242,7 @@ const priceTag = (p, from) => Number(p) === 0 && !from ? bi("免费","Free") : m
 const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); };
 
 /* ---------- 语言 ---------- */
-function setLang(l){ L=l; h.setAttribute("data-lang",l); h.lang=l==="zh"?"zh-CN":"en"; $("#lt").textContent=l==="zh"?"EN":"中文"; try{localStorage.setItem("onea-lang",l)}catch(e){} renderBar(); if(state.step===2) renderTimes(); }
+function setLang(l){ L=l; h.setAttribute("data-lang",l); h.lang=l==="zh"?"zh-CN":"en"; $("#lt").textContent=l==="zh"?"EN":"中文"; try{localStorage.setItem("onea-lang",l)}catch(e){} renderWho(); renderBar(); if(state.step===2) renderTimes(); }
 $("#lt").onclick = () => setLang(L==="zh"?"en":"zh");
 
 /* ---------- 多伦多时间工具 ---------- */
@@ -237,7 +254,7 @@ const ISO_WD = {Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7};
 const WD_ZH = ["","周一","周二","周三","周四","周五","周六","周日"], WD_EN = ["","Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const pad = n => String(n).padStart(2,"0");
 function whenText(ts, lang){
-  const p=parts(ts), w=ISO_WD[p.wd], mins = state.sel.length ? totals().min : 0;
+  const p=parts(ts), w=ISO_WD[p.wd], mins = anySel() ? groupMin() : 0;
   const e = mins ? parts(ts + mins*60e3) : null, end = e ? `–${pad(e.H)}:${pad(e.M)}` : "";   // 显示结束时间，例如 19:00–20:00
   return lang==="en" ? `${WD_EN[w]}, ${new Date(ts).toLocaleDateString("en-CA",{timeZone:TZ,month:"short",day:"numeric"})} · ${pad(p.H)}:${pad(p.M)}${end}`
                      : `${p.m}月${p.d}日 ${WD_ZH[w]} ${pad(p.H)}:${pad(p.M)}${end}`;
@@ -250,16 +267,29 @@ const api = (path, body) => fetch(CFG.supabaseUrl + "/rest/v1/" + path, {
   body: body ? JSON.stringify(body) : undefined
 }).then(async r => { const j = await r.json().catch(()=>null); if(!r.ok) throw new Error((j&&j.message)||r.status); return j; });
 
-const state = { step:1, services:[], sel:[], tab:"facial", busy:[], day:null, start:null, booking:null };
+const state = { step:1, services:[], sel:[], tab:"facial", busy:[], day:null, start:null, booking:null,
+                party:1, who:0, sels:[[],[]], bookingB:null, friendErr:"" };   // party 2 = 我和朋友，两位一个接一个做
+state.sel = state.sels[0];   // state.sel 永远指向正在选的那一位
 
 /* ---------- STEP 1 ---------- */
-const hasFacial = () => state.sel.some(id => ["first","facial"].includes(svc(id).cat));
+const facialIn = arr => arr.some(id => ["first","facial"].includes(svc(id).cat));
+const mainIn = arr => arr.some(id => !["shelf","addon","check"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
+const shelfAloneIn = arr => arr.length>0 && !mainIn(arr);   // 只选了 Shelf Edit / 加选护理
+const hasFacial = () => facialIn(state.sel);
 const hasShelf = () => state.sel.some(id => svc(id).cat === "shelf");
-const hasMain = () => state.sel.some(id => !["shelf","addon","check"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
-const shelfAlone = () => state.sel.length>0 && !hasMain();   // 只选了 Shelf Edit / 加选护理
+const shelfAlone = () => shelfAloneIn(state.sel);
 const svc = id => state.services.find(s=>s.id===id);
-const priceOf = s => s.cat==="addon" && hasFacial() ? Number(s.price)-10 : Number(s.price);
-const totals = () => state.sel.reduce((a,id)=>{ const s=svc(id); a.min+=s.minutes; a.price+=priceOf(s); a.from = a.from || s.price_from; return a; }, {min:0,price:0,from:false});
+const priceIn = (s, arr) => s.cat==="addon" && facialIn(arr) ? Number(s.price)-10 : Number(s.price);
+const priceOf = s => priceIn(s, state.sel);
+const totalsOf = arr => arr.reduce((a,id)=>{ const s=svc(id); a.min+=s.minutes; a.price+=priceIn(s,arr); a.from = a.from || s.price_from; return a; }, {min:0,price:0,from:false});
+const totals = () => totalsOf(state.sel);
+/* 两位同行：我先做，朋友接着做，中间留 BUFFER 分钟整理房间 */
+const people = () => state.party===2 ? state.sels : [state.sels[0]];
+const anySel = () => people().some(a => a.length);
+const groupMin = () => { const p = people().filter(a=>a.length); return p.reduce((m,a)=>m+totalsOf(a).min,0) + Math.max(0,p.length-1)*BUFFER; };
+const groupTot = () => people().reduce((a,arr)=>{ const t=totalsOf(arr); a.min+=t.min; a.price+=t.price; a.from=a.from||t.from; return a; }, {min:0,price:0,from:false});
+const ready1 = () => people().every(a => a.length>0 && !shelfAloneIn(a));
+const nm = id => { const x = svc(id); return x ? (L==="en" ? (x.name_en||x.name_zh) : x.name_zh) : ""; };
 
 function renderTabs(){
   $("#tabs").innerHTML = CATS.map(c => {
@@ -294,7 +324,33 @@ $("#svcs").onclick = e => {
     if (totals().min + s.minutes > 300) return toast(L==="zh"?"总时长太长了，请分两次预约":"That's too long for one visit — please book twice");
     state.sel.push(id);
   }
-  state.start = null; renderTabs(); renderSvcs(); renderBar();
+  state.sels[state.who] = state.sel;
+  state.start = null; renderTabs(); renderSvcs(); renderWho(); renderBar();
+};
+function renderParty(){
+  $("#party").innerHTML = `<button type="button" data-party="1" class="${state.party===1?"on":""}">${bi("只约我自己","Just me")}</button>
+    <button type="button" data-party="2" class="${state.party===2?"on":""}">${bi("我和朋友 · 2 位","Me + a friend")}</button>`;
+  const n = $("#partynote"); n.hidden = state.party!==2;
+  n.innerHTML = bi(`我一个人为你们服务，两位会一个接一个做：你先做，朋友接着做，中间留 ${BUFFER} 分钟整理房间。请分别为两位选择护理。`,
+                   `I work one-on-one, so you'll go one after the other: you first, then your friend, with ${BUFFER} minutes in between to reset the room. Choose a treatment for each of you.`);
+  renderWho();
+}
+function renderWho(){
+  const w = $("#who"); w.hidden = state.party!==2; if (state.party!==2) { w.innerHTML=""; return; }
+  const sum = arr => arr.length ? esc(arr.map(nm).join(" + ")) : bi("还没选","Nothing yet");
+  w.innerHTML = [0,1].map(i => `<button type="button" data-who="${i}" class="${state.who===i?"on":""}"><b>${i ? bi("朋友","Friend") : bi("我","Me")}</b><span class="s">${sum(state.sels[i])}</span></button>`).join("");
+}
+$("#party").onclick = e => {
+  const b = e.target.closest("[data-party]"); if(!b) return;
+  state.party = +b.dataset.party;
+  if (state.party===1) { state.sels[1] = []; state.who = 0; }
+  state.sel = state.sels[state.who]; state.start = null;
+  renderParty(); renderTabs(); renderSvcs(); renderBar();
+};
+$("#who").onclick = e => {
+  const b = e.target.closest("[data-who]"); if(!b) return;
+  state.who = +b.dataset.who; state.sel = state.sels[state.who];
+  renderWho(); renderTabs(); renderSvcs(); renderBar();
 };
 $("#svcs").onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); } };
 
@@ -312,7 +368,7 @@ function dayList(){
 function slotsFor(day){
   const hr = HOURS[day.w]; if(!hr) return [];
   const [oh,om] = hr[0].split(":").map(Number), [ch,cm] = hr[1].split(":").map(Number);
-  const tot = totals().min, earliest = Date.now() + MIN_NOTICE_H*3600e3, out = [];
+  const tot = groupMin(), earliest = Date.now() + MIN_NOTICE_H*3600e3, out = [];
   for (let m = oh*60+om; m <= ch*60+cm; m += STEP){
     const s = zoned(day.y,day.m,day.d,Math.floor(m/60),m%60), e = s + (tot+BUFFER)*60e3;
     if (s < earliest) continue;
@@ -355,14 +411,25 @@ $("#days").onclick = e => { const d=e.target.closest(".day"); if(!d||d.classList
 $("#times").onclick = e => { const b=e.target.closest(".time"); if(!b) return; state.start=+b.dataset.t; renderTimes(); };
 
 /* ---------- STEP 3 ---------- */
+function hm(ts){ const p=parts(ts); return `${pad(p.H)}:${pad(p.M)}`; }
 function summaryHTML(){
-  const t = totals();
+  const t = groupTot(), two = state.party===2;
+  let cur = state.start;
+  const block = (arr, i) => {
+    const tt = totalsOf(arr), st = cur; if (cur) cur += (tt.min + BUFFER)*60e3;
+    const head = two ? `<div class="who-h">${i ? bi("朋友","Friend") : bi("我","Me")}${st ? ` · ${hm(st)}–${hm(st + tt.min*60e3)}` : ""}</div>` : "";
+    return head + arr.map(id=>{ const s=svc(id); return `<div class="li"><span>${bi(esc(s.name_zh),esc(s.name_en))}</span><span>${priceTag(priceIn(s,arr), s.price_from)}</span></div>`; }).join("");
+  };
   return `<div class="when">${state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : ""}</div>
-    ${state.sel.map(id=>{ const s=svc(id); return `<div class="li"><span>${bi(esc(s.name_zh),esc(s.name_en))}</span><span>${priceTag(priceOf(s), s.price_from)}</span></div>`; }).join("")}
-    <div class="tot"><span>${bi(`约 ${t.min} 分钟`,`About ${t.min} min`)}</span><span>${bi("合计","Total")} ${money(t.price)}${t.from?"+":""}</span></div>`;
+    ${people().map(block).join("")}
+    <div class="tot"><span>${two ? bi(`2 位 · 共约 ${t.min} 分钟`,`2 guests · about ${t.min} min`) : bi(`约 ${t.min} 分钟`,`About ${t.min} min`)}</span><span>${bi("合计","Total")} ${money(t.price)}${t.from?"+":""}</span></div>`;
 }
 function renderStep3(){
   $("#sum3").innerHTML = summaryHTML();
+  $("#friendf").hidden = state.party!==2;
+  if (state.party===2) { $("#policy").innerHTML = bi(
+    `两位各需支付 $${DEPOSIT} 定金，共 $${DEPOSIT*2}，可分别抵扣两位的护理费用。提交后请在 <b>1 小时内</b>通过 Interac e-Transfer 一次付清，否则时段会自动释放。取消或改期请提前 24 小时告知，否则定金不退、不可转让。`,
+    `Each guest pays a $${DEPOSIT} deposit ($${DEPOSIT*2} in total), applied to each treatment. Please send it in one Interac e-Transfer <b>within 1 hour</b>, or the times will be released. Please give 24 hours' notice to cancel or reschedule; otherwise the deposits are non-refundable and non-transferable.`); return; }
   $("#policy").innerHTML = bi(
     `预约需支付 $${DEPOSIT} 定金，可抵扣当次护理费用。提交后请在 <b>1 小时内</b>通过 Interac e-Transfer 付款，否则时段会自动释放。取消或改期请提前 24 小时告知，否则定金不退、不可转让。`,
     `A $${DEPOSIT} deposit secures your booking and is applied to your treatment. Please send it by Interac e-Transfer <b>within 1 hour</b>, or the time will be released. Please give 24 hours' notice to cancel or reschedule; otherwise the deposit is non-refundable and non-transferable.`);
@@ -372,13 +439,23 @@ function readForm(){
   const digits = v("#i-phone").replace(/\D/g,"");
   const ok = { name: !!v("#i-name"), phone: digits.length>=10, email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("#i-email")) };
   document.querySelectorAll("#s3 .f[data-k]").forEach(f => f.classList.toggle("bad", !ok[f.dataset.k]));
+  const two = state.party===2, fdig = v("#i-fphone").replace(/\D/g,"");
+  ok.fname = !two || !!v("#i-fname"); ok.fphone = !two || (fdig.length>=10 && fdig.slice(-10) !== digits.slice(-10));
+  document.querySelectorAll("#s3 .f[data-k]").forEach(f => f.classList.toggle("bad", !ok[f.dataset.k]));
   if (!ok.name || !ok.phone || !ok.email) { $("#err3").innerHTML = bi("请填写姓名、手机号和正确的邮箱。","Please enter your name, phone number and a valid email."); return null; }
+  if (!ok.fname || !ok.fphone) { $("#err3").innerHTML = bi("请填写朋友的姓名和手机号（不能和你的手机号相同）。","Please enter your friend's name and phone number (different from yours)."); return null; }
   if (!$("#i-agree").checked) { $("#err3").innerHTML = bi("请勾选同意定金与改期规则。","Please confirm the deposit policy."); return null; }
   $("#err3").textContent = "";
-  return { p_items: state.sel, p_start: new Date(state.start).toISOString(), p_name: v("#i-name"), p_phone: v("#i-phone"),
-           p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L, p_note: [v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
+  const a = { p_items: state.sels[0].slice(), p_start: new Date(state.start).toISOString(), p_name: v("#i-name"), p_phone: v("#i-phone"),
+           p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L,
+           p_note: [two ? `同行朋友 With friend: ${v("#i-fname")} ${v("#i-fphone")}` : "", v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
+  if (!two) return a;
+  const startB = state.start + (totalsOf(state.sels[0]).min + BUFFER)*60e3;
+  a.friend = { p_items: state.sels[1].slice(), p_start: new Date(startB).toISOString(), p_name: v("#i-fname"), p_phone: v("#i-fphone"),
+               p_email: v("#i-email"), p_wechat: null, p_lang: L, p_note: `与 ${v("#i-name")} 同行 Booked with ${v("#i-name")} (${v("#i-phone")})` };
+  return a;
 }
-["#i-name","#i-phone","#i-email","#i-agree"].forEach(s => $(s).addEventListener("input", () => { $(s).closest(".f")?.classList.remove("bad"); renderBar(); }));
+["#i-name","#i-phone","#i-email","#i-agree","#i-fname","#i-fphone"].forEach(s => $(s).addEventListener("input", () => { $(s).closest(".f")?.classList.remove("bad"); renderBar(); }));
 $("#i-agree").addEventListener("change", renderBar);
 
 async function submit(){
@@ -390,6 +467,8 @@ async function submit(){
     let m = null; try { m = await api("rpc/is_member_phone", { p_phone: body.p_phone }); } catch(e) {}
     if (m !== true) { $("#next").disabled = false; $("#err3").innerHTML = bi("4 周以后的时段为会员专享。这个手机号还不是会员，请选 4 周内的时间，或微信联系我们。","Times more than 4 weeks out are for members. This phone number isn't a member yet — please pick a time within 4 weeks, or message us."); return; }
   }
+  const friend = body.friend; delete body.friend;
+  state.bookingB = null; state.friendErr = "";
   let r;
   try { r = await api("rpc/create_booking", body); }
   catch(e){ $("#next").disabled=false; $("#err3").innerHTML = bi("网络有点问题，请再试一次。","Network problem — please try again."); return; }
@@ -407,20 +486,29 @@ async function submit(){
     $("#err3").innerHTML = bi(msg[0], msg[1]); return;
   }
   state.booking = r; state.email = body.p_email;
+  if (friend) {   // 第二位：接在第一位后面
+    friend.p_note += ` · 同行预约号 ${r.ref}`;
+    let rb = null; try { rb = await api("rpc/create_booking", friend); } catch(e) {}
+    if (rb && rb.ok) state.bookingB = rb;
+    else state.friendErr = (rb && rb.error) || "network";
+  }
   go(4);
 }
 
 /* ---------- STEP 4 ---------- */
 function renderDone(){
-  const r = state.booking, due = Date.parse(r.deposit_due), dp = parts(due), dueT = `${pad(dp.H)}:${pad(dp.M)}`;
-  $("#ref").textContent = r.ref;
+  const r = state.booking, rb = state.bookingB, due = Date.parse(r.deposit_due), dp = parts(due), dueT = `${pad(dp.H)}:${pad(dp.M)}`;
+  const refs = [r.ref].concat(rb ? [rb.ref] : []), amt = DEPOSIT*refs.length, msgRef = refs.join(" + ");
+  $("#ref").textContent = refs.join(" · ");
+  const ferr = state.friendErr ? `<div class="due" style="margin:0 0 12px">${bi("朋友的时段没有约上（可能刚被别人约走了）。你的预约已经保留，请先付你的定金，再微信（_yyy1r）或邮件 hello@theonea.ca 联系我们为朋友安排时间。","We couldn't hold your friend's time (it may have just been taken). Your booking is on hold — please pay your deposit, then email hello@theonea.ca or message us so we can find a time for your friend.")}</div>` : "";
   $("#pay").innerHTML = `
+    ${ferr}
     <h3>${bi("付定金完成预约","Pay your deposit")}</h3>
-    <div class="amt">$${DEPOSIT}</div>
+    <div class="amt">$${amt}${rb ? `<span style="font-size:14px;color:var(--mute)"> ${bi(`（两位，每人 $${DEPOSIT}）`,`(2 guests, $${DEPOSIT} each)`)}</span>` : ""}</div>
     <div class="kv"><span>${bi("方式","Method")}</span><b>Interac e-Transfer</b></div>
     <div class="kv"><span>${bi("收款邮箱","Send to")}</span><b>${esc(CFG.emtEmail||"")}</b><button class="btn o sm" type="button" data-copy="${esc(CFG.emtEmail||"")}">${bi("复制","Copy")}</button></div>
-    <div class="kv"><span>${bi("备注填写","Message")}</span><b>${esc(r.ref)}</b><button class="btn o sm" type="button" data-copy="${esc(r.ref)}">${bi("复制","Copy")}</button></div>
-    ${CFG.depositPayUrl ? `<div class="paycard"><span>${bi("或用银行卡付款","Or pay by card")}</span><a class="btn sm" href="${esc(CFG.depositPayUrl)}" target="_blank" rel="noopener">${bi(`刷卡付 $${DEPOSIT} →`,`Pay $${DEPOSIT} by card →`)}</a><small>${bi(`付款时请填写和预约相同的姓名和邮箱，方便我们核对（预约号 ${esc(r.ref)}）。`,`Please use the same name and email as your booking so we can match it (booking ${esc(r.ref)}).`)}</small></div>` : ""}
+    <div class="kv"><span>${bi("备注填写","Message")}</span><b>${esc(msgRef)}</b><button class="btn o sm" type="button" data-copy="${esc(msgRef)}">${bi("复制","Copy")}</button></div>
+    ${CFG.depositPayUrl ? `<div class="paycard"><span>${bi("或用银行卡付款","Or pay by card")}</span><a class="btn sm" href="${esc(CFG.depositPayUrl)}" target="_blank" rel="noopener">${bi(`刷卡付 $${DEPOSIT} →`,`Pay $${DEPOSIT} by card →`)}</a><small>${bi(`付款时请填写和预约相同的姓名和邮箱，方便我们核对（预约号 ${esc(msgRef)}）。${rb ? `两位需要刷卡付两次。` : ""}`,`Please use the same name and email as your booking so we can match it (booking ${esc(msgRef)}).${rb ? ` For two guests, please pay twice.` : ""}`)}</small></div>` : ""}
     <div class="due">${bi(`请在 ${dueT} 前付款（1 小时内），超时时段会自动释放。`,`Please send it by ${dueT} (within 1 hour), or the time will be released.`)}</div>
     <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi("如无法使用 EMT，也可以用微信或支付宝支付定金，请微信联系我们（_yyy1r）。","If you're unable to send an e-Transfer, WeChat Pay or Alipay is also accepted. Please email us at hello@theonea.ca or message us on Instagram @theonea.ca.")}</p>
     <p style="font:300 13px/1.7 var(--sans);color:var(--mute);margin:10px 0 0">${bi(`付款方式也已发到你的邮箱 ${esc(state.email)}（没收到请看垃圾邮件）。收到定金后会再发一封确认邮件。`,`We've also emailed these details to ${esc(state.email)} (check spam if you don't see it). You'll get a confirmation email once the deposit arrives.`)}</p>`;
@@ -434,18 +522,20 @@ document.addEventListener("click", async e => {
 
 /* ---------- 导航 ---------- */
 function renderBar(){
-  const t = state.sel.length ? totals() : null;
+  const t = anySel() ? groupTot() : null, two = state.party===2;
   if (state.step===4) { $("#bar").classList.add("hidden"); return; }
   $("#bar").classList.remove("hidden");
   $("#bar").classList.toggle("s3", state.step===3); document.body.classList.toggle("s3", state.step===3);
   $("#back").classList.toggle("hidden", state.step===1);
-  const one = state.sel.length === 1 ? svc(state.sel[0]) : null;
-  const what = one ? bi(esc(one.name_zh), esc(one.name_en || one.name_zh)) : bi(`已选 ${state.sel.length} 项`,`${state.sel.length} selected`);
+  const one = !two && state.sel.length === 1 ? svc(state.sel[0]) : null;
+  const what = two ? bi(`2 位 · 我 ${state.sels[0].length} 项 · 朋友 ${state.sels[1].length} 项`,`2 guests · me ${state.sels[0].length} · friend ${state.sels[1].length}`)
+    : one ? bi(esc(one.name_zh), esc(one.name_en || one.name_zh)) : bi(`已选 ${state.sel.length} 项`,`${state.sel.length} selected`);
   $("#barinfo").innerHTML = !t ? bi("请选择护理项目","Choose a treatment")
-    : state.step===3 ? `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${bi(`提交后时段保留 1 小时，收到 $${DEPOSIT} 定金才算约成功`,`We hold the time for 1 hour; it's booked once your $${DEPOSIT} deposit arrives`)}`
+    : state.step===3 ? `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${two ? bi(`提交后时段保留 1 小时，收到两位共 $${DEPOSIT*2} 定金才算约成功`,`We hold the times for 1 hour; they're booked once the $${DEPOSIT*2} deposit arrives`) : bi(`提交后时段保留 1 小时，收到 $${DEPOSIT} 定金才算约成功`,`We hold the time for 1 hour; it's booked once your $${DEPOSIT} deposit arrives`)}`
     : `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${state.step>=2 && state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : what}`;
-  const can = state.step===1 ? state.sel.length>0 && !shelfAlone() : state.step===2 ? !!state.start : true;
-  if (state.step===1 && shelfAlone()) $("#barinfo").innerHTML = bi("加选护理和皮肤检测需搭配一项护理，请再选一项","Add-ons and the skin check need a treatment — please choose one");
+  const can = state.step===1 ? ready1() : state.step===2 ? !!state.start : true;
+  if (state.step===1 && people().some(shelfAloneIn)) $("#barinfo").innerHTML = bi("加选护理和皮肤检测需搭配一项护理，请再选一项","Add-ons and the skin check need a treatment — please choose one");
+  else if (state.step===1 && two && anySel() && !ready1()) $("#barinfo").innerHTML = state.sels[1].length ? bi("请也为自己选一项护理","Choose a treatment for yourself too") : bi("请也为朋友选一项护理","Choose a treatment for your friend too");
   $("#next").disabled = !can;
   $("#next").innerHTML = state.step===3 ? bi("确认资料，查看定金付款方式","Continue to deposit payment") : bi("下一步","Next");
 }
@@ -472,8 +562,8 @@ setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"z
 api("services?select=*&active=eq.true&order=sort").then(rows => {
   state.services = rows || [];
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
-  if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sel=[pre]; state.tab = ["addon","check"].includes(svc(pre).cat) ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
-  renderTabs(); renderSvcs(); renderBar();
+  if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sels[0].push(pre); state.sel=state.sels[0]; state.tab = ["addon","check"].includes(svc(pre).cat) ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
+  renderParty(); renderTabs(); renderSvcs(); renderBar();
 }).catch(() => { $("#svcs").innerHTML = `<div class="empty">${bi("暂时无法读取项目，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load treatments. Please try again later or message us.")}</div>`; });
 })();
 </script>
