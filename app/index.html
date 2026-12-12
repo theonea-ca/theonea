@@ -279,6 +279,40 @@ nav button.on{color:var(--ink)}
 .cglist button small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.5}
 .cglist button.mine{border-color:#B79A7A;background:#FBF7F1}
 .cgsheet{position:fixed;inset:0;background:var(--bg);z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) 20px 40px}
+/* 护肤人格测试（app 版） */
+.qzcard h2{margin-top:4px}
+.qzsheet{z-index:75}
+.qzbar{height:3px;background:var(--line);border-radius:3px;margin:6px 0 24px;overflow:hidden}
+.qzbar i{display:block;height:100%;background:var(--ink);transition:width .3s ease}
+.qzq{font-family:var(--serif-zh);font-size:20px;line-height:1.6}
+html[lang=en] .qzq{font-family:var(--serif-en);font-size:25px;line-height:1.3}
+.qzopts{display:grid;gap:10px;margin-top:22px}
+.qzopt{text-align:left;width:100%;padding:15px 16px;border:1px solid var(--line);background:var(--card);border-radius:16px;font:inherit;font-size:14.5px;line-height:1.6;color:var(--ink);cursor:pointer}
+.qzopt.on{border-color:var(--ink);background:#F2EEE6}
+.qzback{border:0;background:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:14px 0 0}
+.qzhint{margin-top:16px;font-size:12px}
+.qzres,.qzmine{border-radius:22px;background:var(--qc);color:var(--qi);padding:20px 20px 18px}
+.qzres img{display:block;width:60%;max-width:240px;margin:0 auto 6px}
+.qzname{font-family:var(--serif-zh);font-size:26px;line-height:1.3}
+.qzname small{display:block;font-family:var(--serif-en);font-style:italic;font-size:19px;margin-top:2px}
+html[lang=en] .qzname{font-family:var(--serif-en);font-size:30px}
+html[lang=en] .qzname small{font-family:var(--serif-zh);font-style:normal;font-size:15px}
+.qzmine .qzname{font-size:21px}
+.qzquote{font-size:14.5px;line-height:1.75;margin-top:10px}
+.qztags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.qztags span{font-size:11.5px;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
+.qzskin{margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.12);display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.qzskin b{font-weight:500}
+.qznote{margin-top:8px;font-size:12px}
+.qznote a{color:var(--ink)}
+.qzother{margin-top:12px;font-size:13.5px;line-height:1.7}
+.qzother b{font-weight:500}
+.qzskincard{margin-top:12px}
+.qzsv{font-family:var(--serif-zh);font-size:19px;margin:6px 0 4px}
+html[lang=en] .qzsv{font-family:var(--serif-en);font-size:23px}
+.qzsec{margin-top:18px}
+.qzsec h3{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:400;margin-bottom:6px}
+.qzsec p{font-size:14.5px;line-height:1.85}
 .cgsheet .cgtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .cgintro{background:#EDE9E1;border-left:3px solid #B79A7A;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.8;margin:12px 0 6px}
 .cgst{margin-top:18px}
@@ -585,8 +619,9 @@ html[lang="en"] .up-date{font-family:var(--serif-en);font-size:24px}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261211b"></script>
+<script src="store.js?v=20261211c"></script>
 <script src="compat.js?v=20261207c"></script>
+<script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=5"></script>
 <script>
@@ -721,6 +756,20 @@ const T = {
   }
 };
 
+/* 护肤人格测试（app 版）文案 */
+Object.assign(T.zh, { qzCardT:"测测你的护肤人格", qzCardS:"19 道题 · 约 3 分钟。看看你的护肤习惯属于哪一种，同时了解自己的肤质倾向。", qzStart:"开始测试",
+  qzOf:"第 {a} / {b} 题", qzClose:"关闭", qzBack:"← 上一题", qzHint:"每题选最接近你平时做法的一项，没有对错。", qzQuit:"现在关闭，这次的作答不会保存。确定关闭吗？",
+  qzSecond:"你也有一点 <b>{n}</b> 的影子。", qzDual:"你同时是 <b>{a}</b> 和 <b>{b}</b>，两种人格不分上下。",
+  qzSkinH:"你的肤质倾向", qzNote:"肤质倾向来自你的自评，仅供参考；到店检测后，以护理师的判断为准。", qzAbout:"人格解析", qzTip:"一个小建议",
+  qzSaving:"正在保存到你的皮肤档案…", qzSaveErr:"结果还没保存成功，请检查网络后再试。", qzRetry:"重新保存", qzDone:"完成", qzSaved:"已保存到你的皮肤档案",
+  qzMine:"我的护肤人格", qzAgain:"重新测试" });
+Object.assign(T.en, { qzCardT:"Discover your Skin Personality", qzCardS:"19 questions · about 3 minutes. Find out which skincare personality you are, and which way your skin leans.", qzStart:"Start the quiz",
+  qzOf:"Question {a} of {b}", qzClose:"Close", qzBack:"← Back", qzHint:"Pick the option closest to what you usually do — there are no right answers.", qzQuit:"If you close now, your answers won't be saved. Close anyway?",
+  qzSecond:"There's a little <b>{n}</b> in you, too.", qzDual:"You're equal parts <b>{a}</b> and <b>{b}</b>.",
+  qzSkinH:"Your skin leans", qzNote:"Your skin tendency comes from your own answers and is for reference only. After a skin analysis in the studio, your esthetician's assessment comes first.", qzAbout:"About you", qzTip:"One small tip",
+  qzSaving:"Saving to your skin profile…", qzSaveErr:"Your result hasn't been saved yet. Please check your connection and try again.", qzRetry:"Try saving again", qzDone:"Done", qzSaved:"Saved to your skin profile",
+  qzMine:"My Skin Personality", qzAgain:"Take it again" });
+
 /* ================= HELPERS ================= */
 const store = {
   get(k,d){ try{const v=localStorage.getItem("onea:"+k);return v==null?d:JSON.parse(v);}catch(e){return d;} },
@@ -782,6 +831,8 @@ async function doLogin(phone, code, silent){
     DB.giftMine(phone, code).then(x => { if (x && x.ok && client) { gifts = x.orders || []; store.set("gifts", gifts); renderStudio(); renderGift(); } }).catch(()=>{});
     notes = store.get("notes", null);
     DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
+    squiz = null;
+    DB.skinQuizGet(phone, code).then(x => { if (!client) return; squiz = x && x.ok ? x : null; renderToday(); renderProfile(); }).catch(()=>{});
     DB.perksGet(phone, code).then(x => { if (x && x.ok && client) { perks = x; store.set("perks", x); renderToday(); renderProfile(); } }).catch(()=>{});
     $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
     renderAll(); loadShelf(); return;
@@ -838,6 +889,7 @@ function renderToday(){
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<a href="#" class="mbadge" data-gomember>${t(m.prepaid?"prepaidBadge":"memberBadge")} ›</a>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     ${upcomingCard()}
     ${homeTiles()}
+    ${quizCard()}
     <section><div class="stage">${stage}</div></section>
     ${careCard()}
     ${nextCard()}
@@ -847,6 +899,105 @@ function renderToday(){
     <div class="foot">${t("footToday")}</div>`;
 }
 
+
+/* ---------- 护肤人格测试（app 版）：人格 12 题 + 肌肤基础 7 题，一次答完；做完首页卡片消失 ---------- */
+let squiz = null, qz = null;
+const SP = window.SKIN_P || null;
+const qzAll = () => SP ? SP.questions.concat(SP.basics) : [];
+function quizCard(){
+  if (!SP || !squiz || !squiz.ok || squiz.result) return "";
+  return `<section><div class="card qzcard"><div class="eyebrow">Skin Personality</div><h2>${t("qzCardT")}</h2><p class="sub">${t("qzCardS")}</p>
+    <button type="button" class="btn solid full" data-quiz-start style="margin-top:14px">${t("qzStart")}</button></div></section>`;
+}
+function quizProfile(){
+  if (!SP || !squiz || !squiz.ok) return "";
+  const r = squiz.result;
+  if (!r) return `<section><div class="card list"><a href="#" data-quiz-start><div>${t("qzCardT")}<small>${t("qzCardS")}</small></div><span class="arrow">→</span></a></div></section>`;
+  const ty = SP.types[r.ptype]; if (!ty) return "";
+  return `<section><div class="sec-head"><h2>${t("qzMine")}</h2><span class="eyebrow dup">Skin Personality</span></div>
+    <div class="qzmine" style="--qc:${ty.color};--qi:${ty.ink}">
+      <div class="qzname">${esc(lang === "en" ? ty.en : ty.zh)}<small>${esc(lang === "en" ? ty.zh : ty.en)}</small></div>
+      <p class="qzquote">${esc(L(ty.quote))}</p>
+      ${r.skin ? `<div class="qzskin"><span>${t("qzSkinH")}</span><b>${esc(SP.skinLine(r, lang))}</b></div>` : ""}
+    </div>
+    <p class="sub qznote">${t("qzNote")} <a href="#" data-quiz-start>${t("qzAgain")}</a></p></section>`;
+}
+function quizOpen(){
+  if (!SP) return;
+  const all = qzAll(), NP = SP.questions.length;
+  const sh = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  qz = { step: 0, answers: [], order: all.map((q, qi) => qi < NP ? sh(q.a.map((_, i) => i)) : q.a.map((_, i) => i)), done: null, busy: false, saved: false, lock: false };
+  let el = document.getElementById("qzsheet");
+  if (!el) { el = document.createElement("div"); el.id = "qzsheet"; el.className = "cgsheet qzsheet"; document.body.appendChild(el); }
+  document.documentElement.style.overflow = "hidden";
+  quizRender();
+}
+function quizClose(){
+  const el = document.getElementById("qzsheet"); if (el) el.remove();
+  document.documentElement.style.overflow = ""; qz = null;
+  if (client) { renderToday(); renderProfile(); }
+}
+function quizRender(){
+  const el = document.getElementById("qzsheet"); if (!el || !qz) return;
+  if (qz.done) { el.innerHTML = quizResultHtml(); el.scrollTop = 0; return; }
+  const all = qzAll(), n = all.length, q = all[qz.step];
+  el.innerHTML = `<div class="cgtop"><span class="eyebrow">${t("qzOf", { a: qz.step + 1, b: n })}</span><button type="button" class="btn ghost" data-quiz-close style="padding:6px 14px">${t("qzClose")}</button></div>
+    <div class="qzbar"><i style="width:${Math.round(qz.step / n * 100)}%"></i></div>
+    <div class="qzq">${esc(L(q.q))}</div>
+    <div class="qzopts">${qz.order[qz.step].map(i => `<button type="button" class="qzopt ${qz.answers[qz.step] === i ? "on" : ""}" data-quiz-pick="${i}">${esc(L(q.a[i]))}</button>`).join("")}</div>
+    ${qz.step ? `<button type="button" class="qzback" data-quiz-back>${t("qzBack")}</button>` : `<p class="sub qzhint">${t("qzHint")}</p>`}`;
+  el.scrollTop = 0;
+}
+function quizResultHtml(){
+  const r = qz.done, ty = SP.types[r.ptype], nm = k => lang === "en" ? SP.types[k].en : SP.types[k].zh;
+  const other = r.ptype2 ? `<p class="qzother">${r.dual ? t("qzDual", { a: esc(nm(r.ptype)), b: esc(nm(r.ptype2)) }) : t("qzSecond", { n: esc(nm(r.ptype2)) })}</p>` : "";
+  const status = qz.busy ? `<p class="sub">${t("qzSaving")}</p>`
+    : qz.saved ? `<p class="sub" style="margin-top:18px;text-align:center">✓ ${t("qzSaved")}</p><button type="button" class="btn solid full" data-quiz-close style="margin-top:8px">${t("qzDone")}</button>`
+    : `<p class="sub" style="color:var(--warn,#9A5B45)">${t("qzSaveErr")}</p><button type="button" class="btn solid full" data-quiz-retry style="margin-top:10px">${t("qzRetry")}</button>
+       <button type="button" class="btn ghost full" data-quiz-close style="margin-top:8px">${t("qzClose")}</button>`;
+  return `<div class="cgtop"><span class="eyebrow">My Skin Personality</span><span></span></div>
+    <div class="qzres" style="--qc:${ty.color};--qi:${ty.ink}">
+      <img src="../skintype/img/${ty.slug}.png" alt="" onerror="this.remove()">
+      <div class="qzname">${esc(lang === "en" ? ty.en : ty.zh)}<small>${esc(lang === "en" ? ty.zh : ty.en)}</small></div>
+      <p class="qzquote">${esc(L(ty.quote))}</p>
+      <div class="qztags">${L(ty.tags).map(x => `<span>${esc(x)}</span>`).join("")}</div>
+    </div>
+    ${other}
+    ${r.skin ? `<div class="card qzskincard"><div class="eyebrow">${t("qzSkinH")}</div><div class="qzsv">${esc(SP.skinLine(r, lang))}</div><p class="sub">${t("qzNote")}</p></div>` : ""}
+    <div class="qzsec"><h3>${t("qzAbout")}</h3><p>${esc(L(ty.about))}</p></div>
+    <div class="qzsec"><h3>${t("qzTip")}</h3><p>${esc(L(ty.tip))}</p></div>
+    ${status}`;
+}
+async function quizFinish(){
+  const NP = SP.questions.length;
+  if (!qz.done) {
+    const p = SP.scorePersonality(qz.answers.slice(0, NP)), sk = SP.skinResult(qz.answers.slice(NP));
+    qz.done = { version: 2, ptype: p.main, ptype2: p.other || "", dual: !!p.dual, skin: sk.skin || "", sens: sk.sens || "",
+      flush: sk.flush, acne: sk.acne, spf: sk.spf, actives: sk.actives || "", answers: qz.answers.slice(), lang };
+  }
+  qz.busy = true; quizRender();
+  const ses = store.get("session", null), mine = qz;
+  const r = ses ? await DB.skinQuizSave(ses.phone, ses.code, qz.done).catch(() => ({ ok: false })) : { ok: false };
+  if (qz !== mine) return;
+  qz.busy = false; qz.saved = !!(r && r.ok);
+  if (qz.saved) squiz = { ok: true, result: { ...qz.done, at: new Date().toISOString() } };
+  quizRender();
+}
+document.addEventListener("click", e => {
+  const st = e.target.closest("[data-quiz-start]"); if (st) { e.preventDefault(); quizOpen(); return; }
+  if (!qz) return;
+  if (e.target.closest("[data-quiz-close]")) {
+    if (!qz.done && qz.step > 0 && !confirm(t("qzQuit"))) return;
+    quizClose(); return;
+  }
+  if (e.target.closest("[data-quiz-back]")) { if (qz.step > 0 && !qz.lock) { qz.step--; quizRender(); } return; }
+  if (e.target.closest("[data-quiz-retry]")) { quizFinish(); return; }
+  const pk = e.target.closest("[data-quiz-pick]");
+  if (pk && !qz.lock) {
+    qz.answers[qz.step] = +pk.dataset.quizPick; pk.classList.add("on"); qz.lock = true;
+    setTimeout(() => { if (!qz) return; qz.lock = false; if (qz.step < qzAll().length - 1) { qz.step++; quizRender(); } else quizFinish(); }, 220);
+  }
+});
 
 /* ---------- 首页小方块：可用额度 + 本季礼遇 ---------- */
 function homeTiles(){
@@ -1254,6 +1405,7 @@ function renderProfile(){
     <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?(d.since?t("updated",{b:fmt(last)}):t("updated",{b:fmt(last)}).replace(/^\s*·\s*/,"")):""}</p>
     ${L(d.stage) ? `<section><div class="stagecard"><div class="eyebrow">Current Focus</div><div class="sg-t">${esc(L(d.stage))}</div>${L(d.stageNote) ? `<p class="sg-s">${esc(L(d.stageNote))}</p>` : ""}</div></section>` : ""}
     <section><div class="facts">${facts.map(([k,v,e])=>v?`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`:`<div class="fact pending"><div class="k">${k}</div><div class="vh">${t(e)}</div></div>`).join("")}</div></section>
+    ${quizProfile()}
     ${L(d.esthNote) ? `<section><div class="card enote"><div class="eyebrow">From Your Esthetician</div><h2 style="margin-top:4px">${t("eNoteTitle")}</h2><p class="en-body">${esc(L(d.esthNote))}</p>${d.esthNoteAt ? `<small class="en-at">${fmt(d.esthNoteAt)}</small>` : ""}</div></section>` : ""}
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow dup">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","","eFocus")}</div></section>
     <section><div class="sec-head"><h2>${t("avoid")}</h2><span class="eyebrow dup">Avoid</span></div><div class="chips">${chips(d.avoid,"avoid","avoid","eAvoid")}</div></section>
@@ -2013,7 +2165,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("gifts"); store.del("contact"); contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("gifts"); store.del("contact"); contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */

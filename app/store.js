@@ -324,7 +324,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -880,6 +880,23 @@
       return data;
     },
 
+    /* ---------- 护肤人格测试（app 版） ---------- */
+    async skinQuizGet(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return { ok: true, result: quizDemo.get(c.id) }; }
+      return shelfRpc("skinquiz_get", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async skinQuizSave(phone, code, payload) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; quizDemo.put(c.id, payload); return { ok: true }; }
+      return shelfRpc("skinquiz_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p: payload });
+    },
+    async adminSkinQuiz(clientId) {   // 后台：某位客人的测试结果（没有时返回 null）
+      if (!LIVE) return quizDemo.get(clientId);
+      const db = await sb();
+      const { data, error } = await db.from("skin_quiz").select("*").eq("client_id", clientId).maybeSingle();
+      if (error) throw error;
+      return data ? { ...data, at: data.updated_at } : null;
+    },
+
     async clientBalance(phone, code) {
       if (!LIVE) {
         const c = demoLoad().find(x => x.phone === normPhone(phone) && x.code === String(code || "").trim());
@@ -994,6 +1011,14 @@
       Object.assign(r, { verdict: verdict || null, advice_zh: zh || "", advice_en: en || "", reviewed_at: new Date(Date.now() + 1).toISOString() });
       this.put(all); return { ...r, needs_review: false };
     }
+  };
+
+  /* ---------- 护肤人格测试：演示模式 ---------- */
+  const quizDemo = {
+    KEY: "onea:demo-skinquiz",
+    all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "{}"); } catch (e) { return {}; } },
+    get(cid) { return this.all()[cid] || null; },
+    put(cid, p) { const a = this.all(); a[cid] = { ...p, at: new Date().toISOString() }; try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} }
   };
 
   /* ---------- 礼品卡：演示模式 ---------- */
