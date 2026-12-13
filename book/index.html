@@ -139,6 +139,7 @@ body.s3{padding-bottom:170px}
 <body>
 <div class="w">
   <div class="top"><a href="https://theonea.ca" class="logo" style="color:inherit;text-decoration:none">THE ONEA</a><button class="lang" id="lt" type="button">EN</button></div>
+  <div class="paycard" id="refnote" hidden style="margin:4px 0 14px"><span><span class="zh">朋友邀请你来 THE ONEA · 首次到店护理减 $10</span><span class="en">A friend invited you to THE ONEA · $10 off your first visit</span><small style="display:block;font-size:12px;opacity:.75;margin-top:2px"><span class="zh">邀请已自动记录，不用另外填写介绍人。仅限首次到店，不与其他优惠叠加。</span><span class="en">Your invite is saved automatically — no need to add a referral name. First visit only; can't be combined with other offers.</span></small></span></div>
   <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
   <div class="steplabels" id="steplabels"><span><span class="zh">选护理</span><span class="en">Treatment</span></span><span><span class="zh">选时间</span><span class="en">Time</span></span><span><span class="zh">填资料</span><span class="en">Details</span></span><span><span class="zh">付定金</span><span class="en">Deposit</span></span></div>
 
@@ -234,6 +235,10 @@ const CATS = [
 const $ = s => document.querySelector(s);
 const h = document.documentElement;
 let L = "zh";
+// 朋友的专属邀请链接：/book/?ref=xxxxxxxx（8 位），切换页面也记住
+const REF = (() => { let r = (new URLSearchParams(location.search).get("ref") || "").toLowerCase().trim();
+  try { if (/^[0-9a-f]{8}$/.test(r)) sessionStorage.setItem("onea-ref", r); else r = sessionStorage.getItem("onea-ref") || ""; } catch (e) {}
+  return /^[0-9a-f]{8}$/.test(r) ? r : ""; })();
 const bi = (zh,en) => `<span class="zh">${zh}</span><span class="en">${en}</span>`;
 { const dn = document.getElementById("depnote"); if (dn) dn.innerHTML = bi(`<b>$${DEPOSIT} 定金锁定预约</b>，可抵扣护理费用。取消或改期请提前 24 小时告知，否则定金不退。`, `<b>A $${DEPOSIT} deposit holds your booking</b> and is applied to your treatment. Please give 24 hours' notice to cancel or reschedule, otherwise the deposit is non-refundable.`); }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -448,7 +453,7 @@ function readForm(){
   $("#err3").textContent = "";
   const a = { p_items: state.sels[0].slice(), p_start: new Date(state.start).toISOString(), p_name: v("#i-name"), p_phone: v("#i-phone"),
            p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L,
-           p_note: [two ? `同行朋友 With friend: ${v("#i-fname")} ${v("#i-fphone")}` : "", v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
+           p_note: [two ? `同行朋友 With friend: ${v("#i-fname")} ${v("#i-fphone")}` : "", REF ? `邀请码 Invite: ${REF}` : "", v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
   if (!two) return a;
   const startB = state.start + (totalsOf(state.sels[0]).min + BUFFER)*60e3;
   a.friend = { p_items: state.sels[1].slice(), p_start: new Date(startB).toISOString(), p_name: v("#i-fname"), p_phone: v("#i-fphone"),
@@ -557,6 +562,7 @@ $("#next").onclick = () => state.step===3 ? submit() : go(state.step+1);
 $("#back").onclick = () => go(state.step-1);
 
 /* ---------- 启动 ---------- */
+if (REF) $("#refnote").hidden = false;
 let l0=null; try{l0=localStorage.getItem("onea-lang")}catch(e){}
 setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"zh"));
 api("services?select=*&active=eq.true&order=sort").then(rows => {

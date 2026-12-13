@@ -2285,6 +2285,9 @@ async function copyText(t){
   window.prompt("请复制：", t);
 }
 
+// 邀请链接：预约备注里的「邀请码 Invite: xxxxxxxx」= 推荐人档案 id 的前 8 位
+const refCodeOf = b => { const m = /邀请码 Invite: ([0-9a-f]{8})/.exec(String((b && b.note) || "")); return m ? m[1] : ""; };
+const referrerOf = b => { const k = refCodeOf(b); return k ? clients.find(c => String(c.id || "").replace(/-/g, "").slice(0, 8).toLowerCase() === k) || null : null; };
 const allBk = () => { const ids = new Set(bookings.map(b=>b.id)); return bookings.concat(calExtra.filter(b=>!ids.has(b.id))); };
 function bkCardHtml(b){
     const s = Date.parse(b.start_at);
@@ -2297,7 +2300,8 @@ function bkCardHtml(b){
       ${b.status==="blocked"
         ? `<div class="meta">${esc(b.name)}</div>`
         : `<div class="nm">${esc(b.name)} <span class="sub">· ${fmtPhone(b.phone)}</span></div>
-           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}</div>
+           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
+             return `<br><b style="font-weight:500">🎁 推荐人：${r ? esc(r.name || "（未命名）") : `找不到邀请码 ${esc(k)} 对应的客人`}</b>${r ? "（朋友完成首次护理后，打开推荐人档案发介绍奖励）" : ""}`; })()}</div>
            ${done ? `<div class="paidline">实收 ${money(Number(b.paid_cents)||0)} · ${esc(paySummary(b.pay))}${b.pay_note?` · ${esc(b.pay_note)}`:""}</div>` : ""}`}
       ${open ? `<div class="bk-acts">
         ${b.status==="blocked" ? `<button type="button" class="btn warn sm" data-act="del">删除占用</button>` : `
@@ -2306,6 +2310,7 @@ function bkCardHtml(b){
           ${b.status==="confirmed" && !done && !past ? `<button type="button" class="btn ${started?"ghost":"solid"} sm" data-act="copy">复制确认消息</button>` : ""}
           ${c && b.status==="confirmed" && !done ? `<button type="button" class="btn ghost sm" data-act="paybal">用余额付款</button>` : ""}
           <button type="button" class="btn ghost sm" data-act="client">${c?"打开档案":"建立档案"}</button>
+          ${referrerOf(b) ? `<button type="button" class="btn ghost sm" data-act="refclient">打开推荐人档案</button>` : ""}
           ${it ? `<button type="button" class="btn ghost sm" data-act="intake">看问卷</button>` : ""}
           ${["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
           ${bkAlive(b) && !done && !past ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}
@@ -2456,6 +2461,7 @@ $("#bk-list").onclick = async e => {
       openEdit(c, { balance: { ref: b.ref, zh: (b.items||[]).map(i=>i.zh).join(" + "), en: (b.items||[]).map(i=>i.en).join(" + "), amount: Math.max(0, Number(b.total_price) - Number(CFG.depositAmount||30)) } });
       return;
     }
+    if (act === "refclient") { const r = referrerOf(b); if (r) openEdit(r, null); }
     if (act === "client") { const c = clientByPhone(b.phone); openEdit(c || null, c ? null : { name: b.name, phone: normPhone(b.phone), email: b.email || "" }); }
     if (act === "intake") { const it = intakes.find(i => normPhone(i.phone) === normPhone(b.phone)); if (it) openIntake(it.id, "s-book"); }
   } catch(err) {
