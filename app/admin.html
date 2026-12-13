@@ -386,7 +386,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261212b"></script>
+<script src="store.js?v=20261212c"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -850,7 +850,8 @@ async function loadShelfAdmin(id){
   shRows = []; shOpen = null; shPhotos = {}; shDraft = {}; shX = null; shActDraft = {};
   if (!id) { shState = "ready"; return renderShelfAdmin(); }
   shState = "loading"; renderShelfAdmin();
-  try { const [r, x] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null)]); if (!cur || cur.id !== id) return; shRows = r; shX = x; shState = "ready"; }
+  try { const [r, x] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null)]); if (!cur || cur.id !== id) return; shRows = r; shX = x; shState = "ready";
+    shSrc = await DB.ingrSrcAdmin(r.map(i => i.id)).catch(() => ({})); }
   catch(e) { shState = "error"; }
   renderShelfAdmin();
 }
@@ -882,6 +883,7 @@ function renderShelfAdmin(){
         </div>
         ${open ? `<div class="sh-body">
           <div class="sh-photos">${ph === undefined ? `<p class="sub">读取照片中…</p>` : ph === null ? `<p class="sub" style="color:var(--warn)">照片读取失败</p>` : fig(ph.front, "正面") + fig(ph.ingredients, "成分表")}</div>
+          ${ingrTools(r)}
           ${shActEditor(r)}
           <label class="l">标签</label>
           <div class="chips" style="margin-bottom:12px">${Object.keys(SHELF.verdict).map(k => `<button type="button" class="chip ${d.v===k?"on":""}" data-shv="${k}" data-shid="${esc(r.id)}">${SHV(k)}</button>`).join("")}</div>
@@ -949,6 +951,7 @@ function renderPlusAdmin(){
       ${open ? `<div class="sh-body">
         <div class="sh-photos">${ph === undefined ? `<p class="sub">读取照片中…</p>` : ph === null ? `<p class="sub" style="color:var(--warn)">照片读取失败</p>` : fig(ph.front, "正面") + fig(ph.ingredients, "成分表")}</div>
         ${q.ingr_text ? `<div class="sh-ingr">${esc(q.ingr_text)}</div>` : ""}
+        <div style="margin:0 0 10px">${q.sys && q.sys.src && q.sys.src.url ? `<span class="sub" style="font-size:12px">成分表系统自动查找 · <a href="${esc(q.sys.src.url)}" target="_blank" rel="noopener">${esc(q.sys.src.title || "来源")}</a> · </span>` : ""}<a class="btn ghost sm" href="${inciUrl(q)}" target="_blank" rel="noopener">在 INCIDecoder 查</a></div>
         ${sysTxt}
         <label class="l">你的建议</label>
         <div class="chips" style="margin-bottom:12px">${Object.keys(AQ_V).map(k => `<button type="button" class="chip ${d.v === k ? "on" : ""}" data-aqv="${k}" data-aqid="${esc(q.id)}">${AQ_V[k]}</button>`).join("")}</div>
@@ -993,6 +996,16 @@ document.addEventListener("input", e => {
   const d = plusDraft[id] || { v: q.verdict || "", zh: q.reply_zh || "", en: q.reply_en || "" };
   d[a.dataset.aqa] = a.value; plusDraft[id] = d;
 });
+
+/* ---------- 成分表来源 + 在 INCIDecoder 查（只在后台，客人看不到） ---------- */
+let shSrc = {};
+const inciUrl = r => "https://incidecoder.com/search?query=" + encodeURIComponent([r.brand, r.name].filter(Boolean).join(" "));
+function ingrTools(r){
+  const src = shSrc[r.id], x = (shX && shX[r.id]) || {};
+  const line = !src ? "" : src.kind === "notfound" ? `<span class="sub" style="font-size:12px;color:var(--warn)">系统自动查找：没查到 · </span>`
+    : `<span class="sub" style="font-size:12px">成分表${src.kind === "library" ? "来自共享成分表库" : "系统自动查找"}${src.url ? ` · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title || "来源")}</a>` : ""}${src.note ? ` · ${esc(src.note)}` : ""} · 请核对 · </span>`;
+  return `<div style="margin:0 0 10px">${line}<a class="btn ghost sm" href="${inciUrl(r)}" target="_blank" rel="noopener">在 INCIDecoder 查</a>${!src && !(x.ingr_text || "").trim() ? ` <span class="sub" style="font-size:12px">客人没有填成分表</span>` : ""}</div>`;
+}
 /* ---------- 护肤搭配提醒（规则在 compat.js；客人在 app 里看到的是同一份） ---------- */
 const RX = { yes: "医生处方", no: "非处方", unsure: "不确定是否处方" };
 function shActLine(r){
