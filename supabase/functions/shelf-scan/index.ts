@@ -42,13 +42,18 @@ function parseJson(text: string) {
   if (s < 0 || e <= s) return null;
   try { return JSON.parse(text.slice(s, e + 1)); } catch { return null; }
 }
+// 服务器密钥：旧项目叫 SUPABASE_SERVICE_ROLE_KEY；新的 API 密钥体系里是 SUPABASE_SECRET_KEYS（JSON）
+function serverKey(): string {
+  try { const m = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); const k = m.default || Object.values(m)[0]; if (k) return String(k); } catch { /* 用旧的 */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 const cat = (v: unknown) => CATS.includes(String(v)) ? String(v) : "";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   let takenId: string | null = null;
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, serverKey());
   try {
     const { phone, code, mode, images } = await req.json();
     if (!["shelf", "item"].includes(mode)) return json({ ok: false, error: "bad_request" }, 400);
