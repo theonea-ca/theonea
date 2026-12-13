@@ -1878,13 +1878,16 @@ const clientByPhone = p => clients.find(c => c.phone && c.phone === normPhone(p)
 const SKIP_KEYS = ["姓名","电话"];
 const FLAG = (k,v) => (k==="过敏史"||k==="皮肤疾病") ? v.startsWith("有") : k==="怀孕/哺乳" ? v!=="否" : k==="A酸类产品" ? v!=="没有" : k==="近3个月医美" ? v!=="都没有" : false;
 
+/* 选了老客问卷（来过 The ONEA），但后台没有这个手机号的档案：可能是新客选错了 */
+const intakeMaybeNew = it => it.visit_type === "老客更新" && !clientByPhone(it.phone);
+const INTAKE_REDO_MSG = "你好～谢谢你提前填了问卷！你是第一次来 The ONEA，麻烦再打开一次问卷，选「第一次来」填完整版，大约 5 分钟，这样我能更了解你的皮肤 😊 theonea.ca/intake.html\n\nHi! Thanks for filling in the form. Since this is your first visit, could you open it once more and choose \"First visit\" for the full version? It takes about 5 minutes and helps me get to know your skin. theonea.ca/intake.html";
 function intakeRow(it){
   const c = clientByPhone(it.phone);
   return `<div class="inbox-row ${it.handled?"old":""}" data-intake="${esc(it.id)}">
     <span class="dot ${it.handled?"off":""}"></span>
     <div class="info"><div class="nm">${esc(it.name)} <span class="tag">${esc(it.visit_type||"")}</span></div>
       <div class="meta">${fmtPhone(it.phone)}${it.appt_date?` · 预约 ${esc(it.appt_date)}`:""} · 提交于 ${fmtDT(it.created_at)}</div></div>
-    <span class="tag">${c?"已有档案":"新客人"}</span></div>`;
+    <span class="tag" ${intakeMaybeNew(it)?'style="color:var(--warn);border-color:var(--warn)"':""}>${intakeMaybeNew(it)?"可能选错问卷":c?"已有档案":"新客人"}</span></div>`;
 }
 function renderInbox(){ _renderInbox(); renderDash(); }
 function _renderInbox(){
@@ -1949,8 +1952,14 @@ function openIntake(id, from){
       <button type="button" class="btn ghost sm" id="it-handled">${it.handled?"标记为未处理":"标记为已处理"}</button>
       <button type="button" class="btn warn sm" id="it-del">删除问卷</button>
     </div>
+    ${intakeMaybeNew(it) ? `<div class="banner" style="margin-top:12px">这位客人选了「来过 The ONEA」的简短问卷，但后台没有这个手机号的档案，可能是第一次来的客人选错了，少填了肤质、皮肤困扰和护理习惯。（如果是老工作室时期的客人，还没建档，可以忽略。）
+      <div style="margin-top:8px"><button type="button" class="btn ghost sm" id="it-redo">复制请她重填的微信消息</button></div></div>` : ""}
     <p class="sub" style="margin-top:8px">红色 = 健康与禁忌里需要留意的回答。</p>
     <div class="card">${rows}</div>`;
+  if ($("#it-redo")) $("#it-redo").onclick = async () => {
+    try { await navigator.clipboard.writeText(INTAKE_REDO_MSG); toast("已复制，可以直接粘贴到微信"); }
+    catch(e){ window.prompt("长按复制", INTAKE_REDO_MSG); }
+  };
   $("#it-handled").onclick = async () => {
     try { await DB.setIntakeHandled(it.id, !it.handled); it.handled = !it.handled; openIntake(it.id, from); toast(it.handled?"已标记为已处理":"已标记为未处理"); }
     catch(e){ toast("操作失败：" + (e.message||"")); }

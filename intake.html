@@ -121,6 +121,7 @@
   .senderr p{margin:4px 0 0;color:inherit}
   .senderr details{margin-top:8px;color:var(--ink,#1E1E1E)}
   .senderr summary{cursor:pointer;font-size:13px}
+.visit-hint{font-size:12.5px;line-height:1.6;color:#8A8378;margin:-6px 0 18px;text-align:center}
 </style>
 </head>
 <body>
@@ -140,8 +141,9 @@
 
     <div class="visit">
       <label><input type="radio" name="visit" value="new" checked><b><span class="zh">第一次来</span><span class="en">First visit</span></b><small><span class="zh">填写完整问卷</span><span class="en">Full form</span></small></label>
-      <label><input type="radio" name="visit" value="return"><b><span class="zh">再次到店</span><span class="en">Returning</span></b><small><span class="zh">只更新变化</span><span class="en">Quick update</span></small></label>
+      <label><input type="radio" name="visit" value="return"><b><span class="zh">来过 The ONEA</span><span class="en">Been here before</span></b><small><span class="zh">只更新变化</span><span class="en">Quick update</span></small></label>
     </div>
+    <p class="visit-hint"><span class="zh">第一次来 The ONEA，请选「第一次来」。</span><span class="en">First time at The ONEA? Please choose “First visit”.</span></p>
 
     <form id="form" novalidate></form>
   </div>
