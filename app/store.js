@@ -932,6 +932,30 @@
       if (error) throw error; return patch;
     },
 
+    /* ---------- 拍照识别护肤品（Edge Function shelf-scan + Claude） ---------- */
+    async shelfScanLeft(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return { ok: true, open: !!plusDemo.edit(c.id), used: Number(localStorage.getItem("onea:demo-scan") || 0), limit: 25 }; }
+      return shelfRpc("shelf_scan_left", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfScan(phone, code, mode, images) {   // mode: "shelf"（一张照片里多件）/ "item"（正面 + 成分表）
+      if (!LIVE) {
+        const used = Number(localStorage.getItem("onea:demo-scan") || 0) + images.length; localStorage.setItem("onea:demo-scan", String(used));
+        await new Promise(r => setTimeout(r, 600));
+        return mode === "shelf" ? { ok: true, left: 25 - used, products: [
+            { brand: "La Roche-Posay", name: "Toleriane Hydrating Gentle Cleanser", category: "cleanser", unsure: false },
+            { brand: "The Ordinary", name: "Niacinamide 10% + Zinc 1%", category: "serum", unsure: false },
+            { brand: "", name: "Sunscreen SPF 50", category: "sunscreen", unsure: true } ] }
+          : { ok: true, left: 25 - used, item: { brand: "The Ordinary", name: "Glycolic Acid 7% Toning Solution", category: "exfoliant",
+              ingredients: "Aqua (Water), Glycolic Acid, Rosa Damascena Flower Water, Hamamelis Virginiana Leaf Water, Glycerin, Panax Ginseng Root Extract", partial: false, unsure: false } };
+      }
+      try {
+        const db = await sb();
+        const { data, error } = await db.functions.invoke("shelf-scan", { body: { phone: normPhone(phone), code: String(code || "").trim(), mode, images } });
+        if (error) { let b = null; try { b = await error.context.json(); } catch (e) {} return b && b.error ? { ok: false, ...b } : { ok: false, error: "network" }; }
+        return data;
+      } catch (e) { return { ok: false, error: "network" }; }
+    },
+
     /* ---------- 护肤人格测试（app 版） ---------- */
     async skinQuizGet(phone, code) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return { ok: true, result: quizDemo.get(c.id) }; }
