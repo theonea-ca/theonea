@@ -279,6 +279,13 @@ nav button.on{color:var(--ink)}
 .cglist button small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.5}
 .cglist button.mine{border-color:#B79A7A;background:#FBF7F1}
 .cgsheet{position:fixed;inset:0;background:var(--bg);z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) 20px 40px}
+.scpanel{margin-top:10px}
+.scrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.scrow:first-of-type{border-top:0}
+.scrow.off{opacity:.5}
+.scrow .scf{flex:1;min-width:0;display:grid;gap:8px}
+.scrow input[type=checkbox]{width:18px;height:18px;margin-top:13px;flex:none;accent-color:#1F1D1A}
+.scrow input:not([type=checkbox]),.scrow select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
 /* 季中回访 + 买前问一问 */
 .ckcard h2,.aqcard h2{margin-top:4px}
 .ckcard.done{padding:14px 18px}
@@ -628,7 +635,7 @@ html[lang="en"] .up-date{font-family:var(--serif-en);font-size:24px}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261212a"></script>
+<script src="store.js?v=20261212b"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
@@ -764,6 +771,22 @@ const T = {
     ntEmpty:"No notes yet.", ntErr:"Healing Notes are still being set up. Please check back soon.", ntNet:"Connection problem — please try again.", ntClose:"Close", ntDone:"Keep this note · Done"
   }
 };
+
+/* 拍照识别（AI） */
+Object.assign(T.zh, { scBtn:"📷 拍照识别", scBusy:"AI 正在识别照片里的产品，大约需要 10–30 秒…", scLeft:"本季还可识别 {n} 张照片",
+  scFound:"识别到 {n} 件产品", scCheck:"请逐件核对名称和类别，不需要的取消勾选。加入后再给每件补上照片和成分表。", scUnsure:"看不太清，请核对",
+  scNone:"没有识别到护肤品。可以换个角度、离近一点，让产品正面的字清楚一些再试。", scRoom:"护肤柜最多还能放 {n} 件，请少选几件。",
+  scAdd:"加入护肤柜（{n} 件）", scAdded:"已加入 {n} 件，记得给每件补上照片和成分表", scAfter:"照片只用来识别文字，The ONEA 不会保存。识别结果可能有错，请以产品包装为准。",
+  scLimit:"本季的识别次数不够了（每季 25 张照片），可以手动填写。", scClosed:"开通本季 Shelf Edit 后可以使用拍照识别。", scDown:"拍照识别暂时不可用，请先手动填写。", scFail:"这次没有识别成功（没有扣次数），请换一张更清楚的照片再试。",
+  scMax3:"一次最多识别 3 张，已选前 3 张。", scFill:"✨ 用照片自动填写", scFilling:"识别中…", scFillTip:"拍好产品正面（和成分表）后，可以用 AI 自动填写名称、品牌和成分表。",
+  scFilled:"已自动填写，请核对。", scUnsureFill:"已填写，但有些字看不太清，请仔细核对。", scPartial:"成分表只识别到一部分，请核对或补全。" });
+Object.assign(T.en, { scBtn:"📷 Scan with AI", scBusy:"AI is reading the products in your photos — about 10–30 seconds…", scLeft:"{n} photo scans left this season",
+  scFound:"Found {n} products", scCheck:"Check each name and type, and untick anything you don't want. Add photos and ingredient lists to each one afterwards.", scUnsure:"Hard to read — please check",
+  scNone:"No skincare products were found. Try again from closer, with the front labels clearly visible.", scRoom:"Your shelf has room for {n} more — please select fewer.",
+  scAdd:"Add to my shelf ({n})", scAdded:"Added {n}. Remember to add photos and ingredient lists to each one", scAfter:"Photos are only used to read the labels and aren't saved by The ONEA. Results can be wrong — the packaging is always right.",
+  scLimit:"Not enough scans left this season (25 photos per season). You can still fill things in by hand.", scClosed:"Photo scanning opens once this season's Shelf Edit is open.", scDown:"Photo scanning isn't available right now — please fill things in by hand.", scFail:"That didn't work (no scan was used). Please try a clearer photo.",
+  scMax3:"Up to 3 photos at a time — the first 3 were used.", scFill:"✨ Fill in from photos", scFilling:"Reading…", scFillTip:"Once you've photographed the front (and the ingredient list), AI can fill in the name, brand and ingredients for you.",
+  scFilled:"Filled in — please check.", scUnsureFill:"Filled in, but some text was hard to read — please check carefully.", scPartial:"Only part of the ingredient list could be read — please check or complete it." });
 
 /* Shelf Edit 升级：季中回访 + 买前问一问 */
 Object.assign(T.zh, { ckTitle:"季中回访", ckSub:"用了 4 周，想听听你的感受。我会根据你的回答，调整你的护肤卡。", ckTodaySub:"你的护肤柜已经用了 4 周，花 1 分钟告诉我皮肤的变化。", ckGo:"去回答",
@@ -1741,6 +1764,7 @@ async function loadShelf(){
   const s = creds();
   const [r, rt, st, ex, pl] = await Promise.all([DB.shelfList(s.phone, s.code), DB.routineGet(s.phone, s.code).catch(() => null), DB.shelfEditStatus(s.phone, s.code).catch(() => null), DB.shelfExtraList(s.phone, s.code).catch(() => null), DB.shelfPlusStatus(s.phone, s.code).catch(() => null)]);
   if (!client) return;
+  DB.shelfScanLeft(s.phone, s.code).then(x => { scanLeft = x && x.ok ? x : null; if (client && !shelfEdit && !askEdit) renderShelf(); }).catch(() => {});
   plus = pl && pl.ok ? pl : null;
   if (st && st.ok) { seStat = st; store.set("seStat", st); } else if (!seStat) seStat = store.get("seStat", null);
   if (rt && rt.ok) { routine = rt.card ? { ...rt.card, published_at: rt.published_at } : null; store.set("routine", routine); }
@@ -2052,7 +2076,8 @@ function renderShelf(){
   const editable = canEditShelf(), st = seState();
   if (!editable && !items.length) { box.innerHTML = head + routineCard() + checkinCard() + askSection() + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`; const m0 = $("#rc-more"); if (m0) m0.onclick = () => { rcOpen = !rcOpen; renderShelf(); }; return; }
   let body = `<div class="shelf-sum"><div class="n"><b>${t("shelfCount",{n:items.length,m:lim})}</b><br>${items.length ? (waiting ? t("shelfWaiting",{n:waiting}) : t("shelfAllSeen")) : ""}</div>
-    ${editable ? `<button class="btn solid" id="shelf-add" ${full?"disabled":""}>${t("shelfAdd")}</button>` : ""}</div>`;
+    ${editable ? `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${scanOk() && !full ? `<label class="btn ghost" id="scan-btn">${t("scBtn")}<input type="file" accept="image/*" multiple hidden id="scan-in"></label>` : ""}<button class="btn solid" id="shelf-add" ${full?"disabled":""}>${t("shelfAdd")}</button></div>` : ""}</div>
+    ${editable ? scanPanel() : ""}`;
   if (st === "submitted" || st === "closed") body += `<p class="sub" style="margin-top:8px">${t(st === "submitted" ? "seLocked" : "seClosed")}</p>`;
   if (full && editable) body += `<p class="sub" style="margin-top:8px">${t("shelfFull",{m:lim})}</p>`;
   if (shelfErr) body += `<p class="sub" style="margin-top:10px;color:#A0563F">${t(shelfErr)}</p>`;
@@ -2095,7 +2120,7 @@ function shelfForm(){
     <h2 style="margin-bottom:${e.swapFor?"6":"14"}px">${t(e.swapFor ? "swapTitle" : e.id ? "fEditTitle" : "fNewTitle")}</h2>
     ${e.swapFor ? `<p class="sub" style="margin-bottom:14px">${t("swapFor",{a:esc(e.swapName||"")})}</p>` : ""}
     <div class="field"><label>${t("fPhotos")}</label><div class="pslots">${slot("front", t("fFront"))}${slot("ingredients", t("fIngr"))}</div>
-      <p class="sub" style="font-size:12px;margin-top:8px">${e.loading ? t("fLoading") : t("fPhotoTip")}</p></div>
+      <p class="sub" style="font-size:12px;margin-top:8px">${e.loading ? t("fLoading") : t("fPhotoTip")}</p>${autoFillBtn(e, "sf")}</div>
     <div class="field"><label>${t("fName")} <span class="req">*</span></label><input data-sf="name" value="${esc(e.name)}" placeholder="${esc(t("fNamePh"))}" maxlength="120"></div>
     <div class="field"><label>${t("fBrand")}</label><input data-sf="brand" value="${esc(e.brand)}" placeholder="${esc(t("fBrandPh"))}" maxlength="120"></div>
     <div class="two">
@@ -2189,6 +2214,89 @@ function bindShelfForm(){
     if (r && r.ok) { shelfEdit = null; toast(t("sDeleted")); await loadShelf(); renderShelf(); }
     else $("#sf-err").textContent = t("eSave");
   };
+}
+
+/* ================= 拍照识别（AI）：拍护肤柜 → 草稿清单；单件产品 → 自动填写 ================= */
+let scanLeft = null, scanBusy = false, scanDrafts = null, scanErr = "";
+const scanRemain = () => scanLeft && scanLeft.ok ? Math.max(0, (scanLeft.limit || 25) - (scanLeft.used || 0)) : 0;
+const scanOk = () => !!(scanLeft && scanLeft.ok && scanLeft.open && scanRemain() > 0);
+const scanMsg = r => t({ scan_limit: "scLimit", not_open: "scClosed", no_key: "scDown", not_ready: "scDown", ai_error: "scFail", bad_photo: "ePhoto" }[r && r.error] || "scFail");
+function scanPanel(){
+  if (scanBusy && !askEdit && !shelfEdit) return `<div class="card scpanel"><p class="sub">${t("scBusy")}</p></div>`;
+  if (scanErr) return `<div class="card scpanel"><p class="sub" style="color:#A0563F">${esc(scanErr)}</p></div>`;
+  if (!scanDrafts) return scanLeft && scanLeft.ok && scanLeft.open ? `<p class="sub" style="font-size:11.5px;margin-top:6px;text-align:right">${t("scLeft", { n: scanRemain() })}</p>` : "";
+  const lim = (shelf && shelf.limit) || SHELF.limit, room = lim - ((shelf && shelf.items) || []).length;
+  const on = scanDrafts.filter(d => d.on).length;
+  const opts = v => `<option value="">${t("choose")}</option>` + SHELF.steps.map(k => `<option value="${k}" ${k === v ? "selected" : ""}>${SH("category", k)}</option>`).join("");
+  return `<div class="card scpanel"><h2 style="font-size:17px">${t("scFound", { n: scanDrafts.length })}</h2><p class="sub" style="margin:4px 0 10px">${t("scCheck")}</p>
+    ${scanDrafts.length ? scanDrafts.map((d, i) => `<div class="scrow ${d.on ? "" : "off"}">
+      <input type="checkbox" data-scon="${i}" ${d.on ? "checked" : ""} aria-label="${esc(d.name)}">
+      <div class="scf"><input data-scf="name" data-i="${i}" value="${esc(d.name)}" placeholder="${esc(t("fName"))}">
+        <div class="two"><input data-scf="brand" data-i="${i}" value="${esc(d.brand)}" placeholder="${esc(t("fBrand"))}"><select data-scf="category" data-i="${i}">${opts(d.category)}</select></div>
+        ${d.unsure ? `<span class="vpill wait">${t("scUnsure")}</span>` : ""}</div></div>`).join("") : `<p class="sub">${t("scNone")}</p>`}
+    ${on > room ? `<p class="sub" style="color:#A0563F;margin-top:8px">${t("scRoom", { n: room })}</p>` : ""}
+    <div class="sform-acts" style="margin-top:12px"><button type="button" class="btn ghost" id="sc-cancel">${t("fCancel")}</button>
+      <button type="button" class="btn solid" id="sc-add" ${!on || on > room ? "disabled" : ""}>${t("scAdd", { n: on })}</button></div>
+    <p class="sub" style="font-size:11.5px;margin-top:10px">${t("scAfter")}</p></div>`;
+}
+async function photoToData(file, side, limit){
+  const url = URL.createObjectURL(file);
+  try { return shrink(await loadImg(url), side, limit); } finally { URL.revokeObjectURL(url); }
+}
+document.addEventListener("change", async e => {
+  if (e.target.id === "scan-in") {
+    const files = [...e.target.files].slice(0, 3); if (!files.length) return;
+    if (files.length > scanRemain()) { toast(t("scLimit")); return; }
+    if ([...e.target.files].length > 3) toast(t("scMax3"));
+    scanErr = ""; scanDrafts = null; scanBusy = true; renderShelf();
+    let imgs = []; try { imgs = await Promise.all(files.map(f => photoToData(f, 1500, 600000))); } catch (x) { scanBusy = false; scanErr = t("ePhoto"); renderShelf(); return; }
+    const s = creds(), r = await DB.shelfScan(s.phone, s.code, "shelf", imgs);
+    scanBusy = false;
+    if (r && r.ok) { scanDrafts = (r.products || []).map(p => ({ ...p, on: true })); if (scanLeft) scanLeft.used = (scanLeft.limit || 25) - (r.left ?? scanRemain()); }
+    else { scanErr = scanMsg(r); if (r && r.error === "scan_limit" && scanLeft) scanLeft.used = scanLeft.limit; }
+    renderShelf(); return;
+  }
+  const c = e.target.closest("[data-scon]"); if (c && scanDrafts) { scanDrafts[+c.dataset.scon].on = c.checked; renderShelf(); }
+});
+document.addEventListener("input", e => {
+  const f = e.target.closest("[data-scf]"); if (f && scanDrafts) scanDrafts[+f.dataset.i][f.dataset.scf] = f.value;
+});
+document.addEventListener("click", async e => {
+  if (e.target.closest("#sc-cancel")) { scanDrafts = null; scanErr = ""; renderShelf(); return; }
+  const add = e.target.closest("#sc-add");
+  if (add && scanDrafts) {
+    const pick = scanDrafts.filter(d => d.on && (d.name || "").trim()); if (!pick.length) return toast(t("eNameReq"));
+    add.disabled = true; add.textContent = t("fSaving");
+    const s = creds(); let n = 0;
+    for (const d of pick) { const r = await DB.shelfSave(s.phone, s.code, undefined, { name: d.name.trim(), brand: (d.brand || "").trim(), category: d.category || "", usage: "", opened: "", note: "" }).catch(() => null); if (r && r.ok) n++; else break; }
+    scanDrafts = null; toast(t("scAdded", { n })); await loadShelf(); renderShelf(); return;
+  }
+  const af = e.target.closest("[data-autofill]");
+  if (af) {
+    const kind = af.dataset.autofill, ed = kind === "aq" ? askEdit : shelfEdit; if (!ed || !ed.front || scanBusy) return;
+    const imgs = [ed.front].concat(ed.ingredients ? [ed.ingredients] : []);
+    if (imgs.length > scanRemain()) return toast(t("scLimit"));
+    scanBusy = true; af.disabled = true; af.textContent = t("scFilling");
+    const s = creds(), r = await DB.shelfScan(s.phone, s.code, "item", imgs);
+    scanBusy = false;
+    const cur = kind === "aq" ? askEdit : shelfEdit; if (!cur) return;
+    if (!r || !r.ok) { toast(scanMsg(r)); renderShelf(); return; }
+    if (scanLeft) scanLeft.used = (scanLeft.limit || 25) - (r.left ?? scanRemain());
+    const it = r.item || {};
+    if (it.name && !cur.name.trim()) cur.name = it.name;
+    if (it.brand && !cur.brand.trim()) cur.brand = it.brand;
+    if (it.category && !cur.category) cur.category = it.category;
+    if (it.ingredients && !(cur.ingr_text || "").trim() && cur.category !== "tool") cur.ingr_text = it.ingredients;
+    cur.aiNote = it.partial ? "scPartial" : it.unsure ? "scUnsureFill" : "scFilled";
+    renderShelf();
+  }
+});
+function autoFillBtn(e, kind){
+  if (!scanLeft || !scanLeft.ok || !scanLeft.open) return "";
+  if (!e.front) return `<p class="sub" style="font-size:12px;margin-top:8px">${t("scFillTip")}</p>`;
+  const need = e.ingredients ? 2 : 1;
+  return `<button type="button" class="btn ghost full" data-autofill="${kind}" style="margin-top:10px" ${scanRemain() < need ? "disabled" : ""}>${t("scFill")}</button>
+    <p class="sub" style="font-size:11.5px;margin-top:6px">${e.aiNote ? `<b style="font-weight:500;color:var(--ink)">${t(e.aiNote)}</b> ` : ""}${t("scLeft", { n: scanRemain() })}</p>`;
 }
 
 /* ================= Shelf Edit 升级：季中回访 + 买前问一问 ================= */
@@ -2290,7 +2398,7 @@ function askForm(){
       ${e[k] ? `<button type="button" class="linkbtn" data-aqrm="${k}">${t("fRemove")}</button>` : ""}</div>`;
   return `<section><div class="card">
     <h2 style="margin-bottom:6px">${t("aqFormTitle")}</h2><p class="sub" style="margin-bottom:14px">${t("aqFormSub")}</p>
-    <div class="field"><label>${t("fPhotos")}</label><div class="pslots">${slot("front", t("fFront"))}${slot("ingredients", t("fIngr"))}</div></div>
+    <div class="field"><label>${t("fPhotos")}</label><div class="pslots">${slot("front", t("fFront"))}${slot("ingredients", t("fIngr"))}</div>${autoFillBtn(e, "aq")}</div>
     <div class="field"><label>${t("fName")} <span class="req">*</span></label><input data-aq="name" value="${esc(e.name)}" placeholder="${esc(t("fNamePh"))}" maxlength="120"></div>
     <div class="field"><label>${t("fBrand")}</label><input data-aq="brand" value="${esc(e.brand)}" placeholder="${esc(t("fBrandPh"))}" maxlength="120"></div>
     <div class="two">
