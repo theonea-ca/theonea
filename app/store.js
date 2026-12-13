@@ -956,6 +956,37 @@
       } catch (e) { return { ok: false, error: "network" }; }
     },
 
+    /* ---------- 自动查找成分表（共享成分表库 → 上网查；Edge Function shelf-scan, mode lookup） ---------- */
+    async shelfLookup(phone, code, p) {   // p: { brand, name, category, item_id? }
+      if (!LIVE) {
+        await new Promise(r => setTimeout(r, 700));
+        const hit = /essence|cleanser|serum|sk-ii|torriden/i.test((p.brand || "") + " " + (p.name || ""));
+        if (!hit) { if (p.item_id) shelfDemo.src(p.item_id, { kind: "notfound" }); return { ok: true, found: false, left: 19 }; }
+        const ingr = "Water, Glycerin, Butylene Glycol, Niacinamide, Panthenol, Sodium Hyaluronate, Phenoxyethanol";
+        if (p.item_id) { const all = shelfDemo.all(), it = all.find(x => x.id === p.item_id); if (it && !(it.ingr_text || "").trim()) { it.ingr_text = ingr; shelfDemo.put(all); }
+          shelfDemo.src(p.item_id, { kind: "web", url: "https://www.sephora.com/", title: "Sephora" }); }
+        return { ok: true, found: true, kind: "web", ingredients: ingr, url: "https://www.sephora.com/", title: "Sephora", note: "", left: 19 };
+      }
+      try {
+        const db = await sb();
+        const { data, error } = await db.functions.invoke("shelf-scan", { body: { phone: normPhone(phone), code: String(code || "").trim(), mode: "lookup", ...p } });
+        if (error) { let b = null; try { b = await error.context.json(); } catch (e) {} return b && b.error ? { ok: false, ...b } : { ok: false, error: "network" }; }
+        return data;
+      } catch (e) { return { ok: false, error: "network" }; }
+    },
+    async shelfIngrSources(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return { ok: true, left: 19, items: shelfDemo.srcAll() }; }
+      return shelfRpc("shelf_ingr_sources", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async ingrSrcAdmin(itemIds) {   // 后台：这些产品的成分表来源
+      if (!itemIds || !itemIds.length) return {};
+      if (!LIVE) { const m = {}; shelfDemo.srcAll().forEach(x => { if (itemIds.includes(x.item_id)) m[x.item_id] = x; }); return m; }
+      const db = await sb();
+      const { data, error } = await db.from("shelf_ingr_src").select("*").in("item_id", itemIds);
+      if (error) throw error;
+      return (data || []).reduce((m, r) => (m[r.item_id] = r, m), {});
+    },
+
     /* ---------- 护肤人格测试（app 版） ---------- */
     async skinQuizGet(phone, code) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return { ok: true, result: quizDemo.get(c.id) }; }
@@ -1044,6 +1075,8 @@
   }
   const shelfDemo = {
     KEY: "onea:demo-shelf", PKEY: "onea:demo-shelf-photos",
+    srcAll() { try { return JSON.parse(localStorage.getItem("onea:demo-ingrsrc") || "[]"); } catch (e) { return []; } },
+    src(id, v) { const a = this.srcAll().filter(x => x.item_id !== id); a.push({ item_id: id, ...v }); try { localStorage.setItem("onea:demo-ingrsrc", JSON.stringify(a)); } catch (e) {} },
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
     put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); return true; } catch (e) { return false; } },
     photos() { try { return JSON.parse(localStorage.getItem(this.PKEY) || "{}"); } catch (e) { return {}; } },

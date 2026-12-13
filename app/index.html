@@ -635,7 +635,7 @@ html[lang="en"] .up-date{font-family:var(--serif-en);font-size:24px}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261212b"></script>
+<script src="store.js?v=20261212c"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
@@ -771,6 +771,12 @@ const T = {
     ntEmpty:"No notes yet.", ntErr:"Healing Notes are still being set up. Please check back soon.", ntNet:"Connection problem — please try again.", ntClose:"Close", ntDone:"Keep this note · Done"
   }
 };
+
+/* 自动查找成分表 */
+Object.assign(T.zh, { lkBusy:"正在自动查找成分表…", lkFound:"成分表由系统自动查找，请核对", lkSrc:"来源", lkNone:"没查到成分表，请拍一张成分表或粘贴文字",
+  lkLimit:"本季自动查找次数已用完（每季 20 次），请拍成分表或粘贴文字。", lkDone:"已自动找到 {n} 件产品的成分表，请核对", lkReading:"正在读取成分表…", lkLooking:"正在查找成分表…" });
+Object.assign(T.en, { lkBusy:"Looking up the ingredient list…", lkFound:"Ingredient list found automatically — please check", lkSrc:"Source", lkNone:"No ingredient list found — please add a photo of it or paste the text",
+  lkLimit:"You've used all 20 automatic look-ups this season. Please add a photo of the ingredient list or paste the text.", lkDone:"Found ingredient lists for {n} products — please check", lkReading:"Reading the ingredient list…", lkLooking:"Looking up the ingredient list…" });
 
 /* 拍照识别（AI） */
 Object.assign(T.zh, { scBtn:"📷 拍照识别", scBusy:"AI 正在识别照片里的产品，大约需要 10–30 秒…", scLeft:"本季还可识别 {n} 张照片",
@@ -1764,6 +1770,7 @@ async function loadShelf(){
   const s = creds();
   const [r, rt, st, ex, pl] = await Promise.all([DB.shelfList(s.phone, s.code), DB.routineGet(s.phone, s.code).catch(() => null), DB.shelfEditStatus(s.phone, s.code).catch(() => null), DB.shelfExtraList(s.phone, s.code).catch(() => null), DB.shelfPlusStatus(s.phone, s.code).catch(() => null)]);
   if (!client) return;
+  DB.shelfIngrSources(s.phone, s.code).then(x => { if (x && x.ok) { ingrSrc = {}; (x.items || []).forEach(r => { ingrSrc[String(r.item_id)] = r; }); if (client && !shelfEdit && !askEdit) renderShelf(); } }).catch(() => {});
   DB.shelfScanLeft(s.phone, s.code).then(x => { scanLeft = x && x.ok ? x : null; if (client && !shelfEdit && !askEdit) renderShelf(); }).catch(() => {});
   plus = pl && pl.ok ? pl : null;
   if (st && st.ok) { seStat = st; store.set("seStat", st); } else if (!seStat) seStat = store.get("seStat", null);
@@ -1799,7 +1806,7 @@ function shelfItem(it){
       ${meta?`<div class="meta">${meta}</div>`:""}${meta2?`<div class="meta">${meta2}</div>`:""}
       ${(() => { if (it.usage === "not_using" || it.category === "tool") return ""; const p = CMP.profile(it), a = CMP.labels([...p.cls].filter(k => k !== "spf"), lang), so = CMP.SOURCES[p.src === "none" ? "pending" : p.src];
         return `<div class="acts">${a.length ? t("actFound",{a:esc(a.join(" · "))}) + " · " : ""}${esc(lang === "en" ? so.en : so.zh)}</div>`; })()}
-      ${it.category !== "tool" && !it.has_ingredients && !(it.ingr_text||"").trim() ? `<div class="meta" style="color:#A0563F">${t("noPhoto")}</div>`:""}
+      ${ingrLine(it)}
       ${it.note?`<div class="cnote">“${esc(it.note)}”</div>`:""}
       ${swapLine}<div>${stopPill}${vp}${it.stopped_at ? "" : wait}</div>
       ${advice?`<div class="advice"><small>${t("adviceBy")}</small>${esc(advice)}</div>`:""}
@@ -2177,6 +2184,14 @@ function bindShelfForm(){
     const e = shelfEdit;
     if (!e.name.trim()) { $("#sf-err").textContent = t("eNameReq"); return; }
     const btn = $("#sf-save"); shelfBusy = true; btn.disabled = true; btn.textContent = t("fSaving");
+    // 拍了成分表、又没有粘贴文字：先让 AI 读照片（最准）
+    let partialNote = false;
+    if (e.category !== "tool" && !e.ingr_text.trim() && e.ingredients && (!e.id || e.changed.ingredients) && scanOk()) {
+      btn.textContent = t("lkReading");
+      const s0 = creds(), rr = await DB.shelfScan(s0.phone, s0.code, "ingr", [e.ingredients]).catch(() => null);
+      if (rr && rr.ok && rr.item && rr.item.ingredients) { e.ingr_text = rr.item.ingredients; partialNote = !!rr.item.partial; if (scanLeft) scanLeft.used = (scanLeft.limit || 25) - (rr.left ?? scanRemain()); }
+      btn.textContent = t("fSaving");
+    }
     const item = { name: e.name, brand: e.brand, category: e.category, usage: e.usage, opened: e.opened, note: e.note };
     try {
       if (e.changed.front) item.front = e.front || "";
@@ -2191,7 +2206,7 @@ function bindShelfForm(){
     if (e.swapFor) {   // 提交后：换成新产品
       const r = await DB.shelfSwapAdd(s.phone, s.code, e.swapFor, { ...item, ...extra }).catch(() => null);
       shelfBusy = false;
-      if (r && r.ok) { shelfEdit = null; toast(t("swapSaved")); await loadShelf(); renderShelf(); return; }
+      if (r && r.ok) { shelfEdit = null; toast(t("swapSaved")); if (r.id && !tool && !extra.ingr_text && !e.ingredients) queueLookup(r.id, item); await loadShelf(); renderShelf(); return; }
       btn.disabled = false; btn.textContent = t("fSave");
       $("#sf-err").textContent = t({ swap_limit:"eSwapLimit", not_submitted:"eNotSubmitted", photo_too_big:"ePhoto", name_required:"eNameReq", not_ready:"eNotReady" }[r && r.error] || "eSave"); return;
     }
@@ -2202,7 +2217,9 @@ function bindShelfForm(){
       const xNow = JSON.stringify([extra.ingr_text, extra.rx || "", extra.discomfort, extra.discomfort_note]);
       if (isNew ? (extra.ingr_text || extra.rx || extra.discomfort) : xNow !== e.xOrig)
         await DB.shelfExtraSave(s.phone, s.code, r.id || e.id, extra).catch(() => null);
-      shelfEdit = null; toast(t(isNew?"sSaved":"sUpdated")); await loadShelf(); renderShelf(); return; }
+      const nid = r.id || e.id;
+      if (!tool && !extra.ingr_text && !e.ingredients && (isNew || !ingrSrc[String(nid)])) queueLookup(nid, item);
+      shelfEdit = null; toast(t(partialNote ? "scPartial" : isNew ? "sSaved" : "sUpdated")); await loadShelf(); renderShelf(); return; }
     btn.disabled = false; btn.textContent = t("fSave");
     const ek = { name_required:"eNameReq", photo_too_big:"ePhoto", too_many:"eTooMany", not_ready:"eNotReady" }[r && r.error] || "eSave";
     $("#sf-err").textContent = t(ek);
@@ -2214,6 +2231,37 @@ function bindShelfForm(){
     if (r && r.ok) { shelfEdit = null; toast(t("sDeleted")); await loadShelf(); renderShelf(); }
     else $("#sf-err").textContent = t("eSave");
   };
+}
+
+/* ================= 自动查找成分表：拍了成分表 → 读照片；没拍 → 共享库 / 上网查；都没有 → 请客人补 ================= */
+let ingrSrc = {}, lookingUp = new Set(), lookupQueue = [], lookupBusy = false;
+function ingrLine(it){
+  if (it.category === "tool") return "";
+  const id = String(it.id), has = (it.ingr_text || "").trim(), src = ingrSrc[id];
+  if (lookingUp.has(id)) return `<div class="meta">${t("lkBusy")}</div>`;
+  if (has && src && (src.kind === "web" || src.kind === "library"))
+    return `<div class="meta">${t("lkFound")}${src.url ? ` · <a href="${esc(src.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit">${esc(src.title || t("lkSrc"))}</a>` : ""}${src.note ? ` · ${esc(src.note)}` : ""}</div>`;
+  if (!has && !it.has_ingredients) return `<div class="meta" style="color:#A0563F">${t(src && src.kind === "notfound" ? "lkNone" : "noPhoto")}</div>`;
+  return "";
+}
+function queueLookup(id, it){
+  if (!id || !it || !(it.name || "").trim() || it.category === "tool") return;
+  const k = String(id); if (lookingUp.has(k)) return;
+  lookupQueue.push({ id: k, brand: it.brand || "", name: it.name, category: it.category || "" }); lookingUp.add(k); runLookups();
+}
+async function runLookups(){
+  if (lookupBusy) return; lookupBusy = true; let found = 0;
+  while (lookupQueue.length) {
+    const j = lookupQueue.shift(), s = creds();
+    const r = await DB.shelfLookup(s.phone, s.code, { brand: j.brand, name: j.name, category: j.category, item_id: j.id }).catch(() => null);
+    lookingUp.delete(j.id);
+    if (r && r.ok) { ingrSrc[j.id] = r.found ? { kind: r.kind || "web", url: r.url, title: r.title, note: r.note } : { kind: "notfound" }; if (r.found) found++; }
+    else if (r && r.error === "lookup_limit") { lookupQueue.forEach(x => lookingUp.delete(x.id)); lookupQueue = []; toast(t("lkLimit")); }
+    if (client && !shelfEdit && !askEdit) renderShelf();
+  }
+  lookupBusy = false;
+  if (found) toast(t("lkDone", { n: found }));
+  if (client) { await loadShelf(); if (!shelfEdit && !askEdit) renderShelf(); }
 }
 
 /* ================= 拍照识别（AI）：拍护肤柜 → 草稿清单；单件产品 → 自动填写 ================= */
@@ -2268,7 +2316,8 @@ document.addEventListener("click", async e => {
     const pick = scanDrafts.filter(d => d.on && (d.name || "").trim()); if (!pick.length) return toast(t("eNameReq"));
     add.disabled = true; add.textContent = t("fSaving");
     const s = creds(); let n = 0;
-    for (const d of pick) { const r = await DB.shelfSave(s.phone, s.code, undefined, { name: d.name.trim(), brand: (d.brand || "").trim(), category: d.category || "", usage: "", opened: "", note: "" }).catch(() => null); if (r && r.ok) n++; else break; }
+    for (const d of pick) { const it = { name: d.name.trim(), brand: (d.brand || "").trim(), category: d.category || "", usage: "", opened: "", note: "" };
+      const r = await DB.shelfSave(s.phone, s.code, undefined, it).catch(() => null); if (r && r.ok) { n++; if (r.id && it.category !== "tool") queueLookup(r.id, it); } else break; }
     scanDrafts = null; toast(t("scAdded", { n })); await loadShelf(); renderShelf(); return;
   }
   const af = e.target.closest("[data-autofill]");
@@ -2364,6 +2413,7 @@ function sysHtml(sy){
   const acts = lang === "en" ? sy.acts_en : sy.acts_zh;
   const lines = [];
   lines.push(!sy.enough ? `<p class="sub">${t("aqNoIngr")}</p>` : `<p class="sub">${acts && acts.length ? t("aqActs", { a: esc(acts.join(" · ")) }) : t("aqNoActs")}</p>`);
+  if (sy.src) lines.push(`<p class="sub">${t("lkFound")}${sy.src.url ? ` · <a href="${esc(sy.src.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(sy.src.title || t("lkSrc"))}</a>` : ""}${sy.src.note ? ` · ${esc(sy.src.note)}` : ""}</p>`);
   if (sy.same && sy.same.length) lines.push(`<p class="sub">${t("aqSame", { a: esc(sy.same.join(lang === "en" ? ", " : "、")) })}</p>`);
   const fs = (sy.findings || []).map(f => `<div class="rv-f"><span class="rv-lv ${f.level}">${esc(L2(CMP.LEVELS[f.level]))}</span><h3>${esc(L2(f.title))}</h3><div class="rv-it">${(f.items || []).map(esc).join(" · ")}</div><p>${esc(L2(f.body))}</p></div>`).join("");
   if (sy.enough && !(sy.findings || []).length) lines.push(`<p class="sub">${t("aqClear")}</p>`);
@@ -2430,7 +2480,19 @@ function bindAskForm(){
     if (!e.name.trim()) { $("#aq-err").textContent = t("eNameReq"); return; }
     const btn = $("#aq-save"); askBusy = true; btn.disabled = true; btn.textContent = t("fSaving");
     let thumb = ""; try { const src = e.front || e.ingredients; if (src) thumb = shrink(await loadImg(src), 220, 30000); } catch (x) {}
-    const sys = askSys(e);
+    const s1 = creds();
+    if (!e.ingr_text.trim() && e.category !== "tool") {
+      if (e.ingredients && scanOk()) {   // 拍了成分表：读照片
+        btn.textContent = t("lkReading");
+        const rr = await DB.shelfScan(s1.phone, s1.code, "ingr", [e.ingredients]).catch(() => null);
+        if (rr && rr.ok && rr.item && rr.item.ingredients) { e.ingr_text = rr.item.ingredients; if (scanLeft) scanLeft.used = (scanLeft.limit || 25) - (rr.left ?? scanRemain()); }
+      } else if (!e.ingredients) {       // 没拍：上网查
+        btn.textContent = t("lkLooking");
+        const lk = await DB.shelfLookup(s1.phone, s1.code, { brand: e.brand, name: e.name, category: e.category }).catch(() => null);
+        if (lk && lk.ok && lk.found) { e.ingr_text = lk.ingredients; e.src = { url: lk.url, title: lk.title, note: lk.note }; }
+      }
+    }
+    const sys = askSys(e); if (e.src) sys.src = e.src;
     const s = creds(), r = await DB.shelfAskSave(s.phone, s.code, { name: e.name, brand: e.brand, category: e.category, usage: e.usage, ingr_text: e.ingr_text, note: e.note,
       front: e.front || "", ingredients: e.ingredients || "", thumb, sys }).catch(() => null);
     askBusy = false;
