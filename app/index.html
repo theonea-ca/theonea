@@ -279,6 +279,15 @@ nav button.on{color:var(--ink)}
 .cglist button small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.5}
 .cglist button.mine{border-color:#B79A7A;background:#FBF7F1}
 .cgsheet{position:fixed;inset:0;background:var(--bg);z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) 20px 40px}
+/* 季中回访 + 买前问一问 */
+.ckcard h2,.aqcard h2{margin-top:4px}
+.ckcard.done{padding:14px 18px}
+.ckopts{display:flex;flex-wrap:wrap;gap:8px}
+.ckopt{font:inherit;font-size:13.5px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ckopt.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.aqitem{cursor:pointer}
+.aqsys{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#FBFAF7}
+.aqsys .sub{font-size:12.5px;margin-top:4px}
 /* 护肤人格测试（app 版） */
 .qzcard h2{margin-top:4px}
 .qzsheet{z-index:75}
@@ -619,7 +628,7 @@ html[lang="en"] .up-date{font-family:var(--serif-en);font-size:24px}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261211c"></script>
+<script src="store.js?v=20261212a"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
@@ -756,6 +765,36 @@ const T = {
   }
 };
 
+/* Shelf Edit 升级：季中回访 + 买前问一问 */
+Object.assign(T.zh, { ckTitle:"季中回访", ckSub:"用了 4 周，想听听你的感受。我会根据你的回答，调整你的护肤卡。", ckTodaySub:"你的护肤柜已经用了 4 周，花 1 分钟告诉我皮肤的变化。", ckGo:"去回答",
+  ckQ1:"这几周皮肤整体感觉怎么样？", ck_feel_better:"变好了", ck_feel_same:"差不多", ck_feel_worse:"变差了",
+  ckQ2:"有没有哪件产品用着不舒服？（可多选）", ckNone:"都没有",
+  ckQ3:"有没有按护肤卡在用？", ck_followed_mostly:"基本按卡用", ck_followed_partly:"部分按卡用", ck_followed_rarely:"没怎么用",
+  ckQ4:"还想告诉护理师的（选填）", ckNotePh:"例如：最近换季有点干、晚上常常忘记用 A 醇…", ckSend:"提交回访", ckMissing:"请回答前三个问题。",
+  ckThanks:"收到了，谢谢你！", ckAlready:"这一季已经提交过回访了。", ckDone:"本季回访已于 {a} 提交，护理师会根据你的回答调整护肤卡。",
+  aqTitle:"买前问一问", aqIntro:"想买新的护肤品前，先拍照、贴上成分表发给我。系统会先按成分规则检查，再由护理师告诉你：适不适合你、需不需要买。", aqNew:"问一问（本季还剩 {n} 次）",
+  aqUsedUp:"本季的 5 次已经用完，下一季会重新开放。", aqClosed:"开通本季 Shelf Edit 后可以使用。",
+  aqFormTitle:"买前问一问", aqFormSub:"拍下产品正面和成分表，或者把成分表文字贴在下面。成分表越完整，系统检查越准确。", aqUsage:"打算什么时候用", aqIngrTip:"可以从品牌官网或购物页面复制完整成分表粘贴过来。",
+  aqNote:"想问护理师的（选填）", aqNotePh:"例如：想用来改善暗沉，会不会和我的 A 醇冲突？", aqSend:"提交", aqSent:"已提交，系统检查结果在下面",
+  aqWaiting:"等护理师回复", aqReplied:"护理师已回复", aqReplyH:"护理师的建议", aqWaitNote:"护理师会在 {n} 个工作日内回复。",
+  aqGood:"适合入手", aqSkip:"暂时不需要", aqDup:"和现有产品重复", aqAvoid:"不建议",
+  aqSysH:"系统成分检查", aqActs:"识别到的活性成分：{a}", aqNoActs:"没有识别到需要留意的活性成分。", aqNoIngr:"成分表没有填写或不完整，系统无法检查，护理师会看照片后再判断。",
+  aqSame:"你的护肤柜里已经有同类产品：{a}", aqClear:"和你正在用的产品一起看，暂时没有发现需要留意的搭配。", aqSysNote:"系统检查只按成分规则，不代表一定适合或不适合你，请以护理师的建议为准。" });
+Object.assign(T.en, { ckTitle:"Mid-season check-in", ckSub:"It's been about 4 weeks — I'd love to hear how it's going. I'll adjust your Routine Card based on your answers.", ckTodaySub:"You've been using your shelf plan for 4 weeks. Take a minute to tell me how your skin is doing.", ckGo:"Answer now",
+  ckQ1:"How has your skin felt over the past few weeks?", ck_feel_better:"Better", ck_feel_same:"About the same", ck_feel_worse:"Worse",
+  ckQ2:"Has any product felt uncomfortable? (select all that apply)", ckNone:"None",
+  ckQ3:"Have you been following your Routine Card?", ck_followed_mostly:"Mostly", ck_followed_partly:"Partly", ck_followed_rarely:"Not really",
+  ckQ4:"Anything else for your therapist? (optional)", ckNotePh:"e.g. a bit dry with the season change, I keep forgetting my retinol at night…", ckSend:"Send check-in", ckMissing:"Please answer the first three questions.",
+  ckThanks:"Got it — thank you!", ckAlready:"You've already sent this season's check-in.", ckDone:"Check-in sent on {a}. Your therapist will adjust your Routine Card based on your answers.",
+  aqTitle:"Before You Buy", aqIntro:"Thinking about a new product? Send me a photo and its ingredient list first. The system checks the ingredients, then your therapist tells you whether it suits you and whether you need it.", aqNew:"Ask before you buy ({n} left this season)",
+  aqUsedUp:"You've used all 5 for this season. They reset next season.", aqClosed:"Available once this season's Shelf Edit is open.",
+  aqFormTitle:"Before You Buy", aqFormSub:"Take photos of the front and the ingredient list, or paste the ingredient list below. The more complete the list, the better the check.", aqUsage:"When would you use it?", aqIngrTip:"You can copy the full ingredient list from the brand's website or the shop page.",
+  aqNote:"Question for your therapist (optional)", aqNotePh:"e.g. I'd like it for dullness — will it clash with my retinol?", aqSend:"Send", aqSent:"Sent — the system check is below",
+  aqWaiting:"Awaiting your therapist", aqReplied:"Your therapist replied", aqReplyH:"Your therapist's advice", aqWaitNote:"Your therapist will reply within {n} business days.",
+  aqGood:"Good fit", aqSkip:"Not needed now", aqDup:"Doubles up", aqAvoid:"Not recommended",
+  aqSysH:"Ingredient check", aqActs:"Actives found: {a}", aqNoActs:"No actives to watch were found.", aqNoIngr:"The ingredient list is missing or incomplete, so the system can't check it. Your therapist will look at the photos.",
+  aqSame:"You already have similar products on your shelf: {a}", aqClear:"Checked alongside the products you're using now: nothing to watch for.", aqSysNote:"This check follows ingredient rules only. It doesn't mean a product is or isn't right for you — your therapist's advice comes first." });
+
 /* 护肤人格测试（app 版）文案 */
 Object.assign(T.zh, { qzCardT:"测测你的护肤人格", qzCardS:"19 道题 · 约 3 分钟。看看你的护肤习惯属于哪一种，同时了解自己的肤质倾向。", qzStart:"开始测试",
   qzOf:"第 {a} / {b} 题", qzClose:"关闭", qzBack:"← 上一题", qzHint:"每题选最接近你平时做法的一项，没有对错。", qzQuit:"现在关闭，这次的作答不会保存。确定关闭吗？",
@@ -831,6 +870,8 @@ async function doLogin(phone, code, silent){
     DB.giftMine(phone, code).then(x => { if (x && x.ok && client) { gifts = x.orders || []; store.set("gifts", gifts); renderStudio(); renderGift(); } }).catch(()=>{});
     notes = store.get("notes", null);
     DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
+    plus = null;
+    DB.shelfPlusStatus(phone, code).then(x => { if (!client) return; if (x && x.ok) { plus = x; renderToday(); } }).catch(()=>{});
     squiz = null;
     DB.skinQuizGet(phone, code).then(x => { if (!client) return; squiz = x && x.ok ? x : null; renderToday(); renderProfile(); }).catch(()=>{});
     DB.perksGet(phone, code).then(x => { if (x && x.ok && client) { perks = x; store.set("perks", x); renderToday(); renderProfile(); } }).catch(()=>{});
@@ -889,6 +930,7 @@ function renderToday(){
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<a href="#" class="mbadge" data-gomember>${t(m.prepaid?"prepaidBadge":"memberBadge")} ›</a>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     ${upcomingCard()}
     ${homeTiles()}
+    ${checkinToday()}
     ${quizCard()}
     <section><div class="stage">${stage}</div></section>
     ${careCard()}
@@ -1697,8 +1739,9 @@ const SH = (group, k) => k && SHELF[group][k] ? L(SHELF[group][k]) : "";
 const creds = () => store.get("session", {}) || {};
 async function loadShelf(){
   const s = creds();
-  const [r, rt, st, ex] = await Promise.all([DB.shelfList(s.phone, s.code), DB.routineGet(s.phone, s.code).catch(() => null), DB.shelfEditStatus(s.phone, s.code).catch(() => null), DB.shelfExtraList(s.phone, s.code).catch(() => null)]);
+  const [r, rt, st, ex, pl] = await Promise.all([DB.shelfList(s.phone, s.code), DB.routineGet(s.phone, s.code).catch(() => null), DB.shelfEditStatus(s.phone, s.code).catch(() => null), DB.shelfExtraList(s.phone, s.code).catch(() => null), DB.shelfPlusStatus(s.phone, s.code).catch(() => null)]);
   if (!client) return;
+  plus = pl && pl.ok ? pl : null;
   if (st && st.ok) { seStat = st; store.set("seStat", st); } else if (!seStat) seStat = store.get("seStat", null);
   if (rt && rt.ok) { routine = rt.card ? { ...rt.card, published_at: rt.published_at } : null; store.set("routine", routine); }
   if (r && r.ok) {
@@ -2002,11 +2045,12 @@ function renderShelf(){
   const box = $("#v-shelf"); if (!box || !client) return;
   const head = `<div class="eyebrow dup">My Shelf</div><h1>${t("shelfTitle")}</h1><p class="sub">${t("shelfSub")}</p>`;
   if (shelfEdit) { box.innerHTML = head + shelfForm(); bindShelfForm(); return; }
+  if (askEdit) { box.innerHTML = head + askForm(); bindAskForm(); return; }
   if (!shelf) { box.innerHTML = head + `<section><p class="empty">${shelfErr ? t(shelfErr) : "…"}</p></section>`; return; }
   const items = shelf.items || [], lim = shelf.limit || SHELF.limit, full = items.length >= lim;
   const waiting = items.filter(x=>x.needs_review).length;
   const editable = canEditShelf(), st = seState();
-  if (!editable && !items.length) { box.innerHTML = head + routineCard() + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`; const m0 = $("#rc-more"); if (m0) m0.onclick = () => { rcOpen = !rcOpen; renderShelf(); }; return; }
+  if (!editable && !items.length) { box.innerHTML = head + routineCard() + checkinCard() + askSection() + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`; const m0 = $("#rc-more"); if (m0) m0.onclick = () => { rcOpen = !rcOpen; renderShelf(); }; return; }
   let body = `<div class="shelf-sum"><div class="n"><b>${t("shelfCount",{n:items.length,m:lim})}</b><br>${items.length ? (waiting ? t("shelfWaiting",{n:waiting}) : t("shelfAllSeen")) : ""}</div>
     ${editable ? `<button class="btn solid" id="shelf-add" ${full?"disabled":""}>${t("shelfAdd")}</button>` : ""}</div>`;
   if (st === "submitted" || st === "closed") body += `<p class="sub" style="margin-top:8px">${t(st === "submitted" ? "seLocked" : "seClosed")}</p>`;
@@ -2021,7 +2065,7 @@ function renderShelf(){
       ${stepRow(t("grpOther"), live.filter(x => x.category !== "retinoid" && !SHELF.steps.includes(x.category)), "")}
       ${stepRow(t("grpStopped"), stopped, "")}</section>`;
   }
-  box.innerHTML = head + routineCard() + reviewCard(items) + body + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`;
+  box.innerHTML = head + checkinCard() + routineCard() + reviewCard(items) + askSection() + body + shelfEditCard() + `<div class="foot">${t("footProfile")}</div>`;
   const more = $("#rc-more"); if (more) more.onclick = () => { rcOpen = !rcOpen; renderShelf(); };
   if ($("#shelf-add")) $("#shelf-add").onclick = () => { shelfEdit = blankShelfEdit(); renderShelf(); window.scrollTo({top:0}); };
   box.querySelectorAll("[data-stepadd]").forEach(b => b.onclick = () => { shelfEdit = blankShelfEdit(b.dataset.stepadd); renderShelf(); window.scrollTo({top:0}); });
@@ -2144,6 +2188,149 @@ function bindShelfForm(){
     const s = creds(), r = await DB.shelfDelete(s.phone, s.code, shelfEdit.id);
     if (r && r.ok) { shelfEdit = null; toast(t("sDeleted")); await loadShelf(); renderShelf(); }
     else $("#sf-err").textContent = t("eSave");
+  };
+}
+
+/* ================= Shelf Edit 升级：季中回访 + 买前问一问 ================= */
+let plus = null, ckDraft = { feel: "", followed: "", sore: [], note: "" }, ckBusy = false, askEdit = null, askOpen = null, askBusy = false;
+const ASK_V = { good: "aqGood", skip: "aqSkip", dup: "aqDup", avoid: "aqAvoid" };
+const ckDue = () => !!(plus && plus.ok && plus.checkin_due && !plus.checkin && ymd(today) >= plus.checkin_due);
+function checkinToday(){
+  if (!ckDue()) return "";
+  return `<section><div class="card ckcard"><div class="eyebrow">Shelf Edit · Check-in</div><h2 style="margin-top:4px">${t("ckTitle")}</h2>
+    <p class="sub" style="margin-top:6px">${t("ckTodaySub")}</p><button type="button" class="btn solid full" data-goshelf style="margin-top:12px">${t("ckGo")}</button></div></section>`;
+}
+function checkinCard(){
+  if (!plus || !plus.ok) return "";
+  if (plus.checkin) return `<section><div class="card ckcard done"><div class="eyebrow">Shelf Edit · Check-in</div><p class="sub" style="margin-top:4px">${t("ckDone", { a: fmt(ymd(new Date(plus.checkin.at))) })}</p></div></section>`;
+  if (!ckDue()) return "";
+  const live = ((shelf && shelf.items) || []).filter(x => !x.stopped_at), d = ckDraft;
+  const radios = (k, opts) => `<div class="ckopts">${opts.map(v => `<button type="button" class="ckopt ${d[k] === v ? "on" : ""}" data-ck="${k}" data-v="${v}">${t("ck_" + k + "_" + v)}</button>`).join("")}</div>`;
+  return `<section id="ck-card"><div class="card ckcard"><div class="eyebrow">Shelf Edit · Check-in</div><h2 style="margin-top:4px">${t("ckTitle")}</h2>
+    <p class="sub" style="margin:6px 0 14px">${t("ckSub")}</p>
+    <div class="field"><label>${t("ckQ1")}</label>${radios("feel", ["better", "same", "worse"])}</div>
+    <div class="field"><label>${t("ckQ2")}</label>
+      <div class="ckopts">${live.map(it => `<button type="button" class="ckopt ${d.sore.includes(String(it.id)) ? "on" : ""}" data-cksore="${esc(it.id)}">${esc(it.name)}</button>`).join("")}
+        <button type="button" class="ckopt ${d.sore.length === 0 && d.noSore ? "on" : ""}" data-cksore="">${t("ckNone")}</button></div></div>
+    <div class="field"><label>${t("ckQ3")}</label>${radios("followed", ["mostly", "partly", "rarely"])}</div>
+    <div class="field"><label>${t("ckQ4")}</label><textarea id="ck-note" maxlength="1000" placeholder="${esc(t("ckNotePh"))}">${esc(d.note)}</textarea></div>
+    <div class="err" id="ck-err"></div>
+    <button type="button" class="btn solid full" id="ck-send">${t("ckSend")}</button></div></section>`;
+}
+async function sendCheckin(btn){
+  const d = ckDraft;
+  if (!d.feel || !d.followed || !(d.sore.length || d.noSore)) { $("#ck-err").textContent = t("ckMissing"); return; }
+  if (ckBusy) return; ckBusy = true; btn.disabled = true;
+  const s = creds(), r = await DB.shelfCheckinSave(s.phone, s.code, { feel: d.feel, followed: d.followed, sore_ids: d.sore, note: d.note }).catch(() => null);
+  ckBusy = false;
+  if (!r || !r.ok) { btn.disabled = false; $("#ck-err").textContent = t(r && r.error === "already" ? "ckAlready" : "eSave"); return; }
+  plus.checkin = { feel: d.feel, followed: d.followed, sore_ids: d.sore, note: d.note, at: new Date().toISOString() };
+  toast(t("ckThanks")); renderShelf(); if (typeof renderToday === "function") renderToday();
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-ck]"); if (o) { ckDraft[o.dataset.ck] = o.dataset.v; ckDraft.note = ($("#ck-note") || {}).value ?? ckDraft.note; renderShelf(); return; }
+  const so = e.target.closest("[data-cksore]");
+  if (so) { const id = so.dataset.cksore; ckDraft.note = ($("#ck-note") || {}).value ?? ckDraft.note;
+    if (!id) { ckDraft.sore = []; ckDraft.noSore = true; } else { ckDraft.noSore = false; ckDraft.sore = ckDraft.sore.includes(id) ? ckDraft.sore.filter(x => x !== id) : ckDraft.sore.concat(id); }
+    renderShelf(); return; }
+  const cs = e.target.closest("#ck-send"); if (cs) { ckDraft.note = ($("#ck-note") || {}).value || ""; sendCheckin(cs); return; }
+  const na = e.target.closest("#ask-new"); if (na) { askEdit = { name: "", brand: "", category: "", usage: "", ingr_text: "", note: "", front: null, ingredients: null }; renderShelf(); window.scrollTo({ top: 0 }); return; }
+  const ao = e.target.closest("[data-askopen]"); if (ao) { askOpen = askOpen === ao.dataset.askopen ? null : ao.dataset.askopen; renderShelf(); return; }
+});
+
+/* 买前问一问：系统先按成分规则检查（和护肤柜里正在用的产品一起看），再由护理师回复 */
+function askSys(c){
+  const live = ((shelf && shelf.items) || []).filter(x => !x.stopped_at);
+  const nm = c.name.trim();
+  const cand = { id: "__ask", name: nm, brand: c.brand, category: c.category, usage: c.usage || "both", ingr_text: c.ingr_text || "" };
+  let R = { findings: [] }; try { R = CMP.review(live.concat([cand])); } catch (e) {}
+  const findings = (R.findings || []).filter(f => (f.items || []).includes(nm)).map(f => ({ level: f.level, title: f.title, body: f.body, items: f.items }));
+  const txt = (c.ingr_text || "").trim(), enough = txt.split(/[,，、;；\n|•]+/).filter(x => x.trim()).length >= 5;
+  const det = enough ? CMP.detect(txt, c.category) : null;
+  return { v: 1, enough, acts_zh: det ? CMP.labels(det, "zh") : [], acts_en: det ? CMP.labels(det, "en") : [],
+    same: c.category && c.category !== "tool" ? live.filter(x => x.category === c.category).map(x => x.name) : [], findings };
+}
+function sysHtml(sy){
+  if (!sy) return "";
+  const L2 = o => o ? (lang === "en" ? o.en : o.zh) : "";
+  const acts = lang === "en" ? sy.acts_en : sy.acts_zh;
+  const lines = [];
+  lines.push(!sy.enough ? `<p class="sub">${t("aqNoIngr")}</p>` : `<p class="sub">${acts && acts.length ? t("aqActs", { a: esc(acts.join(" · ")) }) : t("aqNoActs")}</p>`);
+  if (sy.same && sy.same.length) lines.push(`<p class="sub">${t("aqSame", { a: esc(sy.same.join(lang === "en" ? ", " : "、")) })}</p>`);
+  const fs = (sy.findings || []).map(f => `<div class="rv-f"><span class="rv-lv ${f.level}">${esc(L2(CMP.LEVELS[f.level]))}</span><h3>${esc(L2(f.title))}</h3><div class="rv-it">${(f.items || []).map(esc).join(" · ")}</div><p>${esc(L2(f.body))}</p></div>`).join("");
+  if (sy.enough && !(sy.findings || []).length) lines.push(`<p class="sub">${t("aqClear")}</p>`);
+  return `<div class="aqsys"><div class="eyebrow" style="margin-bottom:6px">${t("aqSysH")}</div>${lines.join("")}${fs}<p class="sub" style="font-size:11.5px;margin-top:8px">${t("aqSysNote")}</p></div>`;
+}
+function askRow(q){
+  const open = askOpen === String(q.id), rep = lang === "en" ? (q.reply_en || q.reply_zh) : (q.reply_zh || q.reply_en);
+  const pill = q.replied_at ? `<span class="vpill ${q.verdict === "good" ? "keep" : q.verdict === "avoid" ? "stop" : "pause"}">${q.verdict ? t(ASK_V[q.verdict]) : t("aqReplied")}</span>` : `<span class="vpill wait">${t("aqWaiting")}</span>`;
+  return `<div class="sitem aqitem" data-askopen="${esc(q.id)}">${thumbBox(q.thumb, "?")}<div class="info">
+    <div class="nm">${esc(q.name)}</div><div class="meta">${[q.brand, SH("category", q.category)].filter(Boolean).map(esc).join(" · ")}${q.brand || q.category ? " · " : ""}${fmt(ymd(new Date(q.created_at)))}</div>${pill}
+    ${open ? `${rep ? `<div class="advice"><small>${t("aqReplyH")}</small>${esc(rep)}</div>` : `<p class="sub" style="margin-top:8px">${t("aqWaitNote", { n: Number(CFG.shelfEditDays) || 5 })}</p>`}${sysHtml(q.sys)}` : ""}
+  </div></div>`;
+}
+function askSection(){
+  if (!plus || !plus.ok) return "";
+  const mine = plus.asks || [];
+  if (!plus.asks_open && !mine.length) return "";
+  const left = Math.max(0, (plus.asks_limit || 5) - (plus.asks_used || 0));
+  const btn = !plus.asks_open ? `<p class="sub" style="margin-top:8px">${t("aqClosed")}</p>`
+    : left ? `<button type="button" class="btn solid full" id="ask-new" style="margin-top:12px">${t("aqNew", { n: left })}</button>`
+    : `<p class="sub" style="margin-top:8px">${t("aqUsedUp")}</p>`;
+  return `<section><div class="card aqcard"><div class="sec-head" style="margin-bottom:4px"><h2>${t("aqTitle")}</h2><span class="eyebrow">Before You Buy</span></div>
+    <p class="sub">${t("aqIntro")}</p>${btn}</div>
+    ${mine.length ? `<div style="margin-top:10px">${mine.map(askRow).join("")}</div>` : ""}</section>`;
+}
+function askForm(){
+  const e = askEdit;
+  const keys = group => group === "category" ? SHELF.steps : Object.keys(SHELF[group]);
+  const sel = (group, val) => `<option value="">${t("choose")}</option>` + keys(group).map(k => `<option value="${k}" ${k === val ? "selected" : ""}>${SH(group, k)}</option>`).join("");
+  const slot = (k, label) => `<div class="pslot">${thumbBox(e[k], "", "big")}<div class="plbl">${label}</div>
+      <label class="btn ghost sm">${t(e[k] ? "fRetake" : "fAddPhoto")}<input type="file" accept="image/*" data-aqphoto="${k}"></label>
+      ${e[k] ? `<button type="button" class="linkbtn" data-aqrm="${k}">${t("fRemove")}</button>` : ""}</div>`;
+  return `<section><div class="card">
+    <h2 style="margin-bottom:6px">${t("aqFormTitle")}</h2><p class="sub" style="margin-bottom:14px">${t("aqFormSub")}</p>
+    <div class="field"><label>${t("fPhotos")}</label><div class="pslots">${slot("front", t("fFront"))}${slot("ingredients", t("fIngr"))}</div></div>
+    <div class="field"><label>${t("fName")} <span class="req">*</span></label><input data-aq="name" value="${esc(e.name)}" placeholder="${esc(t("fNamePh"))}" maxlength="120"></div>
+    <div class="field"><label>${t("fBrand")}</label><input data-aq="brand" value="${esc(e.brand)}" placeholder="${esc(t("fBrandPh"))}" maxlength="120"></div>
+    <div class="two">
+      <div class="field"><label>${t("fCat")}</label><select data-aq="category">${sel("category", e.category)}</select></div>
+      <div class="field"><label>${t("aqUsage")}</label><select data-aq="usage">${sel("usage", e.usage)}</select></div>
+    </div>
+    <div class="field"><label>${t("fIngrText")}</label><textarea data-aq="ingr_text" rows="4" maxlength="8000" placeholder="Water, Glycerin, Niacinamide… / 水、甘油、烟酰胺…">${esc(e.ingr_text)}</textarea>
+      <p class="sub" style="font-size:12px;margin-top:6px">${t("aqIngrTip")}</p><div class="ingr-found" id="aq-found">${ingrFound(e)}</div></div>
+    <div class="field"><label>${t("aqNote")}</label><textarea data-aq="note" maxlength="1000" placeholder="${esc(t("aqNotePh"))}">${esc(e.note)}</textarea></div>
+    <div class="err" id="aq-err"></div>
+    <div class="sform-acts"><button class="btn ghost" id="aq-cancel">${t("fCancel")}</button><button class="btn solid" id="aq-save">${t("aqSend")}</button></div>
+  </div></section>`;
+}
+function bindAskForm(){
+  const box = $("#v-shelf");
+  box.querySelectorAll("[data-aq]").forEach(el => el.addEventListener("input", () => { askEdit[el.dataset.aq] = el.value;
+    if (el.dataset.aq === "ingr_text" || el.dataset.aq === "category") { const f = $("#aq-found"); if (f) f.innerHTML = ingrFound(askEdit); } }));
+  box.querySelectorAll("[data-aqphoto]").forEach(inp => inp.onchange = async ev => {
+    const f = ev.target.files[0], k = inp.dataset.aqphoto; if (!f) return;
+    const url = URL.createObjectURL(f);
+    try { const img = await loadImg(url); askEdit[k] = shrink(img, k === "ingredients" ? 1400 : 900, 360000); renderShelf(); }
+    catch (e) { $("#aq-err").textContent = t("ePhoto"); }
+    URL.revokeObjectURL(url);
+  });
+  box.querySelectorAll("[data-aqrm]").forEach(b => b.onclick = () => { askEdit[b.dataset.aqrm] = null; renderShelf(); });
+  $("#aq-cancel").onclick = () => { askEdit = null; renderShelf(); };
+  $("#aq-save").onclick = async () => {
+    const e = askEdit; if (askBusy) return;
+    if (!e.name.trim()) { $("#aq-err").textContent = t("eNameReq"); return; }
+    const btn = $("#aq-save"); askBusy = true; btn.disabled = true; btn.textContent = t("fSaving");
+    let thumb = ""; try { const src = e.front || e.ingredients; if (src) thumb = shrink(await loadImg(src), 220, 30000); } catch (x) {}
+    const sys = askSys(e);
+    const s = creds(), r = await DB.shelfAskSave(s.phone, s.code, { name: e.name, brand: e.brand, category: e.category, usage: e.usage, ingr_text: e.ingr_text, note: e.note,
+      front: e.front || "", ingredients: e.ingredients || "", thumb, sys }).catch(() => null);
+    askBusy = false;
+    if (!r || !r.ok) { btn.disabled = false; btn.textContent = t("aqSend");
+      $("#aq-err").textContent = t({ ask_limit: "aqUsedUp", not_open: "aqClosed", photo_too_big: "ePhoto", name_required: "eNameReq" }[r && r.error] || "eSave"); return; }
+    askEdit = null; askOpen = String(r.id); toast(t("aqSent"));
+    await loadShelf(); renderShelf();
+    const it = document.querySelector(`[data-askopen="${r.id}"]`); if (it) it.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 }
 

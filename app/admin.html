@@ -386,7 +386,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261211c"></script>
+<script src="store.js?v=20261212a"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -410,7 +410,7 @@ function ask(title, text, yes="确定"){
 function show(id){ ["s-login","s-list","s-edit","s-intake","s-book","s-ledger"].forEach(s=>$("#"+s).classList.toggle("hidden", s!==id)); $("#savebar").classList.toggle("hidden", id!=="s-edit"); window.scrollTo(0,0); }
 
 /* ========== AUTH ========== */
-let clients = [], shelfPend = {};
+let clients = [], shelfPend = {}, plusPend = {};
 async function start(){
   if (!LIVE) { $("#live-fields").classList.add("hidden"); $("#demo-note").classList.remove("hidden"); show("s-login"); return; }
   if (await DB.adminSession()) return openList();
@@ -436,6 +436,7 @@ async function openList(){
   try { intakes = await DB.listIntakes(); intakeErr = false; }
   catch(e){ intakes = []; intakeErr = true; }
   try { shelfPend = await DB.shelfPending(); } catch(e){ shelfPend = {}; }
+  try { plusPend = await DB.plusPending(); } catch(e){ plusPend = {}; }
   $("#demo-banner").classList.toggle("hidden", LIVE);
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
@@ -470,7 +471,7 @@ function renderList(){
     const j = c.data?.journey || [], n = j.filter(x=>x.done).length;
     const upd = c.updated_at ? new Date(c.updated_at).toLocaleDateString("zh-CN") : "";
     return `<div class="crow" data-id="${esc(c.id)}"><div class="avatar">${esc((c.name||"?").slice(0,1))}</div>
-      <div class="info"><div class="nm">${esc(c.name)}${memberTag(c.data)}${shelfPend[c.id]?`<span class="mtag shelf">护肤柜 ${shelfPend[c.id]} 件待看</span>`:""}</div><div class="meta">${fmtPhone(c.phone)}${c.data?.wechat ? ` · 微信 ${esc(c.data.wechat)}` : ""} · 到店 ${membership(c.data).visits} 次 · 更新于 ${upd}</div></div>
+      <div class="info"><div class="nm">${esc(c.name)}${memberTag(c.data)}${shelfPend[c.id]?`<span class="mtag shelf">护肤柜 ${shelfPend[c.id]} 件待看</span>`:""}${plusPend[c.id]?`<span class="mtag shelf">回访 / 问一问 ${plusPend[c.id]} 条</span>`:""}</div><div class="meta">${fmtPhone(c.phone)}${c.data?.wechat ? ` · 微信 ${esc(c.data.wechat)}` : ""} · 到店 ${membership(c.data).visits} 次 · 更新于 ${upd}</div></div>
       <div><div class="pbar">${j.map(x=>`<span class="${x.done?'d':''}"></span>`).join("")}</div><div class="meta" style="text-align:right;margin-top:5px">旅程 ${n}/7</div></div></div>`;
   }).join("") : `<p class="sub" style="padding:20px 0">${clients.length ? "没有找到匹配的客人" : "还没有客人，点右上角「新客人」开始。"}</p>`;
 }
@@ -507,6 +508,7 @@ function openEdit(c, pre){
   loadComfort(cur.id).then(()=>{ if (pre?.comfort) applyComfortPrefill(pre.comfort); });
   loadBalance(cur.id, pre?.balance);
   loadShelfAdmin(cur.id);
+  loadPlusAdmin(cur.id);
   loadRoutine(cur.id);
   loadPerks(cur.id);
   loadConsent(cur.id);
@@ -707,6 +709,10 @@ function renderEditor(){
     <div class="card" id="shelf-box"></div>
   </div>
 
+  <div class="sec"><div class="sec-head"><h2>季中回访 · 买前问一问</h2><span class="eyebrow">Check-in · Before You Buy</span></div>
+    <div class="card" id="plus-box"></div>
+  </div>
+
   <div class="sec"><div class="sec-head"><h2>Routine Card</h2><span class="eyebrow">Routine Card</span></div>
     <div class="card" id="routine-box"></div>
   </div>
@@ -894,6 +900,99 @@ function renderShelfAdmin(){
       </div>`;
     }).join("")}`;
 }
+
+/* ========== 季中回访 + 买前问一问（客人在 app 里提交；回复保存后客人马上能看到） ========== */
+let plusData = null, plusState = "ready", plusOpen = null, plusPhotos = {}, plusDraft = {};
+const CK_L = { better: "变好了", same: "差不多", worse: "变差了", mostly: "基本按卡用", partly: "部分按卡用", rarely: "没怎么用" };
+const AQ_V = { good: "适合入手 · Good fit", skip: "暂时不需要 · Not needed now", dup: "和现有产品重复 · Doubles up", avoid: "不建议 · Not recommended" };
+async function loadPlusAdmin(id){
+  plusData = null; plusOpen = null; plusPhotos = {}; plusDraft = {};
+  if (!id) { plusState = "ready"; return renderPlusAdmin(); }
+  plusState = "loading"; renderPlusAdmin();
+  try { const r = await DB.plusForClient(id); if (!cur || cur.id !== id) return; plusData = r; plusState = "ready"; }
+  catch(e) { plusState = /shelf_asks|shelf_checkins|relation|schema cache/.test(String(e.message || e)) ? "notready" : "error"; }
+  renderPlusAdmin();
+}
+function plusDec(cid){ if (plusPend[cid]) { plusPend[cid]--; if (!plusPend[cid]) delete plusPend[cid]; } }
+function renderPlusAdmin(){
+  const box = $("#plus-box"); if (!box) return;
+  if (!cur?.id) { box.innerHTML = `<p class="sub">保存档案后才会有。</p>`; return; }
+  if (plusState === "loading") { box.innerHTML = `<p class="sub">读取中…</p>`; return; }
+  if (plusState === "notready") { box.innerHTML = `<p class="sub" style="color:var(--warn)">请先在 Supabase 运行 shelf-plus.sql。</p>`; return; }
+  if (plusState === "error") { box.innerHTML = `<p class="sub" style="color:var(--warn)">读取失败，请稍后刷新。</p>`; return; }
+  const ck = (plusData && plusData.checkins) || [], qs = (plusData && plusData.asks) || [];
+  if (!ck.length && !qs.length) { box.innerHTML = `<p class="sub">客人还没有提交季中回访或买前问一问。回访在客人提交护肤柜满 28 天后开放；买前问一问每季 5 次。</p>`; return; }
+  const nm = id => { const r = (shRows || []).find(x => String(x.id) === String(id)); return r ? r.name : "（已删除的产品）"; };
+  const ckHtml = ck.map(c => `<div class="sh-item"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+      <b style="font-weight:500">季中回访 · ${esc(c.season_key)}</b><span class="sub" style="font-size:12px">${fmtDT(c.created_at)}</span></div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:8px;font-size:13.5px">
+        <span class="sub">皮肤感觉</span><span ${c.feel === "worse" ? 'style="color:var(--warn)"' : ""}>${CK_L[c.feel] || "—"}</span>
+        <span class="sub">不舒服的产品</span><span ${(c.sore_ids || []).length ? 'style="color:var(--warn)"' : ""}>${(c.sore_ids || []).length ? c.sore_ids.map(id => esc(nm(id))).join("、") : "都没有"}</span>
+        <span class="sub">按护肤卡用</span><span>${CK_L[c.followed] || "—"}</span>
+        ${c.note ? `<span class="sub">客人留言</span><span>${esc(c.note)}</span>` : ""}</div>
+      <div style="margin-top:10px">${c.seen_at ? `<span class="sub" style="font-size:12px">已看过 · 需要的话去下面改 Routine Card</span>` : `<button type="button" class="btn ghost sm" data-ckseen="${esc(c.id)}">标记为已看</button>`}</div></div>`).join("");
+  const qHtml = qs.map(q => {
+    const open = plusOpen === q.id, d = plusDraft[q.id] || { v: q.verdict || "", zh: q.reply_zh || "", en: q.reply_en || "" }, sy = q.sys || {};
+    const ph = plusPhotos[q.id];
+    const fig = (src, cap) => `<figure>${src ? `<img src="${esc(src)}" data-shzoom alt="">` : `<div class="none">没有照片</div>`}<figcaption>${cap}</figcaption></figure>`;
+    const st = q.replied_at ? `<span class="sh-st done">${q.verdict ? esc(AQ_V[q.verdict].split(" · ")[0]) : "已回复"}</span>` : `<span class="sh-st new">待回复</span>`;
+    const sysTxt = `<div class="rv-adm"><div class="sub" style="font-size:12px;margin-bottom:4px">系统成分检查（客人也能看到）</div>
+      <div style="font-size:13px;line-height:1.7">${!sy.enough ? "成分表没填或不完整，系统没有检查。" : (sy.acts_zh || []).length ? `活性成分：${esc(sy.acts_zh.join(" · "))}` : "没有需要留意的活性成分。"}
+      ${(sy.same || []).length ? `<br>护肤柜里已有同类：${esc(sy.same.join("、"))}` : ""}</div>
+      ${(sy.findings || []).map(f => `<div class="rv-f"><span class="lv ${f.level}">${esc((CMP.LEVELS[f.level] || {}).zh || f.level)}</span>${esc((f.title || {}).zh || "")}<div class="sub" style="font-size:12px">${esc((f.items || []).join(" · "))}</div></div>`).join("")}</div>`;
+    return `<div class="sh-item">
+      <div class="sh-top" data-aqopen="${esc(q.id)}">
+        <div class="sh-thumb" ${q.thumb ? `style="background-image:url('${esc(q.thumb)}')"` : ""}>${q.thumb ? "" : esc((q.name || "·").slice(0, 1))}</div>
+        <div class="info"><div class="nm">买前问一问 · ${esc(q.name)}</div><div class="meta">${[q.brand, SHL("category", q.category), SHL("usage", q.usage), fmtDT(q.created_at)].filter(Boolean).map(esc).join(" · ")}</div>
+          ${q.note ? `<div class="cn">客人：“${esc(q.note)}”</div>` : ""}</div>${st}
+      </div>
+      ${open ? `<div class="sh-body">
+        <div class="sh-photos">${ph === undefined ? `<p class="sub">读取照片中…</p>` : ph === null ? `<p class="sub" style="color:var(--warn)">照片读取失败</p>` : fig(ph.front, "正面") + fig(ph.ingredients, "成分表")}</div>
+        ${q.ingr_text ? `<div class="sh-ingr">${esc(q.ingr_text)}</div>` : ""}
+        ${sysTxt}
+        <label class="l">你的建议</label>
+        <div class="chips" style="margin-bottom:12px">${Object.keys(AQ_V).map(k => `<button type="button" class="chip ${d.v === k ? "on" : ""}" data-aqv="${k}" data-aqid="${esc(q.id)}">${AQ_V[k]}</button>`).join("")}</div>
+        <div class="bi" style="margin-bottom:10px">
+          <div class="tagz" data-l="中"><textarea data-aqa="zh" data-aqid="${esc(q.id)}" placeholder="例：和你现有的精华成分重复，先把那瓶用完再考虑">${esc(d.zh)}</textarea></div>
+          <div class="tagz" data-l="EN"><textarea data-aqa="en" data-aqid="${esc(q.id)}" placeholder="e.g. Overlaps with your current serum — finish that one first">${esc(d.en)}</textarea></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn solid sm" data-aqsave="${esc(q.id)}">${q.replied_at ? "更新回复" : "发送回复"}</button>
+          ${q.replied_at ? `<span class="sub" style="font-size:12px">已回复 ${fmtDT(q.replied_at)}</span>` : ""}
+        </div>
+        <p class="sub" style="font-size:12px;margin-top:8px">保存后客人马上能在 app 里看到。英文留空时，客人切到英文会显示中文。</p>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  box.innerHTML = ckHtml + qHtml;
+}
+document.addEventListener("click", async e => {
+  const op = e.target.closest("[data-aqopen]");
+  if (op) { const id = op.dataset.aqopen; plusOpen = plusOpen === id ? null : id; renderPlusAdmin();
+    if (plusOpen && plusPhotos[id] === undefined) { try { plusPhotos[id] = await DB.askPhotos(id); } catch(x) { plusPhotos[id] = null; } if (plusOpen === id) renderPlusAdmin(); }
+    return; }
+  const v = e.target.closest("[data-aqv]");
+  if (v) { const id = v.dataset.aqid, q = plusData.asks.find(x => x.id === id); const d = plusDraft[id] || { v: q.verdict || "", zh: q.reply_zh || "", en: q.reply_en || "" };
+    d.v = d.v === v.dataset.aqv ? "" : v.dataset.aqv; plusDraft[id] = d; renderPlusAdmin(); return; }
+  const sv = e.target.closest("[data-aqsave]");
+  if (sv) { const id = sv.dataset.aqsave, q = plusData.asks.find(x => x.id === id), d = plusDraft[id] || { v: q.verdict || "", zh: q.reply_zh || "", en: q.reply_en || "" };
+    if (!d.v && !d.zh.trim()) return toast("请选一个建议，或写几句说明");
+    sv.disabled = true;
+    try { const r = await DB.askReply(id, d.v, d.zh.trim(), d.en.trim()); const wasNew = !q.replied_at; Object.assign(q, r); delete plusDraft[id];
+      if (wasNew) plusDec(cur.id); toast("已发送，客人刷新 app 就能看到"); renderPlusAdmin(); }
+    catch(x) { sv.disabled = false; toast("保存失败：" + (x.message || "")); }
+    return; }
+  const sn = e.target.closest("[data-ckseen]");
+  if (sn) { const id = sn.dataset.ckseen, c = plusData.checkins.find(x => x.id === id);
+    try { const r = await DB.checkinSeen(id); c.seen_at = r.seen_at || new Date().toISOString(); plusDec(cur.id); renderPlusAdmin(); } catch(x) { toast("操作失败：" + (x.message || "")); }
+    return; }
+});
+document.addEventListener("input", e => {
+  const a = e.target.closest("[data-aqa]"); if (!a || !plusData) return;
+  const id = a.dataset.aqid, q = plusData.asks.find(x => x.id === id); if (!q) return;
+  const d = plusDraft[id] || { v: q.verdict || "", zh: q.reply_zh || "", en: q.reply_en || "" };
+  d[a.dataset.aqa] = a.value; plusDraft[id] = d;
+});
 /* ---------- 护肤搭配提醒（规则在 compat.js；客人在 app 里看到的是同一份） ---------- */
 const RX = { yes: "医生处方", no: "非处方", unsure: "不确定是否处方" };
 function shActLine(r){
