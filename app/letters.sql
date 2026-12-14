@@ -10,8 +10,10 @@
 --   · 到日期那天（多伦多时间上午约 10 点），系统发一封双语邮件提醒客人登录 app 拆信
 --     （客人没有邮箱也没关系，打开 app 首页就会看到「你有一封来自过去的信」）
 --   · 每人每天最多写 1 封，同时最多 5 封在路上
---   · 新年活动（2027 新年信）：活动期间可以选「新年信」，统一在 2028 年 1 月 1 日寄达，用限定的 2027 信封和火漆印
---     （客人端 12 月 26 日 – 1 月 31 日显示；网址加 ?ny=1 可以提前自己试写）
+--   · 首期「写给自己的100封信」（2027 新年信）：2027 年 1 月 1 日开始，满 100 位客人或 2 月 28 日结束（先到为准）
+--     每位客人一封新年信，统一在 2028 年 1 月 1 日寄达，用限定的 2027 信封和火漆印
+--     每位参与者按顺序拿到编号 No.001 – No.100（私密的信也算），app 里可以保存电子纪念卡
+--     试营业预热：网址加 ?ny=1 可以提前写，提前写的也算在 100 位里
 --   · 客人可以勾选「愿意匿名分享到 100 Letters」——只有勾选的信，后台才看得到内容，并自动编号 No.1、No.2…
 --     没勾选的信，后台只显示数量，看不到内容
 -- ============================================================
@@ -27,10 +29,28 @@ create table if not exists public.future_letters (
   opened_at   timestamptz,
   emailed_at  timestamptz,
   theme       text,              -- 'ny2027' = 2027 新年信（限定信封）
+  ny_no       int unique,        -- 首期参与编号 1–100
   created_at  timestamptz not null default now(),
   check (deliver_on > written_on)
 );
 alter table public.future_letters add column if not exists theme text;
+alter table public.future_letters add column if not exists ny_no int unique;
+
+create or replace function public._tor_today() returns date language sql stable as $$
+  select (now() at time zone 'America/Toronto')::date;
+$$;
+
+-- 首期活动设置（要改截止日或人数，改这里再运行一次）
+create or replace function public._ny_cfg() returns json language sql immutable as $$
+  select json_build_object('end', '2027-02-28', 'max', 100, 'deliver', '2028-01-01');
+$$;
+create or replace function public._ny_status(p_cid uuid) returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('count', (select count(*) from public.future_letters where ny_no is not null),
+    'max', (_ny_cfg()->>'max')::int, 'end', _ny_cfg()->>'end',
+    'mine', (select ny_no from public.future_letters where client_id = p_cid and ny_no is not null),
+    'open', public._tor_today() <= (_ny_cfg()->>'end')::date
+            and (select count(*) from public.future_letters where ny_no is not null) < (_ny_cfg()->>'max')::int);
+$$;
 create index if not exists future_letters_client_idx on public.future_letters (client_id, deliver_on);
 create index if not exists future_letters_due_idx on public.future_letters (deliver_on) where emailed_at is null and opened_at is null;
 
@@ -38,9 +58,6 @@ create index if not exists future_letters_due_idx on public.future_letters (deli
 alter table public.future_letters enable row level security;
 revoke all on public.future_letters from anon, authenticated;
 
-create or replace function public._tor_today() returns date language sql stable as $$
-  select (now() at time zone 'America/Toronto')::date;
-$$;
 
 -- ---------- 客人：我的信（未到期的只给日期，不给内容） ----------
 create or replace function public.letter_list(p_phone text, p_code text)
@@ -49,10 +66,10 @@ declare a record; d date := public._tor_today();
 begin
   select * into a from public._shelf_auth(p_phone, p_code);
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
-  return json_build_object('ok', true, 'today', d,
+  return json_build_object('ok', true, 'today', d, 'ny', public._ny_status(a.cid),
     'letters', coalesce((select json_agg(json_build_object(
         'id', id, 'written', written_on, 'deliver', deliver_on, 'share', share_ok,
-        'ready', deliver_on <= d, 'opened', opened_at is not null, 'theme', theme,
+        'ready', deliver_on <= d, 'opened', opened_at is not null, 'theme', theme, 'ny_no', ny_no,
         'body', case when deliver_on <= d then body end)
       order by deliver_on, created_at) from public.future_letters where client_id = a.cid), '[]'::json));
 end $$;
@@ -70,8 +87,13 @@ begin
   if length(b) > 2000 then return json_build_object('ok', false, 'error', 'too_long'); end if;
 
   if p_theme = 'ny2027' then
-    if d > date '2027-01-31' then return json_build_object('ok', false, 'error', 'ny_over'); end if;
-    th := 'ny2027'; dl := date '2028-01-01';
+    perform pg_advisory_xact_lock(hashtext('onea_letter_ny_no'));
+    if d > (_ny_cfg()->>'end')::date then return json_build_object('ok', false, 'error', 'ny_over'); end if;
+    if exists (select 1 from public.future_letters where client_id = a.cid and ny_no is not null) then
+      return json_build_object('ok', false, 'error', 'ny_done'); end if;
+    if (select count(*) from public.future_letters where ny_no is not null) >= (_ny_cfg()->>'max')::int then
+      return json_build_object('ok', false, 'error', 'ny_full'); end if;
+    th := 'ny2027'; dl := (_ny_cfg()->>'deliver')::date;
   elsif coalesce(p_months, 0) in (3, 6, 12) then dl := (d + make_interval(months => p_months))::date;
   elsif p_on is not null and p_on >= (d + interval '1 month')::date and p_on <= (d + interval '3 years')::date then dl := p_on;
   else return json_build_object('ok', false, 'error', 'bad_date'); end if;
@@ -83,11 +105,14 @@ begin
 
   insert into public.future_letters (client_id, body, written_on, deliver_on, share_ok, theme)
     values (a.cid, b, d, dl, coalesce(p_share, false), th) returning * into r;
+  if th = 'ny2027' then
+    update public.future_letters set ny_no = (select coalesce(max(ny_no), 0) + 1 from public.future_letters) where id = r.id returning * into r;
+  end if;
   if r.share_ok then
     perform pg_advisory_xact_lock(hashtext('onea_letter_share_no'));
     update public.future_letters set share_no = (select coalesce(max(share_no), 0) + 1 from public.future_letters) where id = r.id;
   end if;
-  return json_build_object('ok', true, 'id', r.id, 'written', r.written_on, 'deliver', r.deliver_on, 'share', r.share_ok, 'theme', r.theme);
+  return json_build_object('ok', true, 'id', r.id, 'written', r.written_on, 'deliver', r.deliver_on, 'share', r.share_ok, 'theme', r.theme, 'ny_no', r.ny_no);
 end $$;
 
 -- ---------- 客人：拆信（到期了才能拆） ----------
@@ -101,7 +126,7 @@ begin
   if r.id is null then return json_build_object('ok', false, 'error', 'not_found'); end if;
   if r.deliver_on > public._tor_today() then return json_build_object('ok', false, 'error', 'sealed'); end if;
   update public.future_letters set opened_at = coalesce(opened_at, now()) where id = r.id;
-  return json_build_object('ok', true, 'id', r.id, 'body', r.body, 'written', r.written_on, 'deliver', r.deliver_on, 'theme', r.theme);
+  return json_build_object('ok', true, 'id', r.id, 'body', r.body, 'written', r.written_on, 'deliver', r.deliver_on, 'theme', r.theme, 'ny_no', r.ny_no);
 end $$;
 
 -- ---------- 后台：统计 + 愿意分享的信（匿名，按编号） ----------
@@ -116,7 +141,7 @@ begin
     'sealed',  (select count(*) from public.future_letters where deliver_on > d),
     'opened',  (select count(*) from public.future_letters where opened_at is not null),
     'next',    (select min(deliver_on) from public.future_letters where deliver_on > d),
-    'ny',      (select count(*) from public.future_letters where theme = 'ny2027'),
+    'ny',      public._ny_status(null),
     'shared',  coalesce((select json_agg(json_build_object('no', share_no, 'body', body, 'written', written_on, 'theme', theme) order by share_no)
                  from public.future_letters where share_ok and share_no is not null), '[]'::json));
 end $$;
@@ -151,6 +176,7 @@ begin
   return n;
 end $$;
 
+revoke all on function public._ny_status(uuid) from public, anon, authenticated;
 revoke all on function public.letter_list(text, text) from public;
 revoke all on function public.letter_write(text, text, text, int, date, boolean, text) from public;
 revoke all on function public.letter_open(text, text, uuid) from public;

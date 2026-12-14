@@ -27,10 +27,12 @@
       bookNext: "预约下一次护理", writeAgain: "再写一封给未来",
       eEmpty: "先写几句话吧", eDay: "今天已经写过一封了，明天再来写吧", eMany: "最多同时有 5 封信在路上", eDate: "请选择 1 个月到 3 年之间的日期", eLong: "信太长了，请控制在 2000 字以内",
       eNet: "网络不稳定，请稍后再试", eReady: "时光信功能还在准备中", eSealed: "还没到日子哦",
-      nyEyebrow: "2027 New Year Letter · 新年信", nyCardT: "写给一年后的自己", nyCardS: "新年限定：这段时间写下的信，都会在 2028 年 1 月 1 日，新年第一天一起回到你身边。",
-      nyOpt: "新年信 · 2028 年 1 月 1 日寄达", nyOptS: "新年限定信封 · 1 月 31 日截止", nyLead: "新的一年开始了。写下此刻的你，一年后的新年第一天，再把它交还给自己。",
+      nyEyebrow: "2027 New Year Letter · 新年信", nyCardT: "写给一年后的自己", nyCardS: "首期限定 100 位。每人一封新年信，2028 年 1 月 1 日，新年第一天一起回到你身边。",
+      nyOpt: "新年信 · 2028 年 1 月 1 日寄达", nyOptS: "首期限定信封 · 每人一封 · 还剩 {n} 个名额", nyLead: "新的一年开始了。写下此刻的你，一年后的新年第一天，再把它交还给自己。",
       nySealed: "它会在 <b style=\"color:var(--ink);font-weight:500\">2028 年 1 月 1 日</b>，新年第一天回到你身边。<br>那天我们会发邮件提醒你，打开 app 首页也能看到。",
-      nyArrivedT: "新年快乐，你有一封来自一年前的信", nyArrivedS: "这是你在 {a} 写给自己的。新的一年，先听听去年的你想说什么。", nyTag: "新年信", eNyOver: "新年信活动已经结束了"
+      nyArrivedT: "新年快乐，你有一封来自一年前的信", nyArrivedS: "这是你在 {a} 写给自己的。新的一年，先听听去年的你想说什么。", nyTag: "新年信", eNyOver: "首期新年信已经结束了", eNyDone: "你已经写过新年信了，可以再写一封普通的时光信", eNyFull: "首期 100 位已经满了，谢谢你",
+      nyProg: "已有 {n} / {m} 位写下新年信", nyEnd: "满 {m} 位或 {a} 结束", nyMine: "你是首期第 <b>No.{n}</b> 位写信的人", nyCard: "保存纪念卡", nyCardMaking: "正在生成…",
+      cvTitle: "写给自己的100封信", cvLine1: "我写下一封信给自己，", cvLine2: "它会在 2028 年 1 月 1 日回到我身边。", cvEd: "2027 首期"
     },
     en: {
       eyebrow: "Letters to Future Me · 时光信",
@@ -56,10 +58,12 @@
       bookNext: "Book your next treatment", writeAgain: "Write another letter",
       eEmpty: "Write a few words first", eDay: "You've already written one today — come back tomorrow", eMany: "You can have up to 5 letters on the way", eDate: "Choose a date between 1 month and 3 years from now", eLong: "Please keep it under 2000 characters",
       eNet: "Connection issue — please try again", eReady: "Letters aren't available yet", eSealed: "It's not time yet",
-      nyEyebrow: "2027 New Year Letter · 新年信", nyCardT: "A letter to me, one year later", nyCardS: "New Year edition: every letter written now comes back to you together on January 1, 2028 — the first day of the new year.",
-      nyOpt: "New Year Letter · arrives Jan 1, 2028", nyOptS: "Limited New Year envelope · until Jan 31", nyLead: "A new year has begun. Write down who you are right now, and hand it back to yourself on the first day of next year.",
+      nyEyebrow: "2027 New Year Letter · 新年信", nyCardT: "A letter to me, one year later", nyCardS: "First edition, limited to 100 people. One New Year letter each — they all come back on January 1, 2028, the first day of the new year.",
+      nyOpt: "New Year Letter · arrives Jan 1, 2028", nyOptS: "First-edition envelope · one per person · {n} spots left", nyLead: "A new year has begun. Write down who you are right now, and hand it back to yourself on the first day of next year.",
       nySealed: "It will come back to you on <b style=\"color:var(--ink);font-weight:500\">January 1, 2028</b> — the first day of the new year.<br>We'll email you that day, and it'll be waiting on your app home screen.",
-      nyArrivedT: "Happy New Year — a letter from a year ago", nyArrivedS: "You wrote this on {a}. Before the year begins, hear what last year's you wanted to say.", nyTag: "New Year", eNyOver: "The New Year letter event has ended"
+      nyArrivedT: "Happy New Year — a letter from a year ago", nyArrivedS: "You wrote this on {a}. Before the year begins, hear what last year's you wanted to say.", nyTag: "New Year", eNyOver: "The first edition has ended", eNyDone: "You've already written your New Year letter — you can still write a regular one", eNyFull: "All 100 spots are taken — thank you",
+      nyProg: "{n} / {m} have written their New Year letter", nyEnd: "Ends at {m} people or on {a}", nyMine: "You're <b>No.{n}</b> of the first edition", nyCard: "Save my keepsake card", nyCardMaking: "Creating…",
+      cvTitle: "100 Letters to Myself", cvLine1: "I wrote a letter to myself.", cvLine2: "It comes back to me on January 1, 2028.", cvEd: "First Edition 2027"
     }
   };
   const w = (k, v = {}) => String((W[lang] || W.zh)[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
@@ -68,16 +72,22 @@
   const torDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const addM = (d, m) => { const x = P(d); x.setMonth(x.getMonth() + m); return x.toISOString().slice(0, 10); };
   const daysTo = d => Math.round((P(d) - P(torDay())) / 864e5);
-  const ERR = { ny_over: "eNyOver", empty: "eEmpty", one_per_day: "eDay", too_many: "eMany", bad_date: "eDate", too_long: "eLong", not_ready: "eReady", sealed: "eSealed" };
+  const ERR = { ny_done: "eNyDone", ny_full: "eNyFull", ny_over: "eNyOver", empty: "eEmpty", one_per_day: "eDay", too_many: "eMany", bad_date: "eDate", too_long: "eLong", not_ready: "eReady", sealed: "eSealed" };
 
-  // 新年活动：12/26 – 1/31 自动显示；网址加 ?ny=1 可以提前试
-  const NY = { from: "2026-12-26", to: "2027-01-31", deliver: "2028-01-01", theme: "ny2027" };
+  // 首期「写给自己的100封信」：2027/1/1 开始，满 100 位或 2/28 结束（以服务器为准）；网址加 ?ny=1 可以提前预热
+  const NY = { from: "2027-01-01", to: "2027-02-28", deliver: "2028-01-01", theme: "ny2027", max: 100 };
   try { if (/[?&]ny=1\b/.test(location.search)) sessionStorage.setItem("onea-ny", "1"); } catch (e) {}
-  const nyOn = () => { const d = torDay(); if (d > NY.to) return false; if (d >= NY.from) return true; try { return sessionStorage.getItem("onea-ny") === "1"; } catch (e) { return false; } };
+  const nySt = () => (data && data.ok && data.ny) || null;
+  const nyEnd = () => (nySt() && nySt().end) || NY.to;
+  const nyOn = () => { const d = torDay(), st = nySt(); if (d > nyEnd() || (st && st.open === false)) return false;
+    if (d >= NY.from) return true; try { return sessionStorage.getItem("onea-ny") === "1"; } catch (e) { return false; } };
+  const nyMine = () => (nySt() && nySt().mine) || null;
+  const nyCan = () => nyOn() && !nyMine();
+  const pad3 = n => String(n).padStart(3, "0");
   const isNY = x => x && x.theme === NY.theme;
   const envCls = x => isNY(x) ? "lenv ny" : "lenv";
   let data = null;          // { ok, letters: [...] } 或 { ok:false, error:"not_ready" }
-  const freshDraft = () => ({ body: "", months: nyOn() ? null : 6, on: "", share: false, busy: false, theme: nyOn() ? NY.theme : null });
+  const freshDraft = () => ({ body: "", months: nyCan() ? null : 6, on: "", share: false, busy: false, theme: nyCan() ? NY.theme : null });
   let draft = freshDraft();
 
   /* ---------- 样式 ---------- */
@@ -146,6 +156,11 @@
   .lstage.ny .front::after{content:"";position:absolute;left:14px;right:14px;bottom:12px;height:1px;background:#C9AE78;opacity:.7}
   .lread.ny{border-color:#DCC79E;background:#FDF9F0}
   .lrow .tag.nyt{border-color:#C9AE78;color:#9A7B45}
+  .lnyp{margin-top:12px}.lnyp .bar{height:4px;border-radius:4px;background:#EADFC8;overflow:hidden}.lnyp .bar i{display:block;height:100%;background:#B8955A;border-radius:4px}
+  .lnyp small{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#8C7650;margin-top:6px}
+  .lnymine{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid #DCC79E;background:#FFFDF8;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .lnymine b{font-family:var(--serif-en);font-size:17px;font-weight:500;color:#8C6A2C;letter-spacing:.04em}
+  .lmsg .lnymine{justify-content:center;flex-direction:column;margin-top:16px}
   @media (prefers-reduced-motion:reduce){.lstage *,.lread{transition:none!important}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -173,12 +188,16 @@
       <div class="lacts">${L.length > 1 ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : `<span class="${envCls(arrived)}"></span>`}<button class="btn sm solid" data-lopen="${esc(arrived.id)}">${w("openIt")}</button></div></div></section>`; }
     const way = L.filter(x => x.deliver > td);
     const nx = way[0];
-    const ny = nyOn();
+    const ny = nyOn(), st = nySt(), mine = nyMine();
+    const prog = ny && st ? `<div class="lnyp"><div class="bar"><i style="width:${Math.min(100, Math.round(st.count / (st.max || NY.max) * 100))}%"></i></div>
+      <small><span>${w("nyProg", { n: st.count, m: st.max || NY.max })}</span><span>${w("nyEnd", { m: st.max || NY.max, a: fmtL(nyEnd()).replace(/^\d{4}年|, \d{4}$/g, "") })}</span></small></div>` : "";
     return `<section><div class="lcard ${ny ? "ny" : ""}">
       <div class="eyebrow">${w(ny ? "nyEyebrow" : "eyebrow")}</div>
       <h2>${w(ny ? "nyCardT" : "cardT")}</h2><p class="sub" style="margin-top:4px">${w(ny ? "nyCardS" : "cardS")}</p>
+      ${prog}
+      ${ny && mine ? `<div class="lnymine"><span>${w("nyMine", { n: pad3(mine) })}</span><button class="linkbtn" data-lnycard="${mine}">${w("nyCard")}</button></div>` : ""}
       ${nx ? `<div class="lway"><span class="${envCls(nx)}"></span><div><b>${w("onWay", { n: way.length })}</b><div class="sub" style="font-size:12px">${daysTo(nx.deliver) === 1 ? w("nextTmr") : w("nextIn", { a: fmtL(nx.deliver), d: daysTo(nx.deliver) })}</div></div></div>` : ""}
-      <div class="lacts">${L.length ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : "<span></span>"}<button class="btn sm ${nx && !ny ? "ghost" : "solid"}" data-lwrite>${w("write")}</button></div>
+      <div class="lacts">${L.length ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : "<span></span>"}<button class="btn sm ${nyCan() || !nx ? "solid" : "ghost"}" data-lwrite>${w("write")}</button></div>
     </div></section>`;
   }
 
@@ -209,14 +228,14 @@
   }
   function writeHtml() {
     const td = torDay(), dl = arriveOn(), ph = W[lang].ph[Math.floor(Math.random() * 4)];
-    const ny = nyOn(), isN = draft.theme === NY.theme;
+    const ny = nyCan(), isN = draft.theme === NY.theme, st = nySt();
     const opt = (m, k) => `<button type="button" class="${!isN && draft.months === m ? "on" : ""}" data-lm="${m}">${w(k)}</button>`;
     return top(ny ? w("nyEyebrow") : "") + `<h1 style="margin-top:14px">${w(ny ? "nyCardT" : "wTitle")}</h1><p class="sub">${w(ny ? "nyLead" : "wLead")}</p>
       <div class="paper"><div class="dear">${w("dear")}</div>
         <textarea id="lbody" maxlength="2000" placeholder="${esc(ph)}" aria-label="${esc(w("wTitle"))}">${esc(draft.body)}</textarea>
         <div class="lcount" id="lcount">${w("count", { n: draft.body.length })}</div></div>
       <h3>${w("when")}</h3>
-      <div class="lopts">${ny ? `<button type="button" class="lny ${isN ? "on" : ""}" data-lny>${w("nyOpt")}<small>${w("nyOptS")}</small></button>` : ""}${opt(3, "m3")}${opt(6, "m6")}${opt(12, "m12")}${opt(0, "custom")}</div>
+      <div class="lopts">${ny ? `<button type="button" class="lny ${isN ? "on" : ""}" data-lny>${w("nyOpt")}<small>${w("nyOptS", { n: st ? Math.max(0, (st.max || NY.max) - st.count) : NY.max })}</small></button>` : ""}${opt(3, "m3")}${opt(6, "m6")}${opt(12, "m12")}${opt(0, "custom")}</div>
       ${!isN && draft.months === 0 ? `<input type="date" id="lon" min="${addM(td, 1)}" max="${addM(td, 36)}" value="${esc(draft.on)}">` : ""}
       <div class="larrive" id="larrive">${dl ? w("arrive", { a: fmtL(dl) }) : w("pick")}</div>
       <label class="lshare"><input type="checkbox" id="lshare" ${draft.share ? "checked" : ""}><div>${w("share")}<small>${w("shareS")}</small></div></label>
@@ -240,6 +259,7 @@
     if (!r || !r.ok) { draft.busy = false; sheet(writeHtml()); return toast(w(ERR[r && r.error] || "eNet")); }
     data = data && data.ok ? data : { ok: true, letters: [] };
     data.letters.push({ id: r.id, written: r.written, deliver: r.deliver, share: r.share, theme: r.theme || null, ready: false, opened: false, body: null });
+    if (r.ny_no) data.ny = { ...(data.ny || { max: NY.max, end: NY.to, open: true }), mine: r.ny_no, count: Math.max((data.ny && data.ny.count) || 0, r.ny_no) };
     data.letters.sort((a, b) => a.deliver.localeCompare(b.deliver)); store.set("letters", data);
     draft = freshDraft();
     const hasMail = !!(typeof contact !== "undefined" && contact && contact.email);
@@ -248,7 +268,9 @@
     const el = sheet(top(rn ? w("nyEyebrow") : "") + `<div class="lstage open up nowax ${rn ? "ny" : ""}" id="lst"><div class="back"></div><div class="page"></div><div class="front"></div><div class="flap"></div><div class="wax">${rn ? "2027" : "ONEA"}</div></div>
       <div class="lmsg" id="lmsg" style="opacity:0;transition:opacity .5s"><div class="eyebrow">Sealed · ${esc(fmtL(r.written))}</div><h1>${w("sealedT")}</h1>
       <p>${rn ? w("nySealed") : w(hasMail ? "sealedS" : "sealedNoMail", { a: "<b style=\"color:var(--ink);font-weight:500\">" + esc(fmtL(r.deliver)) + "</b>" })}</p>
-      <button type="button" class="btn solid full" data-lclose style="margin-top:22px">${w("done")}</button></div>`);
+      ${r.ny_no ? `<div class="lnymine"><span>${w("nyMine", { n: pad3(r.ny_no) })}</span></div>
+        <button type="button" class="btn solid full" data-lnycard="${r.ny_no}" style="margin-top:16px">${w("nyCard")}</button>` : ""}
+      <button type="button" class="btn ${r.ny_no ? "ghost" : "solid"} full" data-lclose style="margin-top:${r.ny_no ? 8 : 22}px">${w("done")}</button></div>`);
     const s = el.querySelector("#lst"), m = el.querySelector("#lmsg");
     requestAnimationFrame(() => requestAnimationFrame(() => {
       s.classList.remove("up"); s.classList.add("closed");
@@ -291,15 +313,50 @@
         <span class="${envCls(x)}"></span>
         <div class="lt"><div>${ready ? w("writtenOn", { a: fmtL(x.written) }) : w("sealedRow", { a: fmtL(x.deliver) })}</div>
           <small>${ready ? w("sealedRow", { a: fmtL(x.deliver) }) : w("writtenOn", { a: fmtL(x.written) }) + " · " + w("daysLeft", { d: daysTo(x.deliver) })}${x.share ? " · " + w("shared") : ""}</small></div>
-        ${isNY(x) && !ready ? `<span class="tag nyt">${w("nyTag")}</span>` : ""}<span class="tag">${ready ? (x.opened ? w("read") : w("unread")) : "🔒"}</span></div>`;
+        ${x.ny_no ? `<button type="button" class="tag nyt" data-lnycard="${x.ny_no}" style="background:none;cursor:pointer;font:inherit;font-size:11px">No.${pad3(x.ny_no)}</button>` : isNY(x) && !ready ? `<span class="tag nyt">${w("nyTag")}</span>` : ""}<span class="tag">${ready ? (x.opened ? w("read") : w("unread")) : "🔒"}</span></div>`;
     };
     sheet(top() + `<h1 style="margin-top:14px">${w("mineT")}</h1><p class="sub">${w("mineS")}</p>
       <div style="margin-top:10px">${L.length ? L.slice().sort((a, b) => b.deliver.localeCompare(a.deliver)).map(row).join("") : `<p class="sub">${w("none")}</p>`}</div>
       <button type="button" class="btn solid full" data-lwrite style="margin-top:22px">${w("write")}</button>`);
   }
 
+  /* ---------- 首期电子纪念卡（1080×1350） ---------- */
+  async function keepsake(no) {
+    try { await document.fonts.ready; } catch (e) {}
+    const W0 = 1080, H0 = 1350, SC = "'Noto Serif SC', serif", EN = "'Cormorant Garamond', serif";
+    const cv = document.createElement("canvas"); cv.width = W0; cv.height = H0; const c = cv.getContext("2d");
+    const gold = "#9A7B45", ink = "#2A2622", muted = "#8A8478";
+    const bg = c.createLinearGradient(0, 0, W0, H0); bg.addColorStop(0, "#FBF7EE"); bg.addColorStop(1, "#F1E6CF");
+    c.fillStyle = bg; c.fillRect(0, 0, W0, H0);
+    c.strokeStyle = "#C9AE78"; c.lineWidth = 2; c.strokeRect(48, 48, W0 - 96, H0 - 96); c.lineWidth = 1; c.strokeRect(62, 62, W0 - 124, H0 - 124);
+    const T = (str, font, color, y, sp) => { c.font = font; c.fillStyle = color; c.textAlign = "center";
+      if (sp) { try { c.letterSpacing = sp + "px"; } catch (e) {} } c.fillText(str, W0 / 2 + (sp ? sp / 2 : 0), y); try { c.letterSpacing = "0px"; } catch (e) {} };
+    T("THE ONEA", `500 46px ${EN}`, ink, 190, 18);
+    T("100 LETTERS TO MYSELF", `400 26px ${EN}`, gold, 250, 8);
+    T(W.zh.cvTitle, `400 44px ${SC}`, ink, 330, 6);
+    T("No." + pad3(no), `500 210px ${EN}`, "#8C6A2C", 600);
+    T(`/ ${NY.max}`, `italic 400 44px ${EN}`, muted, 670);
+    c.strokeStyle = "#C9AE78"; c.beginPath(); c.moveTo(W0 / 2 - 120, 730); c.lineTo(W0 / 2 + 120, 730); c.stroke();
+    T(W.zh.cvLine1, `400 34px ${SC}`, ink, 810); T(W.zh.cvLine2, `400 34px ${SC}`, ink, 862);
+    T(W.en.cvLine1, `italic 400 32px ${EN}`, muted, 930); T(W.en.cvLine2, `italic 400 32px ${EN}`, muted, 972);
+    // 火漆印
+    const cx = W0 / 2, cy = 1110, R = 66, g = c.createRadialGradient(cx - 20, cy - 22, 8, cx, cy, R);
+    g.addColorStop(0, "#F5E7C2"); g.addColorStop(.6, "#C49A4A"); g.addColorStop(1, "#86652A");
+    c.fillStyle = g; c.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, rr = R + (i % 2 ? 4 : -2); c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } c.fill();
+    c.strokeStyle = "rgba(90,66,24,.45)"; c.beginPath(); c.arc(cx, cy, R - 14, 0, Math.PI * 2); c.stroke();
+    T("2027", `500 34px ${EN}`, "#5A4218", cy + 12, 3);
+    T(`${W.zh.cvEd} · ${W.en.cvEd}`, `400 26px ${SC}`, gold, 1236, 2);
+    return cv;
+  }
+  async function saveKeepsake(btn, no) {
+    if (btn.disabled) return; const old = btn.textContent; btn.disabled = true; btn.textContent = w("nyCardMaking");
+    try { await saveCanvasImage(await keepsake(+no), `THE-ONEA-100-Letters-No${pad3(no)}.png`); }
+    catch (e) { toast(w("eNet")); } finally { btn.disabled = false; btn.textContent = old; }
+  }
+
   /* ---------- 事件 ---------- */
   function onSheet(e) {
+    const kc = e.target.closest("[data-lnycard]"); if (kc) { e.stopPropagation(); return saveKeepsake(kc, kc.dataset.lnycard); }
     if (e.target.closest("[data-lclose]")) return closeSheet();
     if (e.target.closest("[data-lny]")) { draft.theme = NY.theme; draft.months = null; sheet(writeHtml()); return; }
     const m = e.target.closest("[data-lm]"); if (m) { draft.theme = null; draft.months = +m.dataset.lm; sheet(writeHtml()); return; }
@@ -311,6 +368,7 @@
     if (!document.getElementById("v-today") || !document.getElementById("v-today").contains(e.target)) return;
     if (e.target.closest("[data-lwrite]")) return openWrite();
     if (e.target.closest("[data-lmine]")) return openMine();
+    const kc = e.target.closest("[data-lnycard]"); if (kc) return saveKeepsake(kc, kc.dataset.lnycard);
     const o = e.target.closest("[data-lopen]"); if (o) return openLetter(o.dataset.lopen, false);
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("lsheet")) closeSheet(); });

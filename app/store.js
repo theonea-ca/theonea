@@ -1087,32 +1087,38 @@
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
     put(a) { try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
     addM(day, m) { const d = new Date(day + "T12:00:00"); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); },
+    nyStatus(cid) {
+      const all = this.all(), n = all.filter(x => x.ny_no).length, mine = all.find(x => x.client_id === cid && x.ny_no);
+      return { count: n, max: 100, end: "2027-02-28", mine: mine ? mine.ny_no : null, open: torontoDay() <= "2027-02-28" && n < 100 };
+    },
     list(cid) {
       const d = torontoDay();
-      return { ok: true, today: d, letters: this.all().filter(x => x.client_id === cid).sort((a, b) => a.deliver.localeCompare(b.deliver))
-        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, share: x.share, theme: x.theme || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
+      return { ok: true, today: d, ny: this.nyStatus(cid), letters: this.all().filter(x => x.client_id === cid).sort((a, b) => a.deliver.localeCompare(b.deliver))
+        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, share: x.share, theme: x.theme || null, ny_no: x.ny_no || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
     },
     write(cid, body, months, on, share, theme) {
       const d = torontoDay(), b = String(body || "").trim(), all = this.all();
       if (!b) return { ok: false, error: "empty" }; if (b.length > 2000) return { ok: false, error: "too_long" };
-      if (theme === "ny2027" && d > "2027-01-31") return { ok: false, error: "ny_over" };
+      if (theme === "ny2027") { const st = this.nyStatus(cid);
+        if (d > st.end) return { ok: false, error: "ny_over" }; if (st.mine) return { ok: false, error: "ny_done" }; if (st.count >= st.max) return { ok: false, error: "ny_full" }; }
       let dl = theme === "ny2027" ? "2028-01-01" : [3, 6, 12].includes(+months) ? this.addM(d, +months) : null;
       if (!dl && on && on >= this.addM(d, 1) && on <= this.addM(d, 36)) dl = on;
       if (!dl) return { ok: false, error: "bad_date" };
       if (all.some(x => x.client_id === cid && x.written === d)) return { ok: false, error: "one_per_day" };
       if (all.filter(x => x.client_id === cid && x.deliver > d).length >= 5) return { ok: false, error: "too_many" };
       const n = { id: "l" + Date.now().toString(36), client_id: cid, body: b, written: d, deliver: dl, share: !!share,
-                  share_no: share ? Math.max(0, ...all.map(x => x.share_no || 0)) + 1 : null, opened: null, theme: theme === "ny2027" ? "ny2027" : null };
-      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, share: n.share, theme: n.theme };
+                  share_no: share ? Math.max(0, ...all.map(x => x.share_no || 0)) + 1 : null, opened: null, theme: theme === "ny2027" ? "ny2027" : null,
+                  ny_no: theme === "ny2027" ? Math.max(0, ...all.map(x => x.ny_no || 0)) + 1 : null };
+      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, share: n.share, theme: n.theme, ny_no: n.ny_no };
     },
     open(cid, id) {
       const all = this.all(), x = all.find(y => y.id === id && y.client_id === cid);
       if (!x) return { ok: false, error: "not_found" }; if (x.deliver > torontoDay()) return { ok: false, error: "sealed" };
-      x.opened = x.opened || new Date().toISOString(); this.put(all); return { ok: true, id: x.id, body: x.body, written: x.written, deliver: x.deliver, theme: x.theme || null };
+      x.opened = x.opened || new Date().toISOString(); this.put(all); return { ok: true, id: x.id, body: x.body, written: x.written, deliver: x.deliver, theme: x.theme || null, ny_no: x.ny_no || null };
     },
     admin() {
       const all = this.all(), d = torontoDay(), fut = all.filter(x => x.deliver > d).map(x => x.deliver).sort();
-      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: all.filter(x => x.theme === "ny2027").length,
+      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: this.nyStatus(null),
         shared: all.filter(x => x.share_no).sort((a, b) => a.share_no - b.share_no).map(x => ({ no: x.share_no, body: x.body, written: x.written, theme: x.theme || null })) };
     }
   };
