@@ -276,7 +276,7 @@ $("#lang").addEventListener("click", () => {
 if (!CFG.supabaseUrl) return fail();
 fetch(CFG.supabaseUrl + "/rest/v1/services?select=*&active=eq.true&order=sort", { headers: { apikey: CFG.supabaseAnonKey } })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(rows => { ROWS = rows || []; render(ROWS); })
+  .then(rows => { ROWS = (rows || []).filter(r => !/^Not sure yet/i.test(r.name_en || "")); render(ROWS); })   // 「还不确定」只在预约页显示
   .catch(fail);
 })();
 </script>

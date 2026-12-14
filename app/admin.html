@@ -2096,6 +2096,36 @@ $("#intake-back").onclick = backFromIntake;
 
 /* ========== 预约（仅后台） ========== */
 let bookings = [], bookErr = false, showDeadBk = false, openBk = null, moveBk = null;
+/* ---------- 「还不确定」预约：到店前帮客人定护理，把预约缩短成实际时长 ---------- */
+const isUnsure = b => (b.items||[]).some(i => /还不确定/.test(i.zh||"") || /^Not sure yet/i.test(i.en||""));
+let pickBk = null, pickSvcs = null, pickSel = [], pickMail = true;
+const pickSvc = id => (pickSvcs||[]).find(x => x.id === id);
+const pickFacial = () => pickSel.some(id => ["first","facial"].includes(pickSvc(id)?.cat));
+const pickPrice = x => x.cat === "addon" && pickFacial() ? Number(x.price) - 10 : Number(x.price);
+const pickTot = () => pickSel.reduce((a,id) => { const x = pickSvc(id); if (x) { a.min += Number(x.minutes)||0; a.price += pickPrice(x); } return a; }, {min:0, price:0});
+function pickClash(b, endTs){   // 改长以后会不会撞到同一天后面的预约（含 30 分钟整理）
+  const s = Date.parse(b.start_at), be = endTs + 30*60000;
+  return allBk().filter(x => x.id !== b.id && ["pending","confirmed","blocked"].includes(x.status))
+    .find(x => Date.parse(x.start_at) < be && Date.parse(x.block_end || x.end_at) > s);
+}
+function pickFormHtml(b){
+  if (pickSvcs === null) return `<div class="blockform" style="margin-top:12px"><p class="sub">读取护理项目…</p></div>`;
+  const s = Date.parse(b.start_at), t = pickTot(), ne = s + t.min*60000, clash = t.min ? pickClash(b, ne) : null;
+  const opts = (cats, title) => { const list = pickSvcs.filter(x => cats.includes(x.cat) && !/^Not sure yet/i.test(x.name_en||"")); if (!list.length) return "";
+    return `<div class="cbk-cat">${title}</div>` + list.map(x => `<div class="cbk-svc ${pickSel.includes(x.id)?"on":""}" data-pick-svc="${esc(x.id)}"><span>${esc(x.name_zh)}</span><span class="pr">${x.minutes} min · $${pickPrice(x)}${x.price_from?"+":""}</span></div>`).join(""); };
+  return `<div class="blockform" style="margin-top:12px;display:block">
+    <p class="sub" style="margin-bottom:8px">选好这次的实际护理，预约会改成实际时长，多出来的时间马上重新开放预约。开始时间不变。</p>
+    ${opts(["first","facial"], "面部护理（选一项）")}${opts(["addon","check"], "加选")}${opts(["body"], "身体护理")}${opts(["ipl","dpl"], "光子 / 脱毛")}
+    <div class="sub" style="margin-top:12px;color:var(--ink)">${t.min ? `新的时间：<b style="font-weight:500">${hm(s)}–${hm(ne)}</b> · ${t.min} 分钟 · $${t.price}（原来 ${b.total_min} 分钟 · $${Number(b.total_price)}）` : "请至少选一项"}</div>
+    ${clash ? `<div class="sub" style="color:var(--warn);margin-top:6px">⚠️ 会和 ${hm(Date.parse(clash.start_at))} ${esc(clash.name)} 的时间重叠（含 30 分钟整理）。保存前请先调整。</div>` : ""}
+    ${b.email ? `<label class="sub" style="display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:8px;align-items:center;margin-top:10px;width:100%"><input type="checkbox" id="pick-mail" ${pickMail?"checked":""} style="width:auto;margin:0;flex:none"><span>保存后给客人重发预约邮件（会显示新的护理和时间）</span></label>` : `<div class="sub" style="margin-top:10px">这个预约没有邮箱，保存后点「复制护理通知」发微信给客人。</div>`}
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn solid sm" data-act="pick-save" ${!t.min||clash?"disabled":""}>保存护理</button><button type="button" class="btn ghost sm" data-act="pick-cancel">取消</button></div>
+  </div>`;
+}
+function pickMsg(b){
+  const s = Date.parse(b.start_at), e = Date.parse(b.end_at), zh = (b.items||[]).map(i=>i.zh).join(" + "), en = (b.items||[]).map(i=>i.en||i.zh).join(" + ");
+  return `${b.name} 你好！看了你的问卷，这次为你安排的是：${zh}。\n时间：${dayLabel(s)} ${hm(s)}–${hm(e)}，费用 $${Number(b.total_price)}（已付定金会抵扣）。到时候见 🤍\n\nHi ${b.name}! Based on your pre-visit form, your treatment will be: ${en}.\nTime: ${hm(s)}–${hm(e)}, $${Number(b.total_price)} (your deposit goes toward it). See you soon!`;
+}
 let bkView = (()=>{ try { return localStorage.getItem("onea:bkview") || "cal"; } catch(e){ return "cal"; } })();
 let selDay = null, calYM = null, calExtra = [], calLoadedFrom = null;   // calExtra = 往前翻月份时另外读取的旧预约
 const TZ = "America/Toronto";
@@ -2324,7 +2354,7 @@ function bkCardHtml(b){
       ${b.status==="blocked"
         ? `<div class="meta">${esc(b.name)}</div>`
         : `<div class="nm">${esc(b.name)} <span class="sub">· ${fmtPhone(b.phone)}</span></div>
-           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
+           <div class="meta">${isUnsure(b) && !b.completed_at ? `<b style="font-weight:500;color:var(--warn)">待定护理</b> · ` : ""}${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
              return `<br><b style="font-weight:500">🎁 推荐人：${r ? esc(r.name || "（未命名）") : `找不到邀请码 ${esc(k)} 对应的客人`}</b>${r ? "（朋友完成首次护理后，打开推荐人档案发介绍奖励）" : ""}`; })()}</div>
            ${done ? `<div class="paidline">实收 ${money(Number(b.paid_cents)||0)} · ${esc(paySummary(b.pay))}${b.pay_note?` · ${esc(b.pay_note)}`:""}</div>` : ""}`}
       ${open ? `<div class="bk-acts">
@@ -2336,12 +2366,15 @@ function bkCardHtml(b){
           <button type="button" class="btn ghost sm" data-act="client">${c?"打开档案":"建立档案"}</button>
           ${referrerOf(b) ? `<button type="button" class="btn ghost sm" data-act="refclient">打开推荐人档案</button>` : ""}
           ${it ? `<button type="button" class="btn ghost sm" data-act="intake">看问卷</button>` : ""}
+          ${isUnsure(b) && ["pending","confirmed"].includes(b.status) && !done ? `<button type="button" class="btn solid sm" data-act="pick">定护理</button>` : ""}
+          ${b.unsure_from && ["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="pick-copy">复制护理通知</button>` : ""}
           ${["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
           ${bkAlive(b) && !done && !past ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}
           ${done ? `<button type="button" class="btn ghost sm" data-act="done">修改收款</button><button type="button" class="btn ghost sm" data-act="undone">撤销完成</button>` : ""}
           ${["cancelled","expired"].includes(b.status) && !done ? `<button type="button" class="btn warn sm" data-act="delrec">删除记录</button>` : ""}`}
       </div>
       ${doneBk === b.id ? doneFormHtml(b) : ""}
+      ${pickBk === b.id ? pickFormHtml(b) : ""}
       ${moveBk === b.id ? `<div class="blockform" style="margin-top:12px">
         <div class="full"><label class="l">新日期</label><input type="date" id="mv-date" value="${dayKey(s)}"></div>
         <div class="full" style="grid-column:span 2"><label class="l">新开始时间（约 ${b.total_min} 分钟 + 30 分钟整理）</label><select id="mv-time">${halfHours().map(t=>`<option ${t===hm(s)?"selected":""}>${t}</option>`).join("")}</select></div>
@@ -2427,11 +2460,18 @@ $("#bk-seg").onclick = e => {
   openBk = null; moveBk = null; renderBookings();
 };
 function focusBk(b){ openBk = b.id; selDay = dayKey(Date.parse(b.start_at)); calYM = null; }
+$("#bk-list").addEventListener("change", e => { if (e.target.id === "pick-mail") pickMail = e.target.checked; });
 $("#bk-list").onclick = async e => {
   if (e.target.closest('[data-cal="block"]')) { $("#bk-addblock").click(); if (!$("#bk-blockcard").classList.contains("hidden")) { $("#bf-date").value = selDay; $("#bk-blockcard").scrollIntoView({block:"center"}); } return; }
   const card = e.target.closest("[data-bk]"); if (!card) return;
   const b = allBk().find(x => x.id === card.dataset.bk), act = e.target.closest("[data-act]")?.dataset.act;
-  if (!act) { if (e.target.closest("input,select,.doneform")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; doneBk = null; renderBookings(); return; }
+  const ps = e.target.closest("[data-pick-svc]");
+  if (ps) { const x = pickSvc(ps.dataset.pickSvc); if (!x) return;
+    const i = pickSel.indexOf(x.id);
+    if (i > -1) pickSel.splice(i, 1);
+    else { if (["first","facial"].includes(x.cat)) pickSel = pickSel.filter(id => !["first","facial"].includes(pickSvc(id)?.cat)); pickSel.push(x.id); }
+    renderBookings(); return; }
+  if (!act) { if (e.target.closest("input,select,label,.doneform,.blockform")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; doneBk = null; pickBk = null; renderBookings(); return; }
   try {
     if (act === "confirm") {
       const r = await DB.updateBooking(b.id, { status:"confirmed", confirmed_at:new Date().toISOString() });
@@ -2459,6 +2499,26 @@ $("#bk-list").onclick = async e => {
     if (act === "cancel") {
       if (!(await ask("取消这个预约？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}。取消后这个时段马上重新开放给别人预约${b.email?"，客人会收到取消邮件":""}。定金是否退还请按你的规则另行处理。`, "确定取消"))) return;
       Object.assign(b, await DB.updateBooking(b.id, { status:"cancelled" })); openBk = null; renderBookings(); renderBkCard(); toast("已取消，时段已释放");
+    }
+    if (act === "pick") {
+      if (pickBk === b.id) { pickBk = null; renderBookings(); return; }
+      pickBk = b.id; pickSel = []; pickMail = !!b.email; moveBk = null; doneBk = null; renderBookings();
+      if (pickSvcs === null) { try { pickSvcs = await DB.listServices(); } catch(err) { pickSvcs = []; toast("读取护理项目失败：" + (err.message || "网络问题")); } renderBookings(); }
+      return;
+    }
+    if (act === "pick-cancel") { pickBk = null; renderBookings(); return; }
+    if (act === "pick-copy") { await copyText(pickMsg(b)); return; }
+    if (act === "pick-save") {
+      const t = pickTot(); if (!t.min) return toast("请至少选一项护理");
+      const s = Date.parse(b.start_at), ne = s + t.min*60000;
+      if (pickClash(b, ne)) return toast("和后面的预约时间重叠，请先调整");
+      const items = pickSel.map(id => { const x = pickSvc(id); return { id: x.id, zh: x.name_zh, en: x.name_en || x.name_zh, price: pickPrice(x), min: Number(x.minutes)||0 }; });
+      const mail = !!b.email && !!$("#pick-mail")?.checked;
+      const r = await DB.updateBooking(b.id, { items, total_min: t.min, total_price: t.price, end_at: new Date(ne).toISOString(), block_end: new Date(ne+30*60000).toISOString() });
+      Object.assign(b, r, { unsure_from: true }); pickBk = null; renderBookings(); renderBkCard();
+      if (mail) { try { await DB.bookingResendMail(b.id, b.email); toast("已定护理 ✓ 已给客人重发预约邮件"); } catch(err) { toast("已定护理 ✓ 邮件没发出去：" + (err.message || "")); } }
+      else toast("已定护理 ✓ 点「复制护理通知」发给客人");
+      return;
     }
     if (act === "move") { moveBk = moveBk === b.id ? null : b.id; renderBookings(); return; }
     if (act === "move-cancel") { moveBk = null; renderBookings(); return; }
