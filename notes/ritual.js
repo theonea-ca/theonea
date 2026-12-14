@@ -31,7 +31,7 @@
 @keyframes rtBreathe{50%{transform:translateY(-4px)}}
 @keyframes rtSway{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @keyframes rtJiggle{to{margin-bottom:5px}}
-.rt-go{margin-top:28px;border:1px solid #1E1E1E;background:#1E1E1E;color:#F7F6F2;font:inherit;font-family:'Noto Sans SC',sans-serif;font-size:13px;letter-spacing:.1em;padding:13px 30px;border-radius:999px;cursor:pointer}
+.rt-go{margin-top:28px;border:1px solid #6E6151;background:#6E6151;color:#FBF8F2;font:inherit;font-family:'Noto Sans SC',sans-serif;font-size:13px;letter-spacing:.1em;padding:13px 30px;border-radius:999px;cursor:pointer}
 .rt-go:disabled{opacity:.4}
 /* 签卡 */
 .rt-cardwrap{display:none;flex-direction:column;align-items:center;animation:rtUp .7s cubic-bezier(.22,1,.36,1)}
