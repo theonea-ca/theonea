@@ -74,11 +74,14 @@
   const daysTo = d => Math.round((P(d) - P(torDay())) / 864e5);
   const ERR = { ny_done: "eNyDone", ny_full: "eNyFull", ny_over: "eNyOver", empty: "eEmpty", one_per_day: "eDay", too_many: "eMany", bad_date: "eDate", too_long: "eLong", not_ready: "eReady", sealed: "eSealed" };
 
-  // 首期「写给自己的100封信」：2026/12/24 平安夜开始，满 100 位或 2/28 结束（以服务器为准）；网址加 ?ny=1 可以提前预热
-  const NY = { from: "2026-12-24", to: "2027-02-28", deliver: "2028-01-01", theme: "ny2027", max: 100 };
+  // 首期「写给自己的100封信」：2026/12/20 开始，满 100 位或 2/28 结束（以服务器为准）；网址加 ?ny=1 可以提前预热
+  const NY = { from: "2026-12-20", to: "2027-02-28", deliver: "2028-01-01", theme: "ny2027", max: 100 };
   try { if (/[?&]ny=1\b/.test(location.search)) sessionStorage.setItem("onea-ny", "1"); } catch (e) {}
   const nySt = () => (data && data.ok && data.ny) || null;
   const nyEnd = () => (nySt() && nySt().end) || NY.to;
+  // 12/20 之前整个时光信对客人隐藏（网址加 ?ny=1 的人除外），所以可以提前上传
+  const preview = () => { try { return sessionStorage.getItem("onea-ny") === "1"; } catch (e) { return false; } };
+  const launched = () => torDay() >= NY.from || preview();
   const nyOn = () => { const d = torDay(), st = nySt(); if (d > nyEnd() || (st && st.open === false)) return false;
     if (d >= NY.from) return true; try { return sessionStorage.getItem("onea-ny") === "1"; } catch (e) { return false; } };
   const nyMine = () => (nySt() && nySt().mine) || null;
@@ -179,7 +182,7 @@
 
   /* ---------- 首页卡片 ---------- */
   function card() {
-    if (data && data.error === "not_ready") return "";
+    if (!launched() || (data && data.error === "not_ready")) return "";
     const L = list(), td = torDay();
     const arrived = L.filter(x => x.deliver <= td && !x.opened).sort((a, b) => a.deliver.localeCompare(b.deliver))[0];
     if (arrived) { const ny = isNY(arrived); return `<section><div class="lcard arrived">
