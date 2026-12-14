@@ -74,8 +74,8 @@
   const daysTo = d => Math.round((P(d) - P(torDay())) / 864e5);
   const ERR = { ny_done: "eNyDone", ny_full: "eNyFull", ny_over: "eNyOver", empty: "eEmpty", one_per_day: "eDay", too_many: "eMany", bad_date: "eDate", too_long: "eLong", not_ready: "eReady", sealed: "eSealed" };
 
-  // 首期「写给自己的100封信」：2027/1/1 开始，满 100 位或 2/28 结束（以服务器为准）；网址加 ?ny=1 可以提前预热
-  const NY = { from: "2027-01-01", to: "2027-02-28", deliver: "2028-01-01", theme: "ny2027", max: 100 };
+  // 首期「写给自己的100封信」：2026/12/24 平安夜开始，满 100 位或 2/28 结束（以服务器为准）；网址加 ?ny=1 可以提前预热
+  const NY = { from: "2026-12-24", to: "2027-02-28", deliver: "2028-01-01", theme: "ny2027", max: 100 };
   try { if (/[?&]ny=1\b/.test(location.search)) sessionStorage.setItem("onea-ny", "1"); } catch (e) {}
   const nySt = () => (data && data.ok && data.ny) || null;
   const nyEnd = () => (nySt() && nySt().end) || NY.to;
