@@ -664,7 +664,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261212c"></script>
+<script src="store.js?v=20261214l"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
@@ -956,6 +956,7 @@ async function doLogin(phone, code, silent){
     DB.giftMine(phone, code).then(x => { if (x && x.ok && client) { gifts = x.orders || []; store.set("gifts", gifts); renderStudio(); renderGift(); } }).catch(()=>{});
     notes = store.get("notes", null);
     DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
+    if (window.LETTERS) LETTERS.load();
     plus = null;
     DB.shelfPlusStatus(phone, code).then(x => { if (!client) return; if (x && x.ok) { plus = x; renderToday(); } }).catch(()=>{});
     squiz = null;
@@ -1023,6 +1024,7 @@ function renderToday(){
     ${reminderCard()}
     ${weatherCard()}
     ${noteCard()}
+    ${window.LETTERS ? LETTERS.card() : ""}
     ${moreList()}
     <div class="foot">${t("footToday")}</div>`;
 }
@@ -2785,7 +2787,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { clearLocal(); squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { clearLocal(); squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); if (window.LETTERS) LETTERS.reset(); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */
@@ -2807,5 +2809,6 @@ else if (sess) doLogin(sess.phone, sess.code, true); else showLogin();
 
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e) {} }
 </script>
+<script src="letters.js?v=20261214a"></script>
 </body>
 </html>

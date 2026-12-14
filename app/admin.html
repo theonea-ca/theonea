@@ -319,7 +319,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -386,7 +386,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261212c"></script>
+<script src="store.js?v=20261214l"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -441,7 +441,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadSReq(); loadGifts();
+  loadSReq(); loadGifts(); loadLetters();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -2225,8 +2225,9 @@ function renderDash(){
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
     + ((sReqs.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : `本季开通 ${sReqs.length} 位`, !!srSub, !!srSub) : "")
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
+    + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${(lData?.shared || []).length} 封分享`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["sreq","gifts","vcard","inbox"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["sreq","gifts","vcard","inbox","letters"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
 $("#dash").onclick = e => {
   const id = e.target.closest("[data-dash]")?.dataset.dash; if (!id) return;
@@ -2235,6 +2236,29 @@ $("#dash").onclick = e => {
   if (id === "backup") { doBackup(e.target.closest("[data-dash]")); return; }
   dashOpen = dashOpen === id ? null : id; renderDash();
 };
+
+/* ---------- 时光信 · 100 Letters（只显示客人勾选「匿名分享」的信） ---------- */
+let lData = null, lErr = false;
+async function loadLetters(){
+  try { lData = await DB.letterAdmin(); lErr = false; }
+  catch(e){ lData = null; lErr = e.message === "setup" ? "setup" : true; }
+  renderLetters();
+}
+function renderLetters(){ _renderLetters(); renderDash(); }
+function _renderLetters(){
+  const box = $("#letters"); if (!box) return;
+  if (lErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">${lErr === "setup" ? "时光信还没有设置：请先在 Supabase → SQL Editor 运行 letters.sql。" : "时光信读取失败，请稍后再试。"}</p></div>`; return; }
+  const d = lData || { total: 0, writers: 0, sealed: 0, opened: 0, shared: [] }, sh = d.shared || [];
+  const ms = [1, 10, 30, 50, 100], nextM = ms.find(m => m > sh.length);
+  box.innerHTML = `<div class="card" style="margin:0 0 14px">
+    <div class="sec-head"><h2>时光信 <span class="sub">· 共 ${d.total} 封 · ${d.writers} 位客人写过</span></h2><span class="eyebrow">100 Letters</span></div>
+    <p class="sub" style="margin-top:6px">在路上 ${d.sealed} 封${d.next ? `（最近一封 ${fmtDay(d.next)} 寄达）` : ""} · 已拆开 ${d.opened} 封。<br>客人没勾选「匿名分享」的信，这里只算数量，看不到内容。</p>
+    <div class="sub" style="font-size:12.5px;margin-top:12px"><b style="font-weight:500;color:var(--ink)">匿名分享的信 · ${sh.length} / 100</b>${nextM ? ` · 下一个节点：第 ${nextM} 封` : " · 已满 100 封 🎉"}</div>
+    ${sh.length ? sh.slice().reverse().map(x => `<div class="bal-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sub" style="font-size:12px">No.${x.no} · 写于 ${fmtDay(x.written)}</div>
+      <div style="white-space:pre-wrap;word-break:break-word;line-height:1.75;margin-top:4px">${esc(x.body)}</div></div></div>`).join("")
+      : `<p class="sub" style="margin-top:8px">还没有客人匿名分享。</p>`}
+  </div>`;
+}
 
 /* ---------- 一键备份 ---------- */
 function renderBackupCard(){ _renderBackupCard(); renderDash(); }
