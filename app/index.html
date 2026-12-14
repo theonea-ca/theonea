@@ -584,6 +584,11 @@ html[lang="en"] .up-date{font-family:var(--serif-en);font-size:24px}
 .gcustom[hidden]{display:none}
 .gcustom span{font-family:var(--serif-en);font-size:24px}
 .gcustom input{flex:1;border:0;background:none;font-family:var(--serif-en);font-size:24px;padding:10px 0;outline:none;color:var(--ink);min-width:0}
+.prep{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.prep .aclist{margin-top:6px}
+.prep .aclist li.hd{list-style:none;margin:10px 0 2px -18px;font-weight:500;color:var(--ink)}
+.askbox{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px}
+.askbox.warn{border-color:var(--sand)}
 </style>
 </head>
 <body>
@@ -684,6 +689,9 @@ const T = {
     balTitle:"我的余额", balSplit:"储值 {p} · 赠送 {b}", balNote:"余额长期有效，付款时优先使用赠送额度。",
     balHistory:"使用记录", balMore:"查看全部 {n} 笔记录", balTerms:"储值条款", balTypes:{topup:"储值充值",bonus:"充值赠送",redeem:"余额付款",refund:"余额退款",adjust:"余额调整"},
     ivTitle:"邀请朋友", ivStudioSub:"你的专属邀请链接和二维码", ivLead:"好的护理，也值得分享给朋友。朋友用你的专属链接预约，我们就知道是你介绍的，不用另外告诉我们。", ivFriend:"朋友", ivFriendSub:"首次到店护理立减", ivYou:"你", ivYouSub:"朋友完成首次护理后，护理代金券会放进你的钱包，{m} 个月内有效", ivLink:"专属链接", ivShare:"分享链接", ivCopy:"复制链接", ivCopied:"链接已复制，发给朋友就好", ivQR:"显示二维码", ivQRHide:"收起二维码", ivQRSub:"朋友用手机扫一扫就能预约", ivQRErr:"二维码没有加载出来，请用「复制链接」。", ivShareText:"我在 THE ONEA 做皮肤护理，推荐给你。用这个链接预约，首次到店减 $10：", ivNote:"新朋友首次到店才适用，不与其他优惠叠加。代金券可用于正价护理（不适用于 Shelf Edit），每次到店限用一项。",
+    prepTitle:"护理前准备", prepMore:"查看完整的护理前须知 →",
+    askQ:"今天皮肤感觉怎么样？", askOk:"都挺好", askWorry:"有点担心", askOkThanks:"太好了 🤍 按上面的提示继续照顾就好。", askWorryT:"别担心，告诉我就好。", askWorryS:"拍一张照片，说说是什么感觉、从什么时候开始的，我会尽快回复你。", askSigns:"看看哪些情况需要尽快联系", askWx:"复制微信号", askMail:"发邮件", askReset:"改一下我的回答",
+    wxEyebrow:"今天的护肤提示 · 伦敦", wxRh:"湿度 {n}%", wxFreeze:"今天很冷：护肤后等 10–15 分钟再出门，面霜可以厚一点，嘴唇和鼻翼也别忘了。", wxCold:"天冷又开暖气，室内会特别干：洁面后尽快上保湿，晚上可以多叠一层面霜。", wxHumid:"又热又闷：保湿换清爽一点的，晚上洁面要彻底。", wxDry:"今天空气偏干：保湿别省，可以加一层保湿精华。", wxMild:"今天天气温和，照平常的步骤就好。", wxUvHigh:"紫外线强（UV {u}）：SPF 30+，在户外每 2 小时补涂一次。", wxUvMid:"紫外线中等（UV {u}）：出门前记得防晒。", wxUvRecent:"最近刚做过护理，皮肤对光更敏感，白天出门仍要防晒。", wxSrc:"天气数据：加拿大环境与气候变化部",
     wlTitle:"我的护理钱包", wlBalSub:"储值与礼卡 · 长期有效，可用于任何护理", wlMix:"储值 {b} · {n} 张代金券", wlRule:"代金券用于正价护理（不适用于 Shelf Edit），每次到店限用一项；储值余额可以和它一起使用。", wlPast:"已使用 / 已过期", wlEmpty:"目前没有可用额度。",
     navShelf:"护肤柜", shelfTitle:"我的护肤柜", shelfSub:"按护肤步骤，把家里正在用的护肤品依次放进来：拍一张产品照片，粘贴成分表。护理师会在 Shelf Edit 时逐件查看。",
     shelfCount:"{n} / {m} 件", shelfWaiting:"{n} 件等待护理师查看", shelfAllSeen:"护理师都看过了", shelfAdd:"＋ 添加护肤品", shelfFull:"已经放满 {m} 件，可以先删掉用完的",
@@ -748,6 +756,9 @@ const T = {
     balTitle:"My Balance", balSplit:"Prepaid {p} · Bonus {b}", balNote:"Your balance never expires. Bonus is used first when you pay.",
     balHistory:"History", balMore:"See all {n} transactions", balTerms:"Balance terms", balTypes:{topup:"Top-up",bonus:"Bonus",redeem:"Paid from balance",refund:"Refund",adjust:"Adjustment"},
     ivTitle:"Invite a friend", ivStudioSub:"Your personal invite link and QR code", ivLead:"Good care is worth sharing. When a friend books with your personal link, we'll know you sent them — no need to tell us.", ivFriend:"Your friend", ivFriendSub:"Off their first visit", ivYou:"You", ivYouSub:"A treatment credit lands in your wallet after their first visit, valid for {m} months", ivLink:"Your link", ivShare:"Share link", ivCopy:"Copy link", ivCopied:"Link copied. Just send it to your friend", ivQR:"Show QR code", ivQRHide:"Hide QR code", ivQRSub:"Your friend can scan it to book", ivQRErr:"The QR code didn't load. Please use Copy link.", ivShareText:"I get my facials at THE ONEA and think you'd love it. Book with this link for $10 off your first visit:", ivNote:"For first-time clients only; can't be combined with other offers. Credits apply to full-price treatments (not Shelf Edit), one per visit.",
+    prepTitle:"Before your visit", prepMore:"See the full prep guide →",
+    askQ:"How does your skin feel today?", askOk:"All good", askWorry:"A bit worried", askOkThanks:"Lovely 🤍 Keep following the tips above.", askWorryT:"No worries — just let me know.", askWorryS:"Send a photo and tell me how it feels and when it started. I'll get back to you as soon as I can.", askSigns:"When to contact me right away", askWx:"Copy WeChat ID", askMail:"Email me", askReset:"Change my answer",
+    wxEyebrow:"Today's skin tip · London", wxRh:"Humidity {n}%", wxFreeze:"Very cold today: wait 10–15 minutes after skincare before heading out, use a richer cream, and protect your lips and around your nose.", wxCold:"Cold outside, heating inside — the air gets very dry: moisturize right after cleansing, and add an extra layer of cream at night.", wxHumid:"Hot and humid: switch to a lighter moisturizer and cleanse thoroughly at night.", wxDry:"The air is dry today: don't skip moisturizer; a hydrating serum helps.", wxMild:"Mild weather today — your usual routine is all you need.", wxUvHigh:"Strong UV (UV {u}): SPF 30+, reapply every 2 hours outdoors.", wxUvMid:"Moderate UV (UV {u}): wear sunscreen before you head out.", wxUvRecent:"You've had a treatment recently and your skin is more sensitive to light — wear sunscreen when you're out during the day.", wxSrc:"Weather data: Environment and Climate Change Canada",
     wlTitle:"My Wallet", wlBalSub:"Prepaid & gift cards · no expiry, for any treatment", wlMix:"Balance {b} · {n} credit(s)", wlRule:"Credits apply to full-price treatments (not Shelf Edit), one per visit. Your balance can be used alongside one.", wlPast:"Used / expired", wlEmpty:"No credit available right now.",
     navShelf:"Shelf", shelfTitle:"My Shelf", shelfSub:"Add the skincare you use at home, step by step through your routine — a photo of each product and its ingredient list. Your therapist will go through every one at your Shelf Edit.",
     shelfCount:"{n} of {m}", shelfWaiting:"{n} waiting for your therapist", shelfAllSeen:"All reviewed by your therapist", shelfAdd:"＋ Add a product", shelfFull:"Your shelf is full ({m}). Remove products you've finished to add more.",
@@ -963,6 +974,7 @@ function renderToday(){
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<a href="#" class="mbadge" data-gomember>${t(m.prepaid?"prepaidBadge":"memberBadge")} ›</a>` : ""; })()}</h1><p class="sub">${t("todaySub")}</p>
     ${upcomingCard()}
     ${homeTiles()}
+    ${weatherCard()}
     ${checkinToday()}
     ${quizCard()}
     <section><div class="stage">${stage}</div></section>
@@ -1162,6 +1174,71 @@ function upICS(b){
     "END:VEVENT", "END:VCALENDAR"];
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
 }
+/* ---------- 今日护肤小提示：加拿大环境与气候变化部的开放天气数据（伦敦 ON），一天取一次 ---------- */
+let wxData = null, wxBusy = false;
+const WX_KEY = "onea-wx";
+const wxNum = v => { const n = Number(v && typeof v === "object" ? (v.en ?? v.value ?? v.fr) : v); return Number.isFinite(n) ? n : null; };
+function wxLoad(){
+  const day = ymd(today);
+  if (wxData && wxData.day === day) return;
+  try { const c = JSON.parse(localStorage.getItem(WX_KEY) || "null"); if (c && c.day === day && Date.now() - c.at < 3 * 3600e3) { wxData = c; return; } } catch (e) {}
+  if (wxBusy) return; wxBusy = true;
+  fetch("https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&bbox=-81.45,42.85,-81.05,43.10&limit=10")
+    .then(r => r.ok ? r.json() : null).then(j => {
+      const fs = (j && j.features) || [];
+      const f = fs.find(x => /london/i.test(JSON.stringify((x.properties || {}).name || ""))) || fs[0];
+      const p = f && f.properties; if (!p) return;
+      const cc = p.currentConditions || {};
+      const temp = wxNum(cc.temperature && cc.temperature.value), rh = wxNum(cc.relativeHumidity && cc.relativeHumidity.value);
+      let uv = null;
+      ((p.forecastGroup && p.forecastGroup.forecasts) || []).slice(0, 2).forEach(fc => { if (uv == null && fc && fc.uv) uv = wxNum(fc.uv.index && (fc.uv.index.value ?? fc.uv.index)); });
+      if (temp == null) return;
+      wxData = { day, at: Date.now(), temp, rh, uv };
+      try { localStorage.setItem(WX_KEY, JSON.stringify(wxData)); } catch (e) {}
+      if (typeof renderToday === "function" && client) renderToday();
+    }).catch(() => {}).finally(() => { wxBusy = false; });
+}
+function weatherCard(){
+  wxLoad();
+  const w = wxData; if (!w || w.day !== ymd(today)) return "";
+  const tips = [];
+  if (w.temp <= -10) tips.push(t("wxFreeze"));
+  else if (w.temp <= 3) tips.push(t("wxCold"));
+  else if (w.temp >= 26 && (w.rh == null || w.rh >= 65)) tips.push(t("wxHumid"));
+  else if (w.rh != null && w.rh < 35) tips.push(t("wxDry"));
+  else tips.push(t("wxMild"));
+  if (w.uv != null && w.uv >= 6) tips.push(t("wxUvHigh", { u: Math.round(w.uv) }));
+  else if (w.uv != null && w.uv >= 3) tips.push(t("wxUvMid", { u: Math.round(w.uv) }));
+  else { const v = lastVisit(); if (v && daysBetween(v.day, ymd(today)) <= 7) tips.push(t("wxUvRecent")); }
+  const line = [`${Math.round(w.temp)}°C`, w.rh != null ? t("wxRh", { n: Math.round(w.rh) }) : "", w.uv != null ? `UV ${Math.round(w.uv)}` : ""].filter(Boolean).join(" · ");
+  return `<section><div class="card wxcard"><div class="eyebrow">${t("wxEyebrow")}</div><p class="sub" style="font-size:12px;margin:4px 0 0">${esc(line)}</p>
+    ${tips.map(x => `<p style="margin:8px 0 0;line-height:1.7">${x}</p>`).join("")}
+    <p class="sub" style="font-size:10.5px;margin-top:10px">${t("wxSrc")}</p></div></section>`;
+}
+/* ---------- 护理前准备：按预约的项目，取居家手册（careGuides）里的「护理前」一段 ---------- */
+const PREP_ORDER = ["ipl", "dpl", "microneedling", "peel", "body", "clean", "facial"];
+function guideForItem(i){
+  const cat = String((i && i.cat) || "").toLowerCase();
+  if (GUIDES[cat]) return cat;
+  const s = `${(i && i.zh) || ""} ${(i && i.en) || ""}`;
+  if (/光子|IPL/i.test(s)) return "ipl";
+  if (/脱毛|DPL|hair removal/i.test(s)) return "dpl";
+  if (/微针|microneedl/i.test(s)) return "microneedling";
+  if (/刷酸|焕肤|peel/i.test(s)) return "peel";
+  if (/背|身体|back|body/i.test(s)) return "body";
+  if (/清洁|清痘|clean|clearing|extraction/i.test(s)) return "clean";
+  return "facial";
+}
+function prepBlock(b, diff){
+  if (diff < 0 || diff > 14) return "";
+  const keys = (b.items || []).map(guideForItem).filter(k => GUIDES[k]);
+  const key = PREP_ORDER.find(k => keys.includes(k)); if (!key) return "";
+  const pre = ((GUIDES[key].stages || []).find(x => x.k === "pre") || {}).items || [];
+  if (!pre.length) return "";
+  const li = pre.map(it => it.h ? `<li class="hd">${esc(L(it.h))}</li>` : `<li>${it.b ? `<b style="font-weight:600">${esc(L(it))}</b>` : esc(L(it))}</li>`).join("");
+  return `<div class="prep"><div class="eyebrow">${t("prepTitle")}</div><ul class="aclist">${li}</ul>
+    <button type="button" class="linkbtn" data-guide="${key}" data-focus="pre">${t("prepMore")}</button></div>`;
+}
 function upcomingCard(){
   const b = nextBooking();
   if (!b) return Array.isArray(upcoming) && !nextCard() ? `<section><div class="card upcard upempty">
@@ -1181,6 +1258,7 @@ function upcomingCard(){
     ${items ? `<div class="up-items">${items}${b.total_min ? ` · ${t("upMin", { n: b.total_min })}` : ""}</div>` : ""}
     <div class="up-st"><span class="vpill ${pending ? "wait" : "keep"}">${t(pending ? "upPending" : "upConfirmed")}</span></div>
     ${pending ? `<p class="up-note">${t("upPendingNote", { n: Number(CFG.depositAmount || 30), e: esc(CFG.emtEmail || "") })}</p>` : ""}
+    ${prepBlock(b, diff)}
     <div class="up-acts">
       ${CFG.visitGuideUrl ? `<a class="btn ghost" href="${esc(CFG.visitGuideUrl)}" target="_blank" rel="noopener">${t("upGuide")}</a>` : ""}
       <a class="btn ghost" href="${upICS(b)}" download="THE-ONEA-visit.ics">${t("upCal")}</a>
@@ -1254,6 +1332,32 @@ document.addEventListener("click", e => {
   const c = e.target.closest("[data-cgclose]"); if (c) { const sh = c.closest(".cgsheet"); if (sh) sh.remove(); document.documentElement.style.overflow = ""; return; }
   const g = e.target.closest("[data-guide]"); if (g) { e.preventDefault(); openGuide(g.dataset.guide, g.dataset.focus || null); }
 });
+/* ---------- 护理后回访：「皮肤还好吗？」只存在这台手机上 ---------- */
+const askKey = day => `onea-ask-${(client && client.id) || ""}-${day}`;
+const askGet = day => { try { return localStorage.getItem(askKey(day)) || ""; } catch (e) { return ""; } };
+function askBlock(day, gk){
+  const a = askGet(day);
+  if (a === "ok") return `<div class="askbox"><p class="sub" style="margin:0">${t("askOkThanks")}</p></div>`;
+  if (a === "worry") return `<div class="askbox warn"><p style="margin:0 0 8px;font-weight:500">${t("askWorryT")}</p>
+    <p class="sub" style="margin:0 0 10px">${t("askWorryS")}</p>
+    ${GUIDES[gk] && (GUIDES[gk].stages || []).some(x => x.k === "contact") ? `<button type="button" class="btn ghost full" data-guide="${gk}" data-focus="contact">${t("askSigns")}</button>` : ""}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <button type="button" class="btn solid" data-copywx>${t("askWx")}</button>
+      <a class="btn ghost" href="mailto:${esc(CFG.contactEmail || "hello@theonea.ca")}?subject=${encodeURIComponent("THE ONEA · Aftercare")}">${t("askMail")}</a>
+    </div>
+    <button type="button" class="linkbtn" data-ask="" data-day="${day}" style="margin-top:8px">${t("askReset")}</button></div>`;
+  return `<div class="askbox"><p style="margin:0 0 10px;font-weight:500">${t("askQ")}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" class="btn ghost" data-ask="ok" data-day="${day}">${t("askOk")}</button>
+      <button type="button" class="btn ghost" data-ask="worry" data-day="${day}">${t("askWorry")}</button>
+    </div></div>`;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-ask]"); if (!a) return;
+  e.preventDefault();
+  try { a.dataset.ask ? localStorage.setItem(askKey(a.dataset.day), a.dataset.ask) : localStorage.removeItem(askKey(a.dataset.day)); } catch (x) {}
+  renderToday();
+});
 function careCard(){
   const v = lastVisit(); if (!v) return "";
   const since = daysBetween(v.day, ymd(today));
@@ -1264,6 +1368,7 @@ function careCard(){
     <div class="ntop"><span class="eyebrow">${t("acEyebrow")}</span><span class="eyebrow">${since ? t("acDay", { d: since }) : t("acToday")}</span></div>
     ${multi ? "" : `<h2 style="margin-top:6px">${t("acTitle", { n: esc(careName(items[0])) })}</h2>`}
     ${items.map(h => `${multi ? `<h3 class="ach">${esc(careName(h))}</h3>` : ""}${careList(h)}`).join("")}
+    ${since >= 1 ? askBlock(v.day, guideKey(items[0].care)) : ""}
     ${GUIDES[guideKey(items[0].care)] ? `<button type="button" class="btn ghost full" data-guide="${guideKey(items[0].care)}" style="margin-top:12px">${t("cgOpen")}</button>` : ""}
     <button type="button" class="linkbtn" data-copywx style="margin-top:10px">${t("acContact")} · ${esc(CFG.wechatId || "")}</button>
   </div></section>`;
