@@ -26,7 +26,11 @@
       from: "来自 {a} 的你", reread: "再读一遍",
       bookNext: "预约下一次护理", writeAgain: "再写一封给未来",
       eEmpty: "先写几句话吧", eDay: "今天已经写过一封了，明天再来写吧", eMany: "最多同时有 5 封信在路上", eDate: "请选择 1 个月到 3 年之间的日期", eLong: "信太长了，请控制在 2000 字以内",
-      eNet: "网络不稳定，请稍后再试", eReady: "时光信功能还在准备中", eSealed: "还没到日子哦"
+      eNet: "网络不稳定，请稍后再试", eReady: "时光信功能还在准备中", eSealed: "还没到日子哦",
+      nyEyebrow: "2027 New Year Letter · 新年信", nyCardT: "写给一年后的自己", nyCardS: "新年限定：这段时间写下的信，都会在 2028 年 1 月 1 日，新年第一天一起回到你身边。",
+      nyOpt: "新年信 · 2028 年 1 月 1 日寄达", nyOptS: "新年限定信封 · 1 月 31 日截止", nyLead: "新的一年开始了。写下此刻的你，一年后的新年第一天，再把它交还给自己。",
+      nySealed: "它会在 <b style=\"color:var(--ink);font-weight:500\">2028 年 1 月 1 日</b>，新年第一天回到你身边。<br>那天我们会发邮件提醒你，打开 app 首页也能看到。",
+      nyArrivedT: "新年快乐，你有一封来自一年前的信", nyArrivedS: "这是你在 {a} 写给自己的。新的一年，先听听去年的你想说什么。", nyTag: "新年信", eNyOver: "新年信活动已经结束了"
     },
     en: {
       eyebrow: "Letters to Future Me · 时光信",
@@ -51,7 +55,11 @@
       from: "From you, {a}", reread: "Read again",
       bookNext: "Book your next treatment", writeAgain: "Write another letter",
       eEmpty: "Write a few words first", eDay: "You've already written one today — come back tomorrow", eMany: "You can have up to 5 letters on the way", eDate: "Choose a date between 1 month and 3 years from now", eLong: "Please keep it under 2000 characters",
-      eNet: "Connection issue — please try again", eReady: "Letters aren't available yet", eSealed: "It's not time yet"
+      eNet: "Connection issue — please try again", eReady: "Letters aren't available yet", eSealed: "It's not time yet",
+      nyEyebrow: "2027 New Year Letter · 新年信", nyCardT: "A letter to me, one year later", nyCardS: "New Year edition: every letter written now comes back to you together on January 1, 2028 — the first day of the new year.",
+      nyOpt: "New Year Letter · arrives Jan 1, 2028", nyOptS: "Limited New Year envelope · until Jan 31", nyLead: "A new year has begun. Write down who you are right now, and hand it back to yourself on the first day of next year.",
+      nySealed: "It will come back to you on <b style=\"color:var(--ink);font-weight:500\">January 1, 2028</b> — the first day of the new year.<br>We'll email you that day, and it'll be waiting on your app home screen.",
+      nyArrivedT: "Happy New Year — a letter from a year ago", nyArrivedS: "You wrote this on {a}. Before the year begins, hear what last year's you wanted to say.", nyTag: "New Year", eNyOver: "The New Year letter event has ended"
     }
   };
   const w = (k, v = {}) => String((W[lang] || W.zh)[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
@@ -60,10 +68,17 @@
   const torDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const addM = (d, m) => { const x = P(d); x.setMonth(x.getMonth() + m); return x.toISOString().slice(0, 10); };
   const daysTo = d => Math.round((P(d) - P(torDay())) / 864e5);
-  const ERR = { empty: "eEmpty", one_per_day: "eDay", too_many: "eMany", bad_date: "eDate", too_long: "eLong", not_ready: "eReady", sealed: "eSealed" };
+  const ERR = { ny_over: "eNyOver", empty: "eEmpty", one_per_day: "eDay", too_many: "eMany", bad_date: "eDate", too_long: "eLong", not_ready: "eReady", sealed: "eSealed" };
 
+  // 新年活动：12/26 – 1/31 自动显示；网址加 ?ny=1 可以提前试
+  const NY = { from: "2026-12-26", to: "2027-01-31", deliver: "2028-01-01", theme: "ny2027" };
+  try { if (/[?&]ny=1\b/.test(location.search)) sessionStorage.setItem("onea-ny", "1"); } catch (e) {}
+  const nyOn = () => { const d = torDay(); if (d > NY.to) return false; if (d >= NY.from) return true; try { return sessionStorage.getItem("onea-ny") === "1"; } catch (e) { return false; } };
+  const isNY = x => x && x.theme === NY.theme;
+  const envCls = x => isNY(x) ? "lenv ny" : "lenv";
   let data = null;          // { ok, letters: [...] } 或 { ok:false, error:"not_ready" }
-  let draft = { body: "", months: 6, on: "", share: false, busy: false };
+  const freshDraft = () => ({ body: "", months: nyOn() ? null : 6, on: "", share: false, busy: false, theme: nyOn() ? NY.theme : null });
+  let draft = freshDraft();
 
   /* ---------- 样式 ---------- */
   const css = `
@@ -119,6 +134,18 @@
   .lrow .tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
   .lrow.ready{cursor:pointer}.lrow.ready .tag{background:#6E604F;color:#FBF8F2;border-color:#6E604F}
   .lrow.done{cursor:pointer}
+  .lenv.ny{background:#F6EEDC;border-color:#C9AE78}.lenv.ny::before{background:#EADBB9;border-color:#C9AE78}
+  .lenv.ny::after{background:radial-gradient(circle at 35% 35%,#F3E4BC,#C49A4A 62%,#8C6A2C)}
+  .lcard.ny{background:linear-gradient(165deg,#FCF8EF,#F3E8D2);border-color:#DCC79E}
+  .lcard.ny .eyebrow{color:#9A7B45}
+  .lopts .lny{grid-column:1/-1;text-align:left;padding:14px;border-color:#D8C39A;background:#FBF6EB}
+  .lopts .lny small{display:block;font-size:11.5px;color:#9A7B45;margin-top:3px}
+  .lopts .lny.on{background:#6E604F;border-color:#6E604F;color:#FBF8F2}.lopts .lny.on small{color:#E8D9B8}
+  .lstage.ny .back{background:#F2E7D0;border-color:#C9AE78}.lstage.ny .front::before{background:#F7EFDF;border-color:#C9AE78}.lstage.ny .flap{background:#EADBB9}
+  .lstage.ny .wax{background:radial-gradient(circle at 35% 35%,#F5E7C2,#C49A4A 60%,#86652A);color:#5A4218;font-size:11px}
+  .lstage.ny .front::after{content:"";position:absolute;left:14px;right:14px;bottom:12px;height:1px;background:#C9AE78;opacity:.7}
+  .lread.ny{border-color:#DCC79E;background:#FDF9F0}
+  .lrow .tag.nyt{border-color:#C9AE78;color:#9A7B45}
   @media (prefers-reduced-motion:reduce){.lstage *,.lread{transition:none!important}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -140,17 +167,18 @@
     if (data && data.error === "not_ready") return "";
     const L = list(), td = torDay();
     const arrived = L.filter(x => x.deliver <= td && !x.opened).sort((a, b) => a.deliver.localeCompare(b.deliver))[0];
-    if (arrived) return `<section><div class="lcard arrived">
-      <div class="eyebrow">${w("eyebrow")}</div>
-      <h2>${w("arrivedT")}</h2><p class="sub" style="margin-top:4px">${w("arrivedS", { a: fmtL(arrived.written) })}</p>
-      <div class="lacts">${L.length > 1 ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : `<span class="lenv"></span>`}<button class="btn sm solid" data-lopen="${esc(arrived.id)}">${w("openIt")}</button></div></div></section>`;
+    if (arrived) { const ny = isNY(arrived); return `<section><div class="lcard arrived">
+      <div class="eyebrow">${w(ny ? "nyEyebrow" : "eyebrow")}</div>
+      <h2>${w(ny ? "nyArrivedT" : "arrivedT")}</h2><p class="sub" style="margin-top:4px">${w(ny ? "nyArrivedS" : "arrivedS", { a: fmtL(arrived.written) })}</p>
+      <div class="lacts">${L.length > 1 ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : `<span class="${envCls(arrived)}"></span>`}<button class="btn sm solid" data-lopen="${esc(arrived.id)}">${w("openIt")}</button></div></div></section>`; }
     const way = L.filter(x => x.deliver > td);
     const nx = way[0];
-    return `<section><div class="lcard">
-      <div class="eyebrow">${w("eyebrow")}</div>
-      <h2>${w("cardT")}</h2><p class="sub" style="margin-top:4px">${w("cardS")}</p>
-      ${nx ? `<div class="lway"><span class="lenv"></span><div><b>${w("onWay", { n: way.length })}</b><div class="sub" style="font-size:12px">${daysTo(nx.deliver) === 1 ? w("nextTmr") : w("nextIn", { a: fmtL(nx.deliver), d: daysTo(nx.deliver) })}</div></div></div>` : ""}
-      <div class="lacts">${L.length ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : "<span></span>"}<button class="btn sm ${nx ? "ghost" : "solid"}" data-lwrite>${w("write")}</button></div>
+    const ny = nyOn();
+    return `<section><div class="lcard ${ny ? "ny" : ""}">
+      <div class="eyebrow">${w(ny ? "nyEyebrow" : "eyebrow")}</div>
+      <h2>${w(ny ? "nyCardT" : "cardT")}</h2><p class="sub" style="margin-top:4px">${w(ny ? "nyCardS" : "cardS")}</p>
+      ${nx ? `<div class="lway"><span class="${envCls(nx)}"></span><div><b>${w("onWay", { n: way.length })}</b><div class="sub" style="font-size:12px">${daysTo(nx.deliver) === 1 ? w("nextTmr") : w("nextIn", { a: fmtL(nx.deliver), d: daysTo(nx.deliver) })}</div></div></div>` : ""}
+      <div class="lacts">${L.length ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : "<span></span>"}<button class="btn sm ${nx && !ny ? "ghost" : "solid"}" data-lwrite>${w("write")}</button></div>
     </div></section>`;
   }
 
@@ -175,25 +203,27 @@
   /* ---------- 写信 ---------- */
   function arriveOn() {
     const td = torDay();
+    if (draft.theme === NY.theme) return NY.deliver;
     if (draft.months) return addM(td, draft.months);
     return draft.on && draft.on >= addM(td, 1) && draft.on <= addM(td, 36) ? draft.on : "";
   }
   function writeHtml() {
     const td = torDay(), dl = arriveOn(), ph = W[lang].ph[Math.floor(Math.random() * 4)];
-    const opt = (m, k) => `<button type="button" class="${draft.months === m ? "on" : ""}" data-lm="${m}">${w(k)}</button>`;
-    return top() + `<h1 style="margin-top:14px">${w("wTitle")}</h1><p class="sub">${w("wLead")}</p>
+    const ny = nyOn(), isN = draft.theme === NY.theme;
+    const opt = (m, k) => `<button type="button" class="${!isN && draft.months === m ? "on" : ""}" data-lm="${m}">${w(k)}</button>`;
+    return top(ny ? w("nyEyebrow") : "") + `<h1 style="margin-top:14px">${w(ny ? "nyCardT" : "wTitle")}</h1><p class="sub">${w(ny ? "nyLead" : "wLead")}</p>
       <div class="paper"><div class="dear">${w("dear")}</div>
         <textarea id="lbody" maxlength="2000" placeholder="${esc(ph)}" aria-label="${esc(w("wTitle"))}">${esc(draft.body)}</textarea>
         <div class="lcount" id="lcount">${w("count", { n: draft.body.length })}</div></div>
       <h3>${w("when")}</h3>
-      <div class="lopts">${opt(3, "m3")}${opt(6, "m6")}${opt(12, "m12")}${opt(0, "custom")}</div>
-      ${draft.months === 0 ? `<input type="date" id="lon" min="${addM(td, 1)}" max="${addM(td, 36)}" value="${esc(draft.on)}">` : ""}
+      <div class="lopts">${ny ? `<button type="button" class="lny ${isN ? "on" : ""}" data-lny>${w("nyOpt")}<small>${w("nyOptS")}</small></button>` : ""}${opt(3, "m3")}${opt(6, "m6")}${opt(12, "m12")}${opt(0, "custom")}</div>
+      ${!isN && draft.months === 0 ? `<input type="date" id="lon" min="${addM(td, 1)}" max="${addM(td, 36)}" value="${esc(draft.on)}">` : ""}
       <div class="larrive" id="larrive">${dl ? w("arrive", { a: fmtL(dl) }) : w("pick")}</div>
       <label class="lshare"><input type="checkbox" id="lshare" ${draft.share ? "checked" : ""}><div>${w("share")}<small>${w("shareS")}</small></div></label>
       <p class="lnote">${w("sealNote")}</p>
       <button type="button" class="btn solid full" data-lseal ${draft.busy ? "disabled" : ""}>${w(draft.busy ? "sealing" : "seal")}</button>`;
   }
-  function openWrite() { draft = { body: draft.body || "", months: draft.months ?? 6, on: draft.on || "", share: !!draft.share, busy: false }; sheet(writeHtml()); }
+  function openWrite() { const f = freshDraft(); draft = { ...f, body: draft.body || "", share: !!draft.share }; sheet(writeHtml()); }
   function onInput(e) {
     if (e.target.id === "lbody") { draft.body = e.target.value; const c = document.getElementById("lcount"); if (c) c.textContent = w("count", { n: draft.body.length }); }
     if (e.target.id === "lshare") draft.share = e.target.checked;
@@ -205,17 +235,19 @@
     const dl = arriveOn(); if (!dl) return toast(w("eDate"));
     draft.busy = true; sheet(writeHtml());
     const c = creds(); let r;
-    try { r = await DB.letterWrite(c.phone, c.code, draft.body, draft.months, draft.months ? null : draft.on, draft.share); } catch (e) { r = { ok: false, error: "network" }; }
+    const isN = draft.theme === NY.theme;
+    try { r = await DB.letterWrite(c.phone, c.code, draft.body, isN ? 0 : draft.months, isN || draft.months ? null : draft.on, draft.share, isN ? NY.theme : null); } catch (e) { r = { ok: false, error: "network" }; }
     if (!r || !r.ok) { draft.busy = false; sheet(writeHtml()); return toast(w(ERR[r && r.error] || "eNet")); }
     data = data && data.ok ? data : { ok: true, letters: [] };
-    data.letters.push({ id: r.id, written: r.written, deliver: r.deliver, share: r.share, ready: false, opened: false, body: null });
+    data.letters.push({ id: r.id, written: r.written, deliver: r.deliver, share: r.share, theme: r.theme || null, ready: false, opened: false, body: null });
     data.letters.sort((a, b) => a.deliver.localeCompare(b.deliver)); store.set("letters", data);
-    draft = { body: "", months: 6, on: "", share: false, busy: false };
+    draft = freshDraft();
     const hasMail = !!(typeof contact !== "undefined" && contact && contact.email);
     // 动画：信纸落进信封 → 合上 → 盖火漆
-    const el = sheet(top() + `<div class="lstage open up nowax" id="lst"><div class="back"></div><div class="page"></div><div class="front"></div><div class="flap"></div><div class="wax">ONEA</div></div>
+    const rn = isNY(r);
+    const el = sheet(top(rn ? w("nyEyebrow") : "") + `<div class="lstage open up nowax ${rn ? "ny" : ""}" id="lst"><div class="back"></div><div class="page"></div><div class="front"></div><div class="flap"></div><div class="wax">${rn ? "2027" : "ONEA"}</div></div>
       <div class="lmsg" id="lmsg" style="opacity:0;transition:opacity .5s"><div class="eyebrow">Sealed · ${esc(fmtL(r.written))}</div><h1>${w("sealedT")}</h1>
-      <p>${w(hasMail ? "sealedS" : "sealedNoMail", { a: "<b style=\"color:var(--ink);font-weight:500\">" + esc(fmtL(r.deliver)) + "</b>" })}</p>
+      <p>${rn ? w("nySealed") : w(hasMail ? "sealedS" : "sealedNoMail", { a: "<b style=\"color:var(--ink);font-weight:500\">" + esc(fmtL(r.deliver)) + "</b>" })}</p>
       <button type="button" class="btn solid full" data-lclose style="margin-top:22px">${w("done")}</button></div>`);
     const s = el.querySelector("#lst"), m = el.querySelector("#lmsg");
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -233,9 +265,10 @@
     if (!r || !r.ok) return toast(w(ERR[r && r.error] || "eNet"));
     const x = list().find(y => y.id === id); if (x) { x.opened = true; x.body = r.body; x.ready = true; store.set("letters", data); }
     const book = (typeof CFG !== "undefined" && CFG.bookingUrl) || "../book/";
-    const el = sheet(top(`Letter · ${esc(fmtL(r.written))}`) + `
-      ${replay ? "" : `<div class="lstage closed" id="lst"><div class="back"></div><div class="page"></div><div class="front"></div><div class="flap"></div><div class="wax">ONEA</div></div>`}
-      <div class="lread ${replay ? "on" : ""}" id="lread"><div class="dear">${w("dear")}</div><div class="lb">${esc(r.body)}</div><div class="lfrom">— ${w("from", { a: esc(fmtL(r.written)) })}</div></div>
+    const rn = isNY(r);
+    const el = sheet(top(`${rn ? "New Year Letter" : "Letter"} · ${esc(fmtL(r.written))}`) + `
+      ${replay ? "" : `<div class="lstage closed ${rn ? "ny" : ""}" id="lst"><div class="back"></div><div class="page"></div><div class="front"></div><div class="flap"></div><div class="wax">${rn ? "2027" : "ONEA"}</div></div>`}
+      <div class="lread ${replay ? "on" : ""} ${rn ? "ny" : ""}" id="lread"><div class="dear">${w("dear")}</div><div class="lb">${esc(r.body)}</div><div class="lfrom">— ${w("from", { a: esc(fmtL(r.written)) })}</div></div>
       <div id="lafter" style="${replay ? "" : "opacity:0;transition:opacity .5s"}">
         <a class="btn solid full" href="${esc(book)}" target="_blank" rel="noopener" style="margin-top:20px">${w("bookNext")}</a>
         <button type="button" class="btn ghost full" data-lwrite style="margin-top:8px">${w("writeAgain")}</button></div>`);
@@ -255,10 +288,10 @@
     const row = x => {
       const ready = x.deliver <= td;
       return `<div class="lrow ${ready ? (x.opened ? "done" : "ready") : ""}" ${ready ? `data-lopen="${esc(x.id)}" ${x.opened ? "data-replay" : ""}` : ""}>
-        <span class="lenv"></span>
+        <span class="${envCls(x)}"></span>
         <div class="lt"><div>${ready ? w("writtenOn", { a: fmtL(x.written) }) : w("sealedRow", { a: fmtL(x.deliver) })}</div>
           <small>${ready ? w("sealedRow", { a: fmtL(x.deliver) }) : w("writtenOn", { a: fmtL(x.written) }) + " · " + w("daysLeft", { d: daysTo(x.deliver) })}${x.share ? " · " + w("shared") : ""}</small></div>
-        <span class="tag">${ready ? (x.opened ? w("read") : w("unread")) : "🔒"}</span></div>`;
+        ${isNY(x) && !ready ? `<span class="tag nyt">${w("nyTag")}</span>` : ""}<span class="tag">${ready ? (x.opened ? w("read") : w("unread")) : "🔒"}</span></div>`;
     };
     sheet(top() + `<h1 style="margin-top:14px">${w("mineT")}</h1><p class="sub">${w("mineS")}</p>
       <div style="margin-top:10px">${L.length ? L.slice().sort((a, b) => b.deliver.localeCompare(a.deliver)).map(row).join("") : `<p class="sub">${w("none")}</p>`}</div>
@@ -268,7 +301,8 @@
   /* ---------- 事件 ---------- */
   function onSheet(e) {
     if (e.target.closest("[data-lclose]")) return closeSheet();
-    const m = e.target.closest("[data-lm]"); if (m) { draft.months = +m.dataset.lm; sheet(writeHtml()); return; }
+    if (e.target.closest("[data-lny]")) { draft.theme = NY.theme; draft.months = null; sheet(writeHtml()); return; }
+    const m = e.target.closest("[data-lm]"); if (m) { draft.theme = null; draft.months = +m.dataset.lm; sheet(writeHtml()); return; }
     if (e.target.closest("[data-lseal]")) return seal();
     if (e.target.closest("[data-lwrite]")) return openWrite();
     const o = e.target.closest("[data-lopen]"); if (o) return openLetter(o.dataset.lopen, o.hasAttribute("data-replay"));

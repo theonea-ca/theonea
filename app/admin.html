@@ -386,7 +386,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261214l"></script>
+<script src="store.js?v=20261214n"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -2252,9 +2252,9 @@ function _renderLetters(){
   const ms = [1, 10, 30, 50, 100], nextM = ms.find(m => m > sh.length);
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>时光信 <span class="sub">· 共 ${d.total} 封 · ${d.writers} 位客人写过</span></h2><span class="eyebrow">100 Letters</span></div>
-    <p class="sub" style="margin-top:6px">在路上 ${d.sealed} 封${d.next ? `（最近一封 ${fmtDay(d.next)} 寄达）` : ""} · 已拆开 ${d.opened} 封。<br>客人没勾选「匿名分享」的信，这里只算数量，看不到内容。</p>
+    <p class="sub" style="margin-top:6px">在路上 ${d.sealed} 封${d.next ? `（最近一封 ${fmtDay(d.next)} 寄达）` : ""} · 已拆开 ${d.opened} 封${d.ny ? ` · <b style="font-weight:500;color:var(--ink)">2027 新年信 ${d.ny} 封</b>（2028.01.01 寄达）` : ""}。<br>客人没勾选「匿名分享」的信，这里只算数量，看不到内容。</p>
     <div class="sub" style="font-size:12.5px;margin-top:12px"><b style="font-weight:500;color:var(--ink)">匿名分享的信 · ${sh.length} / 100</b>${nextM ? ` · 下一个节点：第 ${nextM} 封` : " · 已满 100 封 🎉"}</div>
-    ${sh.length ? sh.slice().reverse().map(x => `<div class="bal-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sub" style="font-size:12px">No.${x.no} · 写于 ${fmtDay(x.written)}</div>
+    ${sh.length ? sh.slice().reverse().map(x => `<div class="bal-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sub" style="font-size:12px">No.${x.no} · 写于 ${fmtDay(x.written)}${x.theme === "ny2027" ? " · 新年信" : ""}</div>
       <div style="white-space:pre-wrap;word-break:break-word;line-height:1.75;margin-top:4px">${esc(x.body)}</div></div></div>`).join("")
       : `<p class="sub" style="margin-top:8px">还没有客人匿名分享。</p>`}
   </div>`;

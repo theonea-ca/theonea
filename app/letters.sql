@@ -10,6 +10,8 @@
 --   · 到日期那天（多伦多时间上午约 10 点），系统发一封双语邮件提醒客人登录 app 拆信
 --     （客人没有邮箱也没关系，打开 app 首页就会看到「你有一封来自过去的信」）
 --   · 每人每天最多写 1 封，同时最多 5 封在路上
+--   · 新年活动（2027 新年信）：活动期间可以选「新年信」，统一在 2028 年 1 月 1 日寄达，用限定的 2027 信封和火漆印
+--     （客人端 12 月 26 日 – 1 月 31 日显示；网址加 ?ny=1 可以提前自己试写）
 --   · 客人可以勾选「愿意匿名分享到 100 Letters」——只有勾选的信，后台才看得到内容，并自动编号 No.1、No.2…
 --     没勾选的信，后台只显示数量，看不到内容
 -- ============================================================
@@ -24,9 +26,11 @@ create table if not exists public.future_letters (
   share_no    int unique,
   opened_at   timestamptz,
   emailed_at  timestamptz,
+  theme       text,              -- 'ny2027' = 2027 新年信（限定信封）
   created_at  timestamptz not null default now(),
   check (deliver_on > written_on)
 );
+alter table public.future_letters add column if not exists theme text;
 create index if not exists future_letters_client_idx on public.future_letters (client_id, deliver_on);
 create index if not exists future_letters_due_idx on public.future_letters (deliver_on) where emailed_at is null and opened_at is null;
 
@@ -48,23 +52,27 @@ begin
   return json_build_object('ok', true, 'today', d,
     'letters', coalesce((select json_agg(json_build_object(
         'id', id, 'written', written_on, 'deliver', deliver_on, 'share', share_ok,
-        'ready', deliver_on <= d, 'opened', opened_at is not null,
+        'ready', deliver_on <= d, 'opened', opened_at is not null, 'theme', theme,
         'body', case when deliver_on <= d then body end)
       order by deliver_on, created_at) from public.future_letters where client_id = a.cid), '[]'::json));
 end $$;
 
 -- ---------- 客人：写信 ----------
 -- p_months：3 / 6 / 12；或者 p_months = 0 并给 p_on（自选日期）
-create or replace function public.letter_write(p_phone text, p_code text, p_body text, p_months int, p_on date default null, p_share boolean default false)
+drop function if exists public.letter_write(text, text, text, int, date, boolean);
+create or replace function public.letter_write(p_phone text, p_code text, p_body text, p_months int, p_on date default null, p_share boolean default false, p_theme text default null)
 returns json language plpgsql security definer set search_path = public as $$
-declare a record; d date := public._tor_today(); dl date; b text := btrim(coalesce(p_body, '')); n int; r public.future_letters;
+declare a record; d date := public._tor_today(); dl date; b text := btrim(coalesce(p_body, '')); n int; r public.future_letters; th text;
 begin
   select * into a from public._shelf_auth(p_phone, p_code);
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
   if length(b) < 1 then return json_build_object('ok', false, 'error', 'empty'); end if;
   if length(b) > 2000 then return json_build_object('ok', false, 'error', 'too_long'); end if;
 
-  if coalesce(p_months, 0) in (3, 6, 12) then dl := (d + make_interval(months => p_months))::date;
+  if p_theme = 'ny2027' then
+    if d > date '2027-01-31' then return json_build_object('ok', false, 'error', 'ny_over'); end if;
+    th := 'ny2027'; dl := date '2028-01-01';
+  elsif coalesce(p_months, 0) in (3, 6, 12) then dl := (d + make_interval(months => p_months))::date;
   elsif p_on is not null and p_on >= (d + interval '1 month')::date and p_on <= (d + interval '3 years')::date then dl := p_on;
   else return json_build_object('ok', false, 'error', 'bad_date'); end if;
 
@@ -73,13 +81,13 @@ begin
   select count(*) into n from public.future_letters where client_id = a.cid and deliver_on > d;
   if n >= 5 then return json_build_object('ok', false, 'error', 'too_many'); end if;
 
-  insert into public.future_letters (client_id, body, written_on, deliver_on, share_ok)
-    values (a.cid, b, d, dl, coalesce(p_share, false)) returning * into r;
+  insert into public.future_letters (client_id, body, written_on, deliver_on, share_ok, theme)
+    values (a.cid, b, d, dl, coalesce(p_share, false), th) returning * into r;
   if r.share_ok then
     perform pg_advisory_xact_lock(hashtext('onea_letter_share_no'));
     update public.future_letters set share_no = (select coalesce(max(share_no), 0) + 1 from public.future_letters) where id = r.id;
   end if;
-  return json_build_object('ok', true, 'id', r.id, 'written', r.written_on, 'deliver', r.deliver_on, 'share', r.share_ok);
+  return json_build_object('ok', true, 'id', r.id, 'written', r.written_on, 'deliver', r.deliver_on, 'share', r.share_ok, 'theme', r.theme);
 end $$;
 
 -- ---------- 客人：拆信（到期了才能拆） ----------
@@ -93,7 +101,7 @@ begin
   if r.id is null then return json_build_object('ok', false, 'error', 'not_found'); end if;
   if r.deliver_on > public._tor_today() then return json_build_object('ok', false, 'error', 'sealed'); end if;
   update public.future_letters set opened_at = coalesce(opened_at, now()) where id = r.id;
-  return json_build_object('ok', true, 'id', r.id, 'body', r.body, 'written', r.written_on, 'deliver', r.deliver_on);
+  return json_build_object('ok', true, 'id', r.id, 'body', r.body, 'written', r.written_on, 'deliver', r.deliver_on, 'theme', r.theme);
 end $$;
 
 -- ---------- 后台：统计 + 愿意分享的信（匿名，按编号） ----------
@@ -108,7 +116,8 @@ begin
     'sealed',  (select count(*) from public.future_letters where deliver_on > d),
     'opened',  (select count(*) from public.future_letters where opened_at is not null),
     'next',    (select min(deliver_on) from public.future_letters where deliver_on > d),
-    'shared',  coalesce((select json_agg(json_build_object('no', share_no, 'body', body, 'written', written_on) order by share_no)
+    'ny',      (select count(*) from public.future_letters where theme = 'ny2027'),
+    'shared',  coalesce((select json_agg(json_build_object('no', share_no, 'body', body, 'written', written_on, 'theme', theme) order by share_no)
                  from public.future_letters where share_ok and share_no is not null), '[]'::json));
 end $$;
 
@@ -119,7 +128,7 @@ declare r record; n int := 0; nm text;
   btn text := 'display:inline-block;background:#1E1E1E;color:#F7F6F2;text-decoration:none;padding:12px 20px;border-radius:99px;font-size:13.5px;margin:6px 6px 0 0';
 begin
   for r in
-    select l.id, l.written_on, c.name, public._clean_email(c.email) as em
+    select l.id, l.written_on, l.theme, c.name, public._clean_email(c.email) as em
       from public.future_letters l join public.clients c on c.id = l.client_id
      where l.deliver_on <= public._tor_today() and l.emailed_at is null and l.opened_at is null
        and public._clean_email(c.email) is not null
@@ -127,7 +136,8 @@ begin
     nm := onea_h(coalesce(nullif(btrim(r.name), ''), '你'));
     begin
       perform onea_send_mail(r.em,
-        '你有一封来自过去的信 · A letter from your past self',
+        case when r.theme = 'ny2027' then '新年快乐 · 你有一封来自一年前的信 · Happy New Year — a letter from a year ago'
+             else '你有一封来自过去的信 · A letter from your past self' end,
         onea_mail_wrap(nm || '，你有一封来自过去的信 ✉️<br><span style="font-size:15px;color:#5C584F">Hi ' || nm || ', a letter from your past self has arrived</span>',
           onea_bi('这封信是你在 <b>' || to_char(r.written_on, 'YYYY年FMMM月FMDD日') || '</b> 写给自己的，今天终于到了。<br>找一个安静的时刻，登录 The ONEA app 拆开它吧。',
                   'You wrote this letter to yourself on <b>' || to_char(r.written_on, 'FMMonth FMDD, YYYY') || '</b>, and today it''s here.<br>Find a quiet moment and open it in The ONEA app.')
@@ -142,12 +152,12 @@ begin
 end $$;
 
 revoke all on function public.letter_list(text, text) from public;
-revoke all on function public.letter_write(text, text, text, int, date, boolean) from public;
+revoke all on function public.letter_write(text, text, text, int, date, boolean, text) from public;
 revoke all on function public.letter_open(text, text, uuid) from public;
 revoke all on function public.letter_admin() from public, anon;
 revoke all on function public.letter_mail_due() from public, anon, authenticated;
 grant execute on function public.letter_list(text, text) to anon, authenticated;
-grant execute on function public.letter_write(text, text, text, int, date, boolean) to anon, authenticated;
+grant execute on function public.letter_write(text, text, text, int, date, boolean, text) to anon, authenticated;
 grant execute on function public.letter_open(text, text, uuid) to anon, authenticated;
 grant execute on function public.letter_admin() to authenticated;
 

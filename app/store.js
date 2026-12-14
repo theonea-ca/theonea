@@ -680,9 +680,9 @@
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.list(c.id); }
       return shelfRpc("letter_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
-    async letterWrite(phone, code, body, months, on, share) {
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.write(c.id, body, months, on, share); }
-      return shelfRpc("letter_write", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_body: body, p_months: months, p_on: on || null, p_share: !!share });
+    async letterWrite(phone, code, body, months, on, share, theme) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.write(c.id, body, months, on, share, theme); }
+      return shelfRpc("letter_write", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_body: body, p_months: months, p_on: on || null, p_share: !!share, p_theme: theme || null });
     },
     async letterOpen(phone, code, id) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.open(c.id, id); }
@@ -1090,29 +1090,30 @@
     list(cid) {
       const d = torontoDay();
       return { ok: true, today: d, letters: this.all().filter(x => x.client_id === cid).sort((a, b) => a.deliver.localeCompare(b.deliver))
-        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, share: x.share, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
+        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, share: x.share, theme: x.theme || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
     },
-    write(cid, body, months, on, share) {
+    write(cid, body, months, on, share, theme) {
       const d = torontoDay(), b = String(body || "").trim(), all = this.all();
       if (!b) return { ok: false, error: "empty" }; if (b.length > 2000) return { ok: false, error: "too_long" };
-      let dl = [3, 6, 12].includes(+months) ? this.addM(d, +months) : null;
+      if (theme === "ny2027" && d > "2027-01-31") return { ok: false, error: "ny_over" };
+      let dl = theme === "ny2027" ? "2028-01-01" : [3, 6, 12].includes(+months) ? this.addM(d, +months) : null;
       if (!dl && on && on >= this.addM(d, 1) && on <= this.addM(d, 36)) dl = on;
       if (!dl) return { ok: false, error: "bad_date" };
       if (all.some(x => x.client_id === cid && x.written === d)) return { ok: false, error: "one_per_day" };
       if (all.filter(x => x.client_id === cid && x.deliver > d).length >= 5) return { ok: false, error: "too_many" };
       const n = { id: "l" + Date.now().toString(36), client_id: cid, body: b, written: d, deliver: dl, share: !!share,
-                  share_no: share ? Math.max(0, ...all.map(x => x.share_no || 0)) + 1 : null, opened: null };
-      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, share: n.share };
+                  share_no: share ? Math.max(0, ...all.map(x => x.share_no || 0)) + 1 : null, opened: null, theme: theme === "ny2027" ? "ny2027" : null };
+      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, share: n.share, theme: n.theme };
     },
     open(cid, id) {
       const all = this.all(), x = all.find(y => y.id === id && y.client_id === cid);
       if (!x) return { ok: false, error: "not_found" }; if (x.deliver > torontoDay()) return { ok: false, error: "sealed" };
-      x.opened = x.opened || new Date().toISOString(); this.put(all); return { ok: true, id: x.id, body: x.body, written: x.written, deliver: x.deliver };
+      x.opened = x.opened || new Date().toISOString(); this.put(all); return { ok: true, id: x.id, body: x.body, written: x.written, deliver: x.deliver, theme: x.theme || null };
     },
     admin() {
       const all = this.all(), d = torontoDay(), fut = all.filter(x => x.deliver > d).map(x => x.deliver).sort();
-      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null,
-        shared: all.filter(x => x.share_no).sort((a, b) => a.share_no - b.share_no).map(x => ({ no: x.share_no, body: x.body, written: x.written })) };
+      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: all.filter(x => x.theme === "ny2027").length,
+        shared: all.filter(x => x.share_no).sort((a, b) => a.share_no - b.share_no).map(x => ({ no: x.share_no, body: x.body, written: x.written, theme: x.theme || null })) };
     }
   };
   /* ---------- 护肤柜：共用工具 + 演示模式 ---------- */
