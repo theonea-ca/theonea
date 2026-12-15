@@ -601,7 +601,9 @@ html[lang="en"] #v-today .hero .up-date{font-size:30px}
 .wxblock .wxh{margin:12px 0 0;font-family:var(--serif-zh);font-size:20px;line-height:1.6}
 html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-height:1.35}
 .wxblock .wxd{margin:8px 0 0;font-size:13px;line-height:1.8;color:#4A443C}
-.wxblock .wxsrc{margin:10px 0 0;font-size:10.5px;color:var(--muted)}
+.wxblock .wxshelf{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.wxshelf small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.wxsrc{margin:10px 0 0;font-size:10.5px;color:var(--muted)}
 #v-today .ncard{background:#E4DCCD;border:none;border-radius:20px;padding:24px 22px}
 #v-today .ncard h2{font-family:var(--serif-zh);font-weight:400;font-size:19px;line-height:1.7}
 .more .mrow{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;list-style:none}
@@ -714,7 +716,7 @@ const T = {
     wxFreezeH:"今天很冷，皮肤需要多一层保护。", wxFreezeD:"护肤后等 10–15 分钟再出门，面霜可以厚一点，嘴唇和鼻翼也别忘了。", wxColdH:"暖气房里，皮肤比你想的更渴。", wxColdD:"洁面后尽快上保湿，晚上可以多叠一层面霜。", wxHumidH:"又热又闷，保湿换清爽一点的。", wxHumidD:"晚上洁面要彻底。", wxDryH:"今天空气偏干。", wxDryD:"保湿别省，可以加一层保湿精华。", wxMildH:"今天天气温和。", wxMildD:"照平常的步骤就好。",
     prepTitle:"护理前准备", prepMore:"查看完整的护理前须知 →",
     askQ:"今天皮肤感觉怎么样？", askOk:"都挺好", askWorry:"有点担心", askOkThanks:"太好了 🤍 按上面的提示继续照顾就好。", askWorryT:"别担心，告诉我就好。", askWorryS:"拍一张照片，说说是什么感觉、从什么时候开始的，我会尽快回复你。", askSigns:"看看哪些情况需要尽快联系", askWx:"复制微信号", askMail:"发邮件", askReset:"改一下我的回答",
-    wxEyebrow:"今日 · 伦敦", wxRh:"湿度 {n}%", wxFreeze:"今天很冷：护肤后等 10–15 分钟再出门，面霜可以厚一点，嘴唇和鼻翼也别忘了。", wxCold:"天冷又开暖气，室内会特别干：洁面后尽快上保湿，晚上可以多叠一层面霜。", wxHumid:"又热又闷：保湿换清爽一点的，晚上洁面要彻底。", wxDry:"今天空气偏干：保湿别省，可以加一层保湿精华。", wxMild:"今天天气温和，照平常的步骤就好。", wxUvHigh:"紫外线强（UV {u}）：SPF 30+，在户外每 2 小时补涂一次。", wxUvMid:"紫外线中等（UV {u}）：出门前记得防晒。", wxUvRecent:"最近刚做过护理，皮肤对光更敏感，白天出门仍要防晒。", wxSrc:"天气数据：加拿大环境与气候变化部",
+    wxEyebrow:"今日 · 伦敦", wxRh:"湿度 {n}%", wxFreeze:"今天很冷：护肤后等 10–15 分钟再出门，面霜可以厚一点，嘴唇和鼻翼也别忘了。", wxCold:"天冷又开暖气，室内会特别干：洁面后尽快上保湿，晚上可以多叠一层面霜。", wxHumid:"又热又闷：保湿换清爽一点的，晚上洁面要彻底。", wxDry:"今天空气偏干：保湿别省，可以加一层保湿精华。", wxMild:"今天天气温和，照平常的步骤就好。", wxUvHigh:"紫外线强（UV {u}）：SPF 30+，在户外每 2 小时补涂一次。", wxUvMid:"紫外线中等（UV {u}）：出门前记得防晒。", wxUvRecent:"最近刚做过护理，皮肤对光更敏感，白天出门仍要防晒。", wxWind:"今天风大，冷风会带走皮肤的水分：出门前面颊、嘴唇多涂一层，围巾挡一挡。", wxSens:"皮肤容易泛红刺痛的话，今晚先跳过酸类和 A 醇，以温和保湿为主。", wxDryType:"偏干的皮肤今天可以在面霜外面再薄薄叠一层面油或修护膏。", wxStrict:"你 {n} 天前做了{a}，这段时间皮肤对光很敏感：即使阴天、下雪也要 SPF 30+，出门戴帽子，每 2 小时补涂。", wxFromShelf:"用你护肤柜里的", wxShelfRich:"{a}：今天可以涂厚一点，晚上再叠一层。", wxShelfSpf:"{a}：出门前 15 分钟涂好。", wxFeels:"体感 {n}°C", wxWindKmh:"风 {n} km/h", wxSrc:"天气数据：加拿大环境与气候变化部",
     shelfSubClosed:"开通本季 Shelf Edit 后，就可以在这里按护肤步骤放进你正在用的护肤品，由护理师逐件查看。",
     retry:"重试", loading:"正在加载…", optional:"（可选）", seF1:"加拿大境内都可以远程使用", seF2:"护理师人工逐件查看，不只是系统判断", seF3:"提交后 5 个工作日内回复，附本季 Routine Card", firstAddT:"先添加第一件每天在用的产品", firstAddS:"从最常用的开始就好，按类别添加会自动选好分类。", firstAddOther:"添加其他类别的产品 →", fPhotoWhy:"不拍照也可以，直接填名字就行。照片只用来识别产品和查看成分，只有你和护理师能看到；删除产品时照片一起删除。AI 识别每次会用掉一次本季识别次数。", rvNote:"这是系统根据已录入信息做的初步筛查：没有提醒不代表没有问题，最终以护理师的建议为准。", wlDeposit:"预约定金单独支付，不在钱包里，到店时抵扣当次护理。",
     wlTitle:"我的护理钱包", wlBalSub:"储值与礼卡 · 长期有效，可用于任何护理", wlMix:"储值 {b} · {n} 张代金券", wlRule:"代金券用于正价护理（不适用于 Shelf Edit），每次到店限用一项；储值余额可以和它一起使用。", wlPast:"已使用 / 已过期", wlEmpty:"目前没有可用额度。",
@@ -785,7 +787,7 @@ const T = {
     wxFreezeH:"Very cold today — give your skin an extra layer.", wxFreezeD:"Wait 10–15 minutes after skincare before heading out, use a richer cream, and protect your lips and around your nose.", wxColdH:"Indoor heating leaves skin thirstier than you think.", wxColdD:"Moisturize right after cleansing, and add an extra layer of cream at night.", wxHumidH:"Hot and humid — go lighter on moisturizer.", wxHumidD:"Cleanse thoroughly at night.", wxDryH:"The air is dry today.", wxDryD:"Don't skip moisturizer; a hydrating serum helps.", wxMildH:"Mild weather today.", wxMildD:"Your usual routine is all you need.",
     prepTitle:"Before your visit", prepMore:"See the full prep guide →",
     askQ:"How does your skin feel today?", askOk:"All good", askWorry:"A bit worried", askOkThanks:"Lovely 🤍 Keep following the tips above.", askWorryT:"No worries — just let me know.", askWorryS:"Send a photo and tell me how it feels and when it started. I'll get back to you as soon as I can.", askSigns:"When to contact me right away", askWx:"Copy WeChat ID", askMail:"Email me", askReset:"Change my answer",
-    wxEyebrow:"Today · London", wxRh:"Humidity {n}%", wxFreeze:"Very cold today: wait 10–15 minutes after skincare before heading out, use a richer cream, and protect your lips and around your nose.", wxCold:"Cold outside, heating inside — the air gets very dry: moisturize right after cleansing, and add an extra layer of cream at night.", wxHumid:"Hot and humid: switch to a lighter moisturizer and cleanse thoroughly at night.", wxDry:"The air is dry today: don't skip moisturizer; a hydrating serum helps.", wxMild:"Mild weather today — your usual routine is all you need.", wxUvHigh:"Strong UV (UV {u}): SPF 30+, reapply every 2 hours outdoors.", wxUvMid:"Moderate UV (UV {u}): wear sunscreen before you head out.", wxUvRecent:"You've had a treatment recently and your skin is more sensitive to light — wear sunscreen when you're out during the day.", wxSrc:"Weather data: Environment and Climate Change Canada",
+    wxEyebrow:"Today · London", wxRh:"Humidity {n}%", wxFreeze:"Very cold today: wait 10–15 minutes after skincare before heading out, use a richer cream, and protect your lips and around your nose.", wxCold:"Cold outside, heating inside — the air gets very dry: moisturize right after cleansing, and add an extra layer of cream at night.", wxHumid:"Hot and humid: switch to a lighter moisturizer and cleanse thoroughly at night.", wxDry:"The air is dry today: don't skip moisturizer; a hydrating serum helps.", wxMild:"Mild weather today — your usual routine is all you need.", wxUvHigh:"Strong UV (UV {u}): SPF 30+, reapply every 2 hours outdoors.", wxUvMid:"Moderate UV (UV {u}): wear sunscreen before you head out.", wxUvRecent:"You've had a treatment recently and your skin is more sensitive to light — wear sunscreen when you're out during the day.", wxWind:"Windy today, and cold wind pulls moisture from your skin: add an extra layer on your cheeks and lips before you go out, and use a scarf.", wxSens:"If your skin tends to get red or stingy, skip acids and retinoids tonight and keep it gentle and hydrating.", wxDryType:"For drier skin, add a thin layer of face oil or balm over your cream today.", wxStrict:"You had {a} {n} days ago, so your skin is extra sensitive to light: SPF 30+ even on cloudy or snowy days, wear a hat, and reapply every 2 hours.", wxFromShelf:"From your shelf", wxShelfRich:"{a}: go a little thicker today, and add another layer tonight.", wxShelfSpf:"{a}: apply 15 minutes before you head out.", wxFeels:"Feels like {n}°C", wxWindKmh:"Wind {n} km/h", wxSrc:"Weather data: Environment and Climate Change Canada",
     shelfSubClosed:"Once your Shelf Edit is open for the season, you can add the skincare you use here, step by step, for your therapist to review.",
     retry:"Try again", loading:"Loading…", optional:"(optional)", seF1:"Available remotely anywhere in Canada", seF2:"Every product reviewed by your therapist, not just the system", seF3:"Reply within 5 business days, with your Routine Card for the season", firstAddT:"Add your first everyday product", firstAddS:"Start with what you use most. Adding by category picks the right category for you.", firstAddOther:"Add something else →", fPhotoWhy:"Photos are optional — you can just type the name. They're only used to identify the product and check ingredients, and only you and your therapist can see them; they're deleted with the product. Each AI scan uses one of this season's scans.", rvNote:"This is an automatic first check based on what's been entered. No flag doesn't mean no issue — your therapist's advice is what counts.", wlDeposit:"Booking deposits are paid separately, aren't held in your wallet, and are applied at your visit.",
     wlTitle:"My Wallet", wlBalSub:"Prepaid & gift cards · no expiry, for any treatment", wlMix:"Balance {b} · {n} credit(s)", wlRule:"Credits apply to full-price treatments (not Shelf Edit), one per visit. Your balance can be used alongside one.", wlPast:"Used / expired", wlEmpty:"No credit available right now.",
@@ -1240,26 +1242,68 @@ function wxLoad(){
       const p = f && f.properties; if (!p) return;
       const cc = p.currentConditions || {};
       const temp = wxNum(cc.temperature && cc.temperature.value), rh = wxNum(cc.relativeHumidity && cc.relativeHumidity.value);
+      const wd = cc.wind || {}, wind = wxNum(wd.speed && wd.speed.value), gust = wxNum(wd.gust && wd.gust.value);
+      const chill = wxNum(cc.windChill && (cc.windChill.value ?? cc.windChill)), hx = wxNum(cc.humidex && (cc.humidex.value ?? cc.humidex));
       let uv = null;
       ((p.forecastGroup && p.forecastGroup.forecasts) || []).slice(0, 2).forEach(fc => { if (uv == null && fc && fc.uv) uv = wxNum(fc.uv.index && (fc.uv.index.value ?? fc.uv.index)); });
       if (temp == null) return;
-      wxData = { day, at: Date.now(), temp, rh, uv };
+      wxData = { day, at: Date.now(), temp, rh, uv, wind, gust, chill, hx };
       try { localStorage.setItem(WX_KEY, JSON.stringify(wxData)); } catch (e) {}
       if (typeof renderToday === "function" && client) renderToday();
     }).catch(() => {}).finally(() => { wxBusy = false; });
 }
+// 体感温度：环境部给的风寒 / 湿热指数优先；没有的话按风速自己算风寒（气温 ≤ 10°C、风速 ≥ 5 km/h）
+function wxFeels(w){
+  if (w.chill != null) return w.chill;
+  if (w.hx != null && w.temp >= 20) return w.hx;
+  if (w.wind != null && w.temp <= 10 && w.wind >= 5) { const v = Math.pow(w.wind, 0.16); return 13.12 + 0.6215 * w.temp - 11.37 * v + 0.3965 * w.temp * v; }
+  return w.temp;
+}
+// 护肤柜里正在用的产品（跳过已停用 / 没在用的）
+function wxShelfPick(cats){
+  let sh = null; try { sh = shelf || store.get("shelf", null); } catch (e) { sh = store.get("shelf", null); }
+  const items = ((sh && sh.items) || []).filter(it => it && !it.stopped_at && it.usage !== "not_using");
+  for (const c of cats) { const it = items.find(x => x.category === c); if (it) return [it.brand, it.name].filter(Boolean).join(" "); }
+  return "";
+}
+// 最近的光敏感护理：光子 / 微针 / 刷酸，在护理后注意事项的天数内
+const WX_STRICT = ["ipl", "microneedling", "peel"];
+function wxStrictCare(){
+  const td = ymd(today), care = CFG.aftercare || {};
+  const hs = (client.data.history || []).filter(h => h.date && h.date <= td && WX_STRICT.includes(h.care)).sort((a, b) => a.date < b.date ? 1 : -1);
+  const h = hs[0]; if (!h) return null;
+  const n = daysBetween(h.date, td), lim = (care[h.care] && care[h.care].days) || 7;
+  return n <= lim ? { n, name: L(h.name) || L(care[h.care]) } : null;
+}
 function weatherCard(){
   wxLoad();
   const w = wxData; if (!w || w.day !== ymd(today)) return "";
-  const k = w.temp <= -10 ? "Freeze" : w.temp <= 3 ? "Cold" : (w.temp >= 26 && (w.rh == null || w.rh >= 65)) ? "Humid" : (w.rh != null && w.rh < 35) ? "Dry" : "Mild";
+  const feels = wxFeels(w), windy = (w.wind != null && w.wind >= 30) || (w.gust != null && w.gust >= 40);
+  const k = feels <= -10 ? "Freeze" : feels <= 3 ? "Cold" : (w.temp >= 26 && (w.rh == null || w.rh >= 65)) ? "Humid" : (w.rh != null && w.rh < 35) ? "Dry" : "Mild";
+  const cold = k === "Freeze" || k === "Cold", dryDay = cold || k === "Dry";
+  const d = client.data || {}, sens = ["moderate", "high"].includes(d.sensitivity), dryType = ["dry", "combo_dry"].includes(d.skinType);
   const det = [t("wx" + k + "D")];
-  if (w.uv != null && w.uv >= 6) det.push(t("wxUvHigh", { u: Math.round(w.uv) }));
+  if (windy && cold) det.push(t("wxWind"));
+  // 皮肤类型：敏感肌更保守；干皮多一层
+  if (dryDay) { if (sens) det.push(t("wxSens")); else if (dryType) det.push(t("wxDryType")); }
+  // 防晒：刚做完光子 / 微针 / 刷酸更严格
+  const strict = wxStrictCare();
+  if (strict) det.push(t("wxStrict", { a: esc(strict.name), n: strict.n }));
+  else if (w.uv != null && w.uv >= 6) det.push(t("wxUvHigh", { u: Math.round(w.uv) }));
   else if (w.uv != null && w.uv >= 3) det.push(t("wxUvMid", { u: Math.round(w.uv) }));
   else { const v = lastVisit(); if (v && daysBetween(v.day, ymd(today)) <= 7) det.push(t("wxUvRecent")); }
+  // 护肤柜：冷 / 干的日子用她自己的面霜；需要防晒时用她自己的防晒
+  const rich = dryDay ? wxShelfPick(["moisturizer", "oil"]) : "";
+  const spf = (strict || (w.uv != null && w.uv >= 3)) ? wxShelfPick(["sunscreen"]) : "";
+  const fromShelf = [rich ? t("wxShelfRich", { a: esc(rich) }) : "", spf ? t("wxShelfSpf", { a: esc(spf) }) : ""].filter(Boolean);
+  const meta = [Math.round(feels) !== Math.round(w.temp) ? t("wxFeels", { n: Math.round(feels) }) : "",
+    w.wind != null && w.wind >= 10 ? t("wxWindKmh", { n: Math.round(w.wind) }) : "",
+    w.rh != null ? t("wxRh", { n: Math.round(w.rh) }) : "", w.uv != null ? `UV ${Math.round(w.uv)}` : ""].filter(Boolean).join(" · ");
   return `<section class="wxblock"><div class="wxtop"><span class="eyebrow">${t("wxEyebrow")}</span><span class="wxt">${Math.round(w.temp)}°C</span></div>
     <p class="wxh">${t("wx" + k + "H")}</p>
     ${det.map(x => `<p class="wxd">${x}</p>`).join("")}
-    <p class="wxsrc">${w.rh != null ? t("wxRh", { n: Math.round(w.rh) }) + " · " : ""}${w.uv != null ? `UV ${Math.round(w.uv)} · ` : ""}${t("wxSrc")}</p></section>`;
+    ${fromShelf.length ? `<div class="wxshelf"><small>${t("wxFromShelf")}</small>${fromShelf.map(x => `<p class="wxd">${x}</p>`).join("")}</div>` : ""}
+    <p class="wxsrc">${meta ? meta + " · " : ""}${t("wxSrc")}</p></section>`;
 }
 /* ---------- 护理前准备：按预约的项目，取居家手册（careGuides）里的「护理前」一段 ---------- */
 const PREP_ORDER = ["ipl", "dpl", "microneedling", "peel", "body", "clean", "facial"];
