@@ -425,6 +425,13 @@
       if (error) throw error;
       return data;
     },
+    async calToken(reset) {   // 后台：日历订阅链接的私密密钥
+      if (!LIVE) return "demo0000000000000000000000000000demo0000000000000000000000000000";
+      const db = await sb();
+      const { data, error } = await db.rpc("cal_token", { p_reset: !!reset });
+      if (error) throw new Error(/function|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 calendar.sql" : /not_allowed/.test(error.message || "") ? "请先登录后台" : error.message);
+      return data;
+    },
     async bookingResendMail(id, email) {   // 后台：系统重新发送预约邮件（和自动邮件同一套模板）
       if (!LIVE) return { ok: true, to: email || "demo@example.com", kind: "demo" };
       const db = await sb();

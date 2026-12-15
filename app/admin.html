@@ -349,7 +349,9 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
     <button class="btn ghost sm" id="bk-toggle">显示已取消 / 过期</button>
     <a class="btn ghost sm" href="../book/" target="_blank" rel="noopener">打开客人预约页</a>
     <button class="btn ghost sm" id="bk-ledger">记账</button>
+    <button class="btn ghost sm" id="bk-cal">同步到日历</button>
   </div>
+  <div class="card hidden" id="bk-calcard"></div>
   <div class="card hidden" id="bk-blockcard">
     <p class="sub" style="margin-bottom:10px">休息、私事或别的平台（如 Setmore）已有的预约，都可以在这里占住时间，客人就约不到。</p>
     <div class="blockform">
@@ -2570,6 +2572,40 @@ $("#led").onclick = e => {
 };
 $("#led-back").onclick = () => openList();
 $("#bk-ledger").onclick = () => openLedger();
+
+/* ---------- 预约同步到手机日历（订阅链接） ---------- */
+let calTok = null;
+const calHttps = () => `${CFG.supabaseUrl}/functions/v1/calendar?t=${calTok}`;
+const calWebcal = () => calHttps().replace(/^https?:/, "webcal:");
+function renderCal(msg){
+  const box = $("#bk-calcard");
+  if (!calTok) { box.innerHTML = `<p class="sub">${msg ? esc(msg) : "读取日历链接…"}</p>`; return; }
+  box.innerHTML = `<div class="sec-head"><h2>同步到日历</h2><span class="eyebrow">Calendar</span></div>
+    <p class="sub" style="margin-top:6px">用手机日历订阅下面这个私密链接，The ONEA 的预约就会自动出现在你的日历里：新预约、改期、取消都会跟着更新（iPhone 一般 15 分钟内，Google 日历可能要几个小时）。待付定金的预约标「⏳」，占用时间也会显示。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn solid sm" href="${esc(calWebcal())}">在这台 iPhone / Mac 上订阅</a>
+      <a class="btn ghost sm" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(calWebcal())}" target="_blank" rel="noopener">添加到 Google 日历</a>
+      <button type="button" class="btn ghost sm" id="cal-copy">复制链接</button>
+    </div>
+    <details style="margin-top:12px"><summary class="sub" style="cursor:pointer">手动添加的方法</summary>
+      <p class="sub" style="margin-top:8px;line-height:1.8"><b style="font-weight:500;color:var(--ink)">iPhone：</b>设置 → 日历 → 账户 → 添加账户 → 其他 → 添加已订阅的日历 → 粘贴链接 → 存储。<br>
+      建议在同一页把「移除提醒」关掉，把刷新频率设成「每 15 分钟」（设置 → 日历 → 账户 → 获取新数据）。<br>
+      <b style="font-weight:500;color:var(--ink)">Google 日历（电脑网页）：</b>左边「其他日历」旁的 ＋ → 通过网址添加 → 粘贴链接。</p></details>
+    <p class="sub" style="margin-top:12px;font-size:12px">⚠️ 这个链接能看到客人姓名和电话，请不要发给别人。万一发出去了，点 <button type="button" class="linkbtn" id="cal-reset" style="font-size:12px">重置链接</button>，旧链接马上失效（之后需要在手机上重新订阅）。</p>`;
+}
+$("#bk-cal").onclick = async () => {
+  const box = $("#bk-calcard"); const open = box.classList.toggle("hidden") === false;
+  if (!open) return;
+  renderCal();
+  if (!calTok) { try { calTok = await DB.calToken(false); renderCal(); } catch(err) { renderCal("读取失败：" + (err.message || "网络问题")); } }
+};
+$("#bk-calcard").addEventListener("click", async e => {
+  if (e.target.id === "cal-copy") { await copyText(calHttps()); return; }
+  if (e.target.id === "cal-reset") {
+    if (!confirm("重置后旧链接马上失效，手机上需要重新订阅。确定重置吗？")) return;
+    try { calTok = await DB.calToken(true); renderCal(); toast("已重置 ✓ 请用新链接重新订阅"); } catch(err) { toast("重置失败：" + (err.message || "")); }
+  }
+});
 
 /* 占用时间 */
 const halfHours = () => { const a=[]; for (let m=8*60; m<=22*60; m+=30) a.push(`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`); return a; };
