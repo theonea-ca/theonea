@@ -177,14 +177,19 @@
      到店会员：最近一次到店后 memberActiveDays 天内有效，过期为「暂停」，下次到店自动恢复
      储值会员：一直有效 */
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // 护理记录 kind：""=正价（计次） eye / hand = 会员年度赠送 free = 其他免费（都不计次）
+  const NOCOUNT = { eye: 1, hand: 1, free: 1 };
   function membership(data, todayISO) {
     const need = Number(CFG.memberVisits) || 3;
     const activeDays = Number(CFG.memberActiveDays) || 365;
     const today = todayISO || ymd(new Date());
     const m = (data && data.member) || {};
-    const dates = [...new Set(((data && data.history) || []).map(h => h && h.date).filter(d => d && d <= today))].sort();
+    const hist = ((data && data.history) || []).filter(h => h && h.date && h.date <= today);
+    const dates = [...new Set(hist.map(h => h.date))].sort();
+    // 计次：每条护理记录算一次；会员赠送（眼部 / 手部）和其他免费项目不计
+    const counted = hist.filter(h => !NOCOUNT[h.kind]).map(h => h.date).sort();
     const prior = Math.max(0, Math.floor(Number(m.priorVisits) || 0));
-    const visits = dates.length + prior;
+    const visits = counted.length + prior;
     // 没有带日期的记录时，用建档日期代替最近到店日
     // 试营业赠送会员：从赠送日起算，和到店会员一样「最近一次到店 / 赠送日」后 activeDays 天内有效
     const gifted = !!m.gifted;
@@ -194,16 +199,32 @@
     if (lastVisit) { const d = new Date(lastVisit + "T12:00:00"); d.setDate(d.getDate() + activeDays); until = ymd(d); }
     const prepaid = !!m.prepaid;
     const earned = visits >= need;
-    const earnedSince = !earned ? "" : prior >= need ? (data.since || "") : (dates.at(need - prior - 1) || "");
+    const earnedSince = !earned ? "" : prior >= need ? (data.since || "") : (counted[need - prior - 1] || "");
     let status = "guest";
     if (prepaid) status = "member";
     else if (earned || gifted) status = (!until || until >= today) ? "member" : "paused";
+    const since = prepaid ? (m.prepaidSince || "") : [giftDay, earnedSince].filter(Boolean).sort()[0] || "";
+
+    // 会员等级：按累计次数，只升不降；储值 / 赠送会员不满 3 次也是珍珠卡
+    const tiers = CFG.memberTiers || [];
+    let tierIdx = -1;
+    if (status !== "guest") { tierIdx = 0; tiers.forEach((x, i) => { if (visits >= x.visits) tierIdx = Math.max(tierIdx, i); }); }
+    const tier = tierIdx >= 0 ? tiers[tierIdx] : null;
+    const nextTier = tierIdx >= 0 ? tiers[tierIdx + 1] || null : null;
+    // 年度赠送：当年（1 月 1 日起）已用几次
+    const yr = today.slice(0, 4);
+    const usedOf = k => hist.filter(h => h.kind === k && h.date.slice(0, 4) === yr).length;
+    const gift = k => { const total = (tier && Number(tier[k])) || 0, used = usedOf(k); return { total, used, left: Math.max(0, total - used) }; };
+    const fu = CFG.foundingUntil || "";
     return {
+      tier: tier ? tier.key : "", tierIdx, tierInfo: tier, nextTier, toNext: nextTier ? Math.max(0, nextTier.visits - visits) : 0,
+      founding: !!(since && fu && since <= fu) || !!m.founding,
+      gifts: { eye: gift("eye"), hand: gift("hand") },
       status, prepaid, gifted, visits, need,
       toGo: gifted ? 0 : Math.max(0, need - visits),
       via: prepaid ? "prepaid" : gifted ? "gift" : earned ? "visits" : "",
       // 成为会员的日期：储值日，或赠送日，或刚好来满第 need 次的那天（取最早的）
-      since: prepaid ? (m.prepaidSince || "") : [giftDay, earnedSince].filter(Boolean).sort()[0] || "",
+      since,
       lastVisit, until: prepaid ? "" : until
     };
   }

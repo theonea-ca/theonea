@@ -58,8 +58,17 @@ window.ONEA_CONFIG = {
   appUrl: "https://theonea.ca/app/",
 
   // ---------- 会员 Membership ----------
-  // 来满几次自动成为会员（按「护理记录」里不同的日期计算）
+  // 来满几次自动成为会员（按「护理记录」条数计算：每个正价项目一条，同一天做几项就算几次；
+  // 记录里标成「会员赠送眼部 / 手部」或「其他免费」的不计次）
   memberVisits: 3,
+  // 会员等级：累计次数达到 visits 自动升级，只升不降；eye / hand = 每年（1 月 1 日重置）赠送次数
+  memberTiers: [
+    { key: "pearl", visits: 3,  zh: "珍珠卡", en: "PEARL" },
+    { key: "jade",  visits: 16, zh: "翡翠卡", en: "JADE", eye: 1, hand: 1 },
+    { key: "gold",  visits: 30, zh: "金卡",   en: "GOLD", eye: 2, hand: 2 }
+  ],
+  // 这一天（含）之前成为会员的客人，卡面永久显示 FOUNDING MEMBER
+  foundingUntil: "2027-02-28",
   // 最近一次到店后多少天内保持会员身份；过期只是暂停，下次到店自动恢复
   memberActiveDays: 365,
   // 试营业赠送会员：最多送几位（后台客人档案里勾选「试营业赠送会员」）
@@ -67,9 +76,10 @@ window.ONEA_CONFIG = {
   // 会员福利（客人端显示，中英双语）
   memberPerks: [
     { zh: "每季度一次免费专业皮肤分析（搭配护理时做）", en: "A free professional skin analysis each season, with any treatment" },
-    { zh: "成为会员后第一次 Shelf Edit 免费，之后每季会员价 $29", en: "Your first Shelf Edit as a member is free; after that, $29 each season" },
+    { zh: "Shelf Edit：入会及每次升级各送一次，其余每季会员立减 $20", en: "Shelf Edit: one free when you join and each time you move up a tier; $20 off every other season" },
     { zh: "生日月 $20 护理额度（当月有效）", en: "A $20 treatment credit in your birthday month" },
-    { zh: "可提前 6 周预约（非会员 4 周）", en: "Book up to 6 weeks ahead (4 weeks for non-members)" }
+    { zh: "可提前 6 周预约（非会员 4 周）", en: "Book up to 6 weeks ahead (4 weeks for non-members)" },
+    { zh: "翡翠卡每年赠送眼部、手部护理各 1 次；金卡各 2 次", en: "Jade: 1 eye and 1 hand ritual each year. Gold: 2 of each" }
   ],
 
   // ---------- 护理后注意事项 Aftercare + 下次护理提醒 ----------
@@ -394,10 +404,12 @@ window.ONEA_CONFIG = {
   ],
   // 会员与优惠规则（客人端「档案」页会员卡下方显示，中英双语；官网只放简短版）
   memberRules: [
-    { zh: "来满 3 次自动成为会员（同一天的护理计为一次）；或储值，储值当天即成为会员。不收入会费。", en: "You become a member automatically after 3 visits (each day counts as one visit), or on the day you prepay. There's no fee." },
+    { zh: "累计 3 次正价护理自动成为会员（同一天做几项就算几次，用优惠券的也算）；或储值，储值当天即成为会员。不收入会费。", en: "You become a member automatically after 3 full-price treatments (each treatment counts, including ones on the same day or paid with a credit), or on the day you prepay. There's no fee." },
+    { zh: "会员等级：珍珠卡（入会）→ 累计 16 次升翡翠卡 → 累计 30 次升金卡。等级只升不降。", en: "Tiers: Pearl when you join, Jade at 16 treatments, Gold at 30. Your tier never goes down." },
+    { zh: "翡翠卡每年赠送眼部、手部护理各 1 次，金卡各 2 次。需搭配面部护理使用，每次到店限用一项，每年 1 月 1 日更新，不累积。", en: "Jade members receive 1 eye and 1 hand ritual each year; Gold members receive 2 of each. They're enjoyed with a facial, one per visit, renewed every January 1 with no carry-over." },
     { zh: "最近 12 个月内有到店就保持会员；超过 12 个月只是暂停，下次到店自动恢复。储值会员持续有效。", en: "Membership stays active if you've visited in the past 12 months. If not, it simply pauses and resumes on your next visit. Prepaid members stay active." },
     { zh: "免费皮肤检测：每季一次，搭配任意护理时做，不累积到下季。非会员 $20。", en: "Free skin check: once each season, done with any treatment; it doesn't carry over. $20 for non-members." },
-    { zh: "Shelf Edit：成为会员后第一次免费，之后 $29/季度（非会员 $49/季度）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。", en: "Shelf Edit: your first one as a member is free, then $29/season ($49/season for non-members). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season." },
+    { zh: "Shelf Edit：入会及每次升级各送一次，其余每季会员价 $29（立减 $20，非会员 $49）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。", en: "Shelf Edit: one free when you join and each time you move up a tier; otherwise $29/season for members ($20 off the $49 regular price). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season." },
     { zh: "季度按自然季：冬 12–2 月、春 3–5 月、夏 6–8 月、秋 9–11 月。", en: "Seasons: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov." },
     { zh: "生日月 $20 额度：用于正价护理（不适用于 Shelf Edit），当月底前有效。", en: "Birthday credit: $20 toward a full-price treatment (not Shelf Edit), valid until the end of your birthday month." },
     { zh: "介绍朋友：新朋友首次到店减 $10；朋友到店后，你获得一张 $10 护理代金券，6 个月内有效。", en: "Refer a friend: they get $10 off their first visit; after their visit you receive a $10 treatment credit, valid for 6 months." },

@@ -387,8 +387,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261207c"></script>
-<script src="store.js?v=20261214p"></script>
+<script src="config.js?v=20261215t"></script>
+<script src="store.js?v=20261215t"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -477,9 +477,15 @@ function renderList(){
       <div><div class="pbar">${j.map(x=>`<span class="${x.done?'d':''}"></span>`).join("")}</div><div class="meta" style="text-align:right;margin-top:5px">旅程 ${n}/7</div></div></div>`;
   }).join("") : `<p class="sub" style="padding:20px 0">${clients.length ? "没有找到匹配的客人" : "还没有客人，点右上角「新客人」开始。"}</p>`;
 }
+// Shelf Edit 免费次数：入会送 1 次 + 每升一级再送 1 次，减去已经开通过的免费 Shelf Edit
+function freeShelfLeft(){
+  const m = membership(cur.data); if (m.status !== "member") return 0;
+  const used = cEdits.filter(x => x.status !== "cancelled" && Number(x.price_cents) === 0).length;
+  return Math.max(0, 1 + Math.max(0, m.tierIdx) - used);
+}
 function memberTag(data){
   const m = membership(data);
-  if (m.status === "member") return `<span class="mtag member">${m.prepaid ? "储值会员" : m.via === "gift" ? "赠送会员" : "会员"}</span>`;
+  if (m.status === "member") return `<span class="mtag member">${m.tierInfo ? m.tierInfo.zh + " · " : ""}${m.prepaid ? "储值会员" : m.via === "gift" ? "赠送会员" : "会员"}</span>`;
   if (m.status === "paused") return `<span class="mtag paused">会员暂停</span>`;
   return `<span class="mtag guest">还差 ${m.toGo} 次</span>`;
 }
@@ -546,6 +552,7 @@ function listItems(path, arr, kind){
     : `<div class="field" style="max-width:200px"><label class="l">日期</label><input type="date" data-p="${path}.${i}.date" value="${esc(it.date)}"></div>
       <div class="field"><label class="l">项目</label>${biField(`${path}.${i}.name`, it.name, {ph:["例：屏障修护护理","e.g. Barrier ritual"]})}</div>
       <label class="l">备注（可选）</label>${biField(`${path}.${i}.detail`, it.detail, {ph:["例：90 分钟","e.g. 90 min"]})}
+      <div class="field" style="max-width:320px;margin-top:10px"><label class="l">会员次数</label><select data-p="${path}.${i}.kind">${kindOpts(it.kind)}</select></div>
       <div class="grid2" style="margin-top:10px">
         <div class="field"><label class="l">护理后注意事项（客人 App 自动显示）</label><select data-p="${path}.${i}.care" data-care-i="${i}">${careOpts(it.care)}</select></div>
         <div class="field"><label class="l">下次护理提醒</label><select data-p="${path}.${i}.next" id="next-${i}">${nextOpts(it)}</select></div>
@@ -553,6 +560,10 @@ function listItems(path, arr, kind){
       <label class="l">这次的特别提醒（可选，显示在注意事项最上面）</label>${biField(`${path}.${i}.careNote`, it.careNote, {ph:["例：右脸颊那块今晚多涂一层修护霜","e.g. An extra layer of repair cream on your right cheek tonight"]})}`}
   </div>`).join("") + `<button type="button" class="btn ghost sm" data-act="add" data-list="${path}" data-kind="${kind}">＋ ${kind==="check"?"新增一次检测":kind==="step"?"添加步骤":"添加记录"}</button>`;
 }
+
+/* 护理记录 · 会员次数：每条正价项目算 1 次；会员年度赠送和其他免费项目不计次 */
+const KINDS = [["", "正价项目 · 计 1 次（含用优惠券）"], ["eye", "会员赠送 · 眼部护理（不计次）"], ["hand", "会员赠送 · 手部护理（不计次）"], ["free", "其他免费项目（不计次）"]];
+const kindOpts = v => KINDS.map(([k, l]) => `<option value="${k}" ${(v || "") === k ? "selected" : ""}>${l}</option>`).join("");
 
 /* 护理后注意事项 + 下次护理提醒（模板在 config.js → aftercare） */
 const CARE = CFG.aftercare || {};
@@ -584,7 +595,10 @@ const fmtDay = s => s ? s.replaceAll("-", ".") : "";
 function memberStatusHtml(){
   const m = membership(cur.data);
   let txt;
-  if (m.status === "member") txt = `<b>${m.prepaid ? "储值会员" : m.via === "gift" ? "试营业赠送会员" : "会员"}</b>${m.since ? ` · ${fmtDay(m.since)} 起` : ""}<small>${m.prepaid ? "储值会员一直有效" : `有效至 ${fmtDay(m.until)}（以最近一次到店 ${fmtDay(m.lastVisit)} 起算）`}</small>`;
+  const tierTxt = m.tierInfo ? `${m.tierInfo.zh}${m.founding ? " · Founding" : ""}` : "";
+  const giftTxt = m.gifts && m.gifts.eye.total ? ` · 今年赠送：眼部剩 ${m.gifts.eye.left}/${m.gifts.eye.total}，手部剩 ${m.gifts.hand.left}/${m.gifts.hand.total}` : "";
+  const nextTxt = m.nextTier ? ` · 再 ${m.toNext} 次升${m.nextTier.zh}` : "";
+  if (m.status === "member") txt = `<b>${tierTxt} · ${m.prepaid ? "储值会员" : m.via === "gift" ? "试营业赠送会员" : "会员"}</b>${m.since ? ` · ${fmtDay(m.since)} 起` : ""}<small>${m.prepaid ? "储值会员一直有效" : `有效至 ${fmtDay(m.until)}（以最近一次到店 ${fmtDay(m.lastVisit)} 起算）`}${nextTxt}${giftTxt}</small>`;
   else if (m.status === "paused") txt = `<b>会员暂停</b><small>最近一次到店 ${fmtDay(m.lastVisit)}，超过 ${CFG.memberActiveDays || 365} 天。下次到店后自动恢复。</small>`;
   else txt = `<b>还差 ${m.toGo} 次成为会员</b><small>满 ${m.need} 次自动成为会员，或选择储值</small>`;
   return `<div class="mstat"><div class="big">${m.visits}<small>次</small></div><div class="txt">${txt}</div></div>`;
@@ -1529,7 +1543,7 @@ function renderPerks(){
       <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button>${!cVouchers.some(v => v.season_key === WELCOME.key) ? `<button type="button" class="btn solid sm" data-pk="issue-welcome">发新家见面礼 $${WELCOME.cents/100}</button>` : ""}</span></div>
     ${vrows || `<p class="sub">还没有代金券。</p>`}
     <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"}</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && !cEdits.some(x => x.status !== "cancelled") ? "开通本季（会员首次免费）" : `开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && freeShelfLeft() > 0 ? "开通本季（入会 / 升级礼 · 免费）" : `开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
     ${f ? `<div class="bal-form" style="margin-top:6px"><div class="grid3">
         <div class="field"><label class="l">日期</label><input type="date" id="pe-date" value="${esc(f.visit_date)}"></div>
         <div class="field"><label class="l">状态</label><select id="pe-status">${["booked","done"].map(k=>`<option value="${k}" ${f.status===k?"selected":""}>${SE[k]}</option>`).join("")}</select></div>
@@ -1569,9 +1583,9 @@ $("#editor").addEventListener("click", async e => {
     if (a === "eadd") { editForm = { visit_date: todayStr(), status: "done", member_price: membership(cur.data).status === "member" }; renderPerks(); return; }
     if (a === "ecancel") { editForm = null; renderPerks(); return; }
     if (a === "eopen") {
-      const mem = membership(cur.data).status === "member", firstFree = mem && !cEdits.some(x => x.status !== "cancelled");
+      const mem = membership(cur.data).status === "member", firstFree = mem && freeShelfLeft() > 0;
       const amt = firstFree ? 0 : mem ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49);
-      if (!(await ask("开通本季 Shelf Edit？", firstFree ? `${cur.name || "这位客人"} · 会员第一次 Shelf Edit，免费。开通后客人可以在 app 上传产品，季度结束自动关闭。` : `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
+      if (!(await ask("开通本季 Shelf Edit？", firstFree ? `${cur.name || "这位客人"} · 入会 / 升级赠送的 Shelf Edit，免费。开通后客人可以在 app 上传产品，季度结束自动关闭。` : `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
       const t0 = todayStr();
       const r = await DB.shelfEditSave({ client_id: cur.id, season_key: seasonOf(t0).key, visit_date: t0, status: "booked", member_price: mem, price_cents: Math.round(amt*100), paid_on: t0 });
       cEdits.unshift(r); renderPerks(); loadSReq(); toast("已开通，可以告诉客人去 app 上传了"); return;
