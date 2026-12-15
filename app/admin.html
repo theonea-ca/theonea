@@ -349,7 +349,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
     <button class="btn ghost sm" id="bk-toggle">显示已取消 / 过期</button>
     <a class="btn ghost sm" href="../book/" target="_blank" rel="noopener">打开客人预约页</a>
     <button class="btn ghost sm" id="bk-ledger">记账</button>
-    <button class="btn ghost sm" id="bk-cal">同步到日历</button>
+    <button class="btn ghost sm" id="bk-calsync">同步到日历</button>
   </div>
   <div class="card hidden" id="bk-calcard"></div>
   <div class="card hidden" id="bk-blockcard">
@@ -2577,7 +2577,7 @@ $("#bk-ledger").onclick = () => openLedger();
 let calTok = null;
 const calHttps = () => `${CFG.supabaseUrl}/functions/v1/calendar?t=${calTok}`;
 const calWebcal = () => calHttps().replace(/^https?:/, "webcal:");
-function renderCal(msg){
+function renderCalSync(msg){
   const box = $("#bk-calcard");
   if (!calTok) { box.innerHTML = `<p class="sub">${msg ? esc(msg) : "读取日历链接…"}</p>`; return; }
   box.innerHTML = `<div class="sec-head"><h2>同步到日历</h2><span class="eyebrow">Calendar</span></div>
@@ -2593,17 +2593,17 @@ function renderCal(msg){
       <b style="font-weight:500;color:var(--ink)">Google 日历（电脑网页）：</b>左边「其他日历」旁的 ＋ → 通过网址添加 → 粘贴链接。</p></details>
     <p class="sub" style="margin-top:12px;font-size:12px">⚠️ 这个链接能看到客人姓名和电话，请不要发给别人。万一发出去了，点 <button type="button" class="linkbtn" id="cal-reset" style="font-size:12px">重置链接</button>，旧链接马上失效（之后需要在手机上重新订阅）。</p>`;
 }
-$("#bk-cal").onclick = async () => {
+$("#bk-calsync").onclick = async () => {
   const box = $("#bk-calcard"); const open = box.classList.toggle("hidden") === false;
   if (!open) return;
-  renderCal();
-  if (!calTok) { try { calTok = await DB.calToken(false); renderCal(); } catch(err) { renderCal("读取失败：" + (err.message || "网络问题")); } }
+  renderCalSync();
+  if (!calTok) { try { calTok = await DB.calToken(false); renderCalSync(); } catch(err) { renderCalSync("读取失败：" + (err.message || "网络问题")); } }
 };
 $("#bk-calcard").addEventListener("click", async e => {
   if (e.target.id === "cal-copy") { await copyText(calHttps()); return; }
   if (e.target.id === "cal-reset") {
     if (!confirm("重置后旧链接马上失效，手机上需要重新订阅。确定重置吗？")) return;
-    try { calTok = await DB.calToken(true); renderCal(); toast("已重置 ✓ 请用新链接重新订阅"); } catch(err) { toast("重置失败：" + (err.message || "")); }
+    try { calTok = await DB.calToken(true); renderCalSync(); toast("已重置 ✓ 请用新链接重新订阅"); } catch(err) { toast("重置失败：" + (err.message || "")); }
   }
 });
 
