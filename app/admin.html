@@ -596,7 +596,7 @@ function memberStatusHtml(){
   const m = membership(cur.data);
   let txt;
   const tierTxt = m.tierInfo ? `${m.tierInfo.zh}${m.founding ? " · Founding" : ""}` : "";
-  const giftTxt = m.gifts && m.gifts.eye.total ? ` · 今年赠送：眼部剩 ${m.gifts.eye.left}/${m.gifts.eye.total}，手部剩 ${m.gifts.hand.left}/${m.gifts.hand.total}` : "";
+  const giftTxt = m.gifts && m.gifts.eye.total ? ` · 本会员年度赠送：眼部剩 ${m.gifts.eye.left}/${m.gifts.eye.total}，手部剩 ${m.gifts.hand.left}/${m.gifts.hand.total}（${fmtDay(m.gifts.eye.renews)} 重新发放）` : "";
   const nextTxt = m.nextTier ? ` · 再 ${m.toNext} 次升${m.nextTier.zh}` : "";
   if (m.status === "member") txt = `<b>${tierTxt} · ${m.prepaid ? "储值会员" : m.via === "gift" ? "试营业赠送会员" : "会员"}</b>${m.since ? ` · ${fmtDay(m.since)} 起` : ""}<small>${m.prepaid ? "储值会员一直有效" : `有效至 ${fmtDay(m.until)}（以最近一次到店 ${fmtDay(m.lastVisit)} 起算）`}${nextTxt}${giftTxt}</small>`;
   else if (m.status === "paused") txt = `<b>会员暂停</b><small>最近一次到店 ${fmtDay(m.lastVisit)}，超过 ${CFG.memberActiveDays || 365} 天。下次到店后自动恢复。</small>`;

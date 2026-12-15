@@ -61,7 +61,7 @@ window.ONEA_CONFIG = {
   // 来满几次自动成为会员（按「护理记录」条数计算：每个正价项目一条，同一天做几项就算几次；
   // 记录里标成「会员赠送眼部 / 手部」或「其他免费」的不计次）
   memberVisits: 3,
-  // 会员等级：累计次数达到 visits 自动升级，只升不降；eye / hand = 每年（1 月 1 日重置）赠送次数
+  // 会员等级：累计次数达到 visits 自动升级，只升不降；eye / hand = 每个会员年度（入会周年日重置）赠送次数
   memberTiers: [
     { key: "pearl", visits: 3,  zh: "珍珠卡", en: "PEARL" },
     { key: "jade",  visits: 16, zh: "翡翠卡", en: "JADE", eye: 1, hand: 1 },
@@ -406,7 +406,7 @@ window.ONEA_CONFIG = {
   memberRules: [
     { zh: "累计 3 次正价护理自动成为会员（同一天做几项就算几次，用优惠券的也算）；或储值，储值当天即成为会员。不收入会费。", en: "You become a member automatically after 3 full-price treatments (each treatment counts, including ones on the same day or paid with a credit), or on the day you prepay. There's no fee." },
     { zh: "会员等级：珍珠卡（入会）→ 累计 16 次升翡翠卡 → 累计 30 次升金卡。等级只升不降。", en: "Tiers: Pearl when you join, Jade at 16 treatments, Gold at 30. Your tier never goes down." },
-    { zh: "翡翠卡每年赠送眼部、手部护理各 1 次，金卡各 2 次。需搭配面部护理使用，每次到店限用一项，每年 1 月 1 日更新，不累积。", en: "Jade members receive 1 eye and 1 hand ritual each year; Gold members receive 2 of each. They're enjoyed with a facial, one per visit, renewed every January 1 with no carry-over." },
+    { zh: "翡翠卡每年赠送眼部、手部护理各 1 次，金卡各 2 次。需搭配面部护理使用，每次到店限用一项，每年在你的入会周年日重新发放，不累积。", en: "Jade members receive 1 eye and 1 hand ritual each year; Gold members receive 2 of each. They're enjoyed with a facial, one per visit, and renew each year on your membership anniversary, with no carry-over." },
     { zh: "最近 12 个月内有到店就保持会员；超过 12 个月只是暂停，下次到店自动恢复。储值会员持续有效。", en: "Membership stays active if you've visited in the past 12 months. If not, it simply pauses and resumes on your next visit. Prepaid members stay active." },
     { zh: "免费皮肤检测：每季一次，搭配任意护理时做，不累积到下季。非会员 $20。", en: "Free skin check: once each season, done with any treatment; it doesn't carry over. $20 for non-members." },
     { zh: "Shelf Edit：入会及每次升级各送一次，其余每季会员价 $29（立减 $20，非会员 $49）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。", en: "Shelf Edit: one free when you join and each time you move up a tier; otherwise $29/season for members ($20 off the $49 regular price). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season." },

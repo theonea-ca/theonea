@@ -211,10 +211,12 @@
     if (status !== "guest") { tierIdx = 0; tiers.forEach((x, i) => { if (visits >= x.visits) tierIdx = Math.max(tierIdx, i); }); }
     const tier = tierIdx >= 0 ? tiers[tierIdx] : null;
     const nextTier = tierIdx >= 0 ? tiers[tierIdx + 1] || null : null;
-    // 年度赠送：当年（1 月 1 日起）已用几次
-    const yr = today.slice(0, 4);
-    const usedOf = k => hist.filter(h => h.kind === k && h.date.slice(0, 4) === yr).length;
-    const gift = k => { const total = (tier && Number(tier[k])) || 0, used = usedOf(k); return { total, used, left: Math.max(0, total - used) }; };
+    // 年度赠送：按入会周年日算一个会员年度（没有入会日期时按自然年）
+    let ps = today.slice(0, 4) + "-01-01";
+    if (since) { const md = since.slice(5), y = +today.slice(0, 4); ps = `${y}-${md}` <= today ? `${y}-${md}` : `${y - 1}-${md}`; }
+    const pe = `${+ps.slice(0, 4) + 1}${ps.slice(4)}`;   // 下一个周年日（这天重新发放）
+    const usedOf = k => hist.filter(h => h.kind === k && h.date >= ps && h.date < pe).length;
+    const gift = k => { const total = (tier && Number(tier[k])) || 0, used = usedOf(k); return { total, used, left: Math.max(0, total - used), renews: pe }; };
     const fu = CFG.foundingUntil || "";
     return {
       tier: tier ? tier.key : "", tierIdx, tierInfo: tier, nextTier, toNext: nextTier ? Math.max(0, nextTier.visits - visits) : 0,
