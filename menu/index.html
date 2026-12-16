@@ -256,7 +256,7 @@ function render(rows){
     ${dpl.map(s => item(s)).join("")}</section>`;
 
   // 其他未知分类（防止新增分类后漏显示）
-  const known = ["first","facial","addon","shelf","check","body","ipl","dpl"];
+  const known = ["first","facial","addon","shelf","check","body","ipl","dpl","tbd"];   // tbd 待定护理只在后台代约用，不上价目表
   const other = rows.filter(s => !known.includes(s.cat));
   if (other.length) html += `<section>${head(num(),"More","更多项目","")}${other.map(s => item(s)).join("")}</section>`;
 

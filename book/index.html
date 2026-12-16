@@ -566,7 +566,7 @@ if (REF) $("#refnote").hidden = false;
 let l0=null; try{l0=localStorage.getItem("onea-lang")}catch(e){}
 setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"zh"));
 api("services?select=*&active=eq.true&order=sort").then(rows => {
-  state.services = rows || [];
+  state.services = (rows || []).filter(s => s.cat !== "tbd");   // 待定护理只在后台代约用
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
   if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sels[0].push(pre); state.sel=state.sels[0]; state.tab = ["addon","check"].includes(svc(pre).cat) ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
   renderParty(); renderTabs(); renderSvcs(); renderBar();
