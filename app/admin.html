@@ -1650,7 +1650,7 @@ function clientBookings(){
 
 /* ---------- 代客预约（客人档案里直接帮客人约） ---------- */
 const CBK_HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]};   // 和预约页一致，周一休息
-const CBK_CATS = [["first","初见"],["facial","面部护理"],["addon","加选护理"],["check","皮肤检测"],["ipl","超光子"],["dpl","DPL 脱毛"],["body","身体护理"],["shelf","Shelf Edit"]];
+const CBK_CATS = [["tbd","待定护理（到店决定）"],["first","初见"],["facial","面部护理"],["addon","加选护理"],["check","皮肤检测"],["ipl","超光子"],["dpl","DPL 脱毛"],["body","身体护理"],["shelf","Shelf Edit"]];
 let cbkB = null, cbkMove = false, cbkMvDate = "", cbkMvTime = "";   // 档案里：展开的预约 / 改期
 let cbkSvcs = null, cbkOpen = false, cbkSel = [], cbkDate = "", cbkTime = "", cbkEmail = "", cbkNote = "", cbkBusy = false;
 const cbkSvc = id => (cbkSvcs||[]).find(x => x.id === id);
