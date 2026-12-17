@@ -644,6 +644,34 @@
       if (error) throw error;
       return data;
     },
+    // 肌肤检测报告 PDF（skin-reports.sql）。演示模式存在本机。
+    async skinReportUpload(clientId, pdf, fileName) {   // 后台
+      if (!LIVE) { const id = "r" + Date.now(), k = "onea:demo-report:" + id;
+        try { localStorage.setItem(k, JSON.stringify({ client_id: clientId, pdf, file_name: fileName })); } catch (e) { throw new Error("演示模式下本机存不下这么大的文件"); }
+        return id; }
+      const db = await sb();
+      const { data, error } = await db.from("skin_reports").insert({ client_id: clientId, pdf, file_name: fileName || null }).select("id").single();
+      if (error) throw error;
+      return data.id;
+    },
+    async skinReportAdmin(id) {   // 后台：取回 PDF
+      if (!LIVE) { try { return JSON.parse(localStorage.getItem("onea:demo-report:" + id) || "null")?.pdf || null; } catch (e) { return null; } }
+      const db = await sb();
+      const { data, error } = await db.from("skin_reports").select("pdf").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data ? data.pdf : null;
+    },
+    async skinReportDelete(id) {   // 后台
+      if (!LIVE) { localStorage.removeItem("onea:demo-report:" + id); return; }
+      const db = await sb();
+      const { error } = await db.from("skin_reports").delete().eq("id", id);
+      if (error) throw error;
+    },
+    async skinReportPdf(phone, code, id) {   // 客人：只能打开自己的
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        try { const r = JSON.parse(localStorage.getItem("onea:demo-report:" + id) || "null"); return r && r.client_id === c.id ? { ok: true, pdf: r.pdf, name: r.file_name } : { ok: false, error: "not_found" }; } catch (e) { return { ok: false, error: "not_found" }; } }
+      return shelfRpc("skin_report_pdf", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id });
+    },
     async shelfPhotosAdmin(id) {
       if (!LIVE) { const p = shelfDemo.photos()[id] || {}; return { front: p.front || null, ingredients: p.ingredients || null }; }
       const db = await sb();
