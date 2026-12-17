@@ -214,6 +214,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .paidline{font-size:12.5px;color:var(--muted);margin-top:4px}
 .doneform{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:default}
 .doneform .pl{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.doneform .plv{font-size:13.5px;padding:10px 12px;border:1px dashed var(--sand);border-radius:10px;background:var(--sand-soft)}
 .doneform .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 4px;font-size:14px}
 .doneform .sumrow b{font:500 18px var(--sans)}
 /* 首页面板 */
@@ -2168,17 +2169,35 @@ const PAYM = CFG.payMethods || [
 const payName = k => (PAYM.find(x=>x.k===k)||{zh:k}).zh;
 const payCash = k => (PAYM.find(x=>x.k===k)||{cash:true}).cash;
 const payKeyOf = t => { const s = String(t||"").toLowerCase(); return /emt|transfer/.test(s) ? "emt" : /现金|cash/.test(s) ? "cash" : /刷卡|card|square/.test(s) ? "card" : /微信|支付宝|wechat|alipay/.test(s) ? "wechat" : "other"; };
-const paySummary = pay => (pay||[]).map(x => `${payName(x.m)} ${money(x.c)}`).join(" + ") || "—";
+const paySummary = pay => (pay||[]).map(x => `${x.v ? `代金券 · ${vName(x.v)}` : payName(x.m)} ${money(x.c)}`).join(" + ") || "—";
 const bkCls = b => b.status==="pending" ? "p" : b.status!=="confirmed" ? "" : b.completed_at ? "d" : Date.parse(b.end_at) < Date.now() ? "t" : "";
 let doneBk = null, doneLines = [], doneNote = "";
+// 收款面板用到的客人余额和代金券：avail = 现在余额，redeemed = 这个预约之前已经从余额扣过的，vouchers = 可用的券
+let doneCtx = { cid:null, avail:0, redeemed:0, vouchers:[], balErr:false, vErr:false };
+const bkBalMsg = {};   // 预约 id → 余额扣款后发给客人的通知
+const vById = id => doneCtx.vouchers.find(v => v.id === id) || allVouchers.find(v => v.id === id);
+const vName = id => { const v = vById(id); return v && v.season_key ? vLabel(v) : "代金券"; };
+function doneQuickHtml(){
+  if (!doneCtx.cid) return "";
+  const chips = [], hasBal = doneLines.some(x => x.m === "balance"), inUse = new Set(doneLines.map(x => x.v).filter(Boolean));
+  if (!hasBal && doneCtx.avail > 0) chips.push(`<button type="button" class="chip" data-act="dl-bal">＋ 用余额付（可用 ${money(doneCtx.avail)}）</button>`);
+  doneCtx.vouchers.filter(v => vStatus(v) === "open" && !inUse.has(v.id)).forEach(v =>
+    chips.push(`<button type="button" class="chip" data-act="dl-v" data-v="${esc(v.id)}">＋ 代金券：${esc(vLabel(v))} $${v.amount_cents/100}（至 ${fmtDay(v.expires_on)}）</button>`));
+  const warn = (doneCtx.balErr ? "余额读取失败。" : "") + (doneCtx.vErr ? "代金券读取失败。" : "");
+  if (!chips.length && !warn) return "";
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${chips.join("")}</div>${warn ? `<div class="sub" style="color:var(--warn);margin-top:6px">${warn}</div>` : ""}`;
+}
 function doneFormHtml(b){
   const sum = doneLines.reduce((n,x)=>n+x.c,0), price = Math.round(Number(b.total_price)*100)||0, diff = sum - price;
+  const balSumLines = doneLines.filter(x => x.m === "balance").reduce((n,x)=>n+x.c,0);
   return `<div class="doneform">
-    <div class="sub">项目价格 ${money(price)}。按实际收款填写，可以拆成几笔。</div>
+    <div class="sub">项目价格 ${money(price)}。按实际收款填写，可以拆成几笔。余额和代金券会在保存时自动扣款、核销。</div>
+    ${doneQuickHtml()}
     ${doneLines.map((x,i)=>`<div class="pl">
-      <select data-dl="m" data-i="${i}">${PAYM.map(p=>`<option value="${p.k}" ${p.k===x.m?"selected":""}>${esc(p.zh)}</option>`).join("")}</select>
+      ${x.v ? `<div class="plv">代金券 · ${esc(vById(x.v) ? vLabel(vById(x.v)) : "已核销的券")}</div>` : `<select data-dl="m" data-i="${i}">${PAYM.filter(p => p.k !== "balance" || doneCtx.cid || x.m === "balance").map(p=>`<option value="${p.k}" ${p.k===x.m?"selected":""}>${esc(p.zh)}</option>`).join("")}</select>`}
       <input data-dl="c" data-i="${i}" inputmode="decimal" value="${x.c?x.c/100:""}" placeholder="金额">
       <button type="button" class="icon" data-act="dl-rm" data-i="${i}" title="删除这笔">×</button></div>`).join("")}
+    ${balSumLines || doneCtx.redeemed ? `<div class="sub" style="margin-top:6px">余额：${doneCtx.redeemed ? `这次已扣过 ${money(doneCtx.redeemed)} · ` : ""}现在可用 ${money(doneCtx.avail)}${balSumLines > doneCtx.redeemed ? ` · 保存时再扣 ${money(balSumLines - doneCtx.redeemed)}` : ""}</div>` : ""}
     <button type="button" class="btn ghost sm" data-act="dl-add" style="margin-top:10px">＋ 再加一笔</button>
     <div class="sumrow"><span>实收合计</span><b id="dl-sum">${money(sum)}</b></div>
     <div class="sub" id="dl-diff">${diffTxt(diff)}</div>
@@ -2187,18 +2206,44 @@ function doneFormHtml(b){
   </div>`;
 }
 const diffTxt = d => d === 0 ? "和项目价格一致。" : d < 0 ? `比项目价格少 ${money(-d)}（优惠 / 打折可以在备注里写原因）。` : `比项目价格多 ${money(d)}（加做项目或小费可以在备注里写）。`;
+async function loadDoneCtx(b){
+  const c = clientByPhone(b.phone);
+  doneCtx = { cid: c ? c.id : null, avail:0, redeemed:0, vouchers:[], balErr:false, vErr:false };
+  const [rd, rows, vs] = await Promise.all([
+    DB.listRedeems([b.ref]).catch(() => null),
+    c ? DB.listBalance(c.id).catch(() => null) : [],
+    c ? DB.vouchersForClient(c.id).catch(() => null) : []
+  ]);
+  doneCtx.redeemed = (rd || []).reduce((n,t)=>n - (Number(t.paid_cents)||0) - (Number(t.bonus_cents)||0), 0);
+  if (rows === null) doneCtx.balErr = true; else { const s = balSum(rows); doneCtx.avail = s.paid + s.bonus; }
+  if (vs === null) doneCtx.vErr = true; else doneCtx.vouchers = vs;
+}
 async function openDone(b){
   doneBk = b.id; moveBk = null; doneNote = b.pay_note || "";
-  if (b.pay && b.pay.length) { doneLines = b.pay.map(x=>({ m:x.m, c:Number(x.c)||0 })); renderBookings(); return; }
+  await loadDoneCtx(b);
+  if (b.pay && b.pay.length) { doneLines = b.pay.map(x=>({ m:x.m, c:Number(x.c)||0, ...(x.v ? { v:x.v } : {}) })); renderBookings(); return; }
   let rest = Math.round(Number(b.total_price)*100)||0; doneLines = [];
   if (rest > 0) { const dep = Math.round(Number(CFG.depositAmount||30)*100); doneLines.push({ m:"deposit", c:Math.min(dep, rest) }); rest -= Math.min(dep, rest); }
-  try {
-    const rd = await DB.listRedeems([b.ref]);
-    const bal = rd.reduce((n,t)=>n - (Number(t.paid_cents)||0) - (Number(t.bonus_cents)||0), 0);
-    if (bal > 0) { doneLines.push({ m:"balance", c:bal }); rest = Math.max(0, rest - bal); }
-  } catch(e){}
+  if (doneCtx.redeemed > 0) { doneLines.push({ m:"balance", c:doneCtx.redeemed }); rest = Math.max(0, rest - doneCtx.redeemed); }
   doneLines.push({ m:"cash", c:rest });
   renderBookings();
+}
+// 快速添加余额 / 代金券：从「现金」那一笔里扣出来，不改变合计
+function takeFromCash(want){
+  const cash = doneLines.find(x => x.m === "cash" && !x.v);
+  if (cash) { const t = Math.min(want, cash.c); cash.c -= t; return t; }
+  const b = allBk().find(z => z.id === doneBk), price = Math.round(Number(b?.total_price)*100)||0;
+  return Math.min(want, Math.max(0, price - doneLines.reduce((n,x)=>n+x.c,0)));
+}
+async function setVouchersUsed(add, back, b){   // 返回 true = 有券没处理成功
+  let fail = false; const p = tParts(Date.parse(b.start_at));
+  for (const id of add) { try { const r = await DB.voucherUpdate(id, { used_at: new Date().toISOString(), used_note: `${p.m}/${p.d} ${bkItems(b)} · ${b.ref}` }); const g = allVouchers.find(x => x.id === id); if (g) g.used_at = r.used_at; const l = doneCtx.vouchers.find(x => x.id === id); if (l) Object.assign(l, r); } catch(e){ fail = true; } }
+  for (const id of back) { try { const r = await DB.voucherUpdate(id, { used_at: null, used_note: null }); const g = allVouchers.find(x => x.id === id); if (g) g.used_at = null; const l = doneCtx.vouchers.find(x => x.id === id); if (l) Object.assign(l, r); } catch(e){ fail = true; } }
+  return fail;
+}
+function bkBalNotice(n, info){   // 对客人的消息一律中英双语
+  const tot = money(info.paid + info.bonus), pz = money(info.paid), bz = money(info.bonus);
+  return `${n} 您好，本次${info.zh?`「${info.zh}」`:"护理"}已从余额扣除 ${money(info.amt)}。\n当前余额 ${tot}（储值 ${pz} · 赠送 ${bz}）。谢谢你的到来 ✨\n\nHi ${n}, ${money(info.amt)} has been paid from your balance${info.en?` for ${info.en}`:""}.\nCurrent balance: ${tot} (Prepaid ${pz} · Bonus ${bz}). Thank you for coming in ✨`;
 }
 $("#bk-list").addEventListener("input", e => {
   const el = e.target; if (el.id === "dl-note") { doneNote = el.value; return; }
@@ -2364,12 +2409,12 @@ function bkCardHtml(b){
           ${["pending","expired"].includes(b.status) ? `<button type="button" class="btn solid sm" data-act="confirm">确认已收定金</button>` : ""}
           ${b.status==="confirmed" && !done && started ? `<button type="button" class="btn solid sm" data-act="done">✓ 已完成</button>` : ""}
           ${b.status==="confirmed" && !done && !past ? `<button type="button" class="btn ${started?"ghost":"solid"} sm" data-act="copy">复制确认消息</button>` : ""}
-          ${c && b.status==="confirmed" && !done ? `<button type="button" class="btn ghost sm" data-act="paybal">用余额付款</button>` : ""}
           <button type="button" class="btn ghost sm" data-act="client">${c?"打开档案":"建立档案"}</button>
           ${referrerOf(b) ? `<button type="button" class="btn ghost sm" data-act="refclient">打开推荐人档案</button>` : ""}
           ${it ? `<button type="button" class="btn ghost sm" data-act="intake">看问卷</button>` : ""}
           ${["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
           ${bkAlive(b) && !done && !past ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}
+          ${done && bkBalMsg[b.id] ? `<button type="button" class="btn solid sm" data-act="balmsg">复制余额扣款通知</button>` : ""}
           ${done ? `<button type="button" class="btn ghost sm" data-act="done">修改收款</button><button type="button" class="btn ghost sm" data-act="undone">撤销完成</button>` : ""}
           ${["cancelled","expired"].includes(b.status) && !done ? `<button type="button" class="btn warn sm" data-act="delrec">删除记录</button>` : ""}`}
       </div>
@@ -2475,17 +2520,53 @@ $("#bk-list").onclick = async e => {
     if (act === "done-cancel") { doneBk = null; renderBookings(); return; }
     if (act === "dl-add") { doneLines.push({ m:"cash", c:0 }); renderBookings(); return; }
     if (act === "dl-rm") { doneLines.splice(+e.target.closest("[data-i]").dataset.i, 1); renderBookings(); return; }
+    if (act === "dl-bal") {
+      const t = takeFromCash(doneCtx.avail);
+      if (!t) return toast("已经没有要付的金额了");
+      doneLines.push({ m:"balance", c:t }); doneLines = doneLines.filter(x => x.c > 0 || x.m !== "cash"); renderBookings(); return;
+    }
+    if (act === "dl-v") {
+      const v = vById(e.target.closest("[data-v]").dataset.v); if (!v) return;
+      const old = doneLines.find(x => x.v);   // 优惠不叠加：一次只用一张券，再选会换掉
+      if (old) { const cash = doneLines.find(x => x.m === "cash" && !x.v); if (cash) cash.c += old.c; else doneLines.push({ m:"cash", c:old.c }); doneLines = doneLines.filter(x => x !== old); }
+      const t = takeFromCash(v.amount_cents);
+      if (!t) return toast("已经没有要付的金额了");
+      doneLines.push({ m:"credit", c:t, v:v.id }); doneLines = doneLines.filter(x => x.c > 0 || x.m !== "cash");
+      renderBookings(); if (old) toast("优惠不叠加，已换成这张券"); return;
+    }
+    if (act === "balmsg") { await copyText(bkBalMsg[b.id]); return; }
     if (act === "done-save") {
-      const lines = doneLines.filter(x => x.c > 0).map(x => ({ m:x.m, c:x.c })), sum = lines.reduce((n,x)=>n+x.c,0);
       if (doneLines.some(x => x.c < 0)) return toast("金额不能是负数");
+      const lines = doneLines.filter(x => x.c > 0).map(x => ({ m:x.m, c:x.c, ...(x.v ? { v:x.v } : {}) })), sum = lines.reduce((n,x)=>n+x.c,0);
+      const vNew = lines.filter(x => x.v).map(x => x.v), vOld = (b.pay||[]).filter(x => x.v).map(x => x.v);
+      if (vNew.length > 1) return toast("一次只能用一张代金券（优惠不叠加）");
+      const balWant = lines.filter(x => x.m === "balance").reduce((n,x)=>n+x.c,0), balMore = balWant - doneCtx.redeemed;
+      if (balMore < 0) return ask("余额金额比已扣的少", `这次预约已经从余额扣了 ${money(doneCtx.redeemed)}，现在只填了 ${money(balWant)}。要退回 ${money(-balMore)}，请打开客人档案，在「余额 → 调整」里冲回，再回来保存。`, "知道了");
+      if (balMore > 0 && !doneCtx.cid) return toast("这位客人还没有档案，不能用余额付款");
+      if (balMore > doneCtx.avail) return toast(`余额不足：可用 ${money(doneCtx.avail)}，差 ${money(balMore - doneCtx.avail)}，请让客人另付`);
+      const vAdd = vNew.filter(id => !vOld.includes(id)), vBack = vOld.filter(id => !vNew.includes(id));
       if (!sum && !(await ask("实收 $0？", "这次没有收任何钱（例如免费面诊，定金留给下次）。确定标记为已完成吗？", "确定"))) return;
+      const zh = (b.items||[]).map(i=>i.zh).join(" + "), en = (b.items||[]).map(i=>i.en).join(" + ");
+      if (balMore > 0 || vAdd.length || vBack.length) {
+        const parts = [balMore > 0 ? `从余额扣 ${money(balMore)}（扣完剩 ${money(doneCtx.avail - balMore)}）` : "", ...vAdd.map(id => `核销代金券「${vName(id)}」`), ...vBack.map(id => `代金券「${vName(id)}」退回可用`)].filter(Boolean);
+        if (!(await ask("确认收款？", `${b.name}：${parts.join("；")}。`, "确认"))) return;
+      }
+      let balInfo = null;
+      if (balMore > 0) { balInfo = await DB.balanceRedeem(doneCtx.cid, balMore, b.ref, zh, en, "预约收款时扣除"); doneCtx.redeemed += balMore; doneCtx.avail -= balMore; }
       const r = await DB.updateBooking(b.id, { completed_at: b.completed_at || new Date().toISOString(), pay: lines, paid_cents: sum, pay_note: doneNote.trim() || null });
-      Object.assign(b, r); doneBk = null; renderBookings(); toast("已完成 ✓ 已记到记账");
+      Object.assign(b, r);
+      const vFail = await setVouchersUsed(vAdd, vBack, b);
+      if (balInfo) bkBalMsg[b.id] = bkBalNotice(b.name, { ...balInfo, amt: balMore, zh, en });
+      doneBk = null; renderBookings();
+      toast(vFail ? "已完成，但有代金券没有核销成功，请到客人档案手动处理" : balInfo ? "已完成 ✓ 已从余额扣款，可以复制通知发给客人" : "已完成 ✓ 已记到记账");
       return;
     }
     if (act === "undone") {
-      if (!(await ask("撤销完成？", `${b.name} 这次护理会变回「已确认」，收款记录也会从记账里删除。`, "撤销"))) return;
-      Object.assign(b, await DB.updateBooking(b.id, { completed_at:null, pay:null, paid_cents:null, pay_note:null })); renderBookings(); toast("已撤销");
+      const vOld = (b.pay||[]).filter(x => x.v).map(x => x.v), balPaid = (b.pay||[]).filter(x => x.m === "balance").reduce((n,x)=>n+(Number(x.c)||0),0);
+      if (!(await ask("撤销完成？", `${b.name} 这次护理会变回「已确认」，收款记录也会从记账里删除。${vOld.length ? "用过的代金券会退回可用。" : ""}${balPaid ? `从余额扣的 ${money(balPaid)} 不会自动退回，要退请到客人档案「余额 → 调整」。` : ""}`, "撤销"))) return;
+      Object.assign(b, await DB.updateBooking(b.id, { completed_at:null, pay:null, paid_cents:null, pay_note:null }));
+      const vFail = await setVouchersUsed([], vOld, b); delete bkBalMsg[b.id];
+      renderBookings(); toast(vFail ? "已撤销，但代金券没有退回成功，请到客人档案手动处理" : "已撤销");
       return;
     }
     if (act === "cancel") {
@@ -2510,11 +2591,6 @@ $("#bk-list").onclick = async e => {
       if (!["cancelled","expired"].includes(b.status)) return;
       if (!(await ask("删除这条预约记录？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}（${b.status==="cancelled"?"已取消":"已过期释放"}）。删除后这条记录会永久消失，无法恢复。不会通知客人。`, "删除记录"))) return;
       await DB.deleteBooking(b.id); bookings = bookings.filter(x => x.id !== b.id); calExtra = calExtra.filter(x => x.id !== b.id); openBk = null; renderBookings(); renderBkCard(); toast("记录已删除");
-      return;
-    }
-    if (act === "paybal") {
-      const c = clientByPhone(b.phone);
-      openEdit(c, { balance: { ref: b.ref, zh: (b.items||[]).map(i=>i.zh).join(" + "), en: (b.items||[]).map(i=>i.en).join(" + "), amount: Math.max(0, Number(b.total_price) - Number(CFG.depositAmount||30)) } });
       return;
     }
     if (act === "refclient") { const r = referrerOf(b); if (r) openEdit(r, null); }
