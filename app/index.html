@@ -1762,6 +1762,7 @@ function renderProfile(){
   $("#v-profile").innerHTML = `
     <div class="eyebrow dup">My Skin</div><h1>${t("profileTitle")}</h1>
     <p class="sub">${d.since?t("since",{a:fmt(d.since)}):""}${last?(d.since?t("updated",{b:fmt(last)}):t("updated",{b:fmt(last)}).replace(/^\s*·\s*/,"")):""}</p>
+    <section><div class="card list"><a href="#" data-gomember><div>${t("mpTitle")}<small>${t("mpLinkSub")}</small></div><span class="arrow">→</span></a></div></section>
     ${L(d.stage) ? `<section><div class="stagecard"><div class="eyebrow">Current Focus</div><div class="sg-t">${esc(L(d.stage))}</div>${L(d.stageNote) ? `<p class="sg-s">${esc(L(d.stageNote))}</p>` : ""}</div></section>` : ""}
     <section><div class="facts">${facts.map(([k,v,e,sub])=>v?`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div>${sub?`<small class="vsub">${esc(sub)}</small>`:""}</div>`:`<div class="fact pending"><div class="k">${k}</div><div class="vh">${t(e)}</div></div>`).join("")}</div></section>
     ${quizProfile()}
@@ -1772,7 +1773,6 @@ function renderProfile(){
       <div class="card"><ul class="history">${checks.map(checkItem).join("")}</ul></div></section>`:""}
     <section><div class="sec-head"><h2>${t("history")}</h2><span class="eyebrow dup">History</span></div>
       <div class="card">${hist.length?`<ul class="history">${hist.map(h=>`<li><div style="flex:1"><div class="n">${esc(L(h.name))}</div>${L(h.detail)?`<small>${esc(L(h.detail))}</small>`:""}${CARE[h.care]?`<details class="acdet"><summary>${t("acSee")} →</summary>${careList(h)}</details>`:""}</div><span class="d">${h.date?fmtShort(h.date):""}</span></li>`).join("")}</ul>`:`<div class="ehist"><p class="ehint">${t("eHist")}</p><a class="btn ghost" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">${t("book")}</a></div>`}</div></section>
-    <section><div class="card list"><a href="#" data-gomember><div>${t("mpTitle")}<small>${t("mpLinkSub")}</small></div><span class="arrow">→</span></a></div></section>
     <div class="foot">${t("footProfile")}</div>`;
   renderMember();
 }
