@@ -134,6 +134,20 @@
     { key: "dpl", zh: "第一次脱毛护理", en: "First DPL hair removal" }
   ];
 
+  // 皮肤分析仪的 16 型肤质：油 / 干 · 敏感 / 耐受 · 色素 / 非色素 · 易皱 / 紧致
+  const SKIN16_AXES = [
+    { O: { zh: "油性", en: "Oily" }, D: { zh: "干性", en: "Dry" } },
+    { S: { zh: "敏感", en: "Sensitive" }, R: { zh: "耐受", en: "Resistant" } },
+    { P: { zh: "色素型", en: "Pigmented" }, N: { zh: "非色素型", en: "Non-pigmented" } },
+    { W: { zh: "易长皱纹", en: "Wrinkle-prone" }, T: { zh: "紧致型", en: "Tight" } }
+  ];
+  const SKIN16 = ["O", "D"].flatMap(a => ["S", "R"].flatMap(b => ["P", "N"].flatMap(c => ["W", "T"].map(d => a + b + c + d))));
+  function skin16(code) {   // "DSNT" → { zh: "干性 · 敏感 · 非色素型 · 紧致型", en: "Dry · Sensitive · Non-pigmented · Tight" }
+    const k = String(code || "").toUpperCase(); if (!SKIN16.includes(k)) return null;
+    const parts = [...k].map((ch, i) => SKIN16_AXES[i][ch]);
+    return { code: k, zh: parts.map(x => x.zh).join(" · "), en: parts.map(x => x.en).join(" · ") };
+  }
+
   // 旧版 7 个节点（皮肤分析 / 护理方案 / 到店护理 / 居家 / 30 天 / 90 天 / 6 个月）→ 新版
   // 皮肤分析 + 护理方案 合并到「第一次皮肤分析」；到店护理 → 「第一次面部护理」；其余旧节点不再使用
   function migrateJourney(d) {
@@ -1347,5 +1361,5 @@
   const _save = DB.saveClient;
   DB.saveClient = async c => { const r = await _save(c); if (!LIVE) demoSave(); return r; };
 
-  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
+  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, SKIN16, skin16, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
 })();
