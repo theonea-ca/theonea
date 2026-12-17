@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>THE ONEA · 盲盒 Mystery Box</title>
+<meta name="theme-color" content="#2F3D33">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="apple-touch-icon" href="../app/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+SC:wght@500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6F2;--card:#FBFAF7;--line:#E2DCD0;--ink:#1E1E1E;--mute:#8A8478;
+--lid:#2F3D33;--tray:#E9E3D6;--drawer:#FBF8F1;--num:#B8955A;--inside:#F3DFB4;--accent:#B8955A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans SC',-apple-system,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Cormorant Garamond','Noto Serif SC',serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.lid{background-color:var(--lid);padding:calc(30px + env(safe-area-inset-top)) 16px 28px;text-align:center}
+.plaque{display:inline-block;background:var(--drawer);border-radius:4px;padding:18px 26px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:100%}
+.plaque img{width:150px;height:auto;display:block;margin:0 auto}
+.plaque h1{font-family:'Noto Serif SC',serif;font-size:clamp(30px,7vw,44px);margin-top:12px;letter-spacing:.06em}
+.plaque .en{font-family:'Pinyon Script',cursive;font-size:clamp(26px,5vw,34px);color:var(--num);line-height:1.2;margin-top:4px}
+.plaque .r{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.6}
+
+.tray{background:var(--lid);padding:0 clamp(10px,3vw,22px) clamp(14px,3vw,24px)}
+.tray .inner{max-width:780px;margin:0 auto;background:var(--tray);border-radius:6px;padding:clamp(6px,1.4vw,10px);box-shadow:inset 0 2px 10px rgba(0,0,0,.18)}
+.who{max-width:780px;margin:0 auto;padding:16px 0 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;color:#F1ECE1}
+.who label{font-size:14px}
+.who input{font:inherit;font-size:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;width:min(100%,240px)}
+.who input::placeholder{color:rgba(255,255,255,.5)}
+.snd{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#F1ECE1;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(54px,11.5vw,80px);gap:clamp(4px,1vw,7px)}
+.d{position:relative;border:0;padding:0;background:var(--num);border-radius:3px;perspective:600px}
+.d .face{position:absolute;inset:0;background:var(--drawer);background-image:linear-gradient(160deg,rgba(255,255,255,.5),rgba(0,0,0,.04));border-radius:3px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 4px rgba(0,0,0,.14);display:grid;place-items:center;transform-origin:top center;transition:transform .8s cubic-bezier(.4,1.3,.5,1),box-shadow .3s;backface-visibility:hidden}
+.d .face::after{content:"";position:absolute;top:0;left:50%;width:18px;height:9px;margin-left:-9px;border:1px solid rgba(0,0,0,.08);border-top:0;border-radius:0 0 18px 18px}
+.d .n{font-family:'Pinyon Script',cursive;font-size:clamp(24px,5.4vw,40px);line-height:1;color:var(--num);text-shadow:0 1px 0 #fff;padding-top:4px}
+.d:hover .face{box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 6px 14px rgba(0,0,0,.2)}
+.d .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:4px;font-size:clamp(10px,2.3vw,13px);line-height:1.2;color:#3a2e1d;background:radial-gradient(circle at 50% 40%,var(--inside),var(--num));border-radius:3px}
+.d.shake{animation:jig .6s ease-in-out;z-index:2}
+.d.shake .face{box-shadow:0 0 0 2px var(--inside),0 0 22px 6px var(--inside)}
+@keyframes jig{0%,100%{transform:none}15%{transform:translateY(-3px) rotate(-3deg) scale(1.04)}35%{transform:translateY(-3px) rotate(3deg) scale(1.06)}55%{transform:rotate(-2deg) scale(1.06)}75%{transform:rotate(2deg) scale(1.04)}}
+.d.opening .face{transform:rotateX(-100deg)}
+.d.opening .in{animation:shine 1s ease-out}
+@keyframes shine{0%{filter:brightness(1.8)}100%{filter:none}}
+.d.used{cursor:default}
+.d.used .face{display:none}
+.d.used .in{background:#DCD4C3;color:#6f6a61}
+.d.used .in b{display:block;font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(16px,3.4vw,22px);color:#a8946e}
+.status{max-width:780px;margin:0 auto;padding:14px 0 0;text-align:center;color:#F1ECE1;font-size:14px}
+
+.veil{position:fixed;inset:0;background:rgba(20,22,18,.55);display:none;place-items:center;padding:16px;z-index:5}
+.veil.on{display:grid}
+.card{background:var(--drawer);border-radius:6px;max-width:420px;width:100%;padding:30px 24px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid var(--inside);outline:6px solid var(--drawer);animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
+.card.rare{animation:pop .5s cubic-bezier(.3,1.4,.5,1),halo 1.6s ease-in-out .5s 3}
+@keyframes pop{from{transform:translateY(20px) scale(.9);opacity:0}}
+@keyframes halo{50%{box-shadow:0 24px 60px rgba(0,0,0,.35),0 0 50px 14px var(--inside)}}
+.card .no{font-family:'Pinyon Script',cursive;font-size:46px;color:var(--num);line-height:1}
+.tag{display:inline-block;font-size:13px;padding:3px 12px;border-radius:99px;background:var(--lid);color:#fff;margin-top:6px}
+.tag.rare{background:var(--accent)}
+.card .zh{font-family:'Noto Serif SC',serif;font-size:clamp(24px,6vw,30px);font-weight:600;margin-top:14px;line-height:1.25}
+.card .en{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--mute);margin-top:6px}
+.card .nm{font-size:15px;margin-top:12px}
+.card .note{font-size:14px;color:var(--mute);margin-top:16px;border-top:1px solid var(--line);padding-top:14px;text-align:left}
+.card .note p{margin:0 0 8px}
+.btn{min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);margin-top:14px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+
+.info{max-width:780px;margin:0 auto;padding:30px 16px 10px}
+.info h2{font-size:26px;text-align:center}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:16px}
+.plist>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.plist .z{font-family:'Noto Serif SC',serif;font-weight:600}
+.plist .e{font-size:14px;color:var(--mute)}
+.rules{max-width:780px;margin:0 auto;padding:20px 16px 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;font-size:14px;color:var(--mute)}
+.rules h3{font-size:15px;color:var(--ink);margin:0 0 6px;font-weight:500}
+.rules ul{margin:0;padding-left:18px}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px calc(28px + env(safe-area-inset-bottom));line-height:1.8}
+
+.admin{max-width:780px;margin:0 auto;padding:0 16px 48px;display:none}
+.admin.on{display:block}
+.admin h2{font-size:22px;margin-bottom:10px}
+.admin .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.admin table{width:100%;border-collapse:collapse;font-size:14px}
+.admin th,.admin td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.admin input{width:72px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.admin .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin .btn{margin-top:0}
+.admin .small{font-size:13px;color:var(--mute);margin:10px 0 0}
+.log{margin-top:14px;font-size:14px;max-height:240px;overflow:auto}
+.log div{padding:6px 0;border-bottom:1px solid var(--line)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+
+<header class="lid" id="lid">
+  <div class="plaque">
+    <img src="../guide/img/logo.png" alt="The ONEA · Facial & Skin Studio">
+    <h1 id="tzh"></h1>
+    <div class="en" id="ten"></div>
+    <div class="r" id="tdates"></div>
+  </div>
+</header>
+
+<section class="tray" aria-label="盲盒抽屉 Drawers">
+  <div class="who">
+    <label for="client">客人名字（可选） · Client name</label>
+    <input id="client" autocomplete="off" placeholder="例如 Amy">
+    <button class="snd" id="mute" aria-pressed="true">声音：开 · Sound on</button>
+  </div>
+  <div class="inner"><div class="grid" id="grid"></div></div>
+  <p class="status" id="status"></p>
+</section>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="rzh">
+  <div class="card" id="card">
+    <div class="no" id="rno"></div>
+    <span class="tag" id="rtag"></span>
+    <div class="zh" id="rzh"></div>
+    <div class="en" id="ren"></div>
+    <div class="nm" id="rnm"></div>
+    <div class="note" id="rnote"></div>
+    <button class="btn" id="done">完成 · Done</button>
+  </div>
+</div>
+
+<section class="info">
+  <h2>格子里可能是 · What's inside</h2>
+  <div class="plist" id="plist"></div>
+</section>
+<section class="rules">
+  <div><h3>活动规则</h3><ul id="rzhl"></ul></div>
+  <div><h3>How it works</h3><ul id="renl"></ul></div>
+</section>
+
+<section class="admin" id="admin">
+  <h2>店内设置 · Studio settings</h2>
+  <div class="panel">
+    <table>
+      <thead><tr><th>奖品</th><th>概率权重</th><th>剩余库存</th></tr></thead>
+      <tbody id="cfg"></tbody>
+    </table>
+    <p class="small">权重越大越容易抽到；库存为0的奖品不会再出现。开哪一格不影响结果，礼物在开格时按概率和库存抽出。设置和记录只保存在这台设备的浏览器里。</p>
+    <div class="row">
+      <button class="btn ghost" id="refill">装满新的一盒（重置24格）</button>
+      <button class="btn ghost" id="copy">复制抽奖记录</button>
+      <button class="btn ghost" id="reset">恢复默认设置</button>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</section>
+
+<footer>The ONEA · Slow Beauty · One Ritual<br>171 Queens Ave, London ON</footer>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="event.js?v=1"></script>
+<script>
+{
+const E=window.ONEA_BOX;
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* ---- theme ---- */
+const T=E.theme||{},R=document.documentElement.style;
+[['--lid',T.lid],['--tray',T.tray],['--drawer',T.drawer],['--num',T.number],['--inside',T.inside],['--accent',T.accent]].forEach(([k,v])=>v&&R.setProperty(k,v));
+const pc=encodeURIComponent(T.pattern||'#F1ECE1');
+$('lid').style.backgroundImage=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='${pc}' stroke-opacity='.55' stroke-width='1.4'%3E%3Cpath d='M32 6c6 8 6 16 0 22c-6-6-6-14 0-22z'/%3E%3Cpath d='M32 58c6-8 6-16 0-22c-6 6-6 14 0 22z'/%3E%3Cpath d='M6 32c8-6 16-6 22 0c-6 6-14 6-22 0z'/%3E%3Cpath d='M58 32c-8-6-16-6-22 0c6 6 14 6 22 0z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3Cpath d='M0 0c5 2 7 4 8 8M64 0c-5 2-7 4-8 8M0 64c5-2 7-4 8-8M64 64c-5-2-7-4-8-8'/%3E%3C/g%3E%3C/svg%3E")`;
+document.querySelector('meta[name=theme-color]').content=T.lid||'#2F3D33';
+document.title=`THE ONEA · ${E.title.zh} ${E.title.en}`;
+$('tzh').textContent=E.title.zh;$('ten').textContent=E.title.en;
+$('tdates').innerHTML=`${esc(E.dates.zh)}<br>${esc(E.dates.en)}`;
+$('rzhl').innerHTML=E.rules.zh.map(r=>`<li>${esc(r)}</li>`).join('');
+$('renl').innerHTML=E.rules.en.map(r=>`<li>${esc(r)}</li>`).join('');
+$('plist').innerHTML=E.prizes.map(x=>`<div><div class="z">${esc(x.zh)}</div><div class="e">${esc(x.en)}</div></div>`).join('');
+
+/* ---- state ---- */
+const DEF=E.prizes;
+// [number, col, row, width, height] on a 6-column grid
+const L=[[1,1,1,2,1],[3,3,1,2,2],[5,5,1,2,1],[2,1,2,2,1],[14,5,2,1,2],[7,6,2,1,1],[19,6,3,1,1],[8,1,3,1,2],[11,2,3,2,1],[16,4,3,1,2],[4,2,4,2,2],[12,5,4,1,1],[22,6,4,1,2],[6,1,5,1,1],[9,4,5,2,1],[17,1,6,3,2],[10,4,6,2,2],[18,6,6,1,1],[13,6,7,1,2],[20,1,8,2,1],[21,3,8,1,3],[15,4,8,2,1],[23,1,9,2,2],[24,4,9,3,2]];
+const KEY='onea:box:'+E.id;
+let st;
+const fresh=()=>({p:DEF.map(x=>({id:x.id,w:x.w,s:x.stock||0})),log:[],open:{}});
+const load=()=>{try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!st||!st.p)st=fresh();if(!st.open)st.open={};if(!st.log)st.log=[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const P=id=>DEF.find(x=>x.id===id);
+const cfgOf=id=>{let c=st.p.find(x=>x.id===id);if(!c){const d=P(id);c={id,w:d?d.w:0,s:d?d.stock||0:0};st.p.push(c)}return c};
+const has=x=>x.unlimited||cfgOf(x.id).s>0;
+
+const renderGrid=()=>{
+  $('grid').innerHTML=L.map(([n,c,r,w,h])=>{
+    const got=st.open[n];const p=got&&P(got);
+    return`<button class="d${got?' used':''}" data-n="${n}" style="grid-area:${r}/${c}/span ${h}/span ${w}" aria-label="${got?'已打开 Opened ':'打开第'}${n}${got?'':'格 Open drawer'}" ${got?'disabled':''}>
+      <span class="in">${got?`<span><b>${n}</b>${p?esc(p.short):''}</span>`:''}</span>
+      <span class="face"><span class="n">${n}</span></span></button>`}).join('');
+  const left=L.filter(x=>!st.open[x[0]]).length;
+  $('status').textContent=left?`${E.pickMsg.zh} · ${E.pickMsg.en}（还剩 ${left} 格）`:'这一盒已经开完啦 · This box is all opened';
+};
+const renderCfg=()=>{
+  $('cfg').innerHTML=DEF.map(x=>{const c=cfgOf(x.id);return`<tr><td>${esc(x.zh)}</td><td><input type="number" min="0" id="w-${x.id}" value="${c.w}" aria-label="权重"></td><td>${x.unlimited?'无限 · Unlimited':`<input type="number" min="0" id="s-${x.id}" value="${c.s}" aria-label="库存">`}</td></tr>`}).join('');
+  $('log').innerHTML=st.log.length?st.log.slice().reverse().map(l=>`<div>${esc(l.t)} · 第${esc(l.k||'-')}格 · ${esc(l.n||'—')} · ${esc(P(l.id)?.zh||l.id)}</div>`).join(''):'<div>还没有抽奖记录</div>';
+};
+$('cfg').addEventListener('change',e=>{
+  const [k,id]=e.target.id.split('-');cfgOf(id)[k]=Math.max(0,Math.floor(+e.target.value||0));save();renderCfg();
+});
+
+const pick=()=>{
+  const pool=DEF.filter(x=>has(x)&&cfgOf(x.id).w>0);
+  const tot=pool.reduce((a,x)=>a+ +cfgOf(x.id).w,0);
+  if(!tot)return null;
+  let r=Math.random()*tot;
+  for(const x of pool){r-=cfgOf(x.id).w;if(r<0)return x}
+  return pool[pool.length-1];
+};
+
+/* ---- draw ---- */
+let busy=false;
+$('grid').addEventListener('click',e=>{
+  const d=e.target.closest('.d');if(!d||busy||d.classList.contains('used'))return;
+  const n=+d.dataset.n;const x=pick();
+  if(!x){$('status').textContent='奖品已全部抽完 · All gifts have been drawn';return}
+  busy=true;
+  d.querySelector('.in').innerHTML=`<span>${esc(x.short)}</span>`;
+  d.classList.add('shake');snd.rattle();
+  setTimeout(()=>{d.classList.remove('shake');d.classList.add('opening');snd.pop();
+    const r=d.getBoundingClientRect();fx.burst(r.left+r.width/2,r.top+r.height/2,x.rare?110:60,x.rare)},620);
+  if(!x.unlimited){const c=cfgOf(x.id);c.s=Math.max(0,c.s-1)}
+  const nm=$('client').value.trim();
+  const t=new Date();const ts=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+  st.open[n]=x.id;st.log.push({t:ts,k:n,n:nm,id:x.id});save();renderCfg();
+  setTimeout(()=>show(x,n,nm),1500);
+});
+const show=(x,n,nm)=>{
+  $('rno').textContent=n;
+  const tg=$('rtag');tg.textContent=x.rare?'稀有好礼 · Rare gift':'恭喜 · Congratulations';tg.className='tag'+(x.rare?' rare':'');
+  $('rzh').textContent=x.zh;$('ren').textContent=x.en;
+  $('rnm').textContent=nm?`${nm}，这份礼物是你的 · This one is yours`:'';
+  const no=(E.notes||{})[x.type]||{zh:'',en:''};
+  $('rnote').innerHTML=`<p>${esc(no.zh)}</p><p>${esc(no.en)}</p>`;
+  $('card').classList.toggle('rare',!!x.rare);
+  $('veil').classList.add('on');$('done').focus();
+  if(x.rare){snd.fanfare();fx.rain(140)}else{snd.chime();fx.burst(innerWidth/2,innerHeight*.35,50,false)}
+};
+$('done').addEventListener('click',()=>{$('veil').classList.remove('on');busy=false;$('client').value='';renderGrid()});
+
+/* ---- studio settings: open with theonea.ca/box/#studio ---- */
+const adm=()=>$('admin').classList.toggle('on',location.hash==='#studio');
+addEventListener('hashchange',adm);adm();
+$('copy').addEventListener('click',async e=>{
+  const txt=st.log.map(l=>`${l.t}\t${l.k||''}\t${l.n||''}\t${P(l.id)?.zh||l.id}`).join('\n')||'—';
+  try{await navigator.clipboard.writeText(txt);e.target.textContent='已复制'}catch(_){e.target.textContent='复制失败'}
+  setTimeout(()=>e.target.textContent='复制抽奖记录',1600);
+});
+const twice=(btn,label,msg,fn)=>{let armed=false;btn.addEventListener('click',()=>{
+  if(!armed){armed=true;btn.textContent=msg;setTimeout(()=>{armed=false;btn.textContent=label},3000);return}
+  armed=false;btn.textContent=label;fn()})};
+twice($('refill'),'装满新的一盒（重置24格）','再点一次确认',()=>{st.open={};save();renderGrid()});
+twice($('reset'),'恢复默认设置','再点一次确认（库存、格子和记录都会清空）',()=>{st=fresh();save();renderGrid();renderCfg()});
+
+/* ---- sound (synthesized) ---- */
+let ac=null,muted=false;
+try{muted=localStorage.getItem('onea:box-mute')==='1'}catch(e){}
+const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac};
+const tone=(f,at,dur,vol,type)=>{const a=ctx();if(!a||muted)return;const t=a.currentTime+at;
+  const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)};
+const bell=(f,at,vol)=>{tone(f,at,1.4,vol);tone(f*2.01,at,.8,vol*.35);tone(f*3.02,at,.4,vol*.15)};
+const snd={
+  rattle(){for(let i=0;i<6;i++)tone(180+Math.random()*80,i*.09,.07,.12,'triangle')},
+  pop(){tone(520,0,.15,.2,'triangle');tone(880,.05,.2,.12)},
+  chime(){[784,988,1175,1568].forEach((f,i)=>bell(f,i*.11,.16))},
+  fanfare(){[659,784,988,1319,1568,1976].forEach((f,i)=>bell(f,i*.09,.17));[1319,1568,1976].forEach(f=>bell(f,.75,.12))}
+};
+const mb=$('mute');const setMb=()=>{mb.textContent=muted?'声音：关 · Sound off':'声音：开 · Sound on';mb.setAttribute('aria-pressed',String(!muted))};
+mb.addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('onea:box-mute',muted?'1':'0')}catch(e){}setMb();if(!muted)snd.pop()});
+setMb();
+
+/* ---- sparkles ---- */
+const cv=$('fx'),g2=cv.getContext('2d');let parts=[],run=false;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cols=T.spark||['#D9BC84','#B8955A','#FBF8F1','#F3DFB4'];
+const size=()=>{const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;g2.setTransform(r,0,0,r,0,0)};
+addEventListener('resize',size);size();
+const add=(x,y,vx,vy,rare)=>parts.push({x,y,vx,vy,life:1,dec:.008+Math.random()*.012,s:rare?3+Math.random()*4:2+Math.random()*3,c:cols[Math.random()*cols.length|0],star:Math.random()<.4,rot:Math.random()*6});
+const loop=()=>{g2.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.99;p.life-=p.dec;p.rot+=.1;
+    g2.globalAlpha=Math.max(0,p.life);g2.fillStyle=p.c;g2.save();g2.translate(p.x,p.y);g2.rotate(p.rot);
+    if(p.star){g2.beginPath();for(let i=0;i<4;i++){g2.rotate(Math.PI/2);g2.moveTo(0,0);g2.quadraticCurveTo(p.s*.3,p.s*.3,0,p.s*1.8)}g2.fill()}
+    else g2.fillRect(-p.s/2,-p.s,p.s,p.s*2);
+    g2.restore()}
+  g2.globalAlpha=1;
+  if(parts.length)requestAnimationFrame(loop);else run=false};
+const go=()=>{if(!run){run=true;requestAnimationFrame(loop)}};
+const fx={
+  burst(x,y,n,rare){if(still)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(rare?4:3)+Math.random()*(rare?7:5);add(x,y,Math.cos(a)*v,Math.sin(a)*v-3,rare)}go()},
+  rain(n){if(still)return;for(let i=0;i<n;i++)setTimeout(()=>add(Math.random()*innerWidth,-10,(Math.random()-.5)*2,1+Math.random()*3,true),i*12);go()}
+};
+
+load();renderGrid();renderCfg();
+}
+</script>
+</body>
+</html>

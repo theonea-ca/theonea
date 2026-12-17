@@ -3,6 +3,7 @@ Allow: /
 Disallow: /app/
 Disallow: /consent/
 Disallow: /notes/
+Disallow: /box/
 Disallow: /intake.html
 
 Sitemap: https://theonea.ca/sitemap.xml
