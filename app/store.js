@@ -139,7 +139,7 @@
     { O: { zh: "油性", en: "Oily" }, D: { zh: "干性", en: "Dry" } },
     { S: { zh: "敏感", en: "Sensitive" }, R: { zh: "耐受", en: "Resistant" } },
     { P: { zh: "色素型", en: "Pigmented" }, N: { zh: "非色素型", en: "Non-pigmented" } },
-    { W: { zh: "易长皱纹", en: "Wrinkle-prone" }, T: { zh: "紧致型", en: "Tight" } }
+    { W: { zh: "易长皱纹", en: "Wrinkled" }, T: { zh: "紧致型", en: "Tight" } }
   ];
   const SKIN16 = ["O", "D"].flatMap(a => ["S", "R"].flatMap(b => ["P", "N"].flatMap(c => ["W", "T"].map(d => a + b + c + d))));
   function skin16(code) {   // "DSNT" → { zh: "干性 · 敏感 · 非色素型 · 紧致型", en: "Dry · Sensitive · Non-pigmented · Tight" }
