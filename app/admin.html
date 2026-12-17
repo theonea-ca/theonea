@@ -388,7 +388,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261215t"></script>
+<script src="store.js?v=20261216r"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -546,7 +546,13 @@ function listItems(path, arr, kind){
     <div class="item-head"><span class="num">${String(i+1).padStart(2,"0")}</span>
       <span><button type="button" class="icon" data-act="up" data-list="${path}" data-i="${i}" title="上移">↑</button><button type="button" class="icon" data-act="down" data-list="${path}" data-i="${i}" title="下移">↓</button><button type="button" class="icon" data-act="del" data-list="${path}" data-i="${i}" title="删除">✕</button></span></div>
     ${kind==="check" ? `<div class="field" style="max-width:200px"><label class="l">检测日期</label><input type="date" data-p="${path}.${i}.date" value="${esc(it.date)}"></div>
-      <label class="l">检测结果与建议（客人可见）</label>${biField(`${path}.${i}.notes`, it.notes, {area:true, ph:["例：色斑、毛孔堵塞较明显；水油平衡待改善","e.g. Pigmentation and congestion are the main concerns"]})}`
+      <label class="l">检测结果与建议（客人可见）</label>${biField(`${path}.${i}.notes`, it.notes, {area:true, ph:["例：色斑、毛孔堵塞较明显；水油平衡待改善","e.g. Pigmentation and congestion are the main concerns"]})}
+      <div class="field" style="margin-top:10px"><label class="l">在线报告链接 <span class="sub" style="font-size:12px">· 用手机扫报告第一页的二维码，把打开的网址粘贴在这里（可选）</span></label>
+        <input type="url" data-p="${path}.${i}.link" value="${esc(it.link||"")}" placeholder="https://…"></div>
+      <div class="field" style="margin-top:6px"><label class="l">检测报告 PDF <span class="sub" style="font-size:12px">· 检测仪导出的 report.pdf，最大约 6 MB（可选）</span></label>
+        ${it.pdfId ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sub">✓ 已上传${it.pdfName?" · "+esc(it.pdfName):""}</span>
+          <button type="button" class="btn ghost sm" data-rpdf-view="${i}">查看</button><button type="button" class="btn ghost sm" data-rpdf-del="${i}">删除 PDF</button></div>`
+        : `<label class="btn ghost sm" style="display:inline-block;cursor:pointer">上传 PDF<input type="file" accept="application/pdf,.pdf" data-rpdf-up="${i}" hidden></label>`}</div>`
     : kind==="step" ? `<div class="field"><label class="l">步骤</label>${biField(`${path}.${i}.t`, it.t, {ph:["例：温和洁面","e.g. Gentle cleanser"]})}</div>
       <label class="l">小提示（可选）</label>${biField(`${path}.${i}.s`, it.s, {ph:["例：按压吸收，不要搓","e.g. Press in, don't rub"]})}`
     : `<div class="field" style="max-width:200px"><label class="l">日期</label><input type="date" data-p="${path}.${i}.date" value="${esc(it.date)}"></div>
@@ -2715,10 +2721,59 @@ $("#editor").addEventListener("click", async e => {
   if (b.dataset.act) {
     const arr = getPath(cur, b.dataset.list), i = +b.dataset.i;
     if (b.dataset.act==="add") arr.push(b.dataset.kind==="step" ? {t:bi(),s:bi()} : b.dataset.kind==="check" ? {date:todayStr(),notes:bi()} : {date:todayStr(),name:bi(),detail:bi(),care:"",careAuto:true,next:"",careNote:bi()});
+    if (b.dataset.act==="del" && b.dataset.list==="data.checks" && arr[i]?.pdfId) {
+      if (!(await ask("删除这条检测记录？", "这条记录里上传的检测报告 PDF 也会一起删除，客人将看不到。", "删除"))) return;
+      try { await DB.skinReportDelete(arr[i].pdfId); } catch (err) { toast("PDF 删除失败：" + (err.message || "网络问题")); return; }
+      arr.splice(i,1); renderEditor(); await saveNow();
+      return;
+    }
     if (b.dataset.act==="del") arr.splice(i,1);
     if (b.dataset.act==="up" && i>0) [arr[i-1],arr[i]]=[arr[i],arr[i-1]];
     if (b.dataset.act==="down" && i<arr.length-1) [arr[i+1],arr[i]]=[arr[i],arr[i+1]];
     const y = scrollY; renderEditor(); scrollTo(0,y); setDirty(true);
+  }
+});
+
+/* 肌肤检测报告 PDF（skin-reports.sql）：上传后自动保存档案，客人端「皮肤检测记录」里可以打开 */
+async function saveNow(){ if (!$("#save").disabled) await $("#save").onclick(); }
+function pdfDataToBlobUrl(data){
+  const b64 = String(data).split(",")[1] || "", bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+  return URL.createObjectURL(new Blob([u], { type: "application/pdf" }));
+}
+$("#editor").addEventListener("change", async e => {
+  const inp = e.target.closest("[data-rpdf-up]"); if (!inp) return;
+  const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+  const it = cur.data.checks[+inp.dataset.rpdfUp]; if (!it) return;
+  if (!cur.id) { toast("请先点「保存」建好档案，再上传 PDF"); return; }
+  if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) { toast("只能上传 PDF 文件"); return; }
+  if (f.size > 6 * 1024 * 1024) { toast("文件太大了（最大约 6 MB）"); return; }
+  const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); }).catch(() => null);
+  if (!data) { toast("读取文件失败，请再试一次"); return; }
+  const pdf = "data:application/pdf;base64," + String(data).split(",")[1];
+  toast("正在上传…");
+  try { it.pdfId = await DB.skinReportUpload(cur.id, pdf, f.name); it.pdfName = f.name; }
+  catch (err) { const m = String(err.message || ""); toast(/skin_reports|schema cache|relation/.test(m) ? "上传失败：请先在 Supabase 运行 skin-reports.sql" : "上传失败：" + (m || "网络问题")); return; }
+  const y = scrollY; renderEditor(); scrollTo(0, y); setDirty(true);
+  await saveNow();
+});
+$("#editor").addEventListener("click", async e => {
+  const v = e.target.closest("[data-rpdf-view]"), dl = e.target.closest("[data-rpdf-del]");
+  if (v) {
+    const it = cur.data.checks[+v.dataset.rpdfView]; if (!it?.pdfId) return;
+    const w = window.open("", "_blank");
+    try { const pdf = await DB.skinReportAdmin(it.pdfId); if (!pdf) throw new Error("找不到这份 PDF");
+      const url = pdfDataToBlobUrl(pdf); if (w) w.location = url; else window.location = url; }
+    catch (err) { if (w) w.close(); toast("打开失败：" + (err.message || "网络问题")); }
+    return;
+  }
+  if (dl) {
+    const it = cur.data.checks[+dl.dataset.rpdfDel]; if (!it?.pdfId) return;
+    if (!(await ask("删除这份 PDF？", "客人将看不到这份检测报告。检测记录本身会保留。", "删除"))) return;
+    try { await DB.skinReportDelete(it.pdfId); } catch (err) { toast("删除失败：" + (err.message || "网络问题")); return; }
+    delete it.pdfId; delete it.pdfName;
+    const y = scrollY; renderEditor(); scrollTo(0, y); setDirty(true);
+    await saveNow();
   }
 });
 
@@ -2734,6 +2789,11 @@ $("#save").onclick = async () => {
   const d = cur.data;
   ["am","pm"].forEach(k => d.ritual[k] = d.ritual[k].filter(s => s.t?.zh || s.t?.en));
   d.history = d.history.filter(h => h.name?.zh || h.name?.en);
+  d.checks.forEach(c => { if (c.link) { c.link = String(c.link).trim(); if (c.link && !/^https?:\/\//i.test(c.link)) c.link = "https://" + c.link; } });
+  // 第一份检测报告（PDF 或在线链接）→ 自动点亮 Skin Journey「第一次皮肤分析」
+  let jLit = false;
+  const reps = d.checks.filter(c => c.pdfId || c.link);
+  if (reps.length && d.journey[0] && !d.journey[0].done) { d.journey[0].done = true; if (!d.journey[0].date) d.journey[0].date = reps.map(c => c.date).filter(Boolean).sort()[0] || todayStr(); jLit = true; }
   $("#save").disabled = true;
   try {
     const saved = await DB.saveClient(cur);
@@ -2745,7 +2805,7 @@ $("#save").onclick = async () => {
       catch(e) { comfortErr = e; }
     }
     $("#del").hidden = false; renderEditor(); setDirty(!!comfortErr);
-    toast(comfortErr ? "档案已保存，但偏好档案没存上：" + (comfortErr.message||"请先在 Supabase 运行 SQL") : "已保存，客人端刷新即可看到");
+    toast(comfortErr ? "档案已保存，但偏好档案没存上：" + (comfortErr.message||"请先在 Supabase 运行 SQL") : jLit ? "已保存 · 已点亮 Skin Journey「第一次皮肤分析」" : "已保存，客人端刷新即可看到");
   } catch(err) {
     toast(String(err.message||"").includes("duplicate") ? "这个手机号已经有档案了" : "保存失败：" + (err.message||"网络问题"));
   }
