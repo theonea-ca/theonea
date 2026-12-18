@@ -2128,7 +2128,7 @@ function backFromIntake(){
 $("#intake-back").onclick = backFromIntake;
 
 /* ========== 预约（仅后台） ========== */
-let bookings = [], bookErr = false, showDeadBk = false, openBk = null, moveBk = null;
+let bookings = [], bookErr = false, showDeadBk = false, openBk = null, moveBk = null, svcBk = null, svcSel = [];   // svcBk：正在改护理项目的预约
 let bkView = (()=>{ try { return localStorage.getItem("onea:bkview") || "cal"; } catch(e){ return "cal"; } })();
 let selDay = null, calYM = null, calExtra = [], calLoadedFrom = null;   // calExtra = 往前翻月份时另外读取的旧预约
 const TZ = "America/Toronto";
@@ -2390,6 +2390,34 @@ async function copyText(t){
 const refCodeOf = b => { const m = /邀请码 Invite: ([0-9a-f]{8})/.exec(String((b && b.note) || "")); return m ? m[1] : ""; };
 const referrerOf = b => { const k = refCodeOf(b); return k ? clients.find(c => String(c.id || "").replace(/-/g, "").slice(0, 8).toLowerCase() === k) || null : null; };
 const allBk = () => { const ids = new Set(bookings.map(b=>b.id)); return bookings.concat(calExtra.filter(b=>!ids.has(b.id))); };
+/* 改护理项目：换项目后按新项目重算时长和价格，开始时间不变 */
+const svcIsFacial = id => ["first","facial"].includes(cbkSvc(id)?.cat);
+const svcPrice = (x, sel) => x.cat === "addon" && sel.some(svcIsFacial) ? Number(x.price) - 10 : Number(x.price);
+const svcTot = sel => sel.reduce((a,id) => { const x = cbkSvc(id); if (x) { a.min += Number(x.minutes)||0; a.price += svcPrice(x, sel); } return a; }, {min:0, price:0});
+function svcClash(b, min){   // 新时长（+30 分钟整理）会不会压到同一天后面的预约 / 占用
+  const s = Date.parse(b.start_at), en = s + (min + 30)*60000;
+  return allBk().filter(x => x.id !== b.id && ["pending","confirmed","blocked"].includes(x.status))
+    .find(x => Date.parse(x.start_at) < en && Date.parse(x.block_end || x.end_at) + (x.block_end || x.status === "blocked" ? 0 : 30*60000) > s) || null;
+}
+function svcFormHtml(b){
+  if (cbkSvcs === null) return `<div class="svcform" style="margin-top:12px"><p class="sub">读取护理项目…</p></div>`;
+  const row = x => { const on = svcSel.includes(x.id);
+    return `<div class="cbk-svc ${on?"on":""}" data-act="svc-pick" data-svc="${esc(x.id)}"><span>${esc(x.name_zh)}<span class="sub" style="font-size:11.5px;${on?"color:inherit;opacity:.7":""}"> · ${esc(x.name_en||"")}</span></span><span class="pr">${x.minutes} min · $${svcPrice(x, svcSel)}${x.price_from?"+":""}</span></div>`; };
+  const list = CBK_CATS.map(([k,zh]) => { const l = cbkSvcs.filter(x => x.cat === k); return l.length ? `<div class="cbk-cat">${zh}</div>` + l.map(row).join("") : ""; }).join("")
+    + (() => { const o = cbkSvcs.filter(x => !CBK_CATS.some(c => c[0] === x.cat)); return o.length ? `<div class="cbk-cat">其他</div>` + o.map(row).join("") : ""; })();
+  const t = svcTot(svcSel), s = Date.parse(b.start_at), clash = svcSel.length ? svcClash(b, t.min) : null;
+  const diffMin = t.min - Number(b.total_min||0), diffPr = t.price - Number(b.total_price||0);
+  return `<div class="svcform" style="margin-top:12px">
+    <label class="l">新的护理项目（可多选，面部护理一次一项）</label>
+    <div class="cbk-svcs">${list || `<p class="sub">还没有可预约项目。</p>`}</div>
+    <p class="sub" style="margin:8px 0 0">${svcSel.length
+      ? `${hm(s)}–${hm(s + t.min*60000)} · 共 ${t.min} 分钟${diffMin ? `（${diffMin>0?"+":""}${diffMin}）` : ""} · 合计 $${t.price}${diffPr ? `（${diffPr>0?"+":""}${diffPr}）` : ""} · 开始时间不变`
+      : "请先选项目"}</p>
+    ${clash ? `<p class="sub" style="margin:6px 0 0;color:var(--warn)">新时长会和 ${hm(Date.parse(clash.start_at))} ${esc(clash.status==="blocked" ? (clash.name||"占用") : clash.name)} 重叠（含 30 分钟整理），请换项目，或先把这个预约 / 后面的预约改期。</p>` : ""}
+    <p class="sub" style="margin:6px 0 0">只改项目、时长和价格，不会自动给客人发邮件；保存后可以复制新的确认消息发给客人。</p>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn solid sm" data-act="svc-save" ${!svcSel.length||clash?"disabled":""}>保存新项目</button><button type="button" class="btn ghost sm" data-act="svc-cancel">取消</button></div>
+  </div>`;
+}
 function bkCardHtml(b){
     const s = Date.parse(b.start_at);
     const c = b.status==="blocked" ? null : clientByPhone(b.phone);
@@ -2412,6 +2440,7 @@ function bkCardHtml(b){
           <button type="button" class="btn ghost sm" data-act="client">${c?"打开档案":"建立档案"}</button>
           ${referrerOf(b) ? `<button type="button" class="btn ghost sm" data-act="refclient">打开推荐人档案</button>` : ""}
           ${it ? `<button type="button" class="btn ghost sm" data-act="intake">看问卷</button>` : ""}
+          ${["pending","confirmed"].includes(b.status) && !done ? `<button type="button" class="btn ghost sm" data-act="svc">${svcBk===b.id?"收起改项目":"改护理项目"}</button>` : ""}
           ${["pending","confirmed"].includes(b.status) && !done && !past ? `<button type="button" class="btn ghost sm" data-act="move">改期</button>` : ""}
           ${bkAlive(b) && !done && !past ? `<button type="button" class="btn warn sm" data-act="cancel">取消预约 · 释放时段</button>` : ""}
           ${done && bkBalMsg[b.id] ? `<button type="button" class="btn solid sm" data-act="balmsg">复制余额扣款通知</button>` : ""}
@@ -2419,6 +2448,7 @@ function bkCardHtml(b){
           ${["cancelled","expired"].includes(b.status) && !done ? `<button type="button" class="btn warn sm" data-act="delrec">删除记录</button>` : ""}`}
       </div>
       ${doneBk === b.id ? doneFormHtml(b) : ""}
+      ${svcBk === b.id ? svcFormHtml(b) : ""}
       ${moveBk === b.id ? `<div class="blockform" style="margin-top:12px">
         <div class="full"><label class="l">新日期</label><input type="date" id="mv-date" value="${dayKey(s)}"></div>
         <div class="full" style="grid-column:span 2"><label class="l">新开始时间（约 ${b.total_min} 分钟 + 30 分钟整理）</label><select id="mv-time">${halfHours().map(t=>`<option ${t===hm(s)?"selected":""}>${t}</option>`).join("")}</select></div>
@@ -2491,7 +2521,7 @@ async function calEnsureLoaded(){   // 翻到以前的月份时，补读那个�
 }
 $("#bk-cal").onclick = e => {
   const day = e.target.closest("[data-day]")?.dataset.day, act = e.target.closest("[data-cal]")?.dataset.cal;
-  if (day) { selDay = day; openBk = null; moveBk = null; renderCal(); return; }
+  if (day) { selDay = day; openBk = null; moveBk = null; svcBk = null; renderCal(); return; }
   if (act === "prev" || act === "next") {
     let {y,m} = calYM; m += act==="next" ? 1 : -1; if (m<1){m=12;y--;} if (m>12){m=1;y++;}
     calYM = {y,m}; renderCal(); calEnsureLoaded();
@@ -2501,14 +2531,14 @@ $("#bk-cal").onclick = e => {
 $("#bk-seg").onclick = e => {
   const v = e.target.closest("[data-v]")?.dataset.v; if (!v || v === bkView) return;
   bkView = v; try { localStorage.setItem("onea:bkview", v); } catch(err){}
-  openBk = null; moveBk = null; renderBookings();
+  openBk = null; moveBk = null; svcBk = null; renderBookings();
 };
 function focusBk(b){ openBk = b.id; selDay = dayKey(Date.parse(b.start_at)); calYM = null; }
 $("#bk-list").onclick = async e => {
   if (e.target.closest('[data-cal="block"]')) { $("#bk-addblock").click(); if (!$("#bk-blockcard").classList.contains("hidden")) { $("#bf-date").value = selDay; $("#bk-blockcard").scrollIntoView({block:"center"}); } return; }
   const card = e.target.closest("[data-bk]"); if (!card) return;
   const b = allBk().find(x => x.id === card.dataset.bk), act = e.target.closest("[data-act]")?.dataset.act;
-  if (!act) { if (e.target.closest("input,select,.doneform")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; doneBk = null; renderBookings(); return; }
+  if (!act) { if (e.target.closest("input,select,.doneform,.svcform")) return; openBk = openBk === b.id ? null : b.id; moveBk = null; doneBk = null; svcBk = null; renderBookings(); return; }
   try {
     if (act === "confirm") {
       const r = await DB.updateBooking(b.id, { status:"confirmed", confirmed_at:new Date().toISOString() });
@@ -2573,7 +2603,33 @@ $("#bk-list").onclick = async e => {
       if (!(await ask("取消这个预约？", `${b.name} · ${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}。取消后这个时段马上重新开放给别人预约${b.email?"，客人会收到取消邮件":""}。定金是否退还请按你的规则另行处理。`, "确定取消"))) return;
       Object.assign(b, await DB.updateBooking(b.id, { status:"cancelled" })); openBk = null; renderBookings(); renderBkCard(); toast("已取消，时段已释放");
     }
-    if (act === "move") { moveBk = moveBk === b.id ? null : b.id; renderBookings(); return; }
+    if (act === "svc") {
+      if (svcBk === b.id) { svcBk = null; renderBookings(); return; }
+      svcBk = b.id; moveBk = null; doneBk = null; svcSel = (b.items||[]).map(i => i.id).filter(Boolean); renderBookings();
+      if (cbkSvcs === null) { try { cbkSvcs = await DB.listServices(); } catch(err) { cbkSvcs = []; toast("读取护理项目失败：" + (err.message || "网络问题")); } }
+      svcSel = svcSel.filter(id => cbkSvc(id)); renderBookings(); return;
+    }
+    if (act === "svc-cancel") { svcBk = null; renderBookings(); return; }
+    if (act === "svc-pick") {
+      const id = e.target.closest("[data-svc]").dataset.svc, x = cbkSvc(id), i = svcSel.indexOf(id);
+      if (i > -1) svcSel.splice(i, 1);
+      else if (x?.cat === "tbd") svcSel = [id];   // 待定护理单独占位
+      else { svcSel = svcSel.filter(y => cbkSvc(y)?.cat !== "tbd"); if (svcIsFacial(id)) svcSel = svcSel.filter(y => !svcIsFacial(y)); svcSel.push(id); }
+      renderBookings(); return;
+    }
+    if (act === "svc-save") {
+      if (!svcSel.length) return toast("请先选护理项目");
+      const t = svcTot(svcSel), clash = svcClash(b, t.min);
+      if (clash) return toast("新时长会和后面的预约重叠，请先改期");
+      const items = svcSel.map(id => { const x = cbkSvc(id); return { id: x.id, zh: x.name_zh, en: x.name_en || x.name_zh, price: svcPrice(x, svcSel), min: Number(x.minutes)||0 }; });
+      const s = Date.parse(b.start_at), ne = s + t.min*60000;
+      if (!(await ask("确认修改护理项目？", `${b.name} · ${dayLabel(s)} ${hm(s)}：${bkItems(b)}（${b.total_min} 分钟 · $${Number(b.total_price)}）→ ${items.map(i=>i.zh).join(" + ")}（${t.min} 分钟 · $${t.price}）。开始时间不变，结束时间变成 ${hm(ne)}。`, "确认修改"))) return;
+      Object.assign(b, await DB.updateBooking(b.id, { items, total_min: t.min, total_price: t.price, end_at: new Date(ne).toISOString(), block_end: new Date(ne + 30*60000).toISOString() }));
+      svcBk = null; renderBookings(); renderBkCard();
+      if (Date.parse(b.end_at) > Date.now() && await ask("已改好 ✓", "系统不会自动通知客人。要复制新的预约消息（中英双语）发给客人吗？", "复制消息")) await copyText(bookingMsg(b));
+      return;
+    }
+    if (act === "move") { moveBk = moveBk === b.id ? null : b.id; svcBk = null; renderBookings(); return; }
     if (act === "move-cancel") { moveBk = null; renderBookings(); return; }
     if (act === "move-save") {
       const ns = zonedTs($("#mv-date").value, $("#mv-time").value);
