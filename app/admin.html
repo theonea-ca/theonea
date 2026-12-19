@@ -389,7 +389,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261217a"></script>
+<script src="store.js?v=20261218a"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -1669,6 +1669,7 @@ function clientBookings(){
 const CBK_HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]};   // 和预约页一致，周一休息
 const CBK_CATS = [["tbd","待定护理（到店决定）"],["first","初见"],["facial","面部护理"],["addon","加选护理"],["check","皮肤检测"],["ipl","超光子"],["dpl","DPL 脱毛"],["body","身体护理"],["shelf","Shelf Edit"]];
 let cbkB = null, cbkMove = false, cbkMvDate = "", cbkMvTime = "";   // 档案里：展开的预约 / 改期
+let cbkPast = false;   // true = 补录已经做完的护理（朋友一起来、临时加做等）
 let cbkSvcs = null, cbkOpen = false, cbkSel = [], cbkDate = "", cbkTime = "", cbkEmail = "", cbkNote = "", cbkBusy = false;
 const cbkSvc = id => (cbkSvcs||[]).find(x => x.id === id);
 const cbkFacial = () => cbkSel.some(id => ["first","facial"].includes(cbkSvc(id)?.cat));
@@ -1690,6 +1691,7 @@ function cbkGuessEmail(){
 }
 function cbkSlots(){   // 这一天每 15 分钟一个时间，标出冲突和非营业时间
   if (!cbkDate) return [];
+  if (cbkPast) return cbkPastSlots();
   const tot = cbkTot().min || 60, out = [], wd = (tParts(zonedTs(cbkDate, "12:00")).wd || 7), hr = CBK_HOURS[wd];
   const busy = allBk().filter(b => ["pending","confirmed","blocked"].includes(b.status)).map(b => ({ s: Date.parse(b.start_at), e: Date.parse(b.block_end || b.end_at) + (b.block_end || b.status === "blocked" ? 0 : 30*60000) }));
   for (let m = 9*60; m <= 21*60; m += 15) {
@@ -1697,6 +1699,16 @@ function cbkSlots(){   // 这一天每 15 分钟一个时间，标出冲突和�
     const clash = busy.some(b => b.s < en && b.e > st);
     const off = !hr || t < hr[0] || t > hr[1];
     out.push({ t, clash, off, past: st < Date.now() });
+  }
+  return out;
+}
+// 补录：只看真正做护理的时间（不算 30 分钟整理），已经过去的整理时间可以让出来
+function cbkPastBusy(){ return allBk().filter(b => ["pending","confirmed","blocked"].includes(b.status)).map(b => ({ b, s: Date.parse(b.start_at), e: Date.parse(b.end_at) })); }
+function cbkPastSlots(){
+  const tot = cbkTot().min || 60, out = [], busy = cbkPastBusy();
+  for (let m = 9*60; m <= 21*60; m += 15) {
+    const t = `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`, st = zonedTs(cbkDate, t), en = st + tot*60000;
+    out.push({ t, clash: busy.some(x => x.s < en && x.e > st), past: false, future: st > Date.now(), off: false });
   }
   return out;
 }
@@ -1743,7 +1755,8 @@ function renderCbk(){
   const upHtml = up.length ? up.map(b => `<div class="cbk-up click ${cbkB===b.id?"on":""}" data-cbkb="${esc(b.id)}" role="button" tabindex="0"><span>${dayLabel(Date.parse(b.start_at))} ${hm(Date.parse(b.start_at))}<br><span class="sub" style="font-size:12px">${esc(bkItems(b))}</span></span><span class="sub" style="font-size:12px;text-align:right">${b.status === "pending" ? "待付定金" : "已确认 · 定金已付"}<br>${esc(b.ref)} <span style="font-size:14px">${cbkB===b.id?"▴":"▾"}</span></span></div>${cbkB===b.id ? cbkActions(b) : ""}`).join("")
     : `<p class="sub" style="margin:0">目前没有即将到来的预约。</p>`;
   if (!cbkOpen) {
-    box.innerHTML = `${upHtml}<div style="margin-top:12px"><button type="button" class="btn solid sm" data-cbk="open">＋ 帮 TA 预约</button></div>`;
+    box.innerHTML = `${upHtml}<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn solid sm" data-cbk="open">＋ 帮 TA 预约</button><button type="button" class="btn ghost sm" data-cbk="open-past">＋ 补录已做的护理</button></div>
+      <p class="sub" style="font-size:12px;margin:6px 0 0">补录：客人没有预约、已经做完的护理（例如跟朋友一起来），记进档案和记账，不会发邮件。</p>`;
     return;
   }
   if (cbkSvcs === null) { box.innerHTML = `<p class="sub">读取护理项目…</p>`; return; }
@@ -1753,8 +1766,28 @@ function renderCbk(){
       return `<div class="cbk-svc ${on?"on":""}" data-cbk-svc="${esc(x.id)}"><span>${esc(x.name_zh)}<span class="sub" style="font-size:11.5px;${on?"color:inherit;opacity:.7":""}"> · ${esc(x.name_en||"")}</span></span><span class="pr">${x.minutes} min · $${p}${x.price_from?"+":""}</span></div>`; }).join("");
   }).join("") + (() => { const other = cbkSvcs.filter(x => !CBK_CATS.some(c => c[0] === x.cat)); return other.length ? `<div class="cbk-cat">其他</div>` + other.map(x => `<div class="cbk-svc ${cbkSel.includes(x.id)?"on":""}" data-cbk-svc="${esc(x.id)}"><span>${esc(x.name_zh)}</span><span class="pr">${x.minutes} min · $${cbkPrice(x)}</span></div>`).join("") : ""; })();
   const t = cbkTot(), slots = cbkSlots();
-  const timeOpts = `<option value="">— 选时间 —</option>` + slots.map(x => `<option value="${x.t}" ${x.t===cbkTime?"selected":""} ${x.clash||x.past?"disabled":""}>${x.t}${x.clash?"（已占用）":x.past?"（已过）":x.off?"（非营业时间）":""}</option>`).join("");
+  const timeOpts = `<option value="">— 选时间 —</option>` + slots.map(x => `<option value="${x.t}" ${x.t===cbkTime?"selected":""} ${x.clash||x.past||x.future?"disabled":""}>${x.t}${x.clash?"（和别的护理时间重叠）":x.past?"（已过）":x.future?"（还没到）":x.off?"（非营业时间）":""}</option>`).join("");
   const today = dayKey(Date.now());
+  if (cbkPast) {
+    box.innerHTML = `${upHtml}
+    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+      <div class="sub" style="font-size:13px;color:var(--ink);margin-bottom:8px"><b style="font-weight:500">补录已做的护理</b></div>
+      <label class="l">这次做的护理项目（可多选，面部护理一次一项）</label>
+      <div class="cbk-svcs">${svcHtml || `<p class="sub">还没有可预约项目。</p>`}</div>
+      <p class="sub" style="margin:8px 0 0">${cbkSel.length ? `共 ${t.min} 分钟 · 合计 $${t.price}` : "请先选项目"}</p>
+      <div class="grid2" style="margin-top:12px">
+        <div class="field"><label class="l">做护理的日期</label><input type="date" data-cbk-f="date" max="${today}" value="${esc(cbkDate)}"></div>
+        <div class="field"><label class="l">开始时间（大概就可以）</label><select data-cbk-f="time" ${cbkDate?"":"disabled"}>${timeOpts}</select></div>
+        <div class="field" style="grid-column:1/-1"><label class="l">备注（只有你看得到）</label><input data-cbk-f="note" value="${esc(cbkNote)}" placeholder="例：和 Tingnan 一起来"></div>
+      </div>
+      <p class="sub" style="margin:4px 0 0">补录的护理直接记为「已确认」，<b style="font-weight:500;color:var(--ink)">不会给客人发邮件</b>。保存后会打开「已完成 · 收款」：收款默认先扣 $${CFG.depositAmount||30} 定金，这位客人如果没付定金，把那一笔改成实际的付款方式。</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" class="btn solid sm" data-cbk="save-past" ${cbkBusy?"disabled":""}>${cbkBusy?"保存中…":"保存，去记收款"}</button>
+        <button type="button" class="btn ghost sm" data-cbk="close">取消</button>
+      </div>
+    </div>`;
+    return;
+  }
   box.innerHTML = `${upHtml}
     <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
       <label class="l">护理项目（可多选，面部护理一次一项）</label>
@@ -1820,13 +1853,54 @@ $("#editor").addEventListener("click", async e => {
   }
   const b = e.target.closest("[data-cbk]"); if (!b) return;
   const act = b.dataset.cbk;
+  if (act === "open-past") {
+    if (dirty) return toast("先保存档案，再补录护理");
+    cbkOpen = true; cbkPast = true; cbkSel = []; cbkDate = dayKey(Date.now()); cbkTime = ""; cbkNote = "";
+    renderCbk();
+    if (cbkSvcs === null) { try { cbkSvcs = await DB.listServices(); } catch(err) { cbkSvcs = []; toast("读取护理项目失败：" + (err.message || "网络问题")); } renderCbk(); }
+    return;
+  }
+  if (act === "save-past") {
+    if (!cbkSel.length) return toast("请先选护理项目");
+    if (!cbkDate || !cbkTime) return toast("请选日期和开始时间");
+    if (!normPhone(cur.phone)) return toast("这位客人没有手机号，请先在基本信息里填写并保存");
+    if (dirty) return toast("先保存档案，再补录护理");
+    const st = zonedTs(cbkDate, cbkTime), t = cbkTot(), en = st + t.min*60000;
+    if (st > Date.now()) return toast("这个时间还没到，未来的预约请用「帮 TA 预约」");
+    const busy = cbkPastBusy(), hit = busy.find(x => x.s < en && x.e > st);
+    if (hit) return toast(`和 ${hm(hit.s)} ${hit.b.status === "blocked" ? (hit.b.name || "占用") : hit.b.name} 的护理时间重叠，请调整开始时间`);
+    // 已经过去的预约后面那 30 分钟整理时间，如果挡住了，就让出来
+    const trim = allBk().filter(b => ["pending","confirmed"].includes(b.status) && Date.parse(b.end_at) <= Date.now() && Date.parse(b.end_at) < en && Date.parse(b.block_end || b.end_at) > st);
+    const items = cbkSel.map(id => { const x = cbkSvc(id); return { id: x.id, zh: x.name_zh, en: x.name_en || x.name_zh, price: cbkPrice(x), min: Number(x.minutes)||0 }; });
+    if (!(await ask("补录这次护理？", `${cur.name || "客人"}：${dayLabel(st)} ${hm(st)}–${hm(en)}，${items.map(i=>i.zh).join(" + ")}，$${t.price}。不会给客人发邮件。保存后去记收款。`, "保存"))) return;
+    cbkBusy = true; renderCbk();
+    const ref = "A" + Array.from({length:5}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+    try {
+      for (const b of trim) Object.assign(b, await DB.updateBooking(b.id, { block_end: b.end_at }));
+      const row = await DB.addPastBooking({ ref, name: cur.name || "客人", phone: normPhone(cur.phone), lang: "zh",
+        items, total_min: t.min, total_price: t.price, note: ["补录", cbkNote].filter(Boolean).join(" · "),
+        start_at: new Date(st).toISOString(), end_at: new Date(en).toISOString(), block_end: new Date(en).toISOString() });
+      bookings.push(row); bookings.sort((x,y) => Date.parse(x.start_at) - Date.parse(y.start_at));
+      cbkOpen = false; cbkPast = false; cbkBusy = false; renderCbk(); renderBkCard();
+      focusBk(row); if (bkView === "list" && Date.parse(row.end_at) < Date.now() - 12*3600e3) bkView = "cal";
+      show("s-book"); await openDone(row);
+      document.querySelector(`[data-bk="${row.id}"]`)?.scrollIntoView({ block: "center" });
+      toast("已补录 ✓ 按实际收款填好，点保存");
+    } catch(err) {
+      cbkBusy = false; renderCbk();
+      const m = String(err.message || "");
+      toast(/overlap|exclu|conflict|23P01/i.test(m + (err.code||"")) ? "这个时间和别的预约重叠了，请换一个开始时间" : "补录失败：" + (m || "网络问题"));
+    }
+    return;
+  }
   if (act === "open") {
+    cbkPast = false;
     cbkOpen = true; cbkSel = []; cbkDate = ""; cbkTime = ""; cbkNote = ""; cbkEmail = cbkGuessEmail();
     renderCbk();
     if (cbkSvcs === null) { try { cbkSvcs = await DB.listServices(); } catch(err) { cbkSvcs = []; toast("读取护理项目失败：" + (err.message || "网络问题")); } renderCbk(); }
     return;
   }
-  if (act === "close") { cbkOpen = false; renderCbk(); return; }
+  if (act === "close") { cbkOpen = false; cbkPast = false; renderCbk(); return; }
   if (act === "save") {
     if (!cbkSel.length) return toast("请先选护理项目");
     if (!cbkDate || !cbkTime) return toast("请选日期和时间");
