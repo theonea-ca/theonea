@@ -226,7 +226,7 @@ const HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["1
 const DEPOSIT = CFG.depositAmount || 30;
 const CATS = [
   {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
-  {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon","check"], note:{zh:"加选护理和皮肤检测需搭配一项护理预约，不能单独预约。搭配面部护理，加选护理每项立减 $10（搭配价，不算优惠，可再用一项优惠）。专业皮肤分析：新客的初见已包含，会员每季免费一次，到店按身份结算。",en:"Add-ons and the skin check are booked together with a treatment, not on their own. With a facial, each add-on is $10 off — a pairing price, not an offer. Skin analysis: included in the First Visit, free once a season for members; settled at the studio."}},
+  {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon","check"], note:{zh:"加选护理可单独预约；搭配面部护理一起预约，每项立减 $10（搭配价，不算优惠，可再用一项优惠）。皮肤检测需搭配一项护理预约。专业皮肤分析：新客的初见已包含，会员每季免费一次，到店按身份结算。",en:"Add-ons can be booked on their own. With a facial, each add-on is $10 off — a pairing price, not an offer. The skin check is booked together with a treatment. Skin analysis: included in the First Visit, free once a season for members; settled at the studio."}},
   {k:"ipl", zh:"超光子", en:"IPL Photofacial", cats:["ipl"], note:{zh:"第一次做光子：请先预约免费的「光子面诊 + 光斑测试」（含专业皮肤分析），回家观察 1–2 天没有不适，再预约完整护理。定金可抵扣之后的光子护理；如果评估后皮肤暂不适合做光子，定金可转用于其他护理。时长为参考时间，实际通常更短。",en:"First time with IPL? Book the free IPL Consultation & Patch Test first (includes a professional skin analysis). If your skin is comfortable after 1–2 days, book your full treatment; your deposit goes toward it. If your skin isn’t suited to IPL, the deposit can go toward another treatment instead. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
@@ -278,8 +278,8 @@ state.sel = state.sels[0];   // state.sel 永远指向正在选的那一位
 
 /* ---------- STEP 1 ---------- */
 const facialIn = arr => arr.some(id => ["first","facial"].includes(svc(id).cat));
-const mainIn = arr => arr.some(id => !["shelf","addon","check"].includes(svc(id).cat));   // Shelf Edit 必须搭配一项护理
-const shelfAloneIn = arr => arr.length>0 && !mainIn(arr);   // 只选了 Shelf Edit / 加选护理
+const mainIn = arr => arr.some(id => !["shelf","check"].includes(svc(id).cat));   // Shelf Edit / 皮肤检测必须搭配一项护理（加选护理可单独约）
+const shelfAloneIn = arr => arr.length>0 && !mainIn(arr);   // 只选了 Shelf Edit / 皮肤检测
 const hasFacial = () => facialIn(state.sel);
 const hasShelf = () => state.sel.some(id => svc(id).cat === "shelf");
 const shelfAlone = () => shelfAloneIn(state.sel);
@@ -539,7 +539,7 @@ function renderBar(){
     : state.step===3 ? `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${two ? bi(`提交后时段保留 1 小时，收到两位共 $${DEPOSIT*2} 定金才算约成功`,`We hold the times for 1 hour; they're booked once the $${DEPOSIT*2} deposit arrives`) : bi(`提交后时段保留 1 小时，收到 $${DEPOSIT} 定金才算约成功`,`We hold the time for 1 hour; it's booked once your $${DEPOSIT} deposit arrives`)}`
     : `<b>${money(t.price)}${t.from?"+":""} · ${t.min} min</b>${state.step>=2 && state.start ? bi(whenText(state.start,"zh"), whenText(state.start,"en")) : what}`;
   const can = state.step===1 ? ready1() : state.step===2 ? !!state.start : true;
-  if (state.step===1 && people().some(shelfAloneIn)) $("#barinfo").innerHTML = bi("加选护理和皮肤检测需搭配一项护理，请再选一项","Add-ons and the skin check need a treatment — please choose one");
+  if (state.step===1 && people().some(shelfAloneIn)) $("#barinfo").innerHTML = bi("皮肤检测和 Shelf Edit 需搭配一项护理，请再选一项","The skin check and Shelf Edit need a treatment — please choose one");
   else if (state.step===1 && two && anySel() && !ready1()) $("#barinfo").innerHTML = state.sels[1].length ? bi("请也为自己选一项护理","Choose a treatment for yourself too") : bi("请也为朋友选一项护理","Choose a treatment for your friend too");
   $("#next").disabled = !can;
   $("#next").innerHTML = state.step===3 ? bi("确认资料，查看定金付款方式","Continue to deposit payment") : bi("下一步","Next");
@@ -568,7 +568,7 @@ setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"z
 api("services?select=*&active=eq.true&order=sort").then(rows => {
   state.services = (rows || []).filter(s => s.cat !== "tbd");   // 待定护理只在后台代约用
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
-  if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sels[0].push(pre); state.sel=state.sels[0]; state.tab = ["addon","check"].includes(svc(pre).cat) ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
+  if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sels[0].push(pre); state.sel=state.sels[0]; state.tab = svc(pre).cat === "check" ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
   renderParty(); renderTabs(); renderSvcs(); renderBar();
 }).catch(() => { $("#svcs").innerHTML = `<div class="empty">${bi("暂时无法读取项目，请稍后再试或微信联系我们（_yyy1r）。","Couldn't load treatments. Please try again later or message us.")}</div>`; });
 })();

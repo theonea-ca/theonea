@@ -230,7 +230,7 @@ function render(rows){
   const addons = by("addon"), shelf = by("shelf"), checks = by("check");
   if (addons.length || shelf.length || checks.length){
     html += `<section>${head(num(),"The Details","加选护理","Refined add-ons for a complete ritual")}`;
-    html += gnote("加选护理需搭配一项护理预约，搭配面部护理每项立减 $10（搭配价，不算优惠）。","Add-ons are booked with a treatment — $10 off each when added to a facial (a pairing price, not an offer).");
+    html += gnote("加选护理可单独预约；搭配面部护理一起预约，每项立减 $10（搭配价，不算优惠）。","Add-ons can be booked on their own — $10 off each when added to a facial (a pairing price, not an offer).");
     const pola = addons.filter(s => /pola/i.test(s.name_en)), sig = addons.filter(s => !/pola/i.test(s.name_en));
     if (sig.length) html += group("Signature rituals","经典护理") + gnote("以 The ONEA 精选专业产品完成，针对性护理。","Completed with The ONEA's selected professional products.") + sig.map(s => item(s)).join("");
     if (pola.length) html += group("POLA enhanced rituals","POLA 臻选护理") + gnote("融入 POLA 专业护肤，滋养与香氛体验。","With POLA professional skincare, for deeper nourishment and a sensory finish.") + pola.map(s => item(s)).join("");
