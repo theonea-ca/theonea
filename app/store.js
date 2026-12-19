@@ -502,6 +502,18 @@
       if (u.error) { await db.from("bookings").delete().eq("id", r.data.id); throw u.error; }
       return u.data;
     },
+    async addPastBooking(row) {   // 后台补录已做完的护理：直接「已确认」，没有邮箱，不发任何邮件
+      const base = Object.assign({}, row, { status: "confirmed", confirmed_at: new Date().toISOString(), email: null });
+      if (!LIVE) {
+        const all = JSON.parse(localStorage.getItem("onea:demo-bookings") || "[]"); const b = Object.assign(base, { id: "b" + Date.now() }); all.push(b);
+        localStorage.setItem("onea:demo-bookings", JSON.stringify(all)); return b;
+      }
+      const db = await sb();
+      let r = await db.from("bookings").insert(base).select().single();
+      if (r.error && /lang/.test(r.error.message || "")) { delete base.lang; r = await db.from("bookings").insert(base).select().single(); }
+      if (r.error) throw r.error;
+      return r.data;
+    },
     async addBlock(startISO, endISO, note) {
       const row = { ref: "BLOCK-" + Math.random().toString(36).slice(2,7).toUpperCase(), status: "blocked", name: note || "占用", phone: "-",
                     items: [], total_min: 0, total_price: 0, start_at: startISO, end_at: endISO, block_end: endISO };
