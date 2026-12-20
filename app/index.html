@@ -593,6 +593,23 @@ html[lang="en"] .up-date{font-family:var(--serif-en);font-size:24px}
 .pt small{font-size:12.5px;color:var(--muted)}
 .pt small.on{color:#6B5B44}
 .pa{color:var(--muted);font-size:20px}
+.pwcard .pw-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:4px}
+.pwcard .pw-n{font-family:var(--serif-zh);font-size:19px}
+.pwcard .pw-en{font-family:var(--serif-en);font-size:15px;color:var(--muted)}
+.pwcard .pw-sub{font-size:12.5px;color:var(--muted);margin:4px 0 12px}
+.pwstep{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.pwstep .pw-dot{width:28px;height:28px;flex:none;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--sand);color:var(--muted);background:var(--card)}
+.pwstep.done .pw-dot{background:var(--sand);border-color:var(--sand);color:var(--ink)}
+.pwstep.now .pw-dot{background:#7A6352;border-color:#7A6352;color:#fff}
+.pwstep .pw-l{font-size:12.5px;color:var(--muted)}
+.pwstep.now .pw-l{color:#7A6352;font-weight:500}
+.pwstep .pw-t{font-size:14.5px;margin-top:1px}
+.pwnext{margin-top:12px;border-radius:14px;background:#7A6352;color:#fff;padding:14px 16px}
+.pwnext .pw-k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.pwnext .pw-tr{font-family:var(--serif-zh);font-size:17px;margin:4px 0 2px}
+.pwnext small{display:block;font-size:12.5px;opacity:.9}
+.pwnext .btn{margin-top:12px;background:#fff;color:#5C4A3D;border-color:#fff;width:100%;text-align:center;box-sizing:border-box}
+.pwnote{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px}
 .stagecard{border-radius:18px;padding:18px 20px;background:linear-gradient(150deg,#F1EBE0,#E7DECF);border:1px solid #DDD2BF}
 .stagecard .sg-t{font-family:var(--serif-zh);font-size:21px;margin-top:6px}
 .stagecard .sg-s{font-size:13.5px;color:#5C564C;line-height:1.75;margin-top:6px}
@@ -684,13 +701,13 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261220a"></script>
+<script src="store.js?v=20261220b"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=5"></script>
 <script>
-const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf, skin16 } = window.ONEA;
+const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf, skin16, skinPath } = window.ONEA;
 const CMP = window.ONEA_COMPAT;
 
 /* ================= UI TEXT ================= */
@@ -1742,6 +1759,25 @@ function checkItem(c){
     ${next?`<div class="cklab">${t("ckNext")}</div><p class="cktxt">${esc(next)}</p>`:""}
     ${repLinks(c)}</div></li>`;
 }
+/* 护理路线：按最近一次 16 型检测自动生成（内容在 store.js → SKIN_PATHWAY） */
+function pathwayCard(check, d){
+  const p = check && skinPath(check, d.history); if (!p) return "";
+  const Z = (zh, en) => lang === "en" ? en : zh;
+  const lab = [Z("稳定", "Settle"), Z("改善", "Target"), Z("维持", "Maintain")];
+  const st = n => n < p.stage ? ["done", Z("已完成", "Done")] : n === p.stage ? ["now", Z("进行中", "Now")] : ["", Z("之后", "Later")];
+  return `<section><div class="sec-head"><h2>${Z("我的护理路线", "My Skin Pathway")}</h2><span class="eyebrow dup">Pathway</span></div>
+    <div class="card pwcard">
+      <div class="pw-h"><span class="pw-n">${esc(Z(p.zh, p.en))}</span><span class="pw-en">${esc(Z(p.en, p.zh))}</span></div>
+      <p class="pw-sub">${Z("按你的肤质定制，每次到店仍会按当天的皮肤状态调整。", "Built for your skin type, and adjusted to how your skin is on the day of each visit.")}</p>
+      ${p.steps.map((s, n) => { const [c, b] = st(n); return `<div class="pwstep ${c}"><div class="pw-dot">${n < p.stage ? "✓" : n + 1}</div><div style="flex:1"><div class="pw-l">${lab[n]} · ${b}</div><div class="pw-t">${esc(L(s))}</div></div></div>`; }).join("")}
+      ${p.w ? `<p class="pwnote">${Z("紧致与细纹", "Lines & firmness")}：${esc(L(p.w))}</p>` : ""}
+      <div class="pwnext"><div class="pw-k">${Z("下次推荐", "Recommended next")}</div>
+        <div class="pw-tr">${esc(L(p.steps[p.stage]))}</div>
+        <small>${Z("可加购", "Add-on")}：${esc(L(p.add))}</small>
+        <a class="btn" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">${t("book")}</a></div>
+      ${p.stage < 2 ? `<p class="pwnote">${Z("完成第 2 阶段，送一次皮肤检测复测和前后对比。", "Finish stage 2 for a free re-scan and a before/after comparison.")}</p>` : ""}
+    </div></section>`;
+}
 function renderProfile(){
   const d = client.data;
   const doneDates = (d.journey||[]).filter(x=>x.done&&x.date).map(x=>x.date).sort();
@@ -1765,6 +1801,7 @@ function renderProfile(){
     <section><div class="card list"><a href="#" data-gomember><div>${t("mpTitle")}<small>${t("mpLinkSub")}</small></div><span class="arrow">→</span></a></div></section>
     ${L(d.stage) ? `<section><div class="stagecard"><div class="eyebrow">Current Focus</div><div class="sg-t">${esc(L(d.stage))}</div>${L(d.stageNote) ? `<p class="sg-s">${esc(L(d.stageNote))}</p>` : ""}</div></section>` : ""}
     <section><div class="facts">${facts.map(([k,v,e,sub])=>v?`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div>${sub?`<small class="vsub">${esc(sub)}</small>`:""}</div>`:`<div class="fact pending"><div class="k">${k}</div><div class="vh">${t(e)}</div></div>`).join("")}</div></section>
+    ${pathwayCard(s16, d)}
     ${quizProfile()}
     ${L(d.esthNote) ? `<section><div class="card enote"><div class="eyebrow">From Your Esthetician</div><h2 style="margin-top:4px">${t("eNoteTitle")}</h2><p class="en-body">${esc(L(d.esthNote))}</p>${d.esthNoteAt ? `<small class="en-at">${fmt(d.esthNoteAt)}</small>` : ""}</div></section>` : ""}
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow dup">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","","eFocus")}</div></section>
