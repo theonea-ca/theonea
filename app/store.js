@@ -156,6 +156,37 @@
     return { code: k, zh: parts.map(x => x.zh).join(" · "), en: parts.map(x => x.en).join(" · ") };
   }
 
+  // 16 型 → 8 类护理路线（前三个字母定类别，第四个字母 W 加抗老层）
+  // 阶段：稳定 → 改善 → 维持。默认按检测日起到店的天数自动推算，后台可手动改。
+  const PW = (zh, en) => ({ zh, en });
+  const SKIN_PATHWAY = {
+    A: { zh: "静·净·匀", en: "Calm, Clear & Even", steps: [PW("Phyto Reset", "Phyto Reset"), PW("The Clearing → The Even Light", "The Clearing → The Even Light"), PW("The Blue Room / The Even Light 轮换", "The Blue Room / The Even Light, rotating")], add: PW("LED 蓝光 + 红光", "LED blue + red light"), next: PW("先让皮肤安静下来，再处理痘印和暗沉。", "Calm first, then we'll fade the marks.") },
+    B: { zh: "静·净", en: "Calm & Clear", steps: [PW("Phyto Reset / The Blue Room", "Phyto Reset / The Blue Room"), PW("The Clearing", "The Clearing"), PW("The Blue Room", "The Blue Room")], add: PW("LED 蓝光", "LED blue light"), next: PW("镇静和控油一起做，减少反复长痘。", "Calm and clear together, so breakouts come back less.") },
+    C: { zh: "净·亮", en: "Clear & Bright", steps: [PW("The Clean Slate", "The Clean Slate"), PW("The Even Light + Super IPL", "The Even Light + Super IPL"), PW("The Clean Slate / The Even Light 轮换", "The Clean Slate / The Even Light, rotating")], add: PW("小气泡 / 氧气导入", "Oxygen infusion"), next: PW("清洁打底，再一步步淡斑提亮。", "Clear the base, then brighten step by step.") },
+    D: { zh: "净·细", en: "Refine", steps: [PW("The Clean Slate", "The Clean Slate"), PW("The Soft Focus / 微针", "The Soft Focus / Microneedling"), PW("The Clean Slate / The Soft Focus 轮换", "The Clean Slate / The Soft Focus, rotating")], add: PW("LED 蓝光", "LED blue light"), next: PW("控油和细致毛孔，让皮肤更干净平滑。", "Balance the oil, refine the pores.") },
+    E: { zh: "润·静·匀", en: "Restore & Even", steps: [PW("Phyto Reset / The Water Study", "Phyto Reset / The Water Study"), PW("温和版 The Even Light", "The Even Light, gentle version"), PW("The Water Study / The Even Light 轮换", "The Water Study / The Even Light, rotating")], add: PW("LED 红光", "LED red light"), next: PW("先把屏障修好，淡斑才会稳。", "Rebuild the barrier first; brightening lasts longer that way.") },
+    F: { zh: "修·护", en: "Barrier Restore", steps: [PW("Phyto Reset", "Phyto Reset"), PW("The Water Study / The Slow Release", "The Water Study / The Slow Release"), PW("The Water Study", "The Water Study")], add: PW("LED 红光", "LED red light"), next: PW("这段时间我们只做一件事：让皮肤稳下来。", "For now, one goal: help your skin settle.") },
+    G: { zh: "润·亮", en: "Hydrate & Bright", steps: [PW("The Water Study", "The Water Study"), PW("The Even Light + Super IPL", "The Even Light + Super IPL"), PW("The Water Study / The Even Light 轮换", "The Water Study / The Even Light, rotating")], add: PW("小气泡 / 氧气导入", "Oxygen infusion"), next: PW("先补足水分，再让肤色亮起来。", "Hydrate first, then bring back the glow.") },
+    H: { zh: "润·养", en: "Deep Nourish", steps: [PW("The Water Study", "The Water Study"), PW("The Sculpture / POLA Black B.A.", "The Sculpture / POLA Black B.A."), PW("The Water Study / The Sculpture 轮换", "The Water Study / The Sculpture, rotating")], add: PW("LED 红光 + Neck Care", "LED red light + Neck Care"), next: PW("补水补脂打好底，再慢慢养出弹润光泽。", "Nourish deeply, and let the bounce come back.") }
+  };
+  const PATH_KEY = { OSP: "A", OSN: "B", ORP: "C", ORN: "D", DSP: "E", DSN: "F", DRP: "G", DRN: "H" };
+  // check = 一次检测 { type, date, stage }；history = 护理记录（每项一条）。stage 0/1/2
+  function skinPath(check, history) {
+    const x = skin16(check && check.type); if (!x) return null;
+    const key = PATH_KEY[x.code.slice(0, 3)], p = SKIN_PATHWAY[key];
+    const sens = x.code[1] === "S", wrinkle = x.code[3] === "W";
+    // 自动阶段：检测当天及之后有护理记录的天数（同一天多项算 1 次）。敏感型稳定期 2 次，耐受型 1 次；改善期 3 次
+    const from = (check && check.date) || "";
+    const visits = new Set((history || []).filter(h => h && h.date && h.date >= from).map(h => h.date)).size;
+    const settle = sens ? 2 : 1;
+    const auto = visits < settle ? 0 : visits < settle + 3 ? 1 : 2;
+    const manual = ["1", "2", "3"].includes(String(check && check.stage)) ? Number(check.stage) - 1 : null;
+    const w = !wrinkle ? null : sens
+      ? PW("皮肤稳定后，可加 POLA Black B.A. 或轻柔版 The Sculpture", "Once your skin is calm: POLA Black B.A. or a gentle Sculpture")
+      : PW("可加 The Sculpture、POLA Black B.A. 或微针", "Add The Sculpture, POLA Black B.A. or microneedling");
+    return { key, code: x.code, zh: p.zh, en: p.en, steps: p.steps, add: p.add, next: p.next, w, stage: manual ?? auto, auto, visits, sens };
+  }
+
   // 旧版 7 个节点（皮肤分析 / 护理方案 / 到店护理 / 居家 / 30 天 / 90 天 / 6 个月）→ 新版
   // 皮肤分析 + 护理方案 合并到「第一次皮肤分析」；到店护理 → 「第一次面部护理」；其余旧节点不再使用
   function migrateJourney(d) {
@@ -1385,5 +1416,5 @@
   const _save = DB.saveClient;
   DB.saveClient = async c => { const r = await _save(c); if (!LIVE) demoSave(); return r; };
 
-  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, SKIN16, skin16, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
+  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, SKIN16, skin16, SKIN_PATHWAY, skinPath, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
 })();
