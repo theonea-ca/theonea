@@ -102,6 +102,14 @@
     ]
   };
   // 自然季：12–2 冬，3–5 春，6–8 夏，9–11 秋
+  // 后台什么时候显示客人的护肤柜：客人点了「确认提交」之后才显示（还在整理的草稿不显示）
+  //   本季已开通 → 本季提交了才显示；本季没开通 → 以前提交过就显示（看历史）
+  function shelfShown(edits) {
+    const live = (edits || []).filter(e => e.status !== "cancelled"), k = seasonOf().key;
+    const now = live.find(e => e.season_key === k);
+    if (now) return !!now.submitted_at || now.status === "done";
+    return live.some(e => e.submitted_at || e.status === "done");
+  }
   function seasonOf(iso) {
     const d = iso ? new Date(iso + "T12:00:00") : new Date(), m = d.getMonth() + 1;
     const k = m === 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
@@ -705,14 +713,18 @@
       if (error) throw error;
       return data || {};
     },
-    async shelfPending() {   // { client_id: 待查看件数 }
-      const rows = !LIVE ? shelfDemo.all().filter(needsReview) : await (async () => {
+    async shelfPending() {   // { client_id: 待查看件数 }，客人还没提交的不算
+      const [rows, edits] = !LIVE ? [shelfDemo.all().filter(needsReview), perkDemo.all("e")] : await (async () => {
         const db = await sb();
-        const { data, error } = await db.from("shelf_items").select("client_id").eq("needs_review", true).limit(2000);
-        if (error) throw error; return data;
+        const [a, e] = await Promise.all([
+          db.from("shelf_items").select("client_id").eq("needs_review", true).limit(2000),
+          db.from("shelf_edits").select("client_id,season_key,status,submitted_at").limit(5000)]);
+        if (a.error) throw a.error; if (e.error) throw e.error; return [a.data, e.data];
       })();
-      return rows.reduce((m, r) => (m[r.client_id] = (m[r.client_id] || 0) + 1, m), {});
+      const by = (edits || []).reduce((m, e) => ((m[e.client_id] = m[e.client_id] || []).push(e), m), {});
+      return rows.filter(r => shelfShown(by[r.client_id])).reduce((m, r) => (m[r.client_id] = (m[r.client_id] || 0) + 1, m), {});
     },
+    shelfShown(edits) { return shelfShown(edits); },
     async shelfPublish(clientId) {
       if (!LIVE) return shelfDemo.publish(clientId);
       const db = await sb();

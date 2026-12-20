@@ -389,7 +389,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261218a"></script>
+<script src="store.js?v=20261220a"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -872,7 +872,7 @@ $("#editor").addEventListener("input", onComfortField);
 $("#editor").addEventListener("change", onComfortField);
 
 /* ========== 护肤柜（客人自己上传；你打标签 + 写中英文说明，单独保存） ========== */
-let shRows = [], shState = "ready", shOpen = null, shPhotos = {}, shDraft = {}, shX = null, shActDraft = {};
+let shHidden = false, shRows = [], shState = "ready", shOpen = null, shPhotos = {}, shDraft = {}, shX = null, shActDraft = {};
 const CMP = window.ONEA_COMPAT;
 const shMerged = () => shRows.map(r => ({ ...r, ...((shX && shX[r.id]) || {}) }));
 const SHV = k => SHELF.verdict[k] ? `${SHELF.verdict[k].zh} · ${SHELF.verdict[k].en}` : "";
@@ -883,7 +883,9 @@ async function loadShelfAdmin(id){
   shRows = []; shOpen = null; shPhotos = {}; shDraft = {}; shX = null; shActDraft = {};
   if (!id) { shState = "ready"; return renderShelfAdmin(); }
   shState = "loading"; renderShelfAdmin();
-  try { const [r, x] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null)]); if (!cur || cur.id !== id) return; shRows = r; shX = x; shState = "ready";
+  try { const [r, x, ed] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null), DB.shelfEditsForClient(id).catch(() => null)]); if (!cur || cur.id !== id) return;
+    shHidden = !!r.length && ed != null && !DB.shelfShown(ed);   // 客人还没提交：草稿不显示
+    shRows = shHidden ? [] : r; shX = x; shState = "ready";
     shSrc = await DB.ingrSrcAdmin(r.map(i => i.id)).catch(() => ({})); }
   catch(e) { shState = "error"; }
   renderShelfAdmin();
@@ -897,6 +899,7 @@ function renderShelfAdmin(){
   if (!cur?.id) { box.innerHTML = `<p class="sub">保存档案后，客人就可以在 app 里上传护肤品。</p>`; return; }
   if (shState === "loading") { box.innerHTML = `<p class="sub">读取中…</p>`; return; }
   if (shState === "error") { box.innerHTML = `<p class="sub" style="color:var(--warn)">护肤柜读取失败。如果是第一次用，请先在 Supabase 运行 shelf.sql。</p>`; return; }
+  if (shHidden) { box.innerHTML = `<p class="sub">客人还在整理护肤柜，还没有提交。客人在 app 里点「确认提交」之后，产品才会显示在这里。</p>`; return; }
   if (!shRows.length) { box.innerHTML = `<p class="sub">客人还没有上传护肤品（最多 ${SHELF.limit} 件）。</p>`; return; }
   const pend = shRows.filter(r => r.needs_review).length, unpub = shRows.filter(shUnpub).length;
   box.innerHTML = `<div class="sh-sum"><span class="sub">${shRows.length} / ${SHELF.limit} 件 · ${pend ? `<b style="color:var(--warn);font-weight:500">${pend} 件待看</b>` : "都看过了"}${unpub ? ` · ${unpub} 件标签未发布` : ""}</span>
@@ -1605,12 +1608,12 @@ $("#editor").addEventListener("click", async e => {
       if (!(await ask("开通本季 Shelf Edit？", firstFree ? `${cur.name || "这位客人"} · 入会 / 升级赠送的 Shelf Edit，免费。开通后客人可以在 app 上传产品，季度结束自动关闭。` : `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
       const t0 = todayStr();
       const r = await DB.shelfEditSave({ client_id: cur.id, season_key: seasonOf(t0).key, visit_date: t0, status: "booked", member_price: mem, price_cents: Math.round(amt*100), paid_on: t0 });
-      cEdits.unshift(r); renderPerks(); loadSReq(); toast("已开通，可以告诉客人去 app 上传了"); return;
+      cEdits.unshift(r); renderPerks(); loadSReq(); loadShelfAdmin(cur.id); toast("已开通，可以告诉客人去 app 上传了"); return;
     }
     if (a === "eunlock") {
       if (!(await ask("退回让客人修改？", "客人可以重新增删产品，改好后需要再提交一次，5 个工作日从新的提交日重新计算。", "退回"))) return;
       const r = cEdits.find(x => x.id === id); Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, submitted_at: null }));
-      renderPerks(); loadSReq(); toast("已退回"); return;
+      renderPerks(); loadSReq(); loadShelfAdmin(cur.id); toast("已退回"); return;
     }
     if (a === "esave") {
       const d = $("#pe-date").value; if (!d) return toast("请选择日期");
