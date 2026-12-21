@@ -389,7 +389,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261220b"></script>
+<script src="store.js?v=20261220c"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -557,7 +557,7 @@ function pathHint(i){
   return `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#F3EEE6;font-size:12.5px;line-height:1.7">
     <b style="font-weight:500">${p.key} 类 · ${p.zh}</b> ${p.en}<br>
     ${p.steps.map((s, n) => `${n === p.stage ? "<b style=\"font-weight:500\">▸ " : ""}${n + 1} ${STAGE_ZH[n]}：${esc(s.zh)}${n === p.stage ? "</b>" : ""}`).join("<br>")}<br>
-    <span class="sub">推荐加购：${esc(p.add.zh)}${p.w ? ` · W 抗老：${esc(p.w.zh)}` : ""}<br>${auto}</span></div>`;
+    <span class="sub">推荐加购：${p.add ? esc(p.add.zh) : "这一阶段不推加购"}${p.w ? ` · W 抗老：${esc(p.w.zh)}` : ""}<br>${auto}</span></div>`;
 }
 const stageOpts = v => [["", "自动（按到店次数）"], ["1", "1 稳定"], ["2", "2 改善"], ["3", "3 维持"]].map(([k, l]) => `<option value="${k}" ${String(v || "") === k ? "selected" : ""}>${l}</option>`).join("");
 function listItems(path, arr, kind){

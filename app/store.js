@@ -157,17 +157,18 @@
   }
 
   // 16 型 → 8 类护理路线（前三个字母定类别，第四个字母 W 加抗老层）
+  // adds：每个阶段的推荐加购（项目本身已含 LED 的阶段不推 LED，为 null；W 型补眼周护理）
   // 阶段：稳定 → 改善 → 维持。默认按检测日起到店的天数自动推算，后台可手动改。
   const PW = (zh, en) => ({ zh, en });
   const SKIN_PATHWAY = {
-    A: { zh: "静·净·匀", en: "Calm, Clear & Even", steps: [PW("Phyto Reset", "Phyto Reset"), PW("The Clearing → The Even Light", "The Clearing → The Even Light"), PW("The Blue Room / The Even Light 轮换", "The Blue Room / The Even Light, rotating")], add: PW("LED 蓝光 + 红光", "LED blue + red light"), next: PW("先让皮肤安静下来，再处理痘印和暗沉。", "Calm first, then we'll fade the marks.") },
-    B: { zh: "静·净", en: "Calm & Clear", steps: [PW("Phyto Reset / The Blue Room", "Phyto Reset / The Blue Room"), PW("The Clearing", "The Clearing"), PW("The Blue Room", "The Blue Room")], add: PW("LED 蓝光", "LED blue light"), next: PW("镇静和控油一起做，减少反复长痘。", "Calm and clear together, so breakouts come back less.") },
-    C: { zh: "净·亮", en: "Clear & Bright", steps: [PW("The Clean Slate", "The Clean Slate"), PW("The Even Light + Super IPL", "The Even Light + Super IPL"), PW("The Clean Slate / The Even Light 轮换", "The Clean Slate / The Even Light, rotating")], add: PW("小气泡 / 氧气导入", "Oxygen infusion"), next: PW("清洁打底，再一步步淡斑提亮。", "Clear the base, then brighten step by step.") },
-    D: { zh: "净·细", en: "Refine", steps: [PW("The Clean Slate", "The Clean Slate"), PW("The Soft Focus / 微针", "The Soft Focus / Microneedling"), PW("The Clean Slate / The Soft Focus 轮换", "The Clean Slate / The Soft Focus, rotating")], add: PW("LED 蓝光", "LED blue light"), next: PW("控油和细致毛孔，让皮肤更干净平滑。", "Balance the oil, refine the pores.") },
-    E: { zh: "润·静·匀", en: "Restore & Even", steps: [PW("Phyto Reset / The Water Study", "Phyto Reset / The Water Study"), PW("温和版 The Even Light", "The Even Light, gentle version"), PW("The Water Study / The Even Light 轮换", "The Water Study / The Even Light, rotating")], add: PW("LED 红光", "LED red light"), next: PW("先把屏障修好，淡斑才会稳。", "Rebuild the barrier first; brightening lasts longer that way.") },
-    F: { zh: "修·护", en: "Barrier Restore", steps: [PW("Phyto Reset", "Phyto Reset"), PW("The Water Study / The Slow Release", "The Water Study / The Slow Release"), PW("The Water Study", "The Water Study")], add: PW("LED 红光", "LED red light"), next: PW("这段时间我们只做一件事：让皮肤稳下来。", "For now, one goal: help your skin settle.") },
-    G: { zh: "润·亮", en: "Hydrate & Bright", steps: [PW("The Water Study", "The Water Study"), PW("The Even Light + Super IPL", "The Even Light + Super IPL"), PW("The Water Study / The Even Light 轮换", "The Water Study / The Even Light, rotating")], add: PW("小气泡 / 氧气导入", "Oxygen infusion"), next: PW("先补足水分，再让肤色亮起来。", "Hydrate first, then bring back the glow.") },
-    H: { zh: "润·养", en: "Deep Nourish", steps: [PW("The Water Study", "The Water Study"), PW("The Sculpture / POLA Black B.A.", "The Sculpture / POLA Black B.A."), PW("The Water Study / The Sculpture 轮换", "The Water Study / The Sculpture, rotating")], add: PW("LED 红光 + Neck Care", "LED red light + Neck Care"), next: PW("补水补脂打好底，再慢慢养出弹润光泽。", "Nourish deeply, and let the bounce come back.") }
+    A: { zh: "静·净·匀", en: "Calm, Clear & Even", steps: [PW("Phyto Reset", "Phyto Reset"), PW("The Clearing → The Even Light", "The Clearing → The Even Light"), PW("The Blue Room / The Even Light 轮换", "The Blue Room / The Even Light, rotating")], adds: [PW("LED 蓝光 + 红光", "LED blue + red light"), null, PW("LED 蓝光 + 红光（搭配 The Blue Room 时）", "LED blue + red light (with The Blue Room)")], next: PW("先让皮肤安静下来，再处理痘印和暗沉。", "Calm first, then we'll fade the marks.") },
+    B: { zh: "静·净", en: "Calm & Clear", steps: [PW("Phyto Reset / The Blue Room", "Phyto Reset / The Blue Room"), PW("The Clearing", "The Clearing"), PW("The Blue Room", "The Blue Room")], adds: [PW("LED 蓝光", "LED blue light"), null, PW("LED 蓝光", "LED blue light")], next: PW("镇静和控油一起做，减少反复长痘。", "Calm and clear together, so breakouts come back less.") },
+    C: { zh: "净·亮", en: "Clear & Bright", steps: [PW("The Clean Slate", "The Clean Slate"), PW("The Even Light + Super IPL", "The Even Light + Super IPL"), PW("The Clean Slate / The Even Light 轮换", "The Clean Slate / The Even Light, rotating")], adds: [PW("LED 蓝光", "LED blue light"), null, PW("LED 蓝光（搭配 The Clean Slate 时）", "LED blue light (with The Clean Slate)")], next: PW("清洁打底，再一步步淡斑提亮。", "Clear the base, then brighten step by step.") },
+    D: { zh: "净·细", en: "Refine", steps: [PW("The Clean Slate", "The Clean Slate"), PW("The Soft Focus / 微针", "The Soft Focus / Microneedling"), PW("The Clean Slate / The Soft Focus 轮换", "The Clean Slate / The Soft Focus, rotating")], adds: [PW("LED 蓝光", "LED blue light"), null, PW("LED 蓝光（搭配 The Clean Slate 时）", "LED blue light (with The Clean Slate)")], next: PW("控油和细致毛孔，让皮肤更干净平滑。", "Balance the oil, refine the pores.") },
+    E: { zh: "润·静·匀", en: "Restore & Even", steps: [PW("Phyto Reset / The Water Study", "Phyto Reset / The Water Study"), PW("温和版 The Even Light", "The Even Light, gentle version"), PW("The Water Study / The Even Light 轮换", "The Water Study / The Even Light, rotating")], adds: [PW("LED 红光", "LED red light"), null, PW("LED 红光（搭配 The Water Study 时）", "LED red light (with The Water Study)")], next: PW("先把屏障修好，淡斑才会稳。", "Rebuild the barrier first; brightening lasts longer that way.") },
+    F: { zh: "修·护", en: "Barrier Restore", steps: [PW("Phyto Reset", "Phyto Reset"), PW("The Water Study / The Slow Release", "The Water Study / The Slow Release"), PW("The Water Study", "The Water Study")], adds: [PW("LED 红光", "LED red light"), PW("LED 红光", "LED red light"), PW("LED 红光", "LED red light")], next: PW("这段时间我们只做一件事：让皮肤稳下来。", "For now, one goal: help your skin settle.") },
+    G: { zh: "润·亮", en: "Hydrate & Bright", steps: [PW("The Water Study", "The Water Study"), PW("The Even Light + Super IPL", "The Even Light + Super IPL"), PW("The Water Study / The Even Light 轮换", "The Water Study / The Even Light, rotating")], adds: [PW("LED 红光", "LED red light"), null, PW("LED 红光（搭配 The Water Study 时）", "LED red light (with The Water Study)")], next: PW("先补足水分，再让肤色亮起来。", "Hydrate first, then bring back the glow.") },
+    H: { zh: "润·养", en: "Deep Nourish", steps: [PW("The Water Study", "The Water Study"), PW("The Sculpture / POLA Black B.A.", "The Sculpture / POLA Black B.A."), PW("The Water Study / The Sculpture 轮换", "The Water Study / The Sculpture, rotating")], adds: [PW("LED 红光", "LED red light"), PW("POLA Eye Ritual", "POLA Eye Ritual"), PW("LED 红光（搭配 The Water Study 时）", "LED red light (with The Water Study)")], next: PW("补水补脂打好底，再慢慢养出弹润光泽。", "Nourish deeply, and let the bounce come back.") }
   };
   const PATH_KEY = { OSP: "A", OSN: "B", ORP: "C", ORN: "D", DSP: "E", DSN: "F", DRP: "G", DRN: "H" };
   // check = 一次检测 { type, date, stage }；history = 护理记录（每项一条）。stage 0/1/2
@@ -184,7 +185,9 @@
     const w = !wrinkle ? null : sens
       ? PW("皮肤稳定后，可加 POLA Black B.A. 或轻柔版 The Sculpture", "Once your skin is calm: POLA Black B.A. or a gentle Sculpture")
       : PW("可加 The Sculpture、POLA Black B.A. 或微针", "Add The Sculpture, POLA Black B.A. or microneedling");
-    return { key, code: x.code, zh: p.zh, en: p.en, steps: p.steps, add: p.add, next: p.next, w, stage: manual ?? auto, auto, visits, sens };
+    const stage = manual ?? auto;
+    const add = p.adds[stage] || (wrinkle ? PW("POLA Eye Ritual", "POLA Eye Ritual") : null);
+    return { key, code: x.code, zh: p.zh, en: p.en, steps: p.steps, adds: p.adds, add, next: p.next, w, stage, auto, visits, sens };
   }
 
   // 旧版 7 个节点（皮肤分析 / 护理方案 / 到店护理 / 居家 / 30 天 / 90 天 / 6 个月）→ 新版
