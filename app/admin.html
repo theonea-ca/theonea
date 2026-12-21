@@ -217,6 +217,13 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 .doneform .plv{font-size:13.5px;padding:10px 12px;border:1px dashed var(--sand);border-radius:10px;background:var(--sand-soft)}
 .doneform .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 4px;font-size:14px}
 .doneform .sumrow b{font:500 18px var(--sans)}
+.doneform .settle{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.doneform .settle .sr{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);padding:2px 0}
+.doneform .settle .sr span:last-child{color:var(--ink)}
+.doneform .settle .st{display:flex;justify-content:flex-end;font:500 20px var(--sans);margin:8px 0 4px;padding:8px 12px;border-radius:10px}
+.doneform .settle .st.ok{background:#E6EDE3;color:#3F6B45}
+.doneform .settle .st.short{background:#F4E3DC;color:var(--warn)}
+.doneform .settle .st.over{background:#F3ECD9;color:#8A6A1F}
 /* 首页面板 */
 .dash{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
 @media(max-width:640px){.dash{grid-template-columns:1fr 1fr}}
@@ -2290,13 +2297,22 @@ function doneFormHtml(b){
       <button type="button" class="icon" data-act="dl-rm" data-i="${i}" title="删除这笔">×</button></div>`).join("")}
     ${balSumLines || doneCtx.redeemed ? `<div class="sub" style="margin-top:6px">余额：${doneCtx.redeemed ? `这次已扣过 ${money(doneCtx.redeemed)} · ` : ""}现在可用 ${money(doneCtx.avail)}${balSumLines > doneCtx.redeemed ? ` · 保存时再扣 ${money(balSumLines - doneCtx.redeemed)}` : ""}</div>` : ""}
     <button type="button" class="btn ghost sm" data-act="dl-add" style="margin-top:10px">＋ 再加一笔</button>
-    <div class="sumrow"><span>实收合计</span><b id="dl-sum">${money(sum)}</b></div>
-    <div class="sub" id="dl-diff">${diffTxt(diff)}</div>
+    <div id="dl-settle">${settleHtml(sum, price)}</div>
     <div class="field" style="margin-top:10px"><label class="l">备注（可选，只有你看得到）</label><input id="dl-note" value="${esc(doneNote)}" placeholder="例：用了生日额度 / 加做了 LED / 含小费"></div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn solid sm" data-act="done-save">${b.completed_at?"保存修改":"保存 · 标记已完成"}</button><button type="button" class="btn ghost sm" data-act="done-cancel">取消</button></div>
   </div>`;
 }
-const diffTxt = d => d === 0 ? "和项目价格一致。" : d < 0 ? `比项目价格少 ${money(-d)}（优惠 / 打折可以在备注里写原因）。` : `比项目价格多 ${money(d)}（加做项目或小费可以在备注里写）。`;
+// 结算：项目价格 vs 实收，清楚显示还差多少 / 多收多少
+function settleHtml(sum, price){
+  const d = sum - price;
+  const st = d === 0 ? `<div class="st ok">✓ 已结清</div>`
+           : d < 0 ? `<div class="st short">还差 ${money(-d)}</div><div class="sub">还要再收 ${money(-d)}。如果是优惠 / 打折，可以在备注里写原因。</div>`
+           : `<div class="st over">多收 ${money(d)}</div><div class="sub">比项目价格多 ${money(d)}。如果是加做项目或小费，可以在备注里写；收错了记得找回 ${money(d)}。</div>`;
+  return `<div class="settle">
+    <div class="sr"><span>项目价格</span><span>${money(price)}</span></div>
+    <div class="sr"><span>实收合计</span><span>${money(sum)}</span></div>
+    ${st}</div>`;
+}
 async function loadDoneCtx(b){
   const c = clientByPhone(b.phone);
   doneCtx = { cid: c ? c.id : null, avail:0, redeemed:0, vouchers:[], balErr:false, vErr:false };
@@ -2343,7 +2359,7 @@ $("#bk-list").addEventListener("input", e => {
   if (el.dataset.dl === "c") x.c = toCents(el.value); else x.m = el.value;
   const b = allBk().find(z => z.id === doneBk); if (!b) return;
   const sum = doneLines.reduce((n,z)=>n+z.c,0);
-  $("#dl-sum").textContent = money(sum); $("#dl-diff").textContent = diffTxt(sum - (Math.round(Number(b.total_price)*100)||0));
+  $("#dl-settle").innerHTML = settleHtml(sum, Math.round(Number(b.total_price)*100)||0);
 });
 $("#bk-list").addEventListener("change", e => { if (e.target.dataset.dl === "m") { const x = doneLines[+e.target.dataset.i]; if (x) x.m = e.target.value; } });
 
