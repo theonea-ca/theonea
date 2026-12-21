@@ -102,6 +102,9 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
 .summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:22px;font-family:var(--sans)}
 .summary .when{font:400 16px/1.5 var(--serif);margin-bottom:8px}
 .summary .li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#3c3934;padding:3px 0}
+.ledup{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0 16px;font:300 13px/1.7 var(--sans);color:#3c3934}
+.ledup .lb{display:inline-block;margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:400 13px var(--sans);color:#3c3934;cursor:pointer}
+.ledup.on .lb{background:#3c3934;color:#fff;border-color:#3c3934}
 .summary .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .policy{font:300 12.5px/1.75 var(--sans);color:var(--mute);background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .agree{display:flex;gap:10px;align-items:flex-start;font:300 13.5px/1.6 var(--sans);cursor:pointer}
@@ -171,6 +174,7 @@ body.s3{padding-bottom:170px}
     <h1><span class="zh">填写资料</span><span class="en">Your details</span></h1>
     <p class="lead"><span class="zh">只用于预约联系。</span><span class="en">Used only to arrange your visit.</span></p>
     <div class="summary" id="sum3"></div>
+    <div id="ledup"></div>
     <div class="f" data-k="name"><label><span class="zh">姓名</span><span class="en">Name</span> <i>*</i></label><input id="i-name" autocomplete="name"></div>
     <div class="f" data-k="phone"><label><span class="zh">手机号</span><span class="en">Phone</span> <i>*</i></label><input id="i-phone" type="tel" autocomplete="tel" placeholder="519 555 0123"></div>
     <div class="f" data-k="email"><label><span class="zh">邮箱</span><span class="en">Email</span> <i>*</i> <span style="font-size:12px">· <span class="zh">预约确认会发到这里</span><span class="en">we'll send your confirmation here</span></span></label><input id="i-email" type="email" autocomplete="email" inputmode="email"></div>
@@ -429,8 +433,38 @@ function summaryHTML(){
     ${people().map(block).join("")}
     <div class="tot"><span>${two ? bi(`2 位 · 共约 ${t.min} 分钟`,`2 guests · about ${t.min} min`) : bi(`约 ${t.min} 分钟`,`About ${t.min} min`)}</span><span>${bi("合计","Total")} ${money(t.price)}${t.from?"+":""}</span></div>`;
 }
+/* 选了本身含 LED 的护理：结账前提醒一下，可以加选 LED 光疗延长时间 */
+const LED_ID = "add_led";
+const ledIn = arr => arr.find(id => id!==LED_ID && /LED/i.test(svc(id)?.desc_zh||""));
+function renderLedUp(){
+  const led = svc(LED_ID), two = state.party===2;
+  $("#ledup").innerHTML = !led || !led.active ? "" : people().map((arr,i) => {
+    const base = ledIn(arr); if (!base) return "";
+    const on = arr.includes(LED_ID), p = priceIn(led, arr.includes(LED_ID) ? arr : arr.concat(LED_ID));
+    return `<div class="ledup ${on?"on":""}">${two ? `<b>${i ? bi("朋友","Friend") : bi("我","Me")}</b> · ` : ""}${bi(
+      `「${esc(svc(base).name_zh)}」已包含 LED 光疗。想再延长 ${led.minutes} 分钟 LED 光疗吗？`,
+      `${esc(svc(base).name_en||svc(base).name_zh)} already includes LED light therapy. Would you like ${led.minutes} more minutes of LED?`)}<br>
+      <button type="button" class="lb" data-led="${i}">${on ? bi(`✓ 已延长 LED 光疗 · ${money(p)}（点此取消）`,`✓ LED extended · ${money(p)} (tap to remove)`) : bi(`延长 LED 光疗 · +${led.minutes} min · ${money(p)}`,`Extend LED · +${led.minutes} min · ${money(p)}`)}</button></div>`;
+  }).join("");
+}
+$("#ledup").onclick = e => {
+  const b = e.target.closest("[data-led]"); if (!b) return;
+  const arr = state.sels[+b.dataset.led], j = arr.indexOf(LED_ID);
+  if (j > -1) arr.splice(j,1);
+  else {
+    if (arr.length >= 6) return toast(L==="zh"?"一次最多选 6 项":"Up to 6 items per visit");
+    arr.push(LED_ID);
+    const d = DAYS.find(x=>x.key===state.day);
+    if (totalsOf(arr).min > 300 || !d || !slotsFor(d).includes(state.start)) {
+      arr.pop();
+      return toast(L==="zh"?"这个时间后面已有预约，延长不了。可以返回上一步换个时间。":"The time after yours is taken, so we can't extend. Go back to pick another time.");
+    }
+  }
+  renderStep3(); renderBar();
+};
 function renderStep3(){
   $("#sum3").innerHTML = summaryHTML();
+  renderLedUp();
   $("#friendf").hidden = state.party!==2;
   if (state.party===2) { $("#policy").innerHTML = bi(
     `两位各需支付 $${DEPOSIT} 定金，共 $${DEPOSIT*2}，可分别抵扣两位的护理费用。提交后请在 <b>1 小时内</b>通过 Interac e-Transfer 一次付清，否则时段会自动释放。取消或改期请提前 24 小时告知，否则定金不退、不可转让。`,
