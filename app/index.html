@@ -701,7 +701,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261220b"></script>
+<script src="store.js?v=20261220c"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
@@ -1773,7 +1773,7 @@ function pathwayCard(check, d){
       ${p.w ? `<p class="pwnote">${Z("紧致与细纹", "Lines & firmness")}：${esc(L(p.w))}</p>` : ""}
       <div class="pwnext"><div class="pw-k">${Z("下次推荐", "Recommended next")}</div>
         <div class="pw-tr">${esc(L(p.steps[p.stage]))}</div>
-        <small>${Z("可加购", "Add-on")}：${esc(L(p.add))}</small>
+        ${p.add ? `<small>${Z("可加购", "Add-on")}：${esc(L(p.add))}</small>` : ""}
         <a class="btn" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">${t("book")}</a></div>
       ${p.stage < 2 ? `<p class="pwnote">${Z("完成第 2 阶段，送一次皮肤检测复测和前后对比。", "Finish stage 2 for a free re-scan and a before/after comparison.")}</p>` : ""}
     </div></section>`;
