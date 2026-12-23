@@ -15,6 +15,9 @@ create table if not exists public.shop_settings (
   jpy_markup numeric(6,2) not null default 0 check (jpy_markup between 0 and 500)
 );
 insert into public.shop_settings (id) values (true) on conflict do nothing;
+-- 修丽可结算价 = 官网价合计 ×（1 + 税%）×（1 − 优惠%），四舍五入到分
+alter table public.shop_settings add column if not exists sc_tax integer not null default 13 check (sc_tax between 0 and 30);
+alter table public.shop_settings add column if not exists sc_off integer not null default 20 check (sc_off between 0 and 90);
 
 create table if not exists public.shop_products (
   id          text primary key check (length(id) between 1 and 60),
@@ -53,6 +56,7 @@ create table if not exists public.shop_orders (
   expires_at   timestamptz not null default now() + interval '48 hours',
   paid_at timestamptz, ordered_at timestamptz, arrived_at timestamptz, picked_at timestamptz, cancelled_at timestamptz
 );
+alter table public.shop_orders add column if not exists calc jsonb;   -- 结算明细：修丽可官网价 / 税% / 优惠% / 小计，POLA 小计
 create index if not exists shop_orders_client_idx on public.shop_orders (client_id, created_at desc);
 create index if not exists shop_orders_status_idx on public.shop_orders (status, expires_at);
 
@@ -76,7 +80,7 @@ create or replace function public._shop_expire() returns void language sql secur
    where status = 'pending' and expires_at < now();
 $$;
 create or replace function public._shop_pub(o public.shop_orders) returns json language sql stable set search_path = public as $$
-  select json_build_object('id', o.id, 'no', o.no, 'items', o.items, 'total', o.total_cents, 'note', o.note, 'status', o.status,
+  select json_build_object('id', o.id, 'no', o.no, 'items', o.items, 'total', o.total_cents, 'calc', o.calc, 'note', o.note, 'status', o.status,
     'by', o.cancelled_by, 'created_at', o.created_at, 'expires_at', o.expires_at, 'paid_at', o.paid_at,
     'ordered_at', o.ordered_at, 'arrived_at', o.arrived_at, 'picked_at', o.picked_at);
 $$;
@@ -90,7 +94,7 @@ begin
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
   perform public._shop_expire();
   select * into s from public.shop_settings;
-  return json_build_object('ok', true,
+  return json_build_object('ok', true, 'sc', json_build_object('tax', s.sc_tax, 'off', s.sc_off),
     'products', (select coalesce(json_agg(json_build_object('id', p.id, 'brand', p.brand, 'cat', p.cat, 'zh', p.name_zh, 'en', p.name_en,
         'size', p.size, 'price', p.price_cents, 'img', p.img, 'shades', p.shades, 'fit', p.fit, 'avoid', p.avoid,
         'note', json_build_object('zh', p.note_zh, 'en', p.note_en)) order by p.brand desc, p.sort), '[]'::json)
@@ -107,6 +111,7 @@ returns json language plpgsql security definer set search_path = public as $$
 declare a record; s public.shop_settings; c public.clients; o public.shop_orders; x jsonb; p public.shop_products;
   lines jsonb := '[]'; tot integer := 0; q integer; sh text; k text; b bytea; nt text := nullif(btrim(coalesce(p_note, '')), '');
   abc constant text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; rows_html text := '';
+  sc_list integer := 0; sc_tot integer := 0; pola integer := 0;
 begin
   select * into a from public._shelf_auth(p_phone, p_code);
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
@@ -125,18 +130,21 @@ begin
       and ((brand = 'sc' and s.open_sc) or (brand = 'pola' and s.open_pola));
     if not found then return json_build_object('ok', false, 'error', 'unavailable', 'id', x->>'id'); end if;
     if p.shades and sh = '' then return json_build_object('ok', false, 'error', 'shade', 'id', p.id); end if;
-    tot := tot + p.price_cents * q;
+    if p.brand = 'sc' then sc_list := sc_list + p.price_cents * q; else pola := pola + p.price_cents * q; end if;
     lines := lines || jsonb_build_object('id', p.id, 'brand', p.brand, 'zh', p.name_zh, 'en', p.name_en, 'size', p.size,
       'q', q, 'price', p.price_cents, 'shade', case when p.shades then sh else '' end);
     rows_html := rows_html || onea_h(p.name_zh) || ' × ' || q || case when p.shades then ' · ' || onea_h(sh) else '' end || '<br>';
   end loop;
+  sc_tot := round(sc_list::numeric * (100 + s.sc_tax) * (100 - s.sc_off) / 10000)::int;
+  tot := sc_tot + pola;
   if p_total is distinct from tot then return json_build_object('ok', false, 'error', 'price_changed'); end if;
   select * into c from public.clients where id = a.cid;
   for i in 1..5 loop
     b := uuid_send(gen_random_uuid()); k := 'P';
     for j in 0..4 loop k := k || substr(abc, (get_byte(b, j) & 31) + 1, 1); end loop;
-    insert into public.shop_orders (no, client_id, client_name, client_phone, items, total_cents, note)
-      values (k, a.cid, coalesce(c.name, ''), coalesce(c.phone, ''), lines, tot, nt) on conflict (no) do nothing returning * into o;
+    insert into public.shop_orders (no, client_id, client_name, client_phone, items, total_cents, note, calc)
+      values (k, a.cid, coalesce(c.name, ''), coalesce(c.phone, ''), lines, tot, nt,
+        jsonb_build_object('sc_list', sc_list, 'tax', s.sc_tax, 'off', s.sc_off, 'sc', sc_tot, 'pola', pola)) on conflict (no) do nothing returning * into o;
     exit when o.id is not null;
   end loop;
   if o.id is null then return json_build_object('ok', false, 'error', 'try_again'); end if;

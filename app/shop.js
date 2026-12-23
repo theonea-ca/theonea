@@ -1,12 +1,13 @@
 /* THE ONEA — 产品订购（客人端）：选产品 → 下单 → EMT → 到店自取
-   用到 index.html 里的全局：$, client, lang, esc, toast, creds, store, DB, CFG, L, showView, skin16；数据在 shop.sql */
+   用到 index.html 里的全局：$, client, lang, esc, toast, creds, store, DB, CFG, L, showView, skin16, PRESETS；数据在 shop.sql */
 (function () {
   const W = {
     zh: {
-      title: "护肤产品订购", sub: "修丽可 · POLA，到店自取", pend: "{n} 个订单待付款", ready: "有产品到店了，可以来取", back: "← 返回工作室",
-      lead: "在这里下单，EMT 付款，产品到店后来工作室自取。", mine: "我的订单", all: "全部", recT: "为你推荐", recS: "按你最近一次皮肤检测（{a}）挑选。拿不准的话，先问问我们再下单。", recMore: "看全部产品",
-      add: "加入", less: "减少", more: "增加", shade: "色号", shadePh: "想要的色号", bar: "{n} 件 · {a}", see: "查看订单",
-      coT: "确认订单", total: "合计（加元）", note: "备注（可不填）", place: "提交订单", placing: "正在提交…", keep: "继续选", empty: "还没有选产品。",
+      title: "护肤产品", sub: "修丽可 · POLA，到店自取", pend: "{n} 个订单待付款", ready: "有产品到店了，可以来取", back: "← 返回工作室",
+      lead: "在这里下单，EMT 付款，产品到店后来工作室自取。", mine: "我的订单", all: "全部", recT: "为你推荐", recS: "根据你的皮肤档案挑选：{a}。拿不准的话，先问问我们再下单。", recMore: "了解更多产品 →", recWarn: "你的档案里写了要避开：{a}。成分请先和我们确认再下单。", why: "适合：{a}", cart: "购物车 · {n} 件 · {a}",
+      add: "加入购物车", less: "减少", more: "增加", shade: "色号", shadePh: "想要的色号", bar: "{n} 件 · {a}", see: "去购物车",
+      coT: "购物车", total: "合计（加元）", note: "备注（可不填）", place: "提交订单", placing: "正在提交…", keep: "继续选购", empty: "购物车是空的。",
+      cList: "修丽可 · 加拿大官网价", cTax: "加 {a}% 税后", cOff: "The ONEA 优惠 {a}%", cSc: "修丽可小计", cPola: "POLA 小计", cNote: "{a}% 是用来对照官网含税价的，The ONEA 不另外收 HST。", net: "结算 {a}",
       r1: "收到付款后才开始订货。", r2: "48 小时内没有付款，订单会自动取消。", r3p: "POLA 从日本订货，约 3–4 周到店，从收款那天开始算。", r3s: "修丽可在加拿大订货，到店后会通知你。", r3b: "同一张订单到齐后一起取。想先拿修丽可的话，请和 POLA 分开下单。",
       r4: "只限到工作室自取，不邮寄：171 Queens Ave，从 Lash Fairies Salon 的玻璃门进。", r5: "取货请先约时间，或下次护理时一起拿。到店后请在 30 天内取走。", rT: "下单前请看",
       payT: "请用 EMT 付款", payTo: "收款邮箱", payMsg: "转账备注", payAmt: "金额", payBy: "请在 {a} 前付款", copy: "复制", copied: "已复制", payAlt: "不方便用 EMT？请微信联系我们。",
@@ -16,10 +17,11 @@
       cats: { clean: "卸妆洁面", toner: "化妆水", serum: "精华", retinol: "视黄醇", eye: "眼部", moist: "乳液面霜", mask: "面膜按摩", sun: "防晒", lip: "唇部", base: "底妆", set: "套盒", hand: "护手霜", hair: "头发护理", inner: "内服" }
     },
     en: {
-      title: "Order skincare", sub: "SkinCeuticals · POLA, studio pickup", pend: "{n} order(s) awaiting payment", ready: "Your order is ready for pickup", back: "← Back to Studio",
-      lead: "Order here, pay by e-Transfer, and pick up at the studio when it arrives.", mine: "My orders", all: "All", recT: "Picked for your skin", recS: "Based on your latest skin analysis ({a}). Not sure? Ask us before ordering.", recMore: "See all products",
-      add: "Add", less: "Less", more: "More", shade: "Shade", shadePh: "Shade you'd like", bar: "{n} item(s) · {a}", see: "Review order",
-      coT: "Review your order", total: "Total (CAD)", note: "Note (optional)", place: "Place order", placing: "Placing…", keep: "Keep browsing", empty: "Nothing selected yet.",
+      title: "Skincare products", sub: "SkinCeuticals · POLA, studio pickup", pend: "{n} order(s) awaiting payment", ready: "Your order is ready for pickup", back: "← Back to Studio",
+      lead: "Order here, pay by e-Transfer, and pick up at the studio when it arrives.", mine: "My orders", all: "All", recT: "Picked for your skin", recS: "Chosen from your skin profile: {a}. Not sure? Ask us before ordering.", recMore: "Explore more products →", recWarn: "Your profile says to avoid: {a}. Please check ingredients with us before ordering.", why: "Good for: {a}", cart: "Cart · {n} item(s) · {a}",
+      add: "Add to cart", less: "Less", more: "More", shade: "Shade", shadePh: "Shade you'd like", bar: "{n} item(s) · {a}", see: "View cart",
+      coT: "Your cart", total: "Total (CAD)", note: "Note (optional)", place: "Place order", placing: "Placing…", keep: "Keep shopping", empty: "Your cart is empty.",
+      cList: "SkinCeuticals · Canadian site price", cTax: "With {a}% tax", cOff: "The ONEA {a}% off", cSc: "SkinCeuticals subtotal", cPola: "POLA subtotal", cNote: "The {a}% is only there to match the official site's after-tax price. The ONEA doesn't charge HST.", net: "You pay {a}",
       r1: "We order your products once payment is received.", r2: "Unpaid orders are cancelled automatically after 48 hours.", r3p: "POLA is ordered from Japan and takes about 3–4 weeks, counted from the day we receive payment.", r3s: "SkinCeuticals is ordered within Canada. We'll let you know when it arrives.", r3b: "Items in one order are picked up together. To get SkinCeuticals sooner, please order it separately from POLA.",
       r4: "Studio pickup only, no shipping: 171 Queens Ave, through the Lash Fairies Salon glass doors.", r5: "Please arrange a pickup time first, or collect it at your next treatment. Pick up within 30 days of arrival.", rT: "Before you order",
       payT: "Please pay by e-Transfer", payTo: "Send to", payMsg: "Message", payAmt: "Amount", payBy: "Please pay by {a}", copy: "Copy", copied: "Copied", payAlt: "Can't use e-Transfer? Email us at hello@theonea.ca.",
@@ -46,6 +48,7 @@
   .shq{display:flex;align-items:center;gap:4px}.shq button{min-width:40px;height:40px;border-radius:999px;border:1px solid var(--sand);background:none;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;padding:0 14px}.shq.on button{padding:0;font-size:17px}.shq span{min-width:22px;text-align:center;font-size:14px}
   .shbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;margin-top:14px}.shbar button{box-shadow:0 10px 26px -12px rgba(30,30,30,.5);min-height:50px;justify-content:space-between;padding:12px 20px}
   .shline{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.5}.shline small{display:block;color:var(--muted);font-size:12px}
+  .shsum{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);padding:4px 0}.shsum.b{color:var(--ink)}
   .shtot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px}.shtot b{font-family:var(--serif-en);font-weight:500;font-size:26px}
   .shr{padding-left:18px;font-size:13px;line-height:1.8;color:#4b463e}
   .shpay{border:1px solid var(--accent);border-radius:14px;padding:14px;margin-top:12px}.shpay .r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;padding:5px 0}.shpay .r span{color:var(--muted);flex:none}.shpay .r b{font-weight:500;overflow-wrap:anywhere;text-align:right}
@@ -57,7 +60,12 @@
   const saveCart = () => store.set("cart", cart);
   const prod = id => (data && data.products || []).find(p => p.id === id);
   const lines = () => Object.entries(cart).map(([id, c]) => ({ p: prod(id), q: c.q, shade: c.shade || "" })).filter(x => x.p && x.q > 0);
-  const total = () => lines().reduce((a, x) => a + x.p.price * x.q, 0);
+  // 和 shop.sql 用同一个公式：官网价合计 ×（1 + 税%）×（1 − 优惠%）
+  const scNet = c => Math.round(c * (100 + data.sc.tax) * (100 - data.sc.off) / 10000);
+  const calc = () => { const f = b => lines().filter(x => x.p.brand === b).reduce((a, x) => a + x.p.price * x.q, 0), l = f("sc"); return { sc_list: l, tax: data.sc.tax, off: data.sc.off, sc: scNet(l), pola: f("pola") }; };
+  const total = () => { const c = calc(); return c.sc + c.pola; };
+  const sums = c => { const r = (l, v, m) => `<div class="shsum ${m || ""}"><span>${l}</span><span>${v}</span></div>`, t2 = Math.round(c.sc_list * (100 + c.tax) / 100);
+    return (c.sc_list ? r(w("cList"), money(c.sc_list)) + (c.tax ? r(w("cTax", { a: c.tax }), money(t2)) : "") + (c.off ? r(w("cOff", { a: c.off }), "−" + money(t2 - c.sc)) : "") + r(w("cSc"), money(c.sc), "b") : "") + (c.pola ? r(w("cPola"), money(c.pola), "b") : "") + (c.sc_list && c.tax ? `<p class="sub" style="font-size:12px;margin-top:4px">${w("cNote", { a: c.tax })}</p>` : ""); };
   const count = () => lines().reduce((a, x) => a + x.q, 0);
   const nm = x => esc(lang === "zh" ? x.zh : x.en);
   const visible = () => !!(data && (data.products.length || data.orders.length));
@@ -79,25 +87,44 @@
     const n = data.orders.filter(o => o.status === "pending").length, r = data.orders.some(o => o.status === "arrived");
     return `<a href="#" data-goshop><div>${w("title")}<small>${r ? w("ready") : n ? w("pend", { n }) : w("sub")}</small></div><span class="arrow">→</span></a>`;
   }
-  const latest = () => { const c = [...((client && client.data.checks) || [])].filter(x => x && x.type && skin16(x.type)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]; return c ? skin16(c.type).code : ""; };
-  function picks() {   // 每个步骤选最合适的 1 款（精华 2 款）；和肤质冲突的不推荐
-    const k = latest(); if (!k || !data) return [];
-    const ok = data.products.filter(p => p.fit && [...p.fit].some(c => k.includes(c)) && ![...p.avoid].some(c => k.includes(c)))
-      .map(p => ({ p, s: [...p.fit].filter(c => k.includes(c)).length / p.fit.length + [...p.fit].filter(c => k.includes(c)).length })).sort((a, b) => b.s - a.s);
-    return ["clean", "serum", "serum", "moist", "sun"].reduce((out, c) => { const x = ok.find(y => y.p.cat === c && !out.includes(y.p)); if (x) out.push(x.p); return out; }, []);
+  /* 推荐：16 型检测（没有就用肤质 + 敏感程度）加上档案里的皮肤关注；要避开的成分不推荐 */
+  const FROM = { barrier: "S", redness: "S", dehydration: "D", oil: "O", acne: "O", pores: "O", blackheads: "O", dullness: "P", pigment: "P", lines: "W", firmness: "W" };
+  const AX = { O: { zh: "油性", en: "Oily skin" }, D: { zh: "干性", en: "Dry skin" }, S: { zh: "敏感", en: "Sensitive skin" }, R: { zh: "耐受", en: "Resilient skin" }, P: { zh: "肤色不均", en: "Uneven tone" }, N: { zh: "非色素", en: "Even tone" }, W: { zh: "细纹", en: "Fine lines" }, T: { zh: "紧致", en: "Firm skin" } };
+  const HAS = [["retinoid", /retinol|tripeptide-r/], ["vitc", /ferulic|phloretin|silymarin|serum-10/], ["bha", /lha|silymarin|simply-clean|cell-cycle|clay|equalizing/], ["aha", /lha|simply-clean|cell-cycle|retexturing|equalizing|phyto-a-/], ["scrub", /scrub/]];
+  function skin() {
+    const d = (client && client.data) || {}, c = [...(d.checks || [])].filter(x => x && x.type && skin16(x.type)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+    let k = c ? skin16(c.type).code : "";
+    if (!k) k = (/dry/.test(d.skinType || "") ? "D" : /oily/.test(d.skinType || "") ? "O" : "") + (["mild", "moderate", "high"].includes(d.sensitivity) ? "S" : "");
+    const keys = (d.concerns || []).filter(x => typeof x === "string" && FROM[x]), avoid = (d.avoid || []).filter(x => typeof x === "string");
+    return { k, code: c ? k : "", keys, avoid, all: k + keys.map(x => FROM[x]).join("") + (["moderate", "high"].includes(d.sensitivity) ? "S" : "") };
+  }
+  const why = (p, s) => [...p.fit].filter(c => s.all.includes(c)).map(c => AX[c][lang]).join(lang === "zh" ? "、" : ", ");   // 只写肤质，不写功效
+  function picks(s) {   // 洁面、精华 ×2、面霜、防晒各选最合适的；第二支精华优先照顾第一支没顾到的关注
+    if (!data || !s.all) return [];
+    const bad = HAS.filter(([k]) => s.avoid.includes(k)).map(x => x[1]);
+    const ok = data.products.filter(p => p.fit && ![...p.avoid].some(c => s.all.includes(c)) && !bad.some(r => r.test(p.id)))
+      .map(p => ({ p, n: [...p.fit].filter(c => s.k.includes(c)).length + 1.5 * s.keys.filter(x => p.fit.includes(FROM[x])).length }))
+      .filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.p.fit.length - b.p.fit.length);
+    const want = [...new Set(s.keys.map(x => FROM[x]))];
+    return ["clean", "serum", "serum", "moist", "sun"].reduce((out, c) => {
+      const l = ok.filter(y => y.p.cat === c && !out.includes(y.p)), one = out.find(p => p.cat === c), left = one ? want.filter(f => !one.fit.includes(f)) : [];
+      const x = l.find(y => left.some(f => y.p.fit.includes(f))) || l[0]; if (x) out.push(x.p); return out; }, []);
   }
   function rec() {
-    const l = picks(); if (!l.length) return "";
-    return `<section><div class="sec-head"><h2>${w("recT")}</h2><span class="eyebrow dup">For your skin</span></div><div class="card"><p class="sub">${w("recS", { a: latest() })}</p>${l.map(row).join("")}<button type="button" class="btn ghost full" data-goshop style="margin-top:12px">${count() ? w("see") + " · " + w("bar", { n: count(), a: money(total()) }) : w("recMore")}</button></div></section>`;
+    const s = skin(), l = picks(s); if (!l.length) return data && data.products.length ? `<section><div class="card list"><a href="#" data-goshop="list"><div>${w("title")}<small>${w("sub")}</small></div><span class="arrow">→</span></a></div></section>` : "";
+    const sep = lang === "zh" ? "、" : ", ", desc = [s.code || [...s.k].map(c => AX[c][lang]).join(sep), ...s.keys.map(x => L(PRESETS.concerns[x]))].filter(Boolean).slice(0, 5).join(sep);
+    const warn = s.avoid.filter(x => ["fragrance", "oils", "alcohol", "aha", "bha", "retinoid", "vitc"].includes(x)).map(x => L(PRESETS.avoid[x])).join(sep);
+    return `<section><div class="sec-head"><h2>${w("recT")}</h2><span class="eyebrow dup">For your skin</span></div><div class="card"><p class="sub">${w("recS", { a: esc(desc) })}</p>${warn ? `<p class="up-note">${w("recWarn", { a: esc(warn) })}</p>` : ""}${l.map(p => row(p, why(p, s))).join("")}
+      <div style="display:grid;gap:10px;margin-top:12px">${count() ? `<button type="button" class="btn solid full" data-goshop="check">${w("cart", { n: count(), a: money(total()) })}</button>` : ""}<button type="button" class="btn ghost full" data-goshop="list">${w("recMore")}</button></div></div></section>`;
   }
 
   /* ---------- 产品页 ---------- */
   const qty = p => { const q = (cart[p.id] || {}).q || 0;
     return q ? `<div class="shq on"><button type="button" data-shq="-1" data-id="${esc(p.id)}" aria-label="${w("less")}">−</button><span aria-live="polite">${q}</span><button type="button" data-shq="1" data-id="${esc(p.id)}" aria-label="${w("more")}">+</button></div>`
       : `<div class="shq"><button type="button" data-shq="1" data-id="${esc(p.id)}">${w("add")}</button></div>`; };
-  const row = p => `<div class="shp"><div class="im ${p.img ? "" : "x"}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : p.brand === "sc" ? "SC" : "P"}</div><div>
-      <div class="n">${nm(p)}</div><small>${lang === "zh" ? esc(p.en) + (p.size ? " · " : "") : ""}${esc(p.size)}</small>${L(p.note) ? `<small style="color:#7A5A3A">${esc(L(p.note))}</small>` : ""}
-      <div class="b"><b>${money(p.price)}</b>${qty(p)}</div>
+  const row = (p, y) => `<div class="shp"><div class="im ${p.img ? "" : "x"}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : p.brand === "sc" ? "SC" : "P"}</div><div>
+      <div class="n">${nm(p)}</div><small>${lang === "zh" ? esc(p.en) + (p.size ? " · " : "") : ""}${esc(p.size)}</small>${y ? `<small style="color:var(--ink)">${w("why", { a: esc(y) })}</small>` : ""}${L(p.note) ? `<small style="color:#7A5A3A">${esc(L(p.note))}</small>` : ""}
+      <div class="b"><div><b>${money(p.price)}</b>${p.brand === "sc" && scNet(p.price) !== p.price ? `<small>${w("net", { a: money(scNet(p.price)) })}</small>` : ""}</div>${qty(p)}</div>
       ${p.shades && cart[p.id] ? `<div class="field" style="margin:8px 0 0"><input data-shade="${esc(p.id)}" maxlength="40" aria-label="${w("shade")}" placeholder="${w("shadePh")}" value="${esc(cart[p.id].shade || "")}"></div>` : ""}</div></div>`;
   const oLine = i => `<div class="shline"><div>${nm(i)}${i.shade ? ` · ${esc(i.shade)}` : ""}<small>${esc(i.size || "")}${i.size ? "&ensp;" : ""}× ${i.q}</small></div><span>${money(i.price * i.q)}</span></div>`;
   function order(o) {
@@ -110,7 +137,7 @@
       <button type="button" class="cp" style="padding-left:0;color:var(--muted)" data-shx="${esc(o.id)}">${w("cancel")}</button></div>` : "";
     return `<div class="card" style="margin-bottom:12px" id="so-${esc(o.id)}"><div class="gord" style="padding:0 0 8px"><div class="r1"><span>${esc(o.no)}</span><b>${money(o.total)}</b></div>
       <span class="st ${o.status === "pending" ? "req" : o.status === "arrived" ? "sent" : o.status === "cancelled" ? "x" : ""}">${w(st)}</span><small>${when(o.created_at)}</small></div>
-      ${o.items.map(oLine).join("")}${o.status === "arrived" ? `<p class="up-note">${w("r5")}</p>` : ""}${pay}</div>`;
+      ${o.items.map(oLine).join("")}${o.calc && o.status !== "cancelled" ? `<div style="padding:8px 0 0">${sums(o.calc)}</div>` : ""}${o.status === "arrived" ? `<p class="up-note">${w("r5")}</p>` : ""}${pay}</div>`;
   }
   const rules = () => { const b = new Set(lines().map(x => x.p.brand)), all = !b.size;
     return ["r1", "r2", ...(all || b.has("pola") ? ["r3p"] : []), ...(all || b.has("sc") ? ["r3s"] : []), ...(b.size > 1 ? ["r3b"] : []), "r4", "r5"].map(k => `<li>${w(k)}</li>`).join(""); };
@@ -121,7 +148,7 @@
     const head = `<a href="#" class="mpback" data-gostudio>${w("back")}</a><div class="eyebrow">Shop</div><h1>${w("title")}</h1><p class="sub">${w("lead")}</p>`;
     if (page === "check") {
       const ls = lines();
-      box.innerHTML = `${head}<section><div class="sec-head"><h2>${w("coT")}</h2></div><div class="card">${ls.length ? `${ls.map(x => oLine({ ...x.p, q: x.q, shade: x.shade })).join("")}
+      box.innerHTML = `${head}<section><div class="sec-head"><h2>${w("coT")}</h2></div><div class="card">${ls.length ? `${ls.map(x => row(x.p)).join("")}<div style="border-top:1px solid var(--line);padding-top:12px">${sums(calc())}</div>
         <div class="shtot"><span>${w("total")}</span><b>${money(total())}</b></div>
         <div class="field" style="margin:14px 0 0"><label for="sh-note">${w("note")}</label><textarea id="sh-note" maxlength="300">${esc(note)}</textarea></div>` : `<p class="sub">${w("empty")}</p>`}</div></section>
         ${ls.length ? `<section><div class="sec-head"><h2>${w("rT")}</h2></div><ul class="shr">${rules()}</ul></section>` : ""}
@@ -133,7 +160,7 @@
     const inB = data.products.filter(p => p.brand === brand), cats = [...new Set(inB.map(p => p.cat))];
     if (cat && !cats.includes(cat)) cat = "";
     box.innerHTML = `${head}${tabs}<section style="margin-top:12px"><div class="shtabs">${["", ...cats].map(c => `<button type="button" data-shc="${c}" class="${c === cat ? "on" : ""}">${c ? W[lang].cats[c] || c : w("all")}</button>`).join("")}</div></section>
-      <section style="margin-top:14px">${cats.filter(c => !cat || c === cat).map(c => `<div class="card" style="margin-bottom:12px;padding-bottom:4px"><h2>${W[lang].cats[c] || c}</h2>${inB.filter(p => p.cat === c).map(row).join("")}</div>`).join("")}</section>
+      <section style="margin-top:14px">${cats.filter(c => !cat || c === cat).map(c => `<div class="card" style="margin-bottom:12px;padding-bottom:4px"><h2>${W[lang].cats[c] || c}</h2>${inB.filter(p => p.cat === c).map(p => row(p)).join("")}</div>`).join("")}</section>
       <details class="card mrules"><summary>${w("rT")} →</summary><ul class="shr" style="margin-top:10px">${rules()}</ul></details>
       ${count() ? `<div class="shbar"><button type="button" class="btn solid full" data-shpage="check"><span>${w("bar", { n: count(), a: money(total()) })}</span><span>${w("see")} →</span></button></div>` : ""}`;
   }
@@ -141,7 +168,7 @@
 
   document.addEventListener("click", async e => {
     const q = s => e.target.closest(s);
-    if (q("[data-goshop]")) { e.preventDefault(); page = data.orders.some(o => ["pending", "arrived"].includes(o.status)) && !count() ? "orders" : count() ? "check" : "list"; render(); showView("shop"); load(); return; }
+    const go = q("[data-goshop]"); if (go) { e.preventDefault(); page = go.dataset.goshop || (data.orders.some(o => ["pending", "arrived"].includes(o.status)) && !count() ? "orders" : count() ? "check" : "list"); render(); showView("shop"); load(); return; }
     let b;
     if ((b = q("[data-shq]"))) { const p = prod(b.dataset.id); if (!p) return; const c = cart[p.id] || { q: 0 }, n = c.q + Number(b.dataset.shq);
       if (n > 9) { toast(w("max")); return; }

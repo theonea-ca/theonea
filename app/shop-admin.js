@@ -24,12 +24,12 @@
     const acts = o.status === "pending" ? pay + B("paid", "已收款", "solid") + B("cancel", "取消") : o.status === "paid" ? B("ordered", "已订货", "solid") + B("arrived", "已到店") + B("cancel", "取消")
       : o.status === "ordered" ? B("arrived", "已到店", "solid") + B("cancel", "取消") : o.status === "arrived" ? B("msg", "复制取货消息") + B("picked", "已取货", "solid") : late ? pay + B("paid", "后来收到钱了") : "";
     return `<div class="bal-row" style="flex-wrap:wrap"><div style="flex:1 1 230px;min-width:0"><div><b style="font-weight:500">${esc(o.no)}</b> · ${esc(o.client_name)} · ${$m(o.total_cents)}</div><div class="sub" style="font-size:12.5px">${ST[o.status]}${late ? "（超时未付）" : o.cancelled_by === "client" ? "（客人取消）" : ""}</div>
-      <div class="meta">${o.items.map(i => `${esc(i.zh)}${i.shade ? " · 色号 " + esc(i.shade) : ""} × ${i.q}`).join("<br>")}${o.note ? `<br>客人备注：${esc(o.note)}` : ""}${o.admin_note ? `<br>我的备注：${esc(o.admin_note)}` : ""}<br>下单 ${fmtDT(o.created_at)}${o.status === "pending" ? ` · ${fmtDT(o.expires_at)} 自动取消` : ""}${o.paid_at ? ` · 收款 ${fmtDT(o.paid_at)}（${esc(o.pay_method || "")}）` : ""}${o.arrived_at ? ` · 到店 ${fmtDT(o.arrived_at)}` : ""}${o.picked_at ? ` · 取货 ${fmtDT(o.picked_at)}` : ""}</div></div>
+      <div class="meta">${o.items.map(i => `${esc(i.zh)}${i.shade ? " · 色号 " + esc(i.shade) : ""} × ${i.q}`).join("<br>")}${o.calc && o.calc.sc_list ? `<br>修丽可官网价 ${$m(o.calc.sc_list)} → 结算 ${$m(o.calc.sc)}` : ""}${o.note ? `<br>客人备注：${esc(o.note)}` : ""}${o.admin_note ? `<br>我的备注：${esc(o.admin_note)}` : ""}<br>下单 ${fmtDT(o.created_at)}${o.status === "pending" ? ` · ${fmtDT(o.expires_at)} 自动取消` : ""}${o.paid_at ? ` · 收款 ${fmtDT(o.paid_at)}（${esc(o.pay_method || "")}）` : ""}${o.arrived_at ? ` · 到店 ${fmtDT(o.arrived_at)}` : ""}${o.picked_at ? ` · 取货 ${fmtDT(o.picked_at)}` : ""}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${acts}${B("note", "备注")}</div></div>`;
   }
   function form(p) {
     const F = (k, l, v, x = "") => `<div class="field"><label class="l">${l}</label><input data-sf="${k}" value="${esc(v ?? "")}" style="${inp}" ${x}></div>`;
-    return `<div style="padding:12px 0 16px;border-bottom:1px solid var(--line)"><div class="grid2">${F("name_zh", "中文名", p.name_zh)}${F("name_en", "英文名", p.name_en)}${F("size", "规格", p.size)}${F("price", "加元售价", p.price_cents == null ? "" : p.price_cents / 100, 'type="number" min="1" step="0.01" inputmode="decimal"')}
+    return `<div style="padding:12px 0 16px;border-bottom:1px solid var(--line)"><div class="grid2">${F("name_zh", "中文名", p.name_zh)}${F("name_en", "英文名", p.name_en)}${F("size", "规格", p.size)}${F("price", p.brand === "sc" ? "官网价（加元，税前）" : "加元售价", p.price_cents == null ? "" : p.price_cents / 100, 'type="number" min="1" step="0.01" inputmode="decimal"')}
       <div class="field"><label class="l">分类</label><select data-sf="cat" style="${inp}">${Object.entries(CAT).map(([k, v]) => `<option value="${k}" ${k === p.cat ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       ${F("fit", "适合的肤质字母", p.fit)}${F("avoid", "不推荐的肤质字母", p.avoid)}</div>
       <p class="sub" style="font-size:12px">O 油 · D 干 · S 敏感 · R 耐受 · P 色素 · N 非色素 · W 皱纹 · T 紧致。用于「为你推荐」，不填就不会被推荐。</p>
@@ -50,6 +50,9 @@
       ${past.length ? `<details ${showAll ? "open" : ""} data-spast style="margin-top:12px"><summary class="sub" style="cursor:pointer;padding:8px 0">已完成 / 已取消 · ${past.length}</summary>${past.slice(0, 60).map(orow).join("")}</details>` : ""}
       <details ${openO ? "open" : ""} data-sset style="margin-top:8px"><summary class="sub" style="cursor:pointer;padding:8px 0">开放、价格和上架</summary>
         <div style="margin-top:6px">${sw("open_sc", "向客人开放 修丽可", n("sc"))}${sw("open_pola", "向客人开放 POLA", n("pola"))}</div>
+        <div class="sub" style="margin-top:14px"><b style="font-weight:500;color:var(--ink)">修丽可结算</b><br>官网价合计 ×（1 + 税）×（1 − 优惠）。产品里填的是官网价。</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><div style="flex:1 1 90px"><label class="l" for="s-tax">税 %</label><input id="s-tax" type="number" min="0" max="30" step="1" inputmode="numeric" value="${s.sc_tax}" style="${inp}"></div><div style="flex:1 1 90px"><label class="l" for="s-off">优惠 %（八折填 20）</label><input id="s-off" type="number" min="0" max="90" step="1" inputmode="numeric" value="${s.sc_off}" style="${inp}"></div><button type="button" class="btn solid sm" data-sa="scsave" style="min-height:42px">保存</button></div>
+        <p class="sub" style="margin-top:6px">例：官网价 $230 → 结算 $${(Math.round(23000 * (100 + s.sc_tax) * (100 - s.sc_off) / 10000) / 100).toFixed(2)}</p>
         <div class="sub" style="margin-top:14px"><b style="font-weight:500;color:var(--ink)">POLA 加元价</b><br>日元价 × 汇率 ×（1 + 加价），进位到整数加元。加价要包含日本运费、进口税和你的利润。</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><div style="flex:1 1 110px"><label class="l" for="s-rate">1 日元 = 加元</label><input id="s-rate" type="number" step="0.0001" min="0" inputmode="decimal" placeholder="今天的汇率" value="${s.jpy_rate ?? ""}" style="${inp}"></div><div style="flex:1 1 90px"><label class="l" for="s-mk">加价 %</label><input id="s-mk" type="number" step="1" min="0" inputmode="numeric" value="${s.jpy_rate ? s.jpy_markup : ""}" style="${inp}"></div><button type="button" class="btn solid sm" data-sa="reprice" style="min-height:42px">更新全部 POLA 价格</button></div>
         <p class="sub" id="s-prev" style="margin-top:6px"></p>
@@ -91,7 +94,10 @@
       if (k === "brand") { br = v; edit = null; render(); } else if (k === "filt") { filt = v; edit = null; render(); }
       else if (k === "edit") { edit = { ...D.products.find(p => p.id === v) }; render(); } else if (k === "close") { edit = null; render(); }
       else if (k === "new") { edit = { isNew: true, id: `${br}-x${Date.now().toString(36)}`, brand: br, cat: "serum", sort: 9000, name_zh: "", name_en: "", size: "", price_cents: null, fit: "", avoid: "", hold: "", active: true, img: null }; render(); }
-      else if (k === "reprice") {
+      else if (k === "scsave") {
+        const x = +$("#s-tax").value, y = +$("#s-off").value; if (!Number.isInteger(x) || x < 0 || x > 30 || !Number.isInteger(y) || y < 0 || y > 90) { toast("税 0–30，优惠 0–90，填整数"); return; }
+        try { await DB.shopTable("shop_settings", { sc_tax: x, sc_off: y }, "id", true); toast("已保存"); } catch (z) { fail(z); } load();
+      } else if (k === "reprice") {
         const r = +$("#s-rate").value, m = $("#s-mk").value; if (!(r > 0 && r < 1) || m === "" || +m < 0) { toast("请填写汇率和加价"); return; }
         if (!(await ask("更新全部 POLA 价格？", "会重新计算所有 POLA 产品的加元价，包括你手动改过的。已经下的订单不受影响。", "更新"))) return;
         try { const c = await DB.shopRpc("shop_reprice", { p_rate: r, p_markup: +m }); toast(`已更新 ${c} 款`); } catch (z) { fail(z); } load();
