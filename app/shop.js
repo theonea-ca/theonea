@@ -12,7 +12,8 @@
       r4: "只限到工作室自取，不邮寄：171 Queens Ave，从 Lash Fairies Salon 的玻璃门进。", r5: "取货请先约时间，或下次护理时一起拿。到店后请在 30 天内取走。", rT: "下单前请看",
       payT: "请用 EMT 付款", payTo: "收款邮箱", payMsg: "转账备注", payAmt: "金额", payBy: "请在 {a} 前付款", copy: "复制", copied: "已复制", payAlt: "不方便用 EMT？请微信联系我们。",
       s_pending: "待付款", s_paid: "已付款，准备订货", s_ordered: "已订货，等待到店", s_arrived: "已到店，可以来取", s_picked: "已取货", s_cancelled: "已取消", s_expired: "超过 48 小时未付款，已取消",
-      cancel: "取消订单", cancelAsk: "确定取消这个订单吗？如果已经转账，请不要取消，直接联系我们。", cancelled: "订单已取消", noOrders: "还没有订单。", okT: "订单已提交",
+      cancel: "取消订单", cancelAsk: "确定取消这个订单吗？如果已经转账，请不要取消，直接联系我们。", cancelled: "订单已取消", noOrders: "还没有订单。", okT: "订单已提交", recH: "订单记录", d_created_at: "下单", d_paid_at: "已收到付款", d_ordered_at: "已订货", d_arrived_at: "到店", d_picked_at: "取货", d_cancelled_at: "取消",
+      pm: { "e-Transfer": "EMT", "微信": "微信", "支付宝": "支付宝", "现金": "现金", "其他": "其他方式" },
       e_price_changed: "价格有更新，已刷新，请再确认一次", e_unavailable: "有产品暂时不能订了，已从订单里移除", e_too_many: "你有 3 个订单还没付款，请先处理", e_shade: "请填写色号", e_x: "提交失败，请稍后再试", max: "每款最多 9 件",
       cats: { clean: "卸妆洁面", toner: "化妆水", serum: "精华", retinol: "视黄醇", eye: "眼部", moist: "乳液面霜", mask: "面膜按摩", sun: "防晒", lip: "唇部", base: "底妆", set: "套盒", hand: "护手霜", hair: "头发护理", inner: "内服" }
     },
@@ -26,7 +27,8 @@
       r4: "Studio pickup only, no shipping: 171 Queens Ave, through the Lash Fairies Salon glass doors.", r5: "Please arrange a pickup time first, or collect it at your next treatment. Pick up within 30 days of arrival.", rT: "Before you order",
       payT: "Please pay by e-Transfer", payTo: "Send to", payMsg: "Message", payAmt: "Amount", payBy: "Please pay by {a}", copy: "Copy", copied: "Copied", payAlt: "Can't use e-Transfer? Email us at hello@theonea.ca.",
       s_pending: "Awaiting payment", s_paid: "Paid, preparing to order", s_ordered: "Ordered, on its way to the studio", s_arrived: "Ready for pickup", s_picked: "Picked up", s_cancelled: "Cancelled", s_expired: "Not paid within 48 hours, cancelled",
-      cancel: "Cancel order", cancelAsk: "Cancel this order? If you've already sent the e-Transfer, please contact us instead.", cancelled: "Order cancelled", noOrders: "No orders yet.", okT: "Order placed",
+      cancel: "Cancel order", cancelAsk: "Cancel this order? If you've already sent the e-Transfer, please contact us instead.", cancelled: "Order cancelled", noOrders: "No orders yet.", okT: "Order placed", recH: "Order record", d_created_at: "Placed", d_paid_at: "Payment received", d_ordered_at: "Ordered", d_arrived_at: "Arrived at studio", d_picked_at: "Picked up", d_cancelled_at: "Cancelled",
+      pm: { "e-Transfer": "e-Transfer", "微信": "WeChat Pay", "支付宝": "Alipay", "现金": "Cash", "其他": "Other" },
       e_price_changed: "Prices were updated. Please check your order again", e_unavailable: "An item is no longer available and was removed", e_too_many: "You have 3 unpaid orders. Please take care of those first", e_shade: "Please enter a shade", e_x: "Couldn't place the order. Please try again later", max: "Up to 9 of each",
       cats: { clean: "Cleansers", toner: "Toners", serum: "Serums", retinol: "Retinol", eye: "Eyes", moist: "Moisturizers", mask: "Masks", sun: "Sunscreen", lip: "Lips", base: "Base makeup", set: "Sets", hand: "Hand care", hair: "Hair care", inner: "Supplements" }
     }
@@ -127,6 +129,8 @@
       <div class="b"><div><b>${money(p.price)}</b>${p.brand === "sc" ? `<small>${w(data.sc.member ? "netM" : "net", { a: money(scNet(p.price)) })}</small>${!data.sc.member && data.sc.moff ? `<small><a href="#" data-gorules style="color:var(--ink)">${w("netM", { a: money(scNet(p.price, data.sc.moff)) })}</a></small>` : ""}` : ""}</div>${qty(p)}</div>
       ${p.shades && cart[p.id] ? `<div class="field" style="margin:8px 0 0"><input data-shade="${esc(p.id)}" maxlength="40" aria-label="${w("shade")}" placeholder="${w("shadePh")}" value="${esc(cart[p.id].shade || "")}"></div>` : ""}</div></div>`;
   const oLine = i => `<div class="shline"><div>${nm(i)}${i.shade ? ` · ${esc(i.shade)}` : ""}<small>${esc(i.size || "")}${i.size ? "&ensp;" : ""}× ${i.q}</small></div><span>${money(i.price * i.q)}</span></div>`;
+  const full = iso => new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en-CA", { timeZone: "America/Toronto", year: "numeric", month: "short", day: "numeric" }).format(new Date(iso));
+  const record = o => o.status === "pending" ? "" : `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div class="shsum b"><span>${w("recH")}</span><span></span></div>${["created_at", "paid_at", "ordered_at", "arrived_at", "picked_at", "cancelled_at"].filter(k => o[k]).map(k => `<div class="shsum"><span>${w("d_" + k)}${k === "paid_at" && o.pay_method ? ` · ${esc(W[lang].pm[o.pay_method] || o.pay_method)}` : ""}</span><span>${full(o[k])}</span></div>`).join("")}${o.note ? `<div class="shsum"><span>${esc(o.note)}</span></div>` : ""}</div>`;
   function order(o) {
     const st = o.status === "cancelled" && o.by === "expired" ? "s_expired" : "s_" + o.status;
     const pay = o.status === "pending" ? `<div class="shpay"><b style="font-weight:500">${w("payT")}</b>
@@ -137,7 +141,7 @@
       <button type="button" class="cp" style="padding-left:0;color:var(--muted)" data-shx="${esc(o.id)}">${w("cancel")}</button></div>` : "";
     return `<div class="card" style="margin-bottom:12px" id="so-${esc(o.id)}"><div class="gord" style="padding:0 0 8px"><div class="r1"><span>${esc(o.no)}</span><b>${money(o.total)}</b></div>
       <span class="st ${o.status === "pending" ? "req" : o.status === "arrived" ? "sent" : o.status === "cancelled" ? "x" : ""}">${w(st)}</span><small>${when(o.created_at)}</small></div>
-      ${o.items.map(oLine).join("")}${o.calc && o.status !== "cancelled" ? `<div style="padding:8px 0 0">${sums(o.calc)}</div>` : ""}${o.status === "arrived" ? `<p class="up-note">${w("r5")}</p>` : ""}${pay}</div>`;
+      ${o.items.map(oLine).join("")}${o.calc && o.status !== "cancelled" ? `<div style="padding:8px 0 0">${sums(o.calc)}</div>` : ""}${o.status === "arrived" ? `<p class="up-note">${w("r5")}</p>` : ""}${record(o)}${pay}</div>`;
   }
   const rules = () => { const b = new Set(lines().map(x => x.p.brand)), all = !b.size;
     return ["r1", "r2", ...(all || b.has("pola") ? ["r3p"] : []), ...(all || b.has("sc") ? ["r3s"] : []), ...(b.size > 1 ? ["r3b"] : []), "r4", "r5"].map(k => `<li>${w(k)}</li>`).join(""); };

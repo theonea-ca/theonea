@@ -81,7 +81,7 @@ create or replace function public._shop_expire() returns void language sql secur
 $$;
 create or replace function public._shop_pub(o public.shop_orders) returns json language sql stable set search_path = public as $$
   select json_build_object('id', o.id, 'no', o.no, 'items', o.items, 'total', o.total_cents, 'calc', o.calc, 'note', o.note, 'status', o.status,
-    'by', o.cancelled_by, 'created_at', o.created_at, 'expires_at', o.expires_at, 'paid_at', o.paid_at,
+    'by', o.cancelled_by, 'created_at', o.created_at, 'expires_at', o.expires_at, 'paid_at', o.paid_at, 'pay_method', o.pay_method, 'cancelled_at', o.cancelled_at,
     'ordered_at', o.ordered_at, 'arrived_at', o.arrived_at, 'picked_at', o.picked_at);
 $$;
 
