@@ -33,6 +33,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .who label{font-size:14px}
 .who input{font:inherit;font-size:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;width:min(100%,240px)}
 .who input::placeholder{color:rgba(255,255,255,.5)}
+.cform{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}.cform[hidden],.hello[hidden]{display:none}
+.who #code{letter-spacing:.12em;text-transform:uppercase}.who #code::placeholder{letter-spacing:0;text-transform:none}
+.hello{font-size:16px}
 .snd{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#F1ECE1;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(54px,11.5vw,80px);gap:clamp(4px,1vw,7px)}
 .d{position:relative;border:0;padding:0;background:var(--num);border-radius:3px;perspective:600px}
@@ -49,6 +52,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes shine{0%{filter:brightness(1.8)}100%{filter:none}}
 .d.used{cursor:default}
 .d.used .face{display:none}
+.d.used.mine{cursor:pointer}
+.grid.done .d:not(.used){cursor:default;opacity:.62}
 .d.used .in{background:#DCD4C3;color:#6f6a61}
 .d.used .in b{display:block;font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(16px,3.4vw,22px);color:#a8946e}
 .status{max-width:780px;margin:0 auto;padding:14px 0 0;text-align:center;color:#F1ECE1;font-size:14px}
@@ -109,8 +114,12 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px calc(28
 
 <section class="tray" aria-label="盲盒抽屉 Drawers">
   <div class="who">
-    <label for="client">客人名字（可选） · Client name</label>
-    <input id="client" autocomplete="off" placeholder="例如 Amy">
+    <form id="cform" class="cform">
+      <label for="code">你的专属码 · Your code</label>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="8 位 · 8 characters">
+      <button class="snd" type="submit">确认 · Enter</button>
+    </form>
+    <span id="hello" class="hello" hidden></span>
     <button class="snd" id="mute" aria-pressed="true">声音：开 · Sound on</button>
   </div>
   <div class="inner"><div class="grid" id="grid"></div></div>
@@ -139,26 +148,19 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px calc(28
 </section>
 
 <section class="admin" id="admin">
-  <h2>店内设置 · Studio settings</h2>
+  <h2>这台设备的旧抽奖记录</h2>
   <div class="panel">
-    <table>
-      <thead><tr><th>奖品</th><th>概率权重</th><th>剩余库存</th></tr></thead>
-      <tbody id="cfg"></tbody>
-    </table>
-    <p class="small">权重越大越容易抽到；库存为0的奖品不会再出现。开哪一格不影响结果，礼物在开格时按概率和库存抽出。设置和记录只保存在这台设备的浏览器里。</p>
-    <div class="row">
-      <button class="btn ghost" id="refill">装满新的一盒（重置24格）</button>
-      <button class="btn ghost" id="copy">复制抽奖记录</button>
-      <button class="btn ghost" id="reset">恢复默认设置</button>
-    </div>
+    <p class="small" style="margin-top:0">盲盒已改成一人一码。生成抽奖码、改库存、看结果都在 <a href="../app/admin.html">后台</a> 的「盲盒」里。这里只保留改版前存在这台设备上的记录，方便核对。</p>
     <div class="log" id="log"></div>
+    <div class="row"><button class="btn ghost" id="copy">复制记录</button></div>
   </div>
 </section>
 
 <footer>The ONEA · Slow Beauty · One Ritual<br>171 Queens Ave, London ON</footer>
 
 <canvas id="fx" aria-hidden="true"></canvas>
-<script src="event.js?v=1"></script>
+<script src="../app/config.js?v=20261215t"></script>
+<script src="event.js?v=2"></script>
 <script>
 {
 const E=window.ONEA_BOX;
@@ -182,60 +184,73 @@ $('plist').innerHTML=E.prizes.map(x=>`<div><div class="z">${esc(x.zh)}</div><div
 const DEF=E.prizes;
 // [number, col, row, width, height] on a 6-column grid
 const L=[[1,1,1,2,1],[3,3,1,2,2],[5,5,1,2,1],[2,1,2,2,1],[14,5,2,1,2],[7,6,2,1,1],[19,6,3,1,1],[8,1,3,1,2],[11,2,3,2,1],[16,4,3,1,2],[4,2,4,2,2],[12,5,4,1,1],[22,6,4,1,2],[6,1,5,1,1],[9,4,5,2,1],[17,1,6,3,2],[10,4,6,2,2],[18,6,6,1,1],[13,6,7,1,2],[20,1,8,2,1],[21,3,8,1,3],[15,4,8,2,1],[23,1,9,2,2],[24,4,9,3,2]];
-const KEY='onea:box:'+E.id;
-let st;
-const fresh=()=>({p:DEF.map(x=>({id:x.id,w:x.w,s:x.stock||0})),log:[],open:{}});
-const load=()=>{try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(!st||!st.p)st=fresh();if(!st.open)st.open={};if(!st.log)st.log=[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const P=id=>DEF.find(x=>x.id===id);
-const cfgOf=id=>{let c=st.p.find(x=>x.id===id);if(!c){const d=P(id);c={id,w:d?d.w:0,s:d?d.stock||0:0};st.p.push(c)}return c};
-const has=x=>x.unlimited||cfgOf(x.id).s>0;
+const CFG=window.ONEA_CONFIG||{};
+const rpc=(fn,body)=>fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',
+  headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey,'Content-Type':'application/json'},
+  body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+// me = 当前这个码的状态（抽奖和库存都在数据库里，见 box.sql）
+let me=null,busy=false;
+const MSG={
+  need:'请先输入你的专属码 · Please enter your code first',
+  invalid:'这个码无效，请和 The ONEA 确认 · This code isn\'t valid. Please check with The ONEA',
+  old:'这个码属于另一期活动 · This code is for a different event',
+  net:'网络不太顺，请再试一次 · Connection issue, please try again',
+  empty:'礼物暂时开不了，请联系 The ONEA · Please contact The ONEA to open your gift',
+  wait:'请稍等… · One moment…',
+  done:'你的礼物已经打开了，点那一格可以再看一次 · Your gift is open. Tap its drawer to see it again'};
+const say=k=>{$('status').textContent=MSG[k]||k};
 
 const renderGrid=()=>{
+  const mine=me&&me.prize?me.drawer:0;
+  $('grid').classList.toggle('done',!!mine);
   $('grid').innerHTML=L.map(([n,c,r,w,h])=>{
-    const got=st.open[n];const p=got&&P(got);
-    return`<button class="d${got?' used':''}" data-n="${n}" style="grid-area:${r}/${c}/span ${h}/span ${w}" aria-label="${got?'已打开 Opened ':'打开第'}${n}${got?'':'格 Open drawer'}" ${got?'disabled':''}>
+    const got=n===mine;const p=got&&P(me.prize);
+    return`<button class="d${got?' used mine':''}" data-n="${n}" style="grid-area:${r}/${c}/span ${h}/span ${w}" aria-label="${got?`第${n}格，已打开 Drawer ${n}, opened`:`打开第${n}格 Open drawer ${n}`}" ${mine&&!got?'disabled':''}>
       <span class="in">${got?`<span><b>${n}</b>${p?esc(p.short):''}</span>`:''}</span>
       <span class="face"><span class="n">${n}</span></span></button>`}).join('');
-  const left=L.filter(x=>!st.open[x[0]]).length;
-  $('status').textContent=left?`${E.pickMsg.zh} · ${E.pickMsg.en}（还剩 ${left} 格）`:'这一盒已经开完啦 · This box is all opened';
 };
-const renderCfg=()=>{
-  $('cfg').innerHTML=DEF.map(x=>{const c=cfgOf(x.id);return`<tr><td>${esc(x.zh)}</td><td><input type="number" min="0" id="w-${x.id}" value="${c.w}" aria-label="权重"></td><td>${x.unlimited?'无限 · Unlimited':`<input type="number" min="0" id="s-${x.id}" value="${c.s}" aria-label="库存">`}</td></tr>`}).join('');
-  $('log').innerHTML=st.log.length?st.log.slice().reverse().map(l=>`<div>${esc(l.t)} · 第${esc(l.k||'-')}格 · ${esc(l.n||'—')} · ${esc(P(l.id)?.zh||l.id)}</div>`).join(''):'<div>还没有抽奖记录</div>';
+const renderWho=()=>{
+  $('cform').hidden=!!me;$('hello').hidden=!me;
+  $('hello').textContent=me?(me.name?`你好，${me.name} · Hi ${me.name}`:'欢迎 · Welcome'):'';
 };
-$('cfg').addEventListener('change',e=>{
-  const [k,id]=e.target.id.split('-');cfgOf(id)[k]=Math.max(0,Math.floor(+e.target.value||0));save();renderCfg();
-});
-
-const pick=()=>{
-  const pool=DEF.filter(x=>has(x)&&cfgOf(x.id).w>0);
-  const tot=pool.reduce((a,x)=>a+ +cfgOf(x.id).w,0);
-  if(!tot)return null;
-  let r=Math.random()*tot;
-  for(const x of pool){r-=cfgOf(x.id).w;if(r<0)return x}
-  return pool[pool.length-1];
+const enter=async raw=>{
+  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code){say('need');$('code').focus();return}
+  if(busy)return;busy=true;say('wait');
+  try{
+    const r=await rpc('box_state',{p_code:code});
+    if(!r.ok)say('invalid');
+    else if(r.event!==E.id)say('old');
+    else{me={code,name:r.name||'',drawer:r.drawer,prize:r.prize};renderWho();renderGrid();
+      if(me.prize){say('done');reveal(true)}else say(`${E.pickMsg.zh} · ${E.pickMsg.en}`)}
+  }catch(e){say('net')}
+  busy=false;
+  if(!me)$('code').value=code;
 };
+$('cform').addEventListener('submit',e=>{e.preventDefault();enter($('code').value)});
 
 /* ---- draw ---- */
-let busy=false;
-$('grid').addEventListener('click',e=>{
-  const d=e.target.closest('.d');if(!d||busy||d.classList.contains('used'))return;
-  const n=+d.dataset.n;const x=pick();
-  if(!x){$('status').textContent='奖品已全部抽完 · All gifts have been drawn';return}
-  busy=true;
-  d.querySelector('.in').innerHTML=`<span>${esc(x.short)}</span>`;
-  d.classList.add('shake');snd.rattle();
-  setTimeout(()=>{d.classList.remove('shake');d.classList.add('opening');snd.pop();
-    const r=d.getBoundingClientRect();fx.burst(r.left+r.width/2,r.top+r.height/2,x.rare?110:60,x.rare)},620);
-  if(!x.unlimited){const c=cfgOf(x.id);c.s=Math.max(0,c.s-1)}
-  const nm=$('client').value.trim();
-  const t=new Date();const ts=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-  st.open[n]=x.id;st.log.push({t:ts,k:n,n:nm,id:x.id});save();renderCfg();
-  setTimeout(()=>show(x,n,nm),1500);
+const reveal=quiet=>{const x=P(me.prize)||{zh:'你的礼物',en:'Your gift',type:''};show(x,me.drawer,me.name,quiet)};
+$('grid').addEventListener('click',async e=>{
+  const d=e.target.closest('.d');if(!d||busy)return;
+  if(!me){say('need');$('code').focus();return}
+  if(me.prize){if(d.classList.contains('mine'))reveal(true);return}
+  const n=+d.dataset.n;
+  busy=true;d.classList.add('shake');snd.rattle();say('wait');
+  const t0=Date.now();let r;
+  try{r=await rpc('box_draw',{p_code:me.code,p_drawer:n})}catch(_){r={ok:false,error:'net'}}
+  if(!r.ok){d.classList.remove('shake');busy=false;say(r.error);return}
+  me.drawer=r.drawer;me.prize=r.prize;
+  if(r.again){busy=false;renderGrid();say('done');reveal(true);return}   // 已经在别处开过
+  const x=P(r.prize)||{};
+  await new Promise(f=>setTimeout(f,Math.max(0,620-(Date.now()-t0))));
+  d.querySelector('.in').innerHTML=`<span>${esc(x.short||'')}</span>`;
+  d.classList.remove('shake');d.classList.add('opening');snd.pop();
+  const b=d.getBoundingClientRect();fx.burst(b.left+b.width/2,b.top+b.height/2,x.rare?110:60,x.rare);
+  setTimeout(()=>{say('done');reveal(false)},880);
 });
-const show=(x,n,nm)=>{
+const show=(x,n,nm,quiet)=>{
   $('rno').textContent=n;
   const tg=$('rtag');tg.textContent=x.rare?'稀有好礼 · Rare gift':'恭喜 · Congratulations';tg.className='tag'+(x.rare?' rare':'');
   $('rzh').textContent=x.zh;$('ren').textContent=x.en;
@@ -244,23 +259,21 @@ const show=(x,n,nm)=>{
   $('rnote').innerHTML=`<p>${esc(no.zh)}</p><p>${esc(no.en)}</p>`;
   $('card').classList.toggle('rare',!!x.rare);
   $('veil').classList.add('on');$('done').focus();
+  if(quiet)return;
   if(x.rare){snd.fanfare();fx.rain(140)}else{snd.chime();fx.burst(innerWidth/2,innerHeight*.35,50,false)}
 };
-$('done').addEventListener('click',()=>{$('veil').classList.remove('on');busy=false;$('client').value='';renderGrid()});
+$('done').addEventListener('click',()=>{$('veil').classList.remove('on');busy=false;renderGrid()});
 
-/* ---- studio settings: open with theonea.ca/box/#studio ---- */
+/* ---- 改版前存在这台设备上的记录：theonea.ca/box/#studio（只读） ---- */
+let old=[];try{old=(JSON.parse(localStorage.getItem('onea:box:'+E.id))||{}).log||[]}catch(e){}
 const adm=()=>$('admin').classList.toggle('on',location.hash==='#studio');
 addEventListener('hashchange',adm);adm();
+$('log').innerHTML=old.length?old.slice().reverse().map(l=>`<div>${esc(l.t)} · 第${esc(l.k||'-')}格 · ${esc(l.n||'—')} · ${esc(P(l.id)?.zh||l.id)}</div>`).join(''):'<div>这台设备上没有旧记录</div>';
 $('copy').addEventListener('click',async e=>{
-  const txt=st.log.map(l=>`${l.t}\t${l.k||''}\t${l.n||''}\t${P(l.id)?.zh||l.id}`).join('\n')||'—';
+  const txt=old.map(l=>`${l.t}\t${l.k||''}\t${l.n||''}\t${P(l.id)?.zh||l.id}`).join('\n')||'—';
   try{await navigator.clipboard.writeText(txt);e.target.textContent='已复制'}catch(_){e.target.textContent='复制失败'}
-  setTimeout(()=>e.target.textContent='复制抽奖记录',1600);
+  setTimeout(()=>e.target.textContent='复制记录',1600);
 });
-const twice=(btn,label,msg,fn)=>{let armed=false;btn.addEventListener('click',()=>{
-  if(!armed){armed=true;btn.textContent=msg;setTimeout(()=>{armed=false;btn.textContent=label},3000);return}
-  armed=false;btn.textContent=label;fn()})};
-twice($('refill'),'装满新的一盒（重置24格）','再点一次确认',()=>{st.open={};save();renderGrid()});
-twice($('reset'),'恢复默认设置','再点一次确认（库存、格子和记录都会清空）',()=>{st=fresh();save();renderGrid();renderCfg()});
 
 /* ---- sound (synthesized) ---- */
 let ac=null,muted=false;
@@ -303,7 +316,8 @@ const fx={
   rain(n){if(still)return;for(let i=0;i<n;i++)setTimeout(()=>add(Math.random()*innerWidth,-10,(Math.random()-.5)*2,1+Math.random()*3,true),i*12);go()}
 };
 
-load();renderGrid();renderCfg();
+renderGrid();
+{const c=new URLSearchParams(location.search).get('c');if(c)enter(c);else say('need')}
 }
 </script>
 </body>

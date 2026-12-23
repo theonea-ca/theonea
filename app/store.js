@@ -403,7 +403,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -861,6 +861,22 @@
       if (!LIVE) return giftDemo.save(id, patch);
       const db = await sb();
       const { data, error } = await db.from("gift_orders").update(patch).eq("id", id).select().single();
+      if (error) throw error; return data;
+    },
+    /* ---------- 盲盒：一人一码（后台；表和函数在 box/box.sql） ---------- */
+    async boxLoad(ev) {
+      if (!LIVE) throw new Error("demo");
+      const db = await sb();
+      const sync = await db.rpc("box_sync", { p_event: ev.id, p_prizes: ev.prizes });
+      if (sync.error) throw sync.error;
+      const [p, c] = await Promise.all([
+        db.from("box_prizes").select("*").eq("event_id", ev.id).order("sort"),
+        db.from("box_codes").select("*").eq("event_id", ev.id).order("created_at", { ascending: false }).limit(1000)]);
+      if (p.error) throw p.error; if (c.error) throw c.error;
+      return { prizes: p.data, codes: c.data };
+    },
+    async boxRpc(fn, args) {
+      const db = await sb(); const { data, error } = await db.rpc(fn, args);
       if (error) throw error; return data;
     },
     /* ---------- 中文 → 英文翻译（后台，DeepL） ---------- */
