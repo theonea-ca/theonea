@@ -15,7 +15,7 @@ create table if not exists public.shop_settings (
   jpy_markup numeric(6,2) not null default 0 check (jpy_markup between 0 and 500)
 );
 insert into public.shop_settings (id) values (true) on conflict do nothing;
--- 修丽可结算价 = 官网价合计 ×（1 + 税%）×（1 − 优惠%），四舍五入到分
+-- 修丽可结算价 = 官网价合计 ×（1 + 税%），会员再 ×（1 − 优惠%），四舍五入到分。会员身份由 is_member_phone 判断
 alter table public.shop_settings add column if not exists sc_tax integer not null default 13 check (sc_tax between 0 and 30);
 alter table public.shop_settings add column if not exists sc_off integer not null default 20 check (sc_off between 0 and 90);
 
@@ -88,13 +88,14 @@ $$;
 -- ---------- 客人：产品 + 自己的订单 ----------
 create or replace function public.shop_get(p_phone text, p_code text)
 returns json language plpgsql security definer set search_path = public as $$
-declare a record; s public.shop_settings;
+declare a record; s public.shop_settings; mem boolean;
 begin
   select * into a from public._shelf_auth(p_phone, p_code);
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
   perform public._shop_expire();
   select * into s from public.shop_settings;
-  return json_build_object('ok', true, 'sc', json_build_object('tax', s.sc_tax, 'off', s.sc_off),
+  mem := coalesce(public.is_member_phone((select phone from public.clients where id = a.cid)), false);
+  return json_build_object('ok', true, 'sc', json_build_object('tax', s.sc_tax, 'off', case when mem then s.sc_off else 0 end, 'moff', s.sc_off, 'member', mem),
     'products', (select coalesce(json_agg(json_build_object('id', p.id, 'brand', p.brand, 'cat', p.cat, 'zh', p.name_zh, 'en', p.name_en,
         'size', p.size, 'price', p.price_cents, 'img', p.img, 'shades', p.shades, 'fit', p.fit, 'avoid', p.avoid,
         'note', json_build_object('zh', p.note_zh, 'en', p.note_en)) order by p.brand desc, p.sort), '[]'::json)
@@ -111,7 +112,7 @@ returns json language plpgsql security definer set search_path = public as $$
 declare a record; s public.shop_settings; c public.clients; o public.shop_orders; x jsonb; p public.shop_products;
   lines jsonb := '[]'; tot integer := 0; q integer; sh text; k text; b bytea; nt text := nullif(btrim(coalesce(p_note, '')), '');
   abc constant text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; rows_html text := '';
-  sc_list integer := 0; sc_tot integer := 0; pola integer := 0;
+  sc_list integer := 0; sc_tot integer := 0; pola integer := 0; off integer;
 begin
   select * into a from public._shelf_auth(p_phone, p_code);
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
@@ -135,16 +136,17 @@ begin
       'q', q, 'price', p.price_cents, 'shade', case when p.shades then sh else '' end);
     rows_html := rows_html || onea_h(p.name_zh) || ' × ' || q || case when p.shades then ' · ' || onea_h(sh) else '' end || '<br>';
   end loop;
-  sc_tot := round(sc_list::numeric * (100 + s.sc_tax) * (100 - s.sc_off) / 10000)::int;
+  select * into c from public.clients where id = a.cid;
+  off := case when coalesce(public.is_member_phone(c.phone), false) then s.sc_off else 0 end;   -- 只有会员有优惠
+  sc_tot := round(sc_list::numeric * (100 + s.sc_tax) * (100 - off) / 10000)::int;
   tot := sc_tot + pola;
   if p_total is distinct from tot then return json_build_object('ok', false, 'error', 'price_changed'); end if;
-  select * into c from public.clients where id = a.cid;
   for i in 1..5 loop
     b := uuid_send(gen_random_uuid()); k := 'P';
     for j in 0..4 loop k := k || substr(abc, (get_byte(b, j) & 31) + 1, 1); end loop;
     insert into public.shop_orders (no, client_id, client_name, client_phone, items, total_cents, note, calc)
       values (k, a.cid, coalesce(c.name, ''), coalesce(c.phone, ''), lines, tot, nt,
-        jsonb_build_object('sc_list', sc_list, 'tax', s.sc_tax, 'off', s.sc_off, 'sc', sc_tot, 'pola', pola)) on conflict (no) do nothing returning * into o;
+        jsonb_build_object('sc_list', sc_list, 'tax', s.sc_tax, 'off', off, 'sc', sc_tot, 'pola', pola)) on conflict (no) do nothing returning * into o;
     exit when o.id is not null;
   end loop;
   if o.id is null then return json_build_object('ok', false, 'error', 'try_again'); end if;

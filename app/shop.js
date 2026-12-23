@@ -7,7 +7,7 @@
       lead: "在这里下单，EMT 付款，产品到店后来工作室自取。", mine: "我的订单", all: "全部", recT: "为你推荐", recS: "根据你的皮肤档案挑选：{a}。拿不准的话，先问问我们再下单。", recMore: "了解更多产品 →", recWarn: "你的档案里写了要避开：{a}。成分请先和我们确认再下单。", why: "适合：{a}", cart: "购物车 · {n} 件 · {a}",
       add: "加入购物车", less: "减少", more: "增加", shade: "色号", shadePh: "想要的色号", bar: "{n} 件 · {a}", see: "去购物车",
       coT: "购物车", total: "合计（加元）", note: "备注（可不填）", place: "提交订单", placing: "正在提交…", keep: "继续选购", empty: "购物车是空的。",
-      cList: "修丽可 · 加拿大官网价", cTax: "加 {a}% 税后", cOff: "The ONEA 优惠 {a}%", cSc: "修丽可小计", cPola: "POLA 小计", cNote: "{a}% 是用来对照官网含税价的，The ONEA 不另外收 HST。", net: "结算 {a}",
+      cList: "修丽可 · 加拿大官网价", cTax: "官网含税价（{a}%）", cOff: "会员优惠 {a}%", cSc: "修丽可小计", cPola: "POLA 小计", cNote: "总价按官网含税价计算，The ONEA 不另外收 HST。", net: "总价 {a}", netM: "会员价 {a}", join: "会员买修丽可享 {p}% 优惠，这单可以省 {a}。了解会员 →",
       r1: "收到付款后才开始订货。", r2: "48 小时内没有付款，订单会自动取消。", r3p: "POLA 从日本订货，约 3–4 周到店，从收款那天开始算。", r3s: "修丽可在加拿大订货，到店后会通知你。", r3b: "同一张订单到齐后一起取。想先拿修丽可的话，请和 POLA 分开下单。",
       r4: "只限到工作室自取，不邮寄：171 Queens Ave，从 Lash Fairies Salon 的玻璃门进。", r5: "取货请先约时间，或下次护理时一起拿。到店后请在 30 天内取走。", rT: "下单前请看",
       payT: "请用 EMT 付款", payTo: "收款邮箱", payMsg: "转账备注", payAmt: "金额", payBy: "请在 {a} 前付款", copy: "复制", copied: "已复制", payAlt: "不方便用 EMT？请微信联系我们。",
@@ -21,7 +21,7 @@
       lead: "Order here, pay by e-Transfer, and pick up at the studio when it arrives.", mine: "My orders", all: "All", recT: "Picked for your skin", recS: "Chosen from your skin profile: {a}. Not sure? Ask us before ordering.", recMore: "Explore more products →", recWarn: "Your profile says to avoid: {a}. Please check ingredients with us before ordering.", why: "Good for: {a}", cart: "Cart · {n} item(s) · {a}",
       add: "Add to cart", less: "Less", more: "More", shade: "Shade", shadePh: "Shade you'd like", bar: "{n} item(s) · {a}", see: "View cart",
       coT: "Your cart", total: "Total (CAD)", note: "Note (optional)", place: "Place order", placing: "Placing…", keep: "Keep shopping", empty: "Your cart is empty.",
-      cList: "SkinCeuticals · Canadian site price", cTax: "With {a}% tax", cOff: "The ONEA {a}% off", cSc: "SkinCeuticals subtotal", cPola: "POLA subtotal", cNote: "The {a}% is only there to match the official site's after-tax price. The ONEA doesn't charge HST.", net: "You pay {a}",
+      cList: "SkinCeuticals · Canadian site price", cTax: "Site price with {a}% tax", cOff: "Member discount {a}%", cSc: "SkinCeuticals subtotal", cPola: "POLA subtotal", cNote: "Total is based on the official site's after-tax price. The ONEA doesn't charge HST on top.", net: "Total {a}", netM: "Member price {a}", join: "Members get {p}% off SkinCeuticals. You'd save {a} on this order. About membership →",
       r1: "We order your products once payment is received.", r2: "Unpaid orders are cancelled automatically after 48 hours.", r3p: "POLA is ordered from Japan and takes about 3–4 weeks, counted from the day we receive payment.", r3s: "SkinCeuticals is ordered within Canada. We'll let you know when it arrives.", r3b: "Items in one order are picked up together. To get SkinCeuticals sooner, please order it separately from POLA.",
       r4: "Studio pickup only, no shipping: 171 Queens Ave, through the Lash Fairies Salon glass doors.", r5: "Please arrange a pickup time first, or collect it at your next treatment. Pick up within 30 days of arrival.", rT: "Before you order",
       payT: "Please pay by e-Transfer", payTo: "Send to", payMsg: "Message", payAmt: "Amount", payBy: "Please pay by {a}", copy: "Copy", copied: "Copied", payAlt: "Can't use e-Transfer? Email us at hello@theonea.ca.",
@@ -60,8 +60,8 @@
   const saveCart = () => store.set("cart", cart);
   const prod = id => (data && data.products || []).find(p => p.id === id);
   const lines = () => Object.entries(cart).map(([id, c]) => ({ p: prod(id), q: c.q, shade: c.shade || "" })).filter(x => x.p && x.q > 0);
-  // 和 shop.sql 用同一个公式：官网价合计 ×（1 + 税%）×（1 − 优惠%）
-  const scNet = c => Math.round(c * (100 + data.sc.tax) * (100 - data.sc.off) / 10000);
+  // 和 shop.sql 用同一个公式：官网价合计 ×（1 + 税%），会员再 ×（1 − 优惠%）
+  const scNet = (c, off = data.sc.off) => Math.round(c * (100 + data.sc.tax) * (100 - off) / 10000);
   const calc = () => { const f = b => lines().filter(x => x.p.brand === b).reduce((a, x) => a + x.p.price * x.q, 0), l = f("sc"); return { sc_list: l, tax: data.sc.tax, off: data.sc.off, sc: scNet(l), pola: f("pola") }; };
   const total = () => { const c = calc(); return c.sc + c.pola; };
   const sums = c => { const r = (l, v, m) => `<div class="shsum ${m || ""}"><span>${l}</span><span>${v}</span></div>`, t2 = Math.round(c.sc_list * (100 + c.tax) / 100);
@@ -124,7 +124,7 @@
       : `<div class="shq"><button type="button" data-shq="1" data-id="${esc(p.id)}">${w("add")}</button></div>`; };
   const row = (p, y) => `<div class="shp"><div class="im ${p.img ? "" : "x"}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : p.brand === "sc" ? "SC" : "P"}</div><div>
       <div class="n">${nm(p)}</div><small>${lang === "zh" ? esc(p.en) + (p.size ? " · " : "") : ""}${esc(p.size)}</small>${y ? `<small style="color:var(--ink)">${w("why", { a: esc(y) })}</small>` : ""}${L(p.note) ? `<small style="color:#7A5A3A">${esc(L(p.note))}</small>` : ""}
-      <div class="b"><div><b>${money(p.price)}</b>${p.brand === "sc" && scNet(p.price) !== p.price ? `<small>${w("net", { a: money(scNet(p.price)) })}</small>` : ""}</div>${qty(p)}</div>
+      <div class="b"><div><b>${money(p.price)}</b>${p.brand === "sc" ? `<small>${w(data.sc.member ? "netM" : "net", { a: money(scNet(p.price)) })}</small>${!data.sc.member && data.sc.moff ? `<small><a href="#" data-gorules style="color:var(--ink)">${w("netM", { a: money(scNet(p.price, data.sc.moff)) })}</a></small>` : ""}` : ""}</div>${qty(p)}</div>
       ${p.shades && cart[p.id] ? `<div class="field" style="margin:8px 0 0"><input data-shade="${esc(p.id)}" maxlength="40" aria-label="${w("shade")}" placeholder="${w("shadePh")}" value="${esc(cart[p.id].shade || "")}"></div>` : ""}</div></div>`;
   const oLine = i => `<div class="shline"><div>${nm(i)}${i.shade ? ` · ${esc(i.shade)}` : ""}<small>${esc(i.size || "")}${i.size ? "&ensp;" : ""}× ${i.q}</small></div><span>${money(i.price * i.q)}</span></div>`;
   function order(o) {
@@ -148,7 +148,7 @@
     const head = `<a href="#" class="mpback" data-gostudio>${w("back")}</a><div class="eyebrow">Shop</div><h1>${w("title")}</h1><p class="sub">${w("lead")}</p>`;
     if (page === "check") {
       const ls = lines();
-      box.innerHTML = `${head}<section><div class="sec-head"><h2>${w("coT")}</h2></div><div class="card">${ls.length ? `${ls.map(x => row(x.p)).join("")}<div style="border-top:1px solid var(--line);padding-top:12px">${sums(calc())}</div>
+      box.innerHTML = `${head}<section><div class="sec-head"><h2>${w("coT")}</h2></div><div class="card">${ls.length ? `${ls.map(x => row(x.p)).join("")}<div style="border-top:1px solid var(--line);padding-top:12px">${sums(calc())}${!data.sc.member && data.sc.moff && calc().sc_list ? `<p class="up-note"><a href="#" data-gorules style="color:inherit">${w("join", { p: data.sc.moff, a: money(calc().sc - scNet(calc().sc_list, data.sc.moff)) })}</a></p>` : ""}</div>
         <div class="shtot"><span>${w("total")}</span><b>${money(total())}</b></div>
         <div class="field" style="margin:14px 0 0"><label for="sh-note">${w("note")}</label><textarea id="sh-note" maxlength="300">${esc(note)}</textarea></div>` : `<p class="sub">${w("empty")}</p>`}</div></section>
         ${ls.length ? `<section><div class="sec-head"><h2>${w("rT")}</h2></div><ul class="shr">${rules()}</ul></section>` : ""}
