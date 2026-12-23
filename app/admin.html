@@ -327,7 +327,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -396,7 +396,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261220c"></script>
+<script src="store.js?v=20261223a"></script>
+<script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script>
@@ -451,7 +452,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadSReq(); loadGifts(); loadLetters();
+  loadSReq(); loadGifts(); loadLetters(); loadBox();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -2386,6 +2387,7 @@ function renderDash(){
   const freshIn = intakes.filter(i => !i.handled).length;
   const members = clients.filter(c => membership(c.data).status === "member"), bd = members.filter(isBdMonth);
   const got = new Set(allVouchers.filter(v => v.season_key === bdKey(t)).map(v => v.client_id)), bdTodo = bd.filter(c => !got.has(c.id)).length;
+  const bLive = bData.codes.filter(c => !c.voided_at), bDrawn = bLive.filter(c => c.drawn_at).length, bToGive = bLive.filter(c => c.drawn_at && !c.redeemed_at).length;
   const srSub = sReqs.filter(r => r.submitted_at).length;
   const gNew = gOrders.filter(g => g.status === "requested").length, gPaid = gOrders.filter(g => g.status === "paid").length;
   let last = null; try { last = localStorage.getItem("onea:lastBackup"); } catch(e){}
@@ -2410,8 +2412,9 @@ function renderDash(){
     + ((sReqs.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : `本季开通 ${sReqs.length} 位`, !!srSub, !!srSub) : "")
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${(lData?.shared || []).length} 封分享`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
+    + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["sreq","gifts","vcard","inbox","letters"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["sreq","gifts","vcard","inbox","letters","boxcard"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
 $("#dash").onclick = e => {
   const id = e.target.closest("[data-dash]")?.dataset.dash; if (!id) return;
@@ -2420,6 +2423,75 @@ $("#dash").onclick = e => {
   if (id === "backup") { doBackup(e.target.closest("[data-dash]")); return; }
   dashOpen = dashOpen === id ? null : id; renderDash();
 };
+
+/* ---------- 盲盒：一人一码（活动内容在 box/event.js，数据在 box/box.sql） ---------- */
+const BOX = window.ONEA_BOX || null;
+let bData = { prizes: [], codes: [] }, bErr = false, bPick = "";
+const boxUrl = c => "https://theonea.ca/box/?c=" + c.code;
+const boxPrize = id => BOX.prizes.find(p => p.id === id)?.zh || id;
+const boxMsg = c => `${c.client_name}您好，谢谢你这段时间的支持 🌿 送你一次「${BOX.title.zh}」，点开链接选一个号码，每一格都有礼物，每人限开一格：\n${boxUrl(c)}\n\n`
+  + `Hi ${c.client_name || "there"}, thank you for your support. Here's your ${BOX.title.en}: open the link and pick one number. Every drawer holds a gift, one drawer per client.`;
+async function loadBox(){
+  if (!BOX || !LIVE) return;
+  try { bData = await DB.boxLoad(BOX); bErr = false; }
+  catch(e){ bErr = /box_|schema cache|relation/.test(String(e.message||"")) ? "setup" : true; }
+  renderBox();
+}
+function renderBox(){ _renderBox(); renderDash(); }
+function _renderBox(){
+  const box = $("#boxcard"); if (!box) return;
+  if (bErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">${bErr === "setup" ? "盲盒还没有设置：请先在 Supabase → SQL Editor 运行 box/box.sql。" : "盲盒读取失败，请刷新再试。"}</p></div>`; return; }
+  const live = bData.codes.filter(c => !c.voided_at), has = new Set(live.map(c => c.client_id));
+  const free = clients.filter(c => !has.has(c.id)).sort((a,b) => String(a.name||"").localeCompare(String(b.name||""), "zh"));
+  const rank = c => !c.drawn_at ? 1 : !c.redeemed_at ? 0 : 2;
+  const row = c => {
+    const st = !c.drawn_at ? "还没开" : `${esc(boxPrize(c.prize_id))} · ${c.redeemed_at ? "已领取" : `<span style="color:var(--warn)">待领取</span>`}`;
+    const b = (a, t, k) => `<button type="button" class="btn ${k||"ghost"} sm" data-bx="${a}" data-code="${esc(c.code)}">${t}</button>`;
+    const acts = !c.drawn_at ? b("msg","复制消息","solid") + `<a class="btn ghost sm" style="text-decoration:none" href="${esc(boxUrl(c))}" target="_blank" rel="noopener">在店里开 ↗</a>` + b("void","作废")
+      : c.redeemed_at ? b("unredeem","撤销领取") : b("redeem","已领取","solid");
+    return `<div class="bal-row" style="flex-wrap:wrap"><div style="flex:1 1 200px;min-width:0"><div>${esc(c.client_name || "客人")} · <span class="sub">${st}</span></div>
+      <div class="meta">码 ${esc(c.code)} · 生成 ${fmtDT(c.created_at)}${c.drawn_at ? ` · 第 ${c.drawer} 格 ${fmtDT(c.drawn_at)}` : ""}${c.redeemed_at ? ` · 领取 ${fmtDT(c.redeemed_at)}` : ""}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${acts}</div></div>`;
+  };
+  const num = "width:72px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)";
+  box.innerHTML = `<div class="card" style="margin:0 0 14px">
+    <div class="sec-head"><h2>${esc(BOX.title.zh)} <span class="sub">· 一人一码</span></h2><span class="eyebrow">Mystery box</span></div>
+    <p class="sub" style="margin-top:6px">客人累计实付满额后，选名字生成专属链接。每位客人本期只能有一个码，开过一次就不能再抽。系统不会自动核对消费金额，生成前请先确认。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <select id="bx-client" aria-label="选客人" style="flex:1 1 200px;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><option value="">选客人…</option>${free.map(c => `<option value="${esc(c.id)}" ${c.id===bPick?"selected":""}>${esc(c.name || "未命名")}${c.phone ? " · " + esc(fmtPhone(c.phone)) : ""}</option>`).join("")}</select>
+      <button type="button" class="btn solid" data-bx="new">生成抽奖码</button></div>
+    <div style="margin-top:12px">${live.length ? [...live].sort((a,b) => rank(a)-rank(b)).map(row).join("") : `<p class="sub">还没有发过抽奖码。</p>`}</div>
+    <details style="margin-top:14px" id="bx-stock"><summary class="sub" style="cursor:pointer;padding:8px 0">奖品库存和概率</summary>
+      <p class="sub" style="font-size:12.5px">权重越大越容易抽到。库存为 0 的奖品不会再出现。改完自动保存。</p>
+      ${bData.prizes.map(p => `<div class="bal-row" style="align-items:center;flex-wrap:wrap"><span style="flex:1 1 160px;min-width:0">${esc(boxPrize(p.id))}</span>
+        <label class="sub">权重 <input type="number" min="0" inputmode="numeric" data-bxp="${esc(p.id)}" data-k="weight" value="${p.weight}" style="${num}"></label>
+        ${p.stock === null ? `<span class="sub">库存不限</span>` : `<label class="sub">库存 <input type="number" min="0" inputmode="numeric" data-bxp="${esc(p.id)}" data-k="stock" value="${p.stock}" style="${num}"></label>`}</div>`).join("")}</details></div>`;
+}
+$("#boxcard").addEventListener("change", async e => {
+  if (e.target.id === "bx-client") { bPick = e.target.value; return; }
+  const id = e.target.dataset.bxp; if (!id) return;
+  const p = bData.prizes.find(x => x.id === id), k = e.target.dataset.k, v = Math.floor(Number(e.target.value));
+  if (e.target.value === "" || !(v >= 0)) { e.target.value = p[k]; return; }
+  try { await DB.boxRpc("box_prize_set", { p_event: BOX.id, p_id: id, p_weight: k === "weight" ? v : null, p_stock: k === "stock" ? v : null }); p[k] = v; e.target.value = v; toast("已保存"); }
+  catch(err) { e.target.value = p[k]; toast("保存失败：" + (err.message || "")); }
+});
+$("#boxcard").addEventListener("click", async e => {
+  const b = e.target.closest("[data-bx]"); if (!b) return;
+  const act = b.dataset.bx;
+  if (act === "new") {
+    const id = $("#bx-client").value; if (!id) { toast("请先选客人"); return; }
+    b.disabled = true;
+    try { await DB.boxRpc("box_code_create", { p_event: BOX.id, p_client: id }); bPick = ""; await loadBox(); toast("已生成，点「复制消息」发给客人"); }
+    catch(err) { b.disabled = false; toast("生成失败：" + (err.message || "")); }
+    return;
+  }
+  const c = bData.codes.find(x => x.code === b.dataset.code); if (!c) return;
+  if (act === "msg") { copyText(boxMsg(c)); return; }
+  if (act === "void" && !(await ask("作废这个码？", `${c.client_name} 的链接会马上失效，之后可以重新生成。`, "作废"))) return;
+  try { await DB.boxRpc("box_code_set", { p_code: c.code, p_action: act }); toast(act === "void" ? "已作废" : act === "redeem" ? "已标记领取" : "已撤销"); }
+  catch(err) { toast(/not_changed/.test(err.message || "") ? "状态已经变了，已刷新" : "操作失败：" + (err.message || "")); }
+  loadBox();
+});
 
 /* ---------- 时光信 · 100 Letters（只显示客人勾选「匿名分享」的信） ---------- */
 let lData = null, lErr = false;

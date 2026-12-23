@@ -1,8 +1,10 @@
 /* ============================================================
    The ONEA 盲盒活动设置 · Mystery Box event settings
-   换新活动时只改这个文件。改了 id 之后，格子、库存和记录会自动重新开始。
+   换新活动时只改这个文件。改了 id 之后就是新一期：库存和抽奖码都重新开始。
+   权重 w 和库存 stock 只在新一期第一次打开后台「盲盒」时读取，之后请在后台改。
    To run a new event, edit only this file. Changing "id" starts
-   the drawers, stock and draw log fresh.
+   a new event with fresh stock and codes. w and stock are read once, when the
+   admin Mystery Box panel first opens; after that, change them in admin.
    ============================================================ */
 window.ONEA_BOX = {
   id: "yearend-2026",
@@ -42,7 +44,7 @@ window.ONEA_BOX = {
   notes: {
     item:    { zh: "礼物今天带走，或下次到店领取。", en: "Take it home today, or pick it up at your next visit." },
     service: { zh: "下次预约时使用，有效期至2027年2月28日。", en: "Use it at your next booking. Valid until Feb 28, 2027." },
-    dpl:     { zh: "今天先做光斑测试和皮肤评估，之后另约时间做。有效期至2027年2月28日。", en: "We'll do a patch test and skin assessment today, then book your session. Valid until Feb 28, 2027." }
+    dpl:     { zh: "先到店做光斑测试和皮肤评估，之后另约时间做。有效期至2027年2月28日。", en: "We'll start with a patch test and skin assessment at the studio, then book your session. Valid until Feb 28, 2027." }
   },
 
   /* 活动规则 · Rules */
