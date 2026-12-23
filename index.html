@@ -462,6 +462,10 @@ header.open .menu span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
 .hero h1{font:400 clamp(54px,8.4vw,120px)/.98 var(--disp);letter-spacing:-.012em}
 .hero h1 span{display:block}
 .hero h1 .l2{padding-left:1.15em}
+.hero .eyebrow{font:400 15px/1.5 var(--sans);letter-spacing:.12em;color:var(--mute);margin:0 0 20px}
+.hero h1.ask{font-size:clamp(40px,5.6vw,78px);line-height:1.08;text-wrap:balance}
+.hero h1.ask .zh{font-size:clamp(32px,4.5vw,62px);line-height:1.4;letter-spacing:.04em}
+.hero h1.ask .zh span{white-space:nowrap}
 .hero .sub{margin-top:36px;max-width:30em;font-size:19px;line-height:1.8}
 .hero .sub .zh{font-size:20px;letter-spacing:.06em;line-height:1.9}
 .hfind .entry{margin-top:10px;font-size:14px;line-height:1.6}.hfind .entry .txtlink{margin-right:10px}.hfind .entry>span:not(.txtlink){display:block;color:var(--mute,#6B655C);margin-top:4px}
@@ -771,12 +775,12 @@ html.js .view{display:none!important}html.js .view.cur{display:block!important}
 <div class="hero"><div class="wrap">
   <div>
     <p class="opening" data-until="2026-12-21"><span class="en">Soft opening December 16 · returning clients first</span><span class="zh">新工作室 12 月 16 日起试营业 · 老朋友优先</span></p>
-    <h1 lang="en" aria-label="Skin first. Treatment second."><span>Skin first.</span><span class="l2">Treatment</span><span class="l2">second.</span></h1>
-    <p class="loc"><span class="en">Downtown London, Ontario · One‑to‑one facials &amp; skin care</span><span class="zh">伦敦市中心 · 一对一面部与皮肤护理</span></p>
-    <p class="sub"><span class="en">Personalized facials and skin care in downtown London, Ontario. Every visit begins with a careful look at your skin, not a treatment menu. Take the guesswork out of caring for your skin.</span><span class="zh">安省伦敦市中心的私人面部与皮肤护理工作室。在这里，做脸不是从选项目开始，而是从看懂你的皮肤开始。让照顾皮肤，不再依靠猜测。</span></p>
+    <p class="eyebrow" lang="en">Slow Beauty · One Ritual</p>
+    <h1 class="ask"><span class="en">Buying more skincare, but not seeing a difference?</span><span class="zh"><span>护肤品越买越多，</span><span>皮肤却没变好？</span></span></h1>
+    <p class="sub"><span class="en">We read your skin first, then choose the care. One-on-one facials in London, Ontario.</span><span class="zh">先看懂你的皮肤，再选适合的护理。伦敦安省一对一皮肤护理工作室。</span></p>
     <div class="cta">
-      <a class="btn" href="#first-visit"><span class="en">New here? See your first visit</span><span class="zh">第一次来｜了解初见</span></a>
-      <a class="btn o" href="/book/"><span class="en">Returning? Book online</span><span class="zh">老客预约</span></a>
+      <a class="btn" href="/book/?s=first_visit"><span class="en">Book Your First Visit</span><span class="zh">预约首次护理</span></a>
+      <a class="btn o" href="#first-visit"><span class="en">What to expect</span><span class="zh">先了解初见</span></a>
     </div>
     <p class="quizlink"><a class="txtlink" href="/skintype/"><span class="en">Free 2-minute quiz: what’s your skin personality? →</span><span class="zh">免费 2 分钟测试：你是哪一种护肤人格？→</span></a></p>
     <p class="where"><span class="en">One esthetician · One client at a time · English &amp; Chinese · By appointment</span><span class="zh">一位美容师 · 一次只接待一位客人 · 中英文服务 · 仅限预约</span></p>
