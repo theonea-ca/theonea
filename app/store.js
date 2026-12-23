@@ -403,7 +403,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes","shop_settings","shop_products","shop_orders"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -862,6 +862,19 @@
       const db = await sb();
       const { data, error } = await db.from("gift_orders").update(patch).eq("id", id).select().single();
       if (error) throw error; return data;
+    },
+    /* ---------- 产品订购（shop.sql） ---------- */
+    async shopGet(phone, code) { if (!LIVE) return null; return shelfRpc("shop_get", { p_phone: normPhone(phone), p_code: String(code || "").trim() }); },
+    async shopCreate(phone, code, items, total, note) {
+      if (!LIVE) return null;
+      return shelfRpc("shop_order_create", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_items: items, p_total: total, p_note: note || null });
+    },
+    async shopCancel(phone, code, id) { if (!LIVE) return null; return shelfRpc("shop_order_cancel", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id }); },
+    async shopRpc(fn, args) { const db = await sb(); const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; },
+    async shopAdmin() { return DB.shopRpc("shop_admin_load", {}); },
+    async shopTable(table, row, key, val) {   // 有 key 就更新，没有就新增
+      const db = await sb(); const q = key ? db.from(table).update(row).eq(key, val) : db.from(table).insert(row);
+      const { error } = await q; if (error) throw error;
     },
     /* ---------- 盲盒：一人一码（后台；表和函数在 box/box.sql） ---------- */
     async boxLoad(ev) {

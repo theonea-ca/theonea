@@ -686,6 +686,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
     <div class="view" id="v-profile"></div>
     <div class="view" id="v-member"></div>
     <div class="view" id="v-gift"></div>
+    <div class="view" id="v-shop"></div>
     <div class="view" id="v-studio"></div>
   </main>
   <nav>
@@ -701,7 +702,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261220c"></script>
+<script src="store.js?v=20261223b"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
@@ -998,6 +999,7 @@ async function doLogin(phone, code, silent){
     notes = store.get("notes", null);
     DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
     if (window.LETTERS) LETTERS.load();
+    if (window.SHOP) SHOP.load();
     plus = null;
     DB.shelfPlusStatus(phone, code).then(x => { if (!client) return; if (x && x.ok) { plus = x; renderToday(); } }).catch(()=>{});
     squiz = null;
@@ -1024,7 +1026,7 @@ $("#login-form").addEventListener("submit", e => {
 /* ================= RENDER ================= */
 function renderAll(){
   store.set("cache", client);
-  applyStatic(); renderToday(); renderJourney(); renderShelf(); renderProfile(); renderStudio();
+  applyStatic(); renderToday(); renderJourney(); renderShelf(); renderProfile(); renderStudio(); if (window.SHOP) SHOP.render();
 }
 
 function journeyState(){
@@ -1802,6 +1804,7 @@ function renderProfile(){
     ${L(d.stage) ? `<section><div class="stagecard"><div class="eyebrow">Current Focus</div><div class="sg-t">${esc(L(d.stage))}</div>${L(d.stageNote) ? `<p class="sg-s">${esc(L(d.stageNote))}</p>` : ""}</div></section>` : ""}
     <section><div class="facts">${facts.map(([k,v,e,sub])=>v?`<div class="fact"><div class="k">${k}</div><div class="v">${esc(v)}</div>${sub?`<small class="vsub">${esc(sub)}</small>`:""}</div>`:`<div class="fact pending"><div class="k">${k}</div><div class="vh">${t(e)}</div></div>`).join("")}</div></section>
     ${pathwayCard(s16, d)}
+    <div id="shop-rec">${window.SHOP ? SHOP.rec() : ""}</div>
     ${quizProfile()}
     ${L(d.esthNote) ? `<section><div class="card enote"><div class="eyebrow">From Your Esthetician</div><h2 style="margin-top:4px">${t("eNoteTitle")}</h2><p class="en-body">${esc(L(d.esthNote))}</p>${d.esthNoteAt ? `<small class="en-at">${fmt(d.esthNoteAt)}</small>` : ""}</div></section>` : ""}
     <section><div class="sec-head"><h2>${t("focus")}</h2><span class="eyebrow dup">Focus</span></div><div class="chips">${chips(d.concerns,"concerns","","eFocus")}</div></section>
@@ -1832,7 +1835,7 @@ function renderMember(){
 }
 function showView(v){
   view = v;
-  const tab = v === "member" ? "profile" : v === "gift" ? "studio" : v;
+  const tab = v === "member" ? "profile" : (v === "gift" || v === "shop") ? "studio" : v;
   document.querySelectorAll("nav button").forEach(x=>{ x.classList.toggle("on",x.dataset.v===tab); if (x.dataset.v===tab) x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); });
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="v-"+v));
   window.scrollTo({top:0});
@@ -2935,6 +2938,7 @@ function renderStudio(){
     <section><a class="btn solid" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">${t("book")}</a></section>
     <section><div class="card list">
       ${a(CFG.intakeUrl, t("intake"), t("intakeSub"))}
+      <div id="shop-link" style="display:contents">${window.SHOP ? SHOP.link() : ""}</div>
       ${(()=>{ const n = (gifts||[]).filter(g => g.status === "requested" || g.status === "paid").length;
         return `<a href="#" data-gogift><div>${t("giftTitle")}<small>${n ? t("giftPending",{n}) : t("giftSub")}</small></div><span class="arrow">→</span></a>`; })()}
       <a href="#" data-goinvite><div>${t("ivTitle")}<small>${t("ivStudioSub")}</small></div><span class="arrow">→</span></a>
@@ -2947,7 +2951,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { clearLocal(); squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); if (window.LETTERS) LETTERS.reset(); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { clearLocal(); squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); if (window.LETTERS) LETTERS.reset(); if (window.SHOP) SHOP.reset(); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */
@@ -2970,5 +2974,6 @@ else if (sess) doLogin(sess.phone, sess.code, true); else showLogin();
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e) {} }
 </script>
 <script src="letters.js?v=20261214e"></script>
+<script src="shop.js?v=20261223a"></script>
 </body>
 </html>
