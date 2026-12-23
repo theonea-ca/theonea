@@ -1567,12 +1567,15 @@ function renderPerks(){
   if (perkState === "error") { box.innerHTML = `<p class="sub" style="color:var(--warn)">读取失败。如果是第一次用，请先在 Supabase 运行 perks.sql。</p>`; return; }
   const sea = seasonOf(), isMember = membership(cur.data).status === "member", hasBd = cVouchers.some(v => v.season_key === bdKey()), bm = birthMonth(cur), canBd = isMember && bm && isBdMonth(cur) && !hasBd;
   const ST = { open: "可用", used: "已使用", expired: "已过期" };
-  const vrows = cVouchers.map(v => { const st = vStatus(v); return `<div class="bal-row"><div><div>$${v.amount_cents/100} · ${esc(vLabel(v))}</div>
+  const vHistOpen = !!$("#v-hist")?.open;   // 重新渲染时保持展开状态
+  const vrow = v => { const st = vStatus(v); return `<div class="bal-row"><div><div>$${v.amount_cents/100} · ${esc(vLabel(v))}</div>
       <div class="meta">发券 ${fmtDay(v.issued_on)} · 有效至 ${fmtDay(v.expires_on)}${v.used_at ? ` · ${new Date(v.used_at).toLocaleDateString("zh-CN")} 使用` : ""}${v.used_note ? ` · ${esc(v.used_note)}` : ""}</div></div>
       <div class="amt"><span class="sh-st ${st==="open"?"new":"done"}">${ST[st]}</span><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">
         ${st==="open" ? `<button type="button" class="btn ghost sm" data-pk="vmsg" data-id="${esc(v.id)}">复制消息</button><button type="button" class="btn solid sm" data-pk="use" data-id="${esc(v.id)}">核销</button>` : ""}
-        ${v.used_at ? `<button type="button" class="btn ghost sm" data-pk="unuse" data-id="${esc(v.id)}">撤销</button>` : ""}
-        ${!v.used_at ? `<button type="button" class="icon" data-pk="vdel" data-id="${esc(v.id)}" title="删除">✕</button>` : ""}</div></div></div>`; }).join("");
+        ${v.used_at ? `<button type="button" class="btn ghost sm" data-pk="unuse" data-id="${esc(v.id)}">恢复额度</button>` : ""}
+        ${!v.used_at ? `<button type="button" class="icon" data-pk="vdel" data-id="${esc(v.id)}" title="删除">✕</button>` : ""}</div></div></div>`; };
+  const vOpen = cVouchers.filter(v => vStatus(v) === "open");
+  const vPast = cVouchers.filter(v => vStatus(v) !== "open").sort((x, y) => String(y.used_at || y.expires_on).localeCompare(String(x.used_at || x.expires_on)));   // 已核销 / 已过期：收进礼券历史
   const SE = { booked: "已开通", done: "已完成", cancelled: "已取消" };
   const erows = cEdits.map(e => `<div class="bal-row"><div><div>${esc(seasonFromKey(e.season_key).zh)} · ${fmtDay(e.visit_date)}</div>
       <div class="meta">${e.member_price ? "会员价" : "原价"}${e.price_cents != null ? ` $${e.price_cents/100}` : ""}${e.submitted_at ? ` · 客人已提交 ${fmtDay(String(e.submitted_at).slice(0,10))}` : e.status === "booked" ? " · 等客人提交" : ""}${e.note ? ` · ${esc(e.note)}` : ""}</div></div>
@@ -1583,7 +1586,8 @@ function renderPerks(){
   box.innerHTML = `
     <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? `会员 · 本季免费皮肤检测${(cur.data.checks||[]).some(c => c.date && c.date >= sea.start && c.date <= sea.end) ? "<b style='font-weight:500'>已用</b>" : "<b style='font-weight:500;color:var(--warn)'>未用</b>"}` : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button>${!cVouchers.some(v => v.season_key === WELCOME.key) ? `<button type="button" class="btn solid sm" data-pk="issue-welcome">发新家见面礼 $${WELCOME.cents/100}</button>` : ""}</span></div>
-    ${vrows || `<p class="sub">还没有代金券。</p>`}
+    ${vOpen.map(vrow).join("") || `<p class="sub">${vPast.length ? "目前没有可用的代金券。" : "还没有代金券。"}</p>`}
+    ${vPast.length ? `<details id="v-hist" style="margin-top:8px"${vHistOpen ? " open" : ""}><summary class="sub" style="cursor:pointer;padding:8px 0">礼券历史（${vPast.length}）</summary>${vPast.map(vrow).join("")}</details>` : ""}
     <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && freeShelfLeft() > 0 ? "开通本季（入会 / 升级礼 · 免费）" : `开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
     ${f ? `<div class="bal-form" style="margin-top:6px"><div class="grid3">
@@ -1618,9 +1622,14 @@ $("#editor").addEventListener("click", async e => {
       const note = window.prompt("核销备注（可选，只有你看得到），例如：11/28 柔焦护理", "");
       if (note === null) return;
       const r = await DB.voucherUpdate(id, { used_at: new Date().toISOString(), used_note: note.trim() || null });
-      Object.assign(cVouchers.find(x => x.id === id), r); const g = allVouchers.find(x => x.id === id); if (g) g.used_at = r.used_at; renderPerks(); toast("已核销"); return;
+      Object.assign(cVouchers.find(x => x.id === id), r); const g = allVouchers.find(x => x.id === id); if (g) g.used_at = r.used_at; renderPerks(); toast("已核销，已移到「礼券历史」"); return;
     }
-    if (a === "unuse") { if (!(await ask("撤销核销？", "这张代金券会变回「可用」。", "撤销"))) return; const r = await DB.voucherUpdate(id, { used_at: null, used_note: null }); Object.assign(cVouchers.find(x => x.id === id), r); renderPerks(); toast("已撤销"); return; }
+    if (a === "unuse") {
+      const v = cVouchers.find(x => x.id === id), late = v.expires_on < todayStr();
+      if (!(await ask("恢复这张券的额度？", `${late ? `这张券 ${fmtDay(v.expires_on)} 已到期，恢复后会显示「已过期」，仍然不能使用。` : `$${v.amount_cents/100} 会变回「可用」，客人的 App 里也会重新出现。`}核销时间和备注会清除；如果是在预约收款里核销的，记账里的那笔不会跟着改。`, "恢复"))) return;
+      const r = await DB.voucherUpdate(id, { used_at: null, used_note: null }); Object.assign(v, r); const g = allVouchers.find(x => x.id === id); if (g) g.used_at = null;
+      renderPerks(); toast(late ? "已恢复，但这张券已过期" : "已恢复，可以再次使用"); return;
+    }
     if (a === "vdel") { if (!(await ask("删除这张代金券？", "客人那边也会看不到。", "删除"))) return; await DB.voucherDelete(id); cVouchers = cVouchers.filter(x => x.id !== id); allVouchers = allVouchers.filter(x => x.id !== id); renderPerks(); toast("已删除"); return; }
     if (a === "eadd") { editForm = { visit_date: todayStr(), status: "done", member_price: membership(cur.data).status === "member" }; renderPerks(); return; }
     if (a === "ecancel") { editForm = null; renderPerks(); return; }
