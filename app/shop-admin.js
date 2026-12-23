@@ -17,7 +17,7 @@
     const open = D && (D.settings.open_sc || D.settings.open_pola);
     return mk("shop", "产品订单", err ? "—" : a ? `${a} 个待订货` : p ? `${p} 个待付款` : r ? `${r} 个待取货` : open ? "没有待处理" : "还没开放", err === "setup" ? "请先运行 shop.sql" : err ? "读取失败" : open ? "修丽可 · POLA" : "客人现在看不到", !!(a || p), !!(a || err));
   }
-  const readyMsg = o => `${o.client_name}您好，您订的产品到店了 🌿 订单号 ${o.no}。方便的话告诉我哪天来取，或者下次护理时一起带走，请在 30 天内来取。地址：171 Queens Ave，从 Lash Fairies Salon 的玻璃门进。\n\nHi ${o.client_name || "there"}, your order ${o.no} has arrived. Let me know when you'd like to pick it up, or collect it at your next treatment, within 30 days please. 171 Queens Ave, through the Lash Fairies Salon glass doors.`;
+  const readyMsg = o => `${o.client_name}您好，您订的产品到店了 🌿 订单号 ${o.no}。方便的话告诉我哪天来取，或者下次护理时一起带走。地址：171 Queens Ave，从 Lash Fairies Salon 的玻璃门进。\n\nHi ${o.client_name || "there"}, your order ${o.no} has arrived. Let me know when you'd like to pick it up, or collect it at your next treatment. 171 Queens Ave, through the Lash Fairies Salon glass doors.`;
   function orow(o) {
     const B = (a, t, k) => `<button type="button" class="btn ${k || "ghost"} sm" data-so="${a}" data-id="${o.id}">${t}</button>`, late = o.status === "cancelled" && o.cancelled_by === "expired";
     const pay = `<select data-som="${o.id}" aria-label="付款方式" style="font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card)"><option>e-Transfer</option><option>微信</option><option>支付宝</option><option>现金</option><option>其他</option></select>`;

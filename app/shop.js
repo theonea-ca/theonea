@@ -3,13 +3,13 @@
 (function () {
   const W = {
     zh: {
-      title: "护肤产品", sub: "修丽可 · POLA，到店自取", pend: "{n} 个订单待付款", ready: "有产品到店了，可以来取", back: "← 返回工作室",
-      lead: "在这里下单，EMT 付款，产品到店后来工作室自取。", mine: "我的订单", all: "全部", recT: "为你推荐", recS: "根据你的皮肤档案挑选：{a}。拿不准的话，先问问我们再下单。", recMore: "了解更多产品 →", recWarn: "你的档案里写了要避开：{a}。成分请先和我们确认再下单。", why: "适合：{a}", cart: "购物车 · {n} 件 · {a}",
+      title: "护肤产品", sub: "修丽可 · POLA", pend: "{n} 个订单待付款", ready: "有产品到店了，可以来取", back: "← 返回工作室",
+      lead: "在这里下单，EMT 付款，产品到店后通知你来取。", mine: "我的订单", all: "全部", recT: "为你推荐", recS: "根据你的皮肤档案挑选：{a}。拿不准的话，先问问我们再下单。", recMore: "了解更多产品 →", recWarn: "你的档案里写了要避开：{a}。成分请先和我们确认再下单。", why: "适合：{a}", cart: "购物车 · {n} 件 · {a}",
       add: "加入购物车", less: "减少", more: "增加", shade: "色号", shadePh: "想要的色号", bar: "{n} 件 · {a}", see: "去购物车",
-      coT: "购物车", total: "合计（加元）", note: "备注（可不填）", place: "提交订单", placing: "正在提交…", keep: "继续选购", empty: "购物车是空的。",
+      coT: "购物车", total: "合计（加元）", note: "备注（可不填）· 需要邮寄请写在这里", place: "提交订单", placing: "正在提交…", keep: "继续选购", empty: "购物车是空的。",
       cList: "修丽可 · 加拿大官网价", cTax: "官网含税价（{a}%）", cOff: "会员优惠 {a}%", cSc: "修丽可小计", cPola: "POLA 小计", cNote: "总价按官网含税价计算，The ONEA 不另外收 HST。", net: "总价 {a}", netM: "会员价 {a}", join: "会员买修丽可享 {p}% 优惠，这单可以省 {a}。了解会员 →",
-      r1: "收到付款后才开始订货。", r2: "48 小时内没有付款，订单会自动取消。", r3p: "POLA 从日本订货，约 3–4 周到店，从收款那天开始算。", r3s: "修丽可在加拿大订货，到店后会通知你。", r3b: "同一张订单到齐后一起取。想先拿修丽可的话，请和 POLA 分开下单。",
-      r4: "只限到工作室自取，不邮寄：171 Queens Ave，从 Lash Fairies Salon 的玻璃门进。", r5: "取货请先约时间，或下次护理时一起拿。到店后请在 30 天内取走。", rT: "下单前请看",
+      r1: "收到付款后才开始订货。", r2: "48 小时内没有付款，订单会自动取消。", r3p: "POLA 从日本订货，海关时长不固定，约 3–4 周到店，请您耐心等待。", r3s: "修丽可约 1–2 周到店，到店后会通知你。",
+      r4: "工作室自取。邮寄需另付邮费。", r5: "取货请先约时间，或下次护理时一起拿。", rT: "下单前请看",
       payT: "请用 EMT 付款", payTo: "收款邮箱", payMsg: "转账备注", payAmt: "金额", payBy: "请在 {a} 前付款", copy: "复制", copied: "已复制", payAlt: "不方便用 EMT？请微信联系我们。",
       s_pending: "待付款", s_paid: "已付款，准备订货", s_ordered: "已订货，等待到店", s_arrived: "已到店，可以来取", s_picked: "已取货", s_cancelled: "已取消", s_expired: "超过 48 小时未付款，已取消",
       cancel: "取消订单", cancelAsk: "确定取消这个订单吗？如果已经转账，请不要取消，直接联系我们。", cancelled: "订单已取消", noOrders: "还没有订单。", okT: "订单已提交", recH: "订单记录", d_created_at: "下单", d_paid_at: "已收到付款", d_ordered_at: "已订货", d_arrived_at: "到店", d_picked_at: "取货", d_cancelled_at: "取消",
@@ -18,13 +18,13 @@
       cats: { clean: "卸妆洁面", toner: "化妆水", serum: "精华", retinol: "视黄醇", eye: "眼部", moist: "乳液面霜", mask: "面膜按摩", sun: "防晒", lip: "唇部", base: "底妆", set: "套盒", hand: "护手霜", hair: "头发护理", inner: "内服" }
     },
     en: {
-      title: "Skincare products", sub: "SkinCeuticals · POLA, studio pickup", pend: "{n} order(s) awaiting payment", ready: "Your order is ready for pickup", back: "← Back to Studio",
-      lead: "Order here, pay by e-Transfer, and pick up at the studio when it arrives.", mine: "My orders", all: "All", recT: "Picked for your skin", recS: "Chosen from your skin profile: {a}. Not sure? Ask us before ordering.", recMore: "Explore more products →", recWarn: "Your profile says to avoid: {a}. Please check ingredients with us before ordering.", why: "Good for: {a}", cart: "Cart · {n} item(s) · {a}",
+      title: "Skincare products", sub: "SkinCeuticals · POLA", pend: "{n} order(s) awaiting payment", ready: "Your order is ready for pickup", back: "← Back to Studio",
+      lead: "Order here, pay by e-Transfer, and we'll let you know when it's ready to pick up.", mine: "My orders", all: "All", recT: "Picked for your skin", recS: "Chosen from your skin profile: {a}. Not sure? Ask us before ordering.", recMore: "Explore more products →", recWarn: "Your profile says to avoid: {a}. Please check ingredients with us before ordering.", why: "Good for: {a}", cart: "Cart · {n} item(s) · {a}",
       add: "Add to cart", less: "Less", more: "More", shade: "Shade", shadePh: "Shade you'd like", bar: "{n} item(s) · {a}", see: "View cart",
-      coT: "Your cart", total: "Total (CAD)", note: "Note (optional)", place: "Place order", placing: "Placing…", keep: "Keep shopping", empty: "Your cart is empty.",
+      coT: "Your cart", total: "Total (CAD)", note: "Note (optional) · Tell us here if you'd like it shipped", place: "Place order", placing: "Placing…", keep: "Keep shopping", empty: "Your cart is empty.",
       cList: "SkinCeuticals · Canadian site price", cTax: "Site price with {a}% tax", cOff: "Member discount {a}%", cSc: "SkinCeuticals subtotal", cPola: "POLA subtotal", cNote: "Total is based on the official site's after-tax price. The ONEA doesn't charge HST on top.", net: "Total {a}", netM: "Member price {a}", join: "Members get {p}% off SkinCeuticals. You'd save {a} on this order. About membership →",
-      r1: "We order your products once payment is received.", r2: "Unpaid orders are cancelled automatically after 48 hours.", r3p: "POLA is ordered from Japan and takes about 3–4 weeks, counted from the day we receive payment.", r3s: "SkinCeuticals is ordered within Canada. We'll let you know when it arrives.", r3b: "Items in one order are picked up together. To get SkinCeuticals sooner, please order it separately from POLA.",
-      r4: "Studio pickup only, no shipping: 171 Queens Ave, through the Lash Fairies Salon glass doors.", r5: "Please arrange a pickup time first, or collect it at your next treatment. Pick up within 30 days of arrival.", rT: "Before you order",
+      r1: "We order your products once payment is received.", r2: "Unpaid orders are cancelled automatically after 48 hours.", r3p: "POLA is ordered from Japan. Customs times vary, so please allow about 3–4 weeks. Thank you for your patience.", r3s: "SkinCeuticals takes about 1–2 weeks. We'll let you know when it arrives.",
+      r4: "Pick up at the studio. Shipping is available for an extra postage fee.", r5: "Please arrange a pickup time first, or collect it at your next treatment.", rT: "Before you order",
       payT: "Please pay by e-Transfer", payTo: "Send to", payMsg: "Message", payAmt: "Amount", payBy: "Please pay by {a}", copy: "Copy", copied: "Copied", payAlt: "Can't use e-Transfer? Email us at hello@theonea.ca.",
       s_pending: "Awaiting payment", s_paid: "Paid, preparing to order", s_ordered: "Ordered, on its way to the studio", s_arrived: "Ready for pickup", s_picked: "Picked up", s_cancelled: "Cancelled", s_expired: "Not paid within 48 hours, cancelled",
       cancel: "Cancel order", cancelAsk: "Cancel this order? If you've already sent the e-Transfer, please contact us instead.", cancelled: "Order cancelled", noOrders: "No orders yet.", okT: "Order placed", recH: "Order record", d_created_at: "Placed", d_paid_at: "Payment received", d_ordered_at: "Ordered", d_arrived_at: "Arrived at studio", d_picked_at: "Picked up", d_cancelled_at: "Cancelled",
@@ -144,7 +144,7 @@
       ${o.items.map(oLine).join("")}${o.calc && o.status !== "cancelled" ? `<div style="padding:8px 0 0">${sums(o.calc)}</div>` : ""}${o.status === "arrived" ? `<p class="up-note">${w("r5")}</p>` : ""}${record(o)}${pay}</div>`;
   }
   const rules = () => { const b = new Set(lines().map(x => x.p.brand)), all = !b.size;
-    return ["r1", "r2", ...(all || b.has("pola") ? ["r3p"] : []), ...(all || b.has("sc") ? ["r3s"] : []), ...(b.size > 1 ? ["r3b"] : []), "r4", "r5"].map(k => `<li>${w(k)}</li>`).join(""); };
+    return ["r1", "r2", ...(all || b.has("pola") ? ["r3p"] : []), ...(all || b.has("sc") ? ["r3s"] : []), "r4", "r5"].map(k => `<li>${w(k)}</li>`).join(""); };
   function render() {
     const box = $("#v-shop"); if (!box || !client || !data) return;
     const brands = ["sc", "pola"].filter(b => data.products.some(p => p.brand === b));

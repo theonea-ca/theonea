@@ -212,8 +212,8 @@ begin
       nm := onea_h(o.client_name);
       perform onea_send_mail(em, '你的产品到店了 · Your order is ready for pickup · ' || o.no,
         onea_mail_wrap(nm || '，你订的产品到店了<br><span style="font-size:15px;color:#5C584F">Hi ' || nm || ', your order has arrived</span>',
-          onea_bi('订单号 <b>' || o.no || '</b>。请先和我们约一个取货时间，或者在下次护理时一起带走。请在 30 天内来取。<br>地址：171 Queens Ave，从 Lash Fairies Salon 的玻璃大门进入。回复这封邮件就可以约时间。',
-                  'Order <b>' || o.no || '</b>. Please arrange a pickup time with us first, or collect it at your next treatment. Please pick it up within 30 days.<br>171 Queens Ave, through the Lash Fairies Salon glass doors. Just reply to this email to set a time.')));
+          onea_bi('订单号 <b>' || o.no || '</b>。请先和我们约一个取货时间，或者在下次护理时一起带走。<br>地址：171 Queens Ave，从 Lash Fairies Salon 的玻璃大门进入。回复这封邮件就可以约时间。',
+                  'Order <b>' || o.no || '</b>. Please arrange a pickup time with us first, or collect it at your next treatment.<br>171 Queens Ave, through the Lash Fairies Salon glass doors. Just reply to this email to set a time.')));
     end if;
   elsif p_action = 'picked' and o.status = 'arrived' then
     update public.shop_orders set status = 'picked', picked_at = now() where id = p_id returning * into o;
