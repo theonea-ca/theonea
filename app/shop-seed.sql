@@ -132,3 +132,4 @@ insert into public.shop_products (id,brand,cat,sort,name_zh,name_en,size,jpy,pri
 ('pola-84','pola','hand',1183,'POLA 护手霜','POLA The Hand Cream','100 g',4290,null,'shop-img/pola-84.jpg',false,'','','','',''),
 ('pola-85','pola','hand',1184,'香薰护手霜','Aroma Hand Cream','65 g',3080,null,'shop-img/pola-85.jpg',false,'','','','','')
 on conflict (id) do nothing;
+select public._shop_reprice();   -- 按当前汇率算 POLA 加元价

@@ -11,13 +11,19 @@ create table if not exists public.shop_settings (
   id         boolean primary key default true check (id),
   open_sc    boolean not null default false,
   open_pola  boolean not null default false,
-  jpy_rate   numeric(10,6) check (jpy_rate > 0 and jpy_rate < 1),
   jpy_markup numeric(6,2) not null default 0 check (jpy_markup between 0 and 500)
 );
 insert into public.shop_settings (id) values (true) on conflict do nothing;
 -- 修丽可结算价 = 官网价合计 ×（1 + 税%），会员再 ×（1 − 优惠%），四舍五入到分。会员身份由 is_member_phone 判断
 alter table public.shop_settings add column if not exists sc_tax integer not null default 13 check (sc_tax between 0 and 30);
 alter table public.shop_settings add column if not exists sc_off integer not null default 20 check (sc_off between 0 and 90);
+-- POLA 汇率：1 加元 = jpy_per_cad 日元；jpy_on = 汇率日期；jpy_auto = 每天自动更新
+alter table public.shop_settings add column if not exists jpy_per_cad numeric(8,4) not null default 112 check (jpy_per_cad between 50 and 300);
+alter table public.shop_settings add column if not exists jpy_auto boolean not null default true;
+alter table public.shop_settings add column if not exists jpy_on date;
+alter table public.shop_settings add column if not exists jpy_req bigint;
+alter table public.shop_settings drop column if exists jpy_rate;
+drop function if exists public.shop_reprice(numeric, numeric);
 
 create table if not exists public.shop_products (
   id          text primary key check (length(id) between 1 and 60),
@@ -96,8 +102,9 @@ begin
   select * into s from public.shop_settings;
   mem := coalesce(public.is_member_phone((select phone from public.clients where id = a.cid)), false);
   return json_build_object('ok', true, 'sc', json_build_object('tax', s.sc_tax, 'off', case when mem then s.sc_off else 0 end, 'moff', s.sc_off, 'member', mem),
+    'fx', json_build_object('per', s.jpy_per_cad, 'mk', s.jpy_markup),
     'products', (select coalesce(json_agg(json_build_object('id', p.id, 'brand', p.brand, 'cat', p.cat, 'zh', p.name_zh, 'en', p.name_en,
-        'size', p.size, 'price', p.price_cents, 'img', p.img, 'shades', p.shades, 'fit', p.fit, 'avoid', p.avoid,
+        'size', p.size, 'price', p.price_cents, 'jpy', p.jpy, 'img', p.img, 'shades', p.shades, 'fit', p.fit, 'avoid', p.avoid,
         'note', json_build_object('zh', p.note_zh, 'en', p.note_en)) order by p.brand desc, p.sort), '[]'::json)
       from public.shop_products p
       where p.active and p.hold = '' and p.price_cents is not null
@@ -112,7 +119,7 @@ returns json language plpgsql security definer set search_path = public as $$
 declare a record; s public.shop_settings; c public.clients; o public.shop_orders; x jsonb; p public.shop_products;
   lines jsonb := '[]'; tot integer := 0; q integer; sh text; k text; b bytea; nt text := nullif(btrim(coalesce(p_note, '')), '');
   abc constant text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; rows_html text := '';
-  sc_list integer := 0; sc_tot integer := 0; pola integer := 0; off integer;
+  sc_list integer := 0; sc_tot integer := 0; pola integer := 0; off integer; yen integer := 0;
 begin
   select * into a from public._shelf_auth(p_phone, p_code);
   if a.cid is null then return json_build_object('ok', false, 'error', a.err); end if;
@@ -131,9 +138,9 @@ begin
       and ((brand = 'sc' and s.open_sc) or (brand = 'pola' and s.open_pola));
     if not found then return json_build_object('ok', false, 'error', 'unavailable', 'id', x->>'id'); end if;
     if p.shades and sh = '' then return json_build_object('ok', false, 'error', 'shade', 'id', p.id); end if;
-    if p.brand = 'sc' then sc_list := sc_list + p.price_cents * q; else pola := pola + p.price_cents * q; end if;
+    if p.brand = 'sc' then sc_list := sc_list + p.price_cents * q; else pola := pola + p.price_cents * q; yen := yen + coalesce(p.jpy, 0) * q; end if;
     lines := lines || jsonb_build_object('id', p.id, 'brand', p.brand, 'zh', p.name_zh, 'en', p.name_en, 'size', p.size,
-      'q', q, 'price', p.price_cents, 'shade', case when p.shades then sh else '' end);
+      'q', q, 'price', p.price_cents, 'jpy', p.jpy, 'shade', case when p.shades then sh else '' end);
     rows_html := rows_html || onea_h(p.name_zh) || ' × ' || q || case when p.shades then ' · ' || onea_h(sh) else '' end || '<br>';
   end loop;
   select * into c from public.clients where id = a.cid;
@@ -146,7 +153,7 @@ begin
     for j in 0..4 loop k := k || substr(abc, (get_byte(b, j) & 31) + 1, 1); end loop;
     insert into public.shop_orders (no, client_id, client_name, client_phone, items, total_cents, note, calc)
       values (k, a.cid, coalesce(c.name, ''), coalesce(c.phone, ''), lines, tot, nt,
-        jsonb_build_object('sc_list', sc_list, 'tax', s.sc_tax, 'off', off, 'sc', sc_tot, 'pola', pola)) on conflict (no) do nothing returning * into o;
+        jsonb_build_object('sc_list', sc_list, 'tax', s.sc_tax, 'off', off, 'sc', sc_tot, 'pola', pola, 'jpy', yen, 'per', s.jpy_per_cad, 'mk', s.jpy_markup)) on conflict (no) do nothing returning * into o;
     exit when o.id is not null;
   end loop;
   if o.id is null then return json_build_object('ok', false, 'error', 'try_again'); end if;
@@ -180,16 +187,43 @@ begin
     'orders', (select coalesce(json_agg(o order by o.created_at desc), '[]'::json) from (select * from public.shop_orders order by created_at desc limit 500) o));
 end $$;
 
--- POLA 按公式算加元价：日元 × 汇率 ×（1 + 加价%），进位到整数加元
-create or replace function public.shop_reprice(p_rate numeric, p_markup numeric)
+-- POLA：日元价 ÷ 汇率（1 加元 = 多少日元）×（1 + 加价%），四舍五入到分
+create or replace function public._shop_reprice()
 returns integer language plpgsql security definer set search_path = public as $$
 declare n integer;
 begin
-  if not coalesce(public._is_admin(), false) then raise exception 'not_allowed'; end if;
-  if p_rate is null or p_rate <= 0 or p_rate >= 1 or p_markup is null or p_markup < 0 or p_markup > 500 then raise exception 'bad_rate'; end if;
-  update public.shop_settings set jpy_rate = p_rate, jpy_markup = p_markup where id;
-  update public.shop_products set price_cents = (ceil(jpy * p_rate * (1 + p_markup / 100)) * 100)::int where jpy is not null;
+  update public.shop_products p set price_cents = round(p.jpy * 100.0 / s.jpy_per_cad * (1 + s.jpy_markup / 100))::int
+    from public.shop_settings s where p.jpy is not null;
   get diagnostics n = row_count; return n;
+end $$;
+
+-- 自动汇率：加拿大央行 FXCADJPY（每个工作日更新）。send 发请求，apply 几分钟后读结果；和现有汇率差 15% 以上不采用
+create or replace function public._shop_rate_send() returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.shop_settings set jpy_req = net.http_get('https://www.bankofcanada.ca/valet/observations/FXCADJPY/json?recent=1') where jpy_auto;
+end $$;
+create or replace function public._shop_rate_apply() returns void language plpgsql security definer set search_path = public as $$
+declare s public.shop_settings; o jsonb; v numeric;
+begin
+  select * into s from public.shop_settings;
+  if not s.jpy_auto or s.jpy_req is null then return; end if;
+  select content::jsonb->'observations'->0 into o from net._http_response where id = s.jpy_req and status_code = 200;
+  v := round((o->'FXCADJPY'->>'v')::numeric, 2);
+  if v is null or abs(v / s.jpy_per_cad - 1) > 0.15 then return; end if;
+  update public.shop_settings set jpy_per_cad = v, jpy_on = (o->>'d')::date, jpy_req = null;
+  perform public._shop_reprice();
+exception when others then raise warning '_shop_rate_apply: %', sqlerrm;
+end $$;
+
+create or replace function public.shop_rate_set(p_per_cad numeric, p_markup numeric, p_auto boolean)
+returns integer language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce(public._is_admin(), false) then raise exception 'not_allowed'; end if;
+  if p_per_cad is null or p_per_cad not between 50 and 300 or p_markup is null or p_markup < 0 or p_markup > 500 then raise exception 'bad_rate'; end if;
+  update public.shop_settings set jpy_on = case when jpy_per_cad = p_per_cad then jpy_on else (now() at time zone 'America/Toronto')::date end,
+    jpy_per_cad = p_per_cad, jpy_markup = p_markup, jpy_auto = coalesce(p_auto, false) where id;
+  if p_auto then perform public._shop_rate_send(); end if;
+  return public._shop_reprice();
 end $$;
 
 create or replace function public.shop_order_set(p_id uuid, p_action text, p_method text default null, p_note text default null)
@@ -225,7 +259,13 @@ end $$;
 
 revoke all on function public._shop_expire(), public._shop_pub(public.shop_orders), public.shop_get(text, text),
   public.shop_order_create(text, text, jsonb, integer, text), public.shop_order_cancel(text, text, uuid), public.shop_admin_load(),
-  public.shop_reprice(numeric, numeric), public.shop_order_set(uuid, text, text, text) from public, anon, authenticated;
+  public._shop_reprice(), public._shop_rate_send(), public._shop_rate_apply(), public.shop_rate_set(numeric, numeric, boolean), public.shop_order_set(uuid, text, text, text) from public, anon, authenticated;
 grant execute on function public.shop_get(text, text), public.shop_order_create(text, text, jsonb, integer, text),
   public.shop_order_cancel(text, text, uuid) to anon, authenticated;
-grant execute on function public.shop_admin_load(), public.shop_reprice(numeric, numeric), public.shop_order_set(uuid, text, text, text) to authenticated;
+grant execute on function public.shop_admin_load(), public.shop_rate_set(numeric, numeric, boolean), public.shop_order_set(uuid, text, text, text) to authenticated;
+
+-- 每天 3 次取汇率（UTC）；央行在工作日下午更新
+do $$ begin
+  perform cron.schedule('onea-shop-rate-send', '0 4,13,22 * * *', 'select public._shop_rate_send()');
+  perform cron.schedule('onea-shop-rate-apply', '5 4,13,22 * * *', 'select public._shop_rate_apply()');
+end $$;
