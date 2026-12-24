@@ -396,7 +396,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261223a"></script>
+<script src="store.js?v=20261223b"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
@@ -2352,6 +2352,45 @@ function takeFromCash(want){
   const b = allBk().find(z => z.id === doneBk), price = Math.round(Number(b?.total_price)*100)||0;
   return Math.min(want, Math.max(0, price - doneLines.reduce((n,x)=>n+x.c,0)));
 }
+/* 标记已完成 → 自动写进客人档案的「护理记录」，并点亮 Skin Journey 对应的「第一次」。
+   每个项目一条（和会员计次规则一致）；ref 用来在「撤销完成」时找回这几条。 */
+const JK = Object.fromEntries(JOURNEY.map((x, i) => [x.key, i]));
+function visitItem(it){
+  const id = String(it.id || "");
+  if (/^(tbd_|shelf_|skin_check)/.test(id)) return null;   // 待定项目 / 护肤柜 / 单独检测：不算护理记录
+  const j = id === "ipl_consult" ? "" : /^ipl_/.test(id) ? "ipl" : /^dpl_/.test(id) ? "dpl" : /^back_/.test(id) ? "body" : /^add_eye/.test(id) ? "eye" : id === "add_hand" ? "hand" : /^add_/.test(id) ? "" : "facial";
+  const care = /^back_/.test(id) ? (CARE.body ? "body" : "") : id === "add_hand" ? "" : guessCare(`${it.zh || ""} ${it.en || ""}`);
+  return { j, care };
+}
+const syncClient = r => { const c = clients.find(x => x.id === r.id); if (c) { c.data = r.data; c.updated_at = r.updated_at; } };
+async function addVisit(b, paid){   // 返回 ok / none（没档案）/ skip（没有要记的项目）/ fail
+  const c = clientByPhone(b.phone); if (!c) return "none";
+  const p = tParts(Date.parse(b.start_at)), day = `${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`;
+  const list = (b.items || []).map(it => ({ it, v: visitItem(it) })).filter(x => x.v); if (!list.length) return "skip";
+  try {
+    const r = await DB.patchClientData(c.id, d => {
+      migrateJourney(d);
+      d.history = Array.isArray(d.history) ? d.history : [];
+      if (d.history.some(h => h.ref === b.ref)) return false;
+      list.forEach(({ it, v }) => d.history.push({ date: day, name: { zh: it.zh || "", en: it.en || "" }, detail: bi(), care: v.care, careAuto: true, next: "", careNote: bi(), kind: !paid || Number(it.price) === 0 ? "free" : "", ref: b.ref }));
+      d.journey = JOURNEY.map((_, i) => Object.assign({ date:"", done:false, body:bi() }, d.journey?.[i] || {}));
+      list.forEach(({ v }) => { const j = v.j && d.journey[JK[v.j]]; if (j && !j.done) Object.assign(j, { done: true, date: day, ref: b.ref }); });
+    });
+    if (r) syncClient(r); return "ok";
+  } catch(e) { return "fail"; }
+}
+async function dropVisit(b){
+  const c = clientByPhone(b.phone); if (!c) return true;
+  try {
+    const r = await DB.patchClientData(c.id, d => {
+      const n = (d.history || []).length, lit = (d.journey || []).filter(j => j.ref === b.ref);
+      d.history = (d.history || []).filter(h => h.ref !== b.ref);
+      lit.forEach(j => { j.done = false; j.date = ""; delete j.ref; });
+      if (n === d.history.length && !lit.length) return false;
+    });
+    if (r) syncClient(r); return true;
+  } catch(e) { return false; }
+}
 async function setVouchersUsed(add, back, b){   // 返回 true = 有券没处理成功
   let fail = false; const p = tParts(Date.parse(b.start_at));
   for (const id of add) { try { const r = await DB.voucherUpdate(id, { used_at: new Date().toISOString(), used_note: `${p.m}/${p.d} ${bkItems(b)} · ${b.ref}` }); const g = allVouchers.find(x => x.id === id); if (g) g.used_at = r.used_at; const l = doneCtx.vouchers.find(x => x.id === id); if (l) Object.assign(l, r); } catch(e){ fail = true; } }
@@ -2771,20 +2810,23 @@ $("#bk-list").onclick = async e => {
       }
       let balInfo = null;
       if (balMore > 0) { balInfo = await DB.balanceRedeem(doneCtx.cid, balMore, b.ref, zh, en, "预约收款时扣除"); doneCtx.redeemed += balMore; doneCtx.avail -= balMore; }
+      const first = !b.completed_at;
       const r = await DB.updateBooking(b.id, { completed_at: b.completed_at || new Date().toISOString(), pay: lines, paid_cents: sum, pay_note: doneNote.trim() || null });
       Object.assign(b, r);
       const vFail = await setVouchersUsed(vAdd, vBack, b);
       if (balInfo) bkBalMsg[b.id] = bkBalNotice(b.name, { ...balInfo, amt: balMore, zh, en });
+      const vis = first ? await addVisit(b, sum > 0) : "";   // 只在第一次标记完成时写，改收款不会重复记
       doneBk = null; renderBookings();
-      toast(vFail ? "已完成，但有代金券没有核销成功，请到客人档案手动处理" : balInfo ? "已完成 ✓ 已从余额扣款，可以复制通知发给客人" : "已完成 ✓ 已记到记账");
+      if (vis === "fail") { await ask("护理记录没有写进档案", `收款已经记好了，但 ${b.name} 的护理记录没有存上（网络问题）。请打开她的档案，在「护理记录」手动加一条。`, "知道了"); return; }
+      toast(vFail ? "已完成，但有代金券没有核销成功，请到客人档案手动处理" : balInfo ? "已完成 ✓ 已从余额扣款，可以复制通知发给客人" : vis === "ok" ? "已完成 ✓ 已记到记账和客人档案" : vis === "none" ? "已完成 ✓ 已记到记账（这位客人还没有档案）" : "已完成 ✓ 已记到记账");
       return;
     }
     if (act === "undone") {
       const vOld = (b.pay||[]).filter(x => x.v).map(x => x.v), balPaid = (b.pay||[]).filter(x => x.m === "balance").reduce((n,x)=>n+(Number(x.c)||0),0);
-      if (!(await ask("撤销完成？", `${b.name} 这次护理会变回「已确认」，收款记录也会从记账里删除。${vOld.length ? "用过的代金券会退回可用。" : ""}${balPaid ? `从余额扣的 ${money(balPaid)} 不会自动退回，要退请到客人档案「余额 → 调整」。` : ""}`, "撤销"))) return;
+      if (!(await ask("撤销完成？", `${b.name} 这次护理会变回「已确认」，收款记录也会从记账里删除，自动写进档案的护理记录会一起撤回。${vOld.length ? "用过的代金券会退回可用。" : ""}${balPaid ? `从余额扣的 ${money(balPaid)} 不会自动退回，要退请到客人档案「余额 → 调整」。` : ""}`, "撤销"))) return;
       Object.assign(b, await DB.updateBooking(b.id, { completed_at:null, pay:null, paid_cents:null, pay_note:null }));
-      const vFail = await setVouchersUsed([], vOld, b); delete bkBalMsg[b.id];
-      renderBookings(); toast(vFail ? "已撤销，但代金券没有退回成功，请到客人档案手动处理" : "已撤销");
+      const vFail = await setVouchersUsed([], vOld, b), dOk = await dropVisit(b); delete bkBalMsg[b.id];
+      renderBookings(); toast(!dOk ? "已撤销，但档案里的护理记录没有撤回，请到客人档案手动删除" : vFail ? "已撤销，但代金券没有退回成功，请到客人档案手动处理" : "已撤销");
       return;
     }
     if (act === "cancel") {
