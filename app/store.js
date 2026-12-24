@@ -437,6 +437,16 @@
       if (error) throw error;
       return data;
     },
+    async patchClientData(id, fn) {   // 后台：先读最新档案再改 data，避免用旧的缓存盖掉别处刚保存的内容。fn 返回 false = 不用改
+      if (!LIVE) { const c = demoLoad().find(x => x.id === id); if (!c) throw new Error("not_found"); if (fn(c.data) === false) return null; c.updated_at = new Date().toISOString(); demoSave(); return JSON.parse(JSON.stringify(c)); }
+      const db = await sb();
+      const { data: row, error } = await db.from("clients").select("id,data,updated_at").eq("id", id).single();
+      if (error) throw error;
+      if (fn(row.data) === false) return null;
+      const r = await db.from("clients").update({ data: row.data, updated_at: new Date().toISOString() }).eq("id", id).eq("updated_at", row.updated_at).select("id,data,updated_at").single();
+      if (r.error) throw r.error;
+      return r.data;
+    },
     async saveClient(c) {
       const row = { name: c.name, phone: normPhone(c.phone), code: String(c.code).trim(), data: JSON.parse(JSON.stringify(c.data)), updated_at: new Date().toISOString() };
       if (c.email !== undefined) row.email = String(c.email || "").trim().toLowerCase() || null;
