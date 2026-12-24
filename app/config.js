@@ -404,7 +404,7 @@ window.ONEA_CONFIG = {
   ],
   // 会员与优惠规则（客人端「档案」页会员卡下方显示，中英双语；官网只放简短版）
   memberRules: [
-    { zh: "累计到店做 3 次正价护理自动成为会员（按到店次数计算，同一天做几项都算 1 次，用优惠券的也算）；或储值，储值当天即成为会员。不收入会费。", en: "You become a member automatically after 3 visits for full-price treatments (each visit counts once, however many treatments you have that day; visits paid with a credit count too), or on the day you prepay. There's no fee." },
+    { zh: "累计到店做 3 次正价护理自动成为会员（按到店次数计算）；或储值，储值当天即成为会员。不收入会费。", en: "You become a member automatically after 3 visits for full-price treatments (counted by visit), or on the day you prepay. There's no fee." },
     { zh: "会员等级：珍珠卡（入会）→ 累计 16 次升翡翠卡 → 累计 30 次升金卡。等级只升不降。", en: "Tiers: Pearl when you join, Jade at 16 visits, Gold at 30. Your tier never goes down." },
     { zh: "翡翠卡每年赠送眼部、手部护理各 1 次，金卡各 2 次。需搭配面部护理使用，每次到店限用一项，每年在你的入会周年日重新发放，不累积。", en: "Jade members receive 1 eye and 1 hand ritual each year; Gold members receive 2 of each. They're enjoyed with a facial, one per visit, and renew each year on your membership anniversary, with no carry-over." },
     { zh: "最近 12 个月内有到店就保持会员；超过 12 个月只是暂停，下次到店自动恢复。储值会员持续有效。", en: "Membership stays active if you've visited in the past 12 months. If not, it simply pauses and resumes on your next visit. Prepaid members stay active." },
