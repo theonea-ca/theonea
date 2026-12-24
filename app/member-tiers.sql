@@ -2,8 +2,8 @@
 -- THE ONEA — 会员等级（2026-12-15）
 -- 在 Supabase → SQL Editor 里整段运行一次即可（重复运行也安全）。
 -- 预约页判断会员时，到店次数改成和 app 一样的算法：
---   护理记录每条算 1 次（同一天做几项就算几次）；
---   标成「会员赠送 · 眼部 / 手部」或「其他免费项目」的记录不计次。
+--   只按到店次数，同一天做几项（含加选）都算 1 次；
+--   当天只有「会员赠送 · 眼部 / 手部」或「其他免费项目」记录的不计次。
 -- 其他规则不变：储值 = 会员；满 3 次或试营业赠送，且最近一次到店 / 赠送日在 365 天内 = 会员。
 -- ============================================================
 
@@ -25,7 +25,7 @@ begin
   select coalesce(array_agg(distinct (h->>'date')::date), '{}') into dates
     from jsonb_array_elements(coalesce(c.data->'history', '[]'::jsonb)) h
    where coalesce(h->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$' and (h->>'date')::date <= today;
-  select count(*) into cnt
+  select count(distinct h->>'date') into cnt
     from jsonb_array_elements(coalesce(c.data->'history', '[]'::jsonb)) h
    where coalesce(h->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$' and (h->>'date')::date <= today
      and coalesce(h->>'kind', '') not in ('eye', 'hand', 'free');
@@ -52,7 +52,7 @@ grant execute on function public.is_member_phone(text) to anon, authenticated;
 
 -- 看结果：每位客人的计次（和 app 后台显示的一样）
 select name, phone,
-  (select count(*) from jsonb_array_elements(coalesce(data->'history', '[]'::jsonb)) h
+  (select count(distinct h->>'date') from jsonb_array_elements(coalesce(data->'history', '[]'::jsonb)) h
     where coalesce(h->>'kind', '') not in ('eye', 'hand', 'free')) as counted_entries,
   public.is_member_phone(phone) as is_member
   from clients order by 3 desc;
