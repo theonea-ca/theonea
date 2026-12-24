@@ -242,8 +242,8 @@
     const m = (data && data.member) || {};
     const hist = ((data && data.history) || []).filter(h => h && h.date && h.date <= today);
     const dates = [...new Set(hist.map(h => h.date))].sort();
-    // 计次：每条护理记录算一次；会员赠送（眼部 / 手部）和其他免费项目不计
-    const counted = hist.filter(h => !NOCOUNT[h.kind]).map(h => h.date).sort();
+    // 计次：只按到店次数，同一天做几项（含加选）都算 1 次；当天只有会员赠送 / 免费项目的不计
+    const counted = [...new Set(hist.filter(h => !NOCOUNT[h.kind]).map(h => h.date))].sort();
     const prior = Math.max(0, Math.floor(Number(m.priorVisits) || 0));
     const visits = counted.length + prior;
     // 没有带日期的记录时，用建档日期代替最近到店日

@@ -395,8 +395,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261215t"></script>
-<script src="store.js?v=20261223b"></script>
+<script src="config.js?v=20261223c"></script>
+<script src="store.js?v=20261223c"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
@@ -600,8 +600,8 @@ function listItems(path, arr, kind){
   </div>`).join("") + `<button type="button" class="btn ghost sm" data-act="add" data-list="${path}" data-kind="${kind}">＋ ${kind==="check"?"新增一次检测":kind==="step"?"添加步骤":"添加记录"}</button>`;
 }
 
-/* 护理记录 · 会员次数：每条正价项目算 1 次；会员年度赠送和其他免费项目不计次 */
-const KINDS = [["", "正价项目 · 计 1 次（含用优惠券）"], ["eye", "会员赠送 · 眼部护理（不计次）"], ["hand", "会员赠送 · 手部护理（不计次）"], ["free", "其他免费项目（不计次）"]];
+/* 护理记录 · 会员次数：只按到店次数，同一天几条正价记录都算 1 次；会员年度赠送和其他免费项目不计次 */
+const KINDS = [["", "正价项目 · 计次（同一天只算 1 次）"], ["eye", "会员赠送 · 眼部护理（不计次）"], ["hand", "会员赠送 · 手部护理（不计次）"], ["free", "其他免费项目（不计次）"]];
 const kindOpts = v => KINDS.map(([k, l]) => `<option value="${k}" ${(v || "") === k ? "selected" : ""}>${l}</option>`).join("");
 
 /* 护理后注意事项 + 下次护理提醒（模板在 config.js → aftercare） */
@@ -2353,7 +2353,7 @@ function takeFromCash(want){
   return Math.min(want, Math.max(0, price - doneLines.reduce((n,x)=>n+x.c,0)));
 }
 /* 标记已完成 → 自动写进客人档案的「护理记录」，并点亮 Skin Journey 对应的「第一次」。
-   每个项目一条（和会员计次规则一致）；ref 用来在「撤销完成」时找回这几条。 */
+   每个项目一条（会员次数按到店算，同一天只算 1 次）；ref 用来在「撤销完成」时找回这几条。 */
 const JK = Object.fromEntries(JOURNEY.map((x, i) => [x.key, i]));
 function visitItem(it){
   const id = String(it.id || "");
