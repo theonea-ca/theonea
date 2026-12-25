@@ -395,7 +395,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261224a"></script>
+<script src="config.js?v=20261225a"></script>
 <script src="store.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
@@ -620,6 +620,7 @@ function nextOpts(it){
 function guessCare(text){
   const s = String(text || "").toLowerCase();
   if (!s.trim()) return "";
+  if (/光斑|patch/.test(s) && /脱毛|dpl|hair/.test(s)) return CARE.dpl_patch ? "dpl_patch" : "";
   if (/光斑|patch|光子面诊|ipl consult/.test(s)) return CARE.ipl_patch ? "ipl_patch" : "";
   if (/脱毛|dpl|hair/.test(s)) return CARE.dpl ? "dpl" : "";
   if (/光子|ipl/.test(s)) return CARE.ipl ? "ipl" : "";
@@ -2387,7 +2388,7 @@ const JK = Object.fromEntries(JOURNEY.map((x, i) => [x.key, i]));
 function visitItem(it){
   const id = String(it.id || "");
   if (/^(tbd_|shelf_|skin_check)/.test(id)) return null;   // 待定项目 / 护肤柜 / 单独检测：不算护理记录
-  const j = id === "ipl_consult" ? "" : /^ipl_/.test(id) ? "ipl" : /^dpl_/.test(id) ? "dpl" : /^back_/.test(id) ? "body" : /^add_eye/.test(id) ? "eye" : id === "add_hand" ? "hand" : /^add_/.test(id) ? "" : "facial";
+  const j = id === "ipl_consult" || id === "dpl_patch" ? "" : /^ipl_/.test(id) ? "ipl" : /^dpl_/.test(id) ? "dpl" : /^back_/.test(id) ? "body" : /^add_eye/.test(id) ? "eye" : id === "add_hand" ? "hand" : /^add_/.test(id) ? "" : "facial";
   const care = /^back_/.test(id) ? (CARE.body ? "body" : "") : id === "add_hand" ? "" : guessCare(`${it.zh || ""} ${it.en || ""}`);
   return { j, care };
 }

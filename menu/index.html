@@ -252,7 +252,7 @@ function render(rows){
   // DPL
   const dpl = by("dpl");
   if (dpl.length) html += `<section>${head(num(),"DPL hair removal","DPL 脱毛系列","Smoother skin")}
-    ${gnote("价格含双侧（如适用）。多数部位需多次护理，建议每 4–6 周一次。时长为参考。","Prices include both sides where applicable. Most areas need several sessions, every 4–6 weeks. Times are approximate.")}
+    ${gnote("第一次做脱毛，请先约免费的 DPL 脱毛光斑测试，至少观察 48 小时没有不适再做正式护理。价格含双侧（如适用）。多数部位需多次护理，建议每 4–6 周一次。时长为参考。","First time? Start with the free DPL Patch Test and watch your skin for at least 48 hours before your full session. Prices include both sides where applicable. Most areas need several sessions, every 4–6 weeks. Times are approximate.")}
     ${dpl.map(s => item(s)).join("")}</section>`;
 
   // 其他未知分类（防止新增分类后漏显示）

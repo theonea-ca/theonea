@@ -131,6 +131,14 @@ window.ONEA_CONFIG = {
       { zh: "如果出现水疱、颜色变深或发白、一直不退的红，请先告诉我，再决定是否做完整护理。", en: "If you see blisters, darker or lighter patches, or redness that won't fade, message me before booking." },
       { zh: "这两天避免暴晒，记得防晒。", en: "Avoid strong sun and wear sunscreen for these two days." }
     ] },
+    dpl_patch: { zh: "DPL 脱毛光斑测试", en: "DPL patch test", days: 3, next: [2, 14],
+      nextText: { zh: "测试部位至少观察 48 小时，没有不适就可以预约正式脱毛。容易留印的话，建议等 1–2 周。", en: "Watch the test spot for at least 48 hours. If all is well, you're ready to book your full session. If your skin marks easily, give it 1–2 weeks." },
+      tips: [
+      { zh: "测试部位轻微泛红、发热，毛孔周围有小红点，一两天内消退是正常的。", en: "Mild redness, warmth or little bumps around the follicles that fade within a day or two are normal." },
+      { zh: "这两天穿宽松的衣服，避免摩擦、热水澡、泡澡、桑拿和去角质。", en: "For two days, wear loose clothing and avoid friction, hot showers, baths, saunas and exfoliation." },
+      { zh: "如果颜色变深、发白，或一直不退红，请先告诉我，不要预约正式护理。", en: "If the spot turns darker or lighter, or redness won't fade, message me before booking your full session." },
+      { zh: "如果出现水疱、破皮、渗液或越来越痛，请马上联系我并尽快看医生。", en: "If you get blisters, broken or weeping skin, or worsening pain, contact me right away and see a doctor promptly." }
+    ] },
     dpl: { zh: "DPL 脱毛", en: "DPL hair removal", days: 7, next: [28, 42], tips: [
       { zh: "几小时内毛孔周围微红、小凸起是正常的，可以冷敷。", en: "Mild redness and little bumps around the follicles for a few hours are normal — a cool compress helps." },
       { zh: "24–48 小时内避免热水澡、桑拿、游泳和剧烈运动。", en: "Avoid hot showers, saunas, swimming and hard workouts for 24–48 hours." },
