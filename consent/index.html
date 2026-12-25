@@ -92,6 +92,10 @@ textarea{min-height:60px;resize:vertical}
       <h2>3. 健康筛查 <span class="e">Health screening</span></h2>
       <p class="lead" style="margin:0 0 6px">每题都请选择；选“是”请补充说明。<span class="e">Please answer every question; add details for any “yes”.</span></p>
       <div id="qs"></div>
+      <div class="q" id="pt">
+        <div class="t">如果不涂防晒，中午在太阳下晒约 30 分钟，你的皮肤通常会怎样？<span class="e">If you spent about 30 minutes in the midday sun without sunscreen, what would your skin usually do?</span></div>
+        <div id="pt-opts" style="margin-top:6px"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -183,6 +187,17 @@ const QS = [
   ["other","其他过敏或健康状况","Other allergies or health conditions"]
 ];
 
+// 日晒反应 → 后台换算成参考分型（Fitzpatrick I–VI）；这里不向客人显示分型
+const PT = [
+  ["1","一定会晒红、发痛，几乎不会变黑","Always burns and hurts; almost never tans"],
+  ["2","很容易晒红，之后只会黑一点点","Burns easily, then tans only a little"],
+  ["3","有时会先晒红，之后慢慢变黑","Sometimes burns first, then gradually tans"],
+  ["4","很少晒红，很容易变黑","Rarely burns; tans easily"],
+  ["5","几乎不会晒红，会晒得很黑；肤色本来就偏深","Almost never burns, tans deeply; naturally brown skin"],
+  ["6","从来不会晒红；肤色本来就很深","Never burns; naturally very dark skin"],
+  ["unsure","不确定","Not sure"]
+];
+
 const fail = (zh, en) => { $("#state").innerHTML = `<h1>${zh}</h1><p>${en}</p><p>微信 <b>${esc(CFG.wechatId||"")}</b> · ${esc(CFG.contactEmail||"hello@theonea.ca")}</p>`; $("#state").classList.remove("hidden"); $("#form").classList.add("hidden"); };
 const ERR = {
   invalid: ["链接无效", "This link isn't valid. Please ask us for a new one."],
@@ -197,6 +212,9 @@ function build(data){
     <textarea placeholder="请说明 · Please add details"></textarea></div>`).join("");
   $("#qs").addEventListener("change", e => { const q = e.target.closest(".q"); if (q) { q.classList.toggle("yes", q.querySelector("input:checked")?.value === "yes"); q.classList.remove("miss"); } });
 
+  $("#pt-opts").innerHTML = PT.map(([v, zh, en]) => `<label class="opt"><input type="radio" name="pt" value="${v}"><span>${zh}<span class="e" style="display:block;font-size:12.5px">${en}</span></span></label>`).join("");
+  $("#pt").addEventListener("change", () => $("#pt").classList.remove("miss"));
+
   const last = data.last;
   if (last) {
     const d = String(last.signed_at).slice(0, 10);
@@ -209,6 +227,8 @@ function build(data){
       const r = q.querySelector(`input[value="${a.v}"]`); if (r) r.checked = true;
       q.querySelector("textarea").value = a.note || ""; q.classList.toggle("yes", a.v === "yes");
     });
+    const lp = last.answers && last.answers.phototype;
+    if (lp) { const el = $$("input[name=pt]").find(x => x.value === String(lp.v)); if (el) el.checked = true; }
     if (last.photo) { const el = $(`input[name=photo][value=${last.photo}]`); if (el) el.checked = true; }
     if (last.patch && last.patch !== "decline") { const el = $(`input[name=patch][value=done]`); if (el) el.checked = true; }
   }
@@ -252,6 +272,8 @@ $("#form").addEventListener("submit", async e => {
   QS.forEach(([k]) => { const q = $(`.q[data-k="${k}"]`), v = q.querySelector("input:checked")?.value;
     if (!v) { q.classList.add("miss"); miss = miss || q; return; }
     answers[k] = { v, note: v === "yes" ? q.querySelector("textarea").value.trim().slice(0, 500) : "" }; });
+  const pt = $("input[name=pt]:checked")?.value;
+  if (pt) answers.phototype = { v: pt, note: "" }; else { $("#pt").classList.add("miss"); miss = miss || $("#pt"); }
   if (miss) return err("健康筛查还有题目没选。", "Some health questions still need an answer.", miss);
   const patch = $("input[name=patch]:checked")?.value, photo = $("input[name=photo]:checked")?.value;
   if (!patch) return err("请选择测试光斑一项。", "Please choose a patch test option.", $("input[name=patch]"));
