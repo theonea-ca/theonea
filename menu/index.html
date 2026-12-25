@@ -219,7 +219,7 @@ function render(rows){
     if (first.length) html += group("First visit","初见 · 先看皮肤") + first.map(s => item(s,{only:L("仅限首次到店新客","New clients only")})).join("");
     FACIAL_GROUPS.forEach((g,i) => {
       const list = facials.filter(s => groupOf(s) === i);
-      if (list.length) html += group(g.e, g.z) + list.map(s => item(s)).join("");
+      if (list.length) html += group(g.e, g.z) + list.map(s => item(s,{only:esc(L(s.note_zh, s.note_en) || "")})).join("");
     });
     const rest = facials.filter(s => groupOf(s) < 0);
     if (rest.length) html += group("More facials","更多面部护理") + rest.map(s => item(s)).join("");
