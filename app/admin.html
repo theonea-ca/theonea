@@ -327,7 +327,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -396,7 +396,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261225a"></script>
-<script src="store.js?v=20261225a"></script>
+<script src="store.js?v=20261225b"></script>
+<script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
@@ -452,7 +453,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadSReq(); loadGifts(); loadLetters(); loadBox();
+  loadSReq(); loadGifts(); loadLetters(); loadBox(); loadLightDue();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -534,6 +535,7 @@ function openEdit(c, pre){
   loadRoutine(cur.id);
   loadPerks(cur.id);
   loadConsent(cur.id);
+  loadLight(cur.id);
   loadQuizAdmin(cur.id);
 }
 
@@ -719,6 +721,10 @@ function renderEditor(){
     <div class="card private" id="consent-box"></div>
   </div>
 
+  <div class="sec"><div class="sec-head"><h2>光子 / 脱毛参数记录</h2><span class="lock">🔒 仅你可见 · 客人端不显示</span></div>
+    <div class="card private" id="light-box"></div>
+  </div>
+
   ${intakeSection()}
 
   <div class="sec"><div class="sec-head"><h2>顾客偏好档案</h2><span class="lock">🔒 仅你可见 · 客人端不显示</span></div>
@@ -780,6 +786,7 @@ function renderEditor(){
   renderRoutine();
   renderPerks();
   renderQuizAdmin();
+  renderLight();
 }
 
 /* ========== 护肤人格测试结果（客人在 app 里自评） ========== */
@@ -2491,9 +2498,11 @@ function renderDash(){
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${(lData?.shared || []).length} 封分享`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
     + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
+    + (ltDueRows.length ? tile("lightdue", "光子 / 脱毛回访", `${ltDueRows.length} 位待问`, "做完 24–72 小时的皮肤反应", true, true) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["sreq","gifts","vcard","inbox","letters","boxcard"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["sreq","gifts","vcard","inbox","letters","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
+initLight();
 $("#dash").onclick = e => {
   const id = e.target.closest("[data-dash]")?.dataset.dash; if (!id) return;
   if (id === "book") { selDay = null; calYM = null; openBk = null; doneBk = null; renderBookings(); show("s-book"); if (bkView === "cal") calEnsureLoaded(); return; }
@@ -3291,13 +3300,13 @@ start();
 /* ========== 客人档案顶部子菜单：点一下跳到对应部分 ========== */
 (function(){
   const SHORT = [["基本信息","基本信息"],["会员","会员"],["储值","储值"],["护肤柜","护肤柜"],["Routine Card","Routine Card"],["代金券","代金券"],
-    ["知情同意书","同意书"],["顾客偏好","偏好"],["皮肤检测","皮肤检测"],
+    ["知情同意书","同意书"],["光子 / 脱毛参数","光子记录"],["顾客偏好","偏好"],["皮肤检测","皮肤检测"],
     ["Skin Journey","Skin Journey"],["居家仪式","居家仪式"],["护理师留言","留言"],["护理记录","护理记录"],["到店前问卷","问卷"]];
   const nav = $("#subnav"), ed = $("#editor");
   const label = t => (SHORT.find(([k]) => t.includes(k)) || [, t.slice(0, 6)])[1];
   let secs = [];
   // 折叠状态：记在这台设备上；没设置过的区块，不常用的默认收起
-  const FOLD_DEFAULT = ["储值", "代金券", "同意书", "Skin Journey", "护肤柜", "Routine Card"];
+  const FOLD_DEFAULT = ["储值", "代金券", "同意书", "光子记录", "Skin Journey", "护肤柜", "Routine Card"];
   const FKEY = "onea.admin.fold";
   let fold = {}; try { fold = JSON.parse(localStorage.getItem(FKEY) || "{}") || {}; } catch(e) {}
   const keyOf = x => label(x.querySelector(".sec-head h2").textContent.trim());
