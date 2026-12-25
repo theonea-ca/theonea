@@ -122,7 +122,7 @@ window.ONEA_CONFIG = {
       { zh: "1 周内停用 A 醇、酸类和磨砂去角质。", en: "Pause retinoids, acids and scrubs for 1 week." },
       { zh: "48 小时内避免热水澡、桑拿、热瑜伽和剧烈运动。", en: "Avoid hot showers, saunas, hot yoga and hard workouts for 48 hours." },
       { zh: "至少 2 周严格防晒 SPF 30+，出门戴帽子。", en: "Strict sun protection for at least 2 weeks — SPF 30+ and a hat outdoors." },
-      { zh: "如果出现水疱、结痂或明显肿痛，请马上联系我。", en: "If you get blisters, crusting, or significant swelling or pain, contact me right away." }
+      { zh: "细小的黑痂是正常的；如果出现水疱、大片结痂、破皮、渗液或明显肿痛，请马上联系我并尽快看医生。眼睛疼痛或视力变化，立即去急诊。", en: "Tiny dark specks are normal. If you get blisters, large areas of crusting, broken or weeping skin, or significant swelling or pain, contact me right away and see a doctor promptly. For eye pain or vision changes, go to emergency." }
     ] },
     ipl_patch: { zh: "光子面诊 + 光斑测试", en: "IPL consultation & patch test", days: 3, next: [2, 7],
       nextText: { zh: "测试部位观察 1–2 天，没有不适就可以预约完整的光子护理。", en: "Watch the test spot for 1–2 days. If all is well, you're ready to book your full IPL." },
@@ -284,11 +284,12 @@ window.ONEA_CONFIG = {
       intro: { zh: "光子嫩肤的效果，一半在护理当天，一半在接下来一周的居家护理。按下面的阶段来做，效果会更稳定。", en: "Half of your IPL result comes from the treatment, and half from how you care for your skin over the next week. Follow the stages below for steadier results." },
       stages: [
         { k: "pre", items: [
-          { h: { zh: "护理前 2 周", en: "2 weeks before" } },
-          { zh: "每天认真防晒，避免晒伤、晒黑。", en: "Wear sunscreen every day and avoid sunburn or tanning." },
-          { h: { zh: "护理前 3 天", en: "3 days before" } },
+          { h: { zh: "护理前 4 周", en: "4 weeks before" } },
+          { zh: "每天认真防晒，避免晒伤、晒黑，不用美黑或助晒产品。", en: "Wear sunscreen every day. Avoid sunburn, tanning and self-tanner." },
+          { h: { zh: "护理前 7 天", en: "7 days before" } },
           { zh: "停用刺激性成分的护肤品：A 醇 / 维 A 类、果酸、水杨酸等酸类、高浓度 VC、去角质 / 磨砂产品。", en: "Pause irritating products: retinoids, AHA / BHA acids, strong vitamin C, and exfoliants or scrubs." },
           { zh: "正在服用光敏药物或补充剂、6 个月内服用过口服异维 A 酸，或怀孕 / 哺乳，请提前告诉我。", en: "Let me know beforehand if you take light-sensitising medication or supplements, have taken oral isotretinoin in the past 6 months, or are pregnant or breastfeeding." },
+          { zh: "处方药请先问医生，不要自行停药。", en: "Ask your doctor before stopping any prescription medication — please don't stop it on your own." },
           { zh: "不确定的产品，拍照发给我帮你看一下。", en: "Not sure about a product? Send me a photo and I'll check." } ] },
         { k: "day0", range: [0, 0], items: [
           { h: { zh: "正常反应，不用担心", en: "Normal — nothing to worry about" } },
@@ -323,7 +324,12 @@ window.ONEA_CONFIG = {
           { zh: "红肿超过 48 小时仍没有消退。", en: "Redness or swelling that hasn't settled after 48 hours." },
           { zh: "出现比原来更白或更深的色块。", en: "Patches that look lighter or darker than before." },
           { zh: "越来越痛、发热、有脓（可能是感染）。", en: "Pain that keeps getting worse, heat or pus (possible signs of infection)." },
-          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] },
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." },
+          { h: { zh: "请尽快看医生", en: "See a doctor promptly" } },
+          { zh: "起水泡、破皮，或有感染迹象（越来越痛、发热、有脓）。不要挑破水泡。", en: "Blisters, broken skin or signs of infection (worsening pain, fever, pus). Don't pop blisters." },
+          { h: { zh: "紧急情况", en: "Emergencies" } },
+          { zh: "眼睛疼痛或视力变化：立即去急诊。", en: "Eye pain or any change in vision: go to emergency right away.", b: true },
+          { zh: "呼吸困难，或面部、喉咙迅速肿胀：立即拨打 911。", en: "Trouble breathing, or rapid swelling of the face or throat: call 911.", b: true } ] },
         { k: "extra", title: { zh: "光斑测试后", en: "After a patch test" }, items: [
           { zh: "测试部位轻微泛红、发热，几小时内消退是正常的。", en: "Mild redness or warmth on the test spot that fades within hours is normal." },
           { zh: "观察 1–2 天，如果出现水疱、颜色变深或发白、一直不退的红，请先告诉我，再决定是否做完整护理。", en: "Watch it for 1–2 days. If you see blisters, darker or lighter patches, or redness that won't fade, tell me before we decide on the full treatment." },
@@ -339,7 +345,8 @@ window.ONEA_CONFIG = {
         { k: "pre", items: [
           { zh: "护理前 1 天：把护理部位剃干净。", en: "1 day before: shave the area." },
           { zh: "护理前 4 周内：不要拔毛、不要蜜蜡，可以剃。", en: "For 4 weeks before: don't pluck or wax — shaving is fine." },
-          { zh: "护理前 2 周内：避免晒黑、美黑。", en: "For 2 weeks before: avoid tanning and self-tanner." },
+          { zh: "护理前 4 周内：避免晒伤、晒黑，不用美黑或助晒产品。", en: "For 4 weeks before: avoid sunburn, tanning and self-tanner." },
+          { zh: "处方药请先问医生，不要自行停药。", en: "Ask your doctor before stopping any prescription medication — please don't stop it on your own." },
           { zh: "护理当天：护理部位不要涂身体乳、除臭剂或香水。", en: "On the day: no body lotion, deodorant or perfume on the area." } ] },
         { k: "day0", range: [0, 0], items: [
           { zh: "几小时内毛孔周围微红、有小凸起是正常的，可以冷敷。", en: "Mild redness and little bumps around the follicles for a few hours are normal — a cool compress helps." } ] },
@@ -351,9 +358,14 @@ window.ONEA_CONFIG = {
           { zh: "两次之间可以剃，但不要拔、不要蜜蜡。", en: "Between sessions you can shave, but don't pluck or wax." },
           { zh: "2 周内避免晒黑，护理部位露出来要防晒。", en: "Avoid tanning for 2 weeks and wear sunscreen on treated areas." } ] },
         { k: "contact", items: [
-          { zh: "出现水疱、结痂，或明显肿痛。", en: "Blisters, crusting, or significant swelling or pain." },
+          { zh: "出现水疱、大片结痂、破皮、渗液，或明显肿痛。", en: "Blisters, large areas of crusting, broken or weeping skin, or significant swelling or pain." },
           { zh: "出现比原来更白或更深的色块。", en: "Patches that look lighter or darker than before." },
-          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." } ] }
+          { zh: "任何让你担心的变化——拍张照片发给我就好。", en: "Anything that worries you — just send me a photo." },
+          { h: { zh: "请尽快看医生", en: "See a doctor promptly" } },
+          { zh: "起水泡、破皮，或有感染迹象（越来越痛、发热、有脓）。不要挑破水泡。", en: "Blisters, broken skin or signs of infection (worsening pain, fever, pus). Don't pop blisters." },
+          { h: { zh: "紧急情况", en: "Emergencies" } },
+          { zh: "眼睛疼痛或视力变化：立即去急诊。", en: "Eye pain or any change in vision: go to emergency right away.", b: true },
+          { zh: "呼吸困难，或面部、喉咙迅速肿胀：立即拨打 911。", en: "Trouble breathing, or rapid swelling of the face or throat: call 911.", b: true } ] }
       ],
       close: { zh: "每个人的皮肤和毛发不同，以上是一般建议。有任何问题，随时找我。", en: "Everyone's skin and hair are different — these are general guidelines. Message me any time." }
     },
