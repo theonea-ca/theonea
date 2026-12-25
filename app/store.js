@@ -624,6 +624,20 @@
       if (error) throw error;
       return data;
     },
+    async savePhototype(clientId, n) {   // 护理师确认的肤色分型（1–6，null = 清除）；只有后台能读
+      const row = { client_id: clientId, phototype: n || null, phototype_at: n ? new Date().toISOString() : null };
+      if (!LIVE) {
+        let all = {};
+        try { all = JSON.parse(localStorage.getItem("onea:demo-comfort") || "{}"); } catch (e) {}
+        all[clientId] = Object.assign({}, all[clientId], row);
+        try { localStorage.setItem("onea:demo-comfort", JSON.stringify(all)); } catch (e) {}
+        return row;
+      }
+      const db = await sb();
+      const { data, error } = await db.from("client_comfort").upsert(row, { onConflict: "client_id" }).select("phototype,phototype_at").single();
+      if (error) throw new Error(/phototype/.test(String(error.message || "")) ? "请先在 Supabase 运行 phototype.sql" : error.message);
+      return data;
+    },
     async saveComfort(clientId, c) {
       const row = {
         client_id: clientId,
@@ -637,7 +651,7 @@
       if (!LIVE) {
         let all = {};
         try { all = JSON.parse(localStorage.getItem("onea:demo-comfort") || "{}"); } catch (e) {}
-        all[clientId] = row;
+        all[clientId] = Object.assign({}, all[clientId], row);
         try { localStorage.setItem("onea:demo-comfort", JSON.stringify(all)); } catch (e) {}
         return row;
       }

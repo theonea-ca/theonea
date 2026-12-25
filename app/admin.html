@@ -396,7 +396,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261224a"></script>
-<script src="store.js?v=20261224d"></script>
+<script src="store.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
 <script src="../skintype/data.js?v=3"></script>
@@ -857,7 +857,7 @@ async function loadComfort(id){
     if (!cur || cur.id !== id) return;           // 已经切换到别的客人
     comfort = Object.assign(blankComfort(), r || {}); comfortState = "ready";
   } catch(e) { comfortState = "error"; }
-  renderComfort();
+  renderComfort(); renderConsent();
 }
 
 function comfortGlance(){
@@ -1493,6 +1493,24 @@ const CQ = { pregnant:"怀孕 / 哺乳", isotretinoin:"6 个月内服异维 A �
   sun4:"4 周内暴晒 / 美黑", sun:"2 周内暴晒 / 美黑（旧版）", implant:"起搏器 / 植入物", bp:"高血压", melasma:"黄褐斑 / 易色沉", photoderm:"光敏性疾病", seizure:"癫痫 / 光敏发作", skin:"部位感染 / 伤口 / 疱疹", keloid:"瘢痕体质",
   tattoo:"部位纹身 / 痣", blood:"糖尿病 / 凝血 / 抗凝药", cancer:"皮肤癌 / 癌症治疗", procedures:"4 周内其他医美", plucking:"4 周内拔毛 / 蜜蜡", other:"其他过敏 / 健康状况" };
 const CPATCH = { agree:"同意先做测试", decline:"自愿放弃测试", done:"之前已测试" }, CPHOTO = { record:"仅护理记录", marketing:"可用于宣传（不露脸）", none:"不拍照" };
+// 肤色分型（Fitzpatrick）：客人在同意书里选日晒反应，这里换算成参考分型，最后由你确认
+const PT_ROMAN = ["","I","II","III","IV","V","VI"];
+const PT_ANS = { 1:"一定晒红，几乎不会变黑", 2:"很容易晒红，只会黑一点点", 3:"有时先晒红，再慢慢变黑", 4:"很少晒红，很容易变黑", 5:"几乎不会晒红，肤色本来偏深", 6:"从来不会晒红，肤色本来很深", unsure:"不确定" };
+const PT_TIP = { 1:"色沉风险较低，但容易泛红。", 2:"色沉风险较低，但容易泛红。", 3:"先测光斑，观察 1–2 天再做。", 4:"色沉风险较高：能量保守，先测光斑，观察 1–2 天再做。", 5:"烫伤和色沉风险高：建议不做光子。", 6:"烫伤和色沉风险高：建议不做光子。" };
+function photoHtml(){
+  const f = cForms.find(x => x.answers?.phototype), v = f ? String(f.answers.phototype.v) : "", ref = Number(v) || 0;
+  const loaded = comfortState === "ready", ok = loaded ? Number(comfort.phototype) || 0 : 0, use = ok || ref, latest = cForms[0]?.answers || {};
+  const warn = [latest.melasma?.v === "yes" ? "有黄褐斑 / 易色沉，肤色浅也要当面评估" : "", latest.sun4?.v === "yes" ? "4 周内暴晒 / 美黑，这次先不要做" : ""].filter(Boolean);
+  return `<div class="bal-form" style="margin:12px 0">
+    <label class="l">肤色分型 · Fitzpatrick</label>
+    <p class="sub">客人选的：${f ? esc(PT_ANS[v] || v) + `（${fmtDay(String(f.signed_at).slice(0,10))}）` : cForms.length ? "已签的同意书还没有这道题，下次签会带上" : "还没有签同意书"}</p>
+    <p style="margin:4px 0">参考分型：<b style="font-weight:500">${ref ? PT_ROMAN[ref] + " 型" : "—"}</b>${v === "unsure" ? `<span class="sub"> 客人不确定，请当面判断</span>` : ""}　你确认的：<b style="font-weight:500">${ok ? PT_ROMAN[ok] + " 型" : "还没确认"}</b>${ok && comfort.phototype_at ? `<span class="sub"> ${new Date(comfort.phototype_at).toLocaleDateString("zh-CN")}</span>` : ""}</p>
+    ${use ? `<p class="sub"${use >= 4 ? ` style="color:var(--warn)"` : ""}>${PT_TIP[use]}</p>` : ""}
+    ${ref && ok && ref !== ok ? `<p class="sub">和客人自选的不一样，以你确认的为准。</p>` : ""}
+    ${warn.length ? `<p class="sub" style="color:var(--warn)">最近一次同意书：${warn.join("；")}。</p>` : ""}
+    ${loaded ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[1,2,3,4,5,6].map(n => `<button type="button" class="btn ${ok === n ? "solid" : "ghost"} sm" data-pt="${n}" aria-pressed="${ok === n}">${PT_ROMAN[n]}</button>`).join("")}</div>
+    <p class="sub" style="margin-top:6px;font-size:12.5px">看过皮肤后点一下确认，马上保存；再点一次取消。拿不准就选更深的一型。只有你看得到。</p>` : `<p class="sub">${comfortState === "loading" ? "读取中…" : "确认结果读取失败，请刷新再试。"}</p>`}</div>`;
+}
 let cForms = [], consentState = "ready", consentOpen = null, consentLink = null;
 async function loadConsent(id){
   cForms = []; consentOpen = null; consentLink = null;
@@ -1521,6 +1539,7 @@ function renderConsent(){
     const qa = Object.keys(CQ).filter(k => (f.answers||{})[k]).map(k => { const a = (f.answers||{})[k] || {}; const y = a.v === "yes";
       return `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;${y?"color:var(--warn)":""}"><span>${CQ[k]}${y && a.note ? `：${esc(a.note)}` : ""}</span><b style="font-weight:500">${y ? "是" : a.v === "no" ? "否" : "—"}</b></div>`; }).join("");
     return head + `<div style="padding:8px 2px 14px;border-bottom:1px solid var(--line)">${qa}
+      ${f.answers?.phototype ? `<p class="sub" style="margin-top:8px">日晒反应：${esc(PT_ANS[f.answers.phototype.v] || f.answers.phototype.v)}${PT_ROMAN[f.answers.phototype.v] ? ` · 参考 ${PT_ROMAN[f.answers.phototype.v]} 型` : ""}</p>` : ""}
       <p class="sub" style="margin-top:8px">测试光斑：${CPATCH[f.patch] || "—"} · 照片：${CPHOTO[f.photo] || "—"}</p>
       <p class="sub">签名人：${esc(f.signer_name)} · ${esc(new Date(f.signed_at).toLocaleString("zh-CN"))}</p>
       <img src="${esc(f.signature)}" alt="签名" style="max-width:260px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:4px"></div>`;
@@ -1536,10 +1555,20 @@ function renderConsent(){
         <a class="btn ghost sm" href="${esc(consentLink.url)}" target="_blank" rel="noopener">打开看看</a>
       </div></div>` : ""}
     <p class="sub" style="margin-top:6px">每次做超光子 / DPL 前发给客人。链接 7 天有效，只能提交一次；第二次起会自动带出上次的答案，客人确认后重新签名。</p>
+    ${photoHtml()}
     ${rows || `<p class="sub">还没有签署记录。</p>`}`;
 }
 $("#editor").addEventListener("click", async e => {
   const cf = e.target.closest("[data-cf]"); if (cf) { consentOpen = consentOpen === cf.dataset.cf ? null : cf.dataset.cf; renderConsent(); return; }
+  const ptb = e.target.closest("[data-pt]");
+  if (ptb) {
+    const id = cur.id, n = Number(ptb.dataset.pt), next = Number(comfort.phototype) === n ? null : n;
+    document.querySelectorAll("[data-pt]").forEach(x => { x.disabled = true; });
+    try { const r = await DB.savePhototype(id, next); if (!cur || cur.id !== id) return; comfort.phototype = r.phototype; comfort.phototype_at = r.phototype_at; toast(next ? `已确认 ${PT_ROMAN[next]} 型` : "已取消确认"); }
+    catch(err) { toast("保存失败：" + (err.message || "")); }
+    if (cur && cur.id === id) renderConsent();
+    return;
+  }
   if (e.target.closest("#cf-copy-msg") && consentLink) { copyText(consentLink.msg); return; }
   if (e.target.closest("#cf-copy-url") && consentLink) { copyText(consentLink.url); return; }
   const b = e.target.closest("#cf-link"); if (!b) return;
