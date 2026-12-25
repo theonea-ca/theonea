@@ -370,6 +370,7 @@
     return sbPromise;
   }
 
+  const lightDemo = () => { try { return JSON.parse(localStorage.getItem("onea:demo-light") || "[]"); } catch (e) { return []; } };
   const DB = {
     live: LIVE,
 
@@ -403,7 +404,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes","client_light_records"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -623,6 +624,37 @@
       const { data, error } = await db.from("client_comfort").select("*").eq("client_id", clientId).maybeSingle();
       if (error) throw error;
       return data;
+    },
+    /* ---------- 光子 / 脱毛参数记录（只有后台能读写） ---------- */
+    async lightList(cid) {
+      if (!LIVE) return lightDemo().filter(r => r.client_id === cid);
+      const db = await sb();
+      const { data, error } = await db.from("client_light_records").select("*").eq("client_id", cid).order("treated_on", { ascending: false });
+      if (error) throw new Error(/client_light_records|schema cache/.test(String(error.message || "")) ? "请先在 Supabase 运行 light-records.sql" : error.message);
+      return data;
+    },
+    async lightSave(cid, r) {
+      const row = { client_id: cid, treated_on: r.treated_on, kind: r.kind, service: r.service, area: String(r.area || "").trim().slice(0, 120) || null,
+        phototype: r.phototype || null, fluence: r.fluence ?? null, reactions: r.reactions || [], followups: r.followups || [], data: r.data || {}, updated_at: new Date().toISOString() };
+      if (!LIVE) {
+        const all = lightDemo(), n = Object.assign({ id: r.id || "l" + Date.now(), created_at: r.created_at || row.updated_at }, row);
+        localStorage.setItem("onea:demo-light", JSON.stringify([...all.filter(x => x.id !== n.id), n])); return n;
+      }
+      const db = await sb(), t = db.from("client_light_records");
+      const { data, error } = await (r.id ? t.update(row).eq("id", r.id) : t.insert(row)).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async lightDelete(id) {
+      if (!LIVE) { localStorage.setItem("onea:demo-light", JSON.stringify(lightDemo().filter(x => x.id !== id))); return; }
+      const db = await sb(); const { error } = await db.from("client_light_records").delete().eq("id", id); if (error) throw error;
+    },
+    async lightDue(from, to) {   // 这段时间做过、还没有任何反馈的
+      if (!LIVE) return lightDemo().filter(r => r.treated_on >= from && r.treated_on <= to && !(r.followups || []).length);
+      const db = await sb();
+      const { data, error } = await db.from("client_light_records").select("id,client_id,treated_on,kind,service,area,followups").gte("treated_on", from).lte("treated_on", to).order("treated_on", { ascending: true });
+      if (error) throw error;
+      return (data || []).filter(r => !(r.followups || []).length);
     },
     async savePhototype(clientId, n) {   // 护理师确认的肤色分型（1–6，null = 清除）；只有后台能读
       const row = { client_id: clientId, phototype: n || null, phototype_at: n ? new Date().toISOString() : null };
