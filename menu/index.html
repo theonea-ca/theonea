@@ -167,10 +167,10 @@ const L = (z, e) => LANG === "en" ? e : z;
 /* 面部护理分组（按英文名结尾匹配；没对上的放进「更多面部护理」） */
 const FACIAL_GROUPS = [
   { e:"Skin reset", z:"净肤 · 毛孔清洁", s:"Deep cleanse · Purify", names:["The Clean Slate","The Clearing"] },
-  { e:"Calm & hydrate", z:"舒缓 · 补水修护", s:"Calm · Hydrate", names:["The Blue Room","The Water Study","The Slow Release"] },
+  { e:"Calm & hydrate", z:"舒缓 · 补水修护", s:"Calm · Hydrate", names:["The Blue Room","The Water Study"] },
   { e:"Refine & brighten", z:"细腻 · 匀亮肤色", s:"Refine texture · Even skin", names:["The Soft Focus","The Even Light"] },
   { e:"Age well", z:"紧致 · 胶原管理", s:"Lift · Firm", names:["The Sculpture","Microneedling","POLA Black B.A. Signature Ritual"] },
-  { e:"Special moments", z:"场景护理", s:"Glow · Sculpt", names:["The Final Frame"] },
+  { e:"Special moments", z:"场景护理", s:"Glow · Unwind", names:["The Final Frame","The Slow Release"] },
 ];
 const groupOf = s => FACIAL_GROUPS.findIndex(g => g.names.some(n => norm(s.name_en).endsWith(norm(n))));
 
