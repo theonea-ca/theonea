@@ -232,7 +232,7 @@ const CATS = [
   {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
   {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon","check"], note:{zh:"加选护理可单独预约；搭配面部护理一起预约，每项立减 $10（搭配价，不算优惠，可再用一项优惠）。皮肤检测需搭配一项护理预约。专业皮肤分析：新客的初见已包含，会员每季免费一次，到店按身份结算。",en:"Add-ons can be booked on their own. With a facial, each add-on is $10 off — a pairing price, not an offer. The skin check is booked together with a treatment. Skin analysis: included in the First Visit, free once a season for members; settled at the studio."}},
   {k:"ipl", zh:"超光子", en:"IPL Photofacial", cats:["ipl"], note:{zh:"第一次做光子：请先预约免费的「光子面诊 + 光斑测试」（含专业皮肤分析），回家观察 1–2 天没有不适，再预约完整护理。定金可抵扣之后的光子护理；如果评估后皮肤暂不适合做光子，定金可转用于其他护理。时长为参考时间，实际通常更短。",en:"First time with IPL? Book the free IPL Consultation & Patch Test first (includes a professional skin analysis). If your skin is comfortable after 1–2 days, book your full treatment; your deposit goes toward it. If your skin isn’t suited to IPL, the deposit can go toward another treatment instead. Times are estimates — sessions are usually shorter."}},
-  {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。",en:"Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter."}},
+  {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"第一次做脱毛：请先单独预约免费的「DPL 脱毛光斑测试」，至少观察 48 小时没有不适，再预约正式护理。定金可抵扣之后的正式护理。可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。",en:"First time? Please book the free DPL Patch Test on its own first, watch your skin for at least 48 hours, then book your full session. Your deposit goes toward it. Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
 ];
 
@@ -329,6 +329,10 @@ $("#svcs").onclick = e => {
   if (i>-1) state.sel.splice(i,1);
   else {
     if (["first","facial"].includes(s.cat)) state.sel = state.sel.filter(x=>!["first","facial"].includes(svc(x).cat)); // 一次一个面部护理
+    if (s.cat === "dpl") {   // 光斑测试和正式脱毛不能同一次做
+      const keep = state.sel.filter(x => svc(x).cat !== "dpl" || (x === "dpl_patch") === (id === "dpl_patch"));
+      if (keep.length < state.sel.length) { state.sel = keep; toast(L==="zh"?"光斑测试和正式脱毛要分两次预约":"The patch test and full session need separate visits"); }
+    }
     if (state.sel.length >= 6) return toast(L==="zh"?"一次最多选 6 项":"Up to 6 items per visit");
     if (totals().min + s.minutes > 300) return toast(L==="zh"?"总时长太长了，请分两次预约":"That's too long for one visit — please book twice");
     state.sel.push(id);
