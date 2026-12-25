@@ -85,7 +85,6 @@ textarea{min-height:60px;resize:vertical}
         <li>效果因人而异，通常需要多次护理，无法保证具体效果。<span class="e">Results vary and usually need several sessions; specific results can't be guaranteed.</span></li>
         <li>DPL 是减少毛发，不是永久脱毛。<span class="e">DPL reduces hair; it isn't permanent removal.</span></li>
         <li>本工作室为美容护理，不提供医疗诊断或治疗。<span class="e">This is an esthetic service, not medical diagnosis or treatment.</span></li>
-        <li>设备已获加拿大卫生部批准。<span class="e">The devices are approved by Health Canada.</span></li>
       </ul>
     </div>
 
@@ -102,20 +101,22 @@ textarea{min-height:60px;resize:vertical}
         <li>少见：色素加深（反黑）或变浅，肤色较深、术后日晒或腋下、比基尼等部位风险更高，可能持续数周至数月。<span class="e">Less common: darkening or lightening of the skin, more likely with deeper skin tones, sun exposure, or areas such as underarms and bikini line; can last weeks to months.</span></li>
         <li>少见：起疱、烫伤，极少数留疤；疱疹复发、痤疮或毛囊炎；DPL 后个别人毛发变多变粗。<span class="e">Less common: blisters or burns, rarely scarring; cold sore flare, breakouts or folliculitis; rarely, coarser hair after DPL.</span></li>
         <li>出现起疱、疼痛加重、持续红肿或感染迹象，请立即联系我们，必要时就医。<span class="e">If you notice blisters, worsening pain, lasting swelling or infection, contact us right away and see a doctor if needed.</span></li>
+        <li>眼睛疼痛或视力变化，请立即去急诊；呼吸困难，或面部、喉咙迅速肿胀，请拨打 911。<span class="e">For eye pain or vision changes, go to emergency right away. For trouble breathing or rapid swelling of the face or throat, call 911.</span></li>
       </ul>
     </div>
 
     <div class="card">
       <h2>5. 测试光斑 <span class="e">Patch test</span></h2>
+      <p class="lead" style="margin:0 0 6px">第一次护理前必须先做测试。<span class="e">A patch test is required before your first treatment.</span></p>
       <label class="opt"><input type="radio" name="patch" value="agree"><span>我同意先做测试。<span class="e">I agree to a patch test first.</span></span></label>
-      <label class="opt"><input type="radio" name="patch" value="decline"><span>我了解测试的意义，自愿放弃，并接受由此增加的风险。<span class="e">I understand the purpose of a patch test, decline it, and accept the added risk.</span></span></label>
       <label class="opt"><input type="radio" name="patch" value="done"><span>之前已做过测试。<span class="e">I've already had a patch test.</span></span></label>
     </div>
 
     <div class="card">
       <h2>6. 护理前后须知 <span class="e">Before and after care</span></h2>
       <ul class="info">
-        <li>护理前 2 周避免暴晒和美黑；7 天内停用 A 醇、酸类和去角质。<span class="e">Avoid sun and tanning for 2 weeks; stop retinoids, acids and exfoliation for 7 days.</span></li>
+        <li>护理前 4 周避免暴晒、美黑和助晒产品；7 天内停用 A 醇、酸类和去角质。<span class="e">Avoid sun, tanning and self-tanner for 4 weeks; stop retinoids, acids and exfoliation for 7 days.</span></li>
+        <li>处方药请先问医生，不要自行停药。<span class="e">Ask your doctor before stopping any prescription medication.</span></li>
         <li>DPL：护理前 24 小时内剃干净，4 周内不拔毛、不蜜蜡。<span class="e">DPL: shave within 24 hours before; no plucking or waxing for 4 weeks.</span></li>
         <li>护理后每天 SPF 30 以上防晒至少 2 周；48 小时内避免热水澡、桑拿、游泳和剧烈运动。<span class="e">Afterwards, SPF 30+ daily for at least 2 weeks; no hot showers, sauna, swimming or intense exercise for 48 hours.</span></li>
         <li>7 天内不用 A 醇和酸类，不要抠掉小痂。<span class="e">No retinoids or acids for 7 days; don't pick at flakes.</span></li>
@@ -166,11 +167,14 @@ const QS = [
   ["isotretinoin","过去 6 个月内服用异维 A 酸（如 Accutane）","Isotretinoin (e.g. Accutane) in the past 6 months"],
   ["photomeds","正在使用光敏性药物（如部分抗生素、利尿剂）或补充剂","Light-sensitizing medication (e.g. some antibiotics, diuretics) or supplements"],
   ["actives","过去 7 天外用 A 醇、果酸、水杨酸或去角质","Retinoids, acids or exfoliation in the past 7 days"],
-  ["sun","过去 2 周暴晒、晒伤、美黑或使用助晒产品","Sun exposure, sunburn, tanning or self-tanner in the past 2 weeks"],
+  ["sun4","过去 4 周暴晒、晒伤、美黑或使用助晒产品","Sun exposure, sunburn, tanning or self-tanner in the past 4 weeks"],
   ["photoderm","光敏性疾病（如红斑狼疮、卟啉病）","Light-sensitive conditions (e.g. lupus, porphyria)"],
   ["seizure","癫痫或光闪诱发的发作史","Epilepsy or seizures triggered by flashing light"],
+  ["implant","心脏起搏器、除颤器、其他植入式电子设备，或体内有金属植入物","Pacemaker, defibrillator, other implanted electronic device, or metal implants"],
+  ["bp","高血压","High blood pressure"],
   ["skin","护理部位有感染、伤口、疱疹或湿疹发作","Infection, open wound, cold sores or eczema flare in the area"],
   ["keloid","瘢痕体质或易留疤","Prone to keloids or raised scars"],
+  ["melasma","黄褐斑，或容易留色素沉着","Melasma, or skin that easily develops dark marks"],
   ["tattoo","护理部位有纹身、纹眉或痣","Tattoo, cosmetic tattoo or moles in the area"],
   ["blood","糖尿病、凝血问题或服用抗凝药","Diabetes, bleeding disorder or blood thinners"],
   ["cancer","皮肤癌病史或正在接受癌症治疗","History of skin cancer or current cancer treatment"],
@@ -206,7 +210,7 @@ function build(data){
       q.querySelector("textarea").value = a.note || ""; q.classList.toggle("yes", a.v === "yes");
     });
     if (last.photo) { const el = $(`input[name=photo][value=${last.photo}]`); if (el) el.checked = true; }
-    if (last.patch) { const el = $(`input[name=patch][value=done]`); if (el) el.checked = true; }
+    if (last.patch && last.patch !== "decline") { const el = $(`input[name=patch][value=done]`); if (el) el.checked = true; }
   }
   if (data.name) $("#signer").value = data.name;
   $("#today").textContent = new Date().toLocaleDateString("zh-CN") + " · " + new Date().toLocaleDateString("en-CA");

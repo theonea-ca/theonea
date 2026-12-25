@@ -395,7 +395,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261223d"></script>
+<script src="config.js?v=20261224a"></script>
 <script src="store.js?v=20261223c"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
@@ -1490,7 +1490,7 @@ function voucherMsg(v, name){
 
 /* ---------- IPL / DPL 知情同意书 ---------- */
 const CQ = { pregnant:"怀孕 / 哺乳", isotretinoin:"6 个月内服异维 A 酸", photomeds:"光敏药物 / 补充剂", actives:"7 天内 A 醇 / 酸 / 去角质",
-  sun:"2 周内暴晒 / 美黑", photoderm:"光敏性疾病", seizure:"癫痫 / 光敏发作", skin:"部位感染 / 伤口 / 疱疹", keloid:"瘢痕体质",
+  sun4:"4 周内暴晒 / 美黑", sun:"2 周内暴晒 / 美黑（旧版）", implant:"起搏器 / 植入物", bp:"高血压", melasma:"黄褐斑 / 易色沉", photoderm:"光敏性疾病", seizure:"癫痫 / 光敏发作", skin:"部位感染 / 伤口 / 疱疹", keloid:"瘢痕体质",
   tattoo:"部位纹身 / 痣", blood:"糖尿病 / 凝血 / 抗凝药", cancer:"皮肤癌 / 癌症治疗", procedures:"4 周内其他医美", plucking:"4 周内拔毛 / 蜜蜡", other:"其他过敏 / 健康状况" };
 const CPATCH = { agree:"同意先做测试", decline:"自愿放弃测试", done:"之前已测试" }, CPHOTO = { record:"仅护理记录", marketing:"可用于宣传（不露脸）", none:"不拍照" };
 let cForms = [], consentState = "ready", consentOpen = null, consentLink = null;
@@ -1518,7 +1518,7 @@ function renderConsent(){
       <div class="meta">第 ${cForms.length - i} 次${f.changed === true ? " · 和上次相比<b style='font-weight:500'>有变化</b>" : f.changed === false ? " · 和上次一样" : " · 首次"}${yes.length ? ` · <span style="color:var(--warn)">${yes.length} 项答“是”</span>` : ""}</div></div>
       <div class="amt">${consentOpen === f.id ? "收起" : "查看"}</div></div>`;
     if (consentOpen !== f.id) return head;
-    const qa = Object.keys(CQ).map(k => { const a = (f.answers||{})[k] || {}; const y = a.v === "yes";
+    const qa = Object.keys(CQ).filter(k => (f.answers||{})[k]).map(k => { const a = (f.answers||{})[k] || {}; const y = a.v === "yes";
       return `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;${y?"color:var(--warn)":""}"><span>${CQ[k]}${y && a.note ? `：${esc(a.note)}` : ""}</span><b style="font-weight:500">${y ? "是" : a.v === "no" ? "否" : "—"}</b></div>`; }).join("");
     return head + `<div style="padding:8px 2px 14px;border-bottom:1px solid var(--line)">${qa}
       <p class="sub" style="margin-top:8px">测试光斑：${CPATCH[f.patch] || "—"} · 照片：${CPHOTO[f.photo] || "—"}</p>
