@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F7F6F2">
+<title>THE ONEA · 请柬 Invitation</title>
+<link rel="icon" href="../app/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F6F2;color:#1E1E1E;font:400 15px/1.75 'Noto Serif SC','Songti SC',serif}
+main{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 32px);text-align:center}
+#card img{display:block;width:100%;border-radius:12px;box-shadow:0 10px 34px rgba(80,66,46,.16)}
+#card.wait{aspect-ratio:3/4;border-radius:12px;background:#EFEBE3}
+.btn{display:block;margin:20px 0 10px;padding:14px;border-radius:99px;background:#6E614F;color:#fff;text-decoration:none}
+.btn.o{background:none;color:#1E1E1E;border:1px solid #D9D2C4}
+p{margin:12px 0}.en{display:block;color:#7D766A;font:italic 400 17px/1.5 'Cormorant Garamond',serif}
+.btn .en{display:inline;color:inherit;margin-left:6px}
+.s{font-size:13px;color:#6b665c}.s .en{font-size:15px}
+:focus-visible{outline:2px solid #A27B55;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <div id="card" class="wait"></div>
+  <div id="msg" aria-live="polite"></div>
+</main>
+<script src="../app/config.js?v=20261227b"></script>
+<script src="../app/invite-art.js?v=1"></script>
+<script>
+(async () => {
+  const CFG = window.ONEA_CONFIG, code = (new URLSearchParams(location.search).get("c") || "").toLowerCase(), $ = s => document.querySelector(s);
+  const site = CFG.websiteUrl || "https://theonea.ca/";
+  const say = (zh, en, btn) => { $("#msg").innerHTML = `<p>${zh}<span class="en">${en}</span></p>${btn || ""}`; };
+  const visit = `<a class="btn o" href="${site}">看看 The ONEA<span class="en">Visit our site</span></a>`;
+  let r = null, net = false;
+  if (/^[0-9a-f]{12}$/.test(code)) try {
+    const q = await fetch(CFG.supabaseUrl + "/rest/v1/rpc/invite_view", { method: "POST", headers: { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_code: code }) });
+    if (!q.ok) throw 0; r = await q.json();
+  } catch (e) { net = true; }
+  if (!r || !r.ok) { $("#card").remove();
+    return net ? say("请柬暂时没有打开，请稍后刷新再试。", "This invitation didn't load. Please refresh in a moment.") : say("没有找到这张请柬，可能已经被收回。请向送你请柬的朋友确认。", "We couldn't find this invitation. It may have been withdrawn, so please check with your friend.", visit); }
+  const cv = await ONEA_INVITE.draw({ kind: "guest", cover: r.cover, from: r.from_name, guest: r.guest_name, expires: r.expires_on });
+  const im = new Image(); im.src = cv.toDataURL("image/jpeg", .92); im.alt = `${r.from_name} 邀请 ${r.guest_name} · Invitation from ${r.from_name}`;
+  $("#card").className = ""; $("#card").appendChild(im);
+  if (r.state === "used") return say("这张请柬已经使用过了。", "This invitation has already been used.", visit);
+  if (r.state === "expired") return say("这张请柬已经过期了，仍然欢迎你来。", "This invitation has expired, but you're still welcome to visit.", visit);
+  $("#msg").innerHTML = `<a class="btn" href="../book/?i=${code}">接受邀请，去预约<span class="en">Accept &amp; book</span></a>
+    <p class="s">仅限第一次来 The ONEA 的客人，搭配 First Visit 使用，不与其他优惠叠加。<span class="en">For first-time guests, with the First Visit treatment. Can't be combined with other offers.</span></p>`;
+})();
+</script>
+</body>
+</html>
