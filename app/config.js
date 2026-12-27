@@ -405,8 +405,7 @@ window.ONEA_CONFIG = {
 
   // ---------- 代金券 Credits ----------
   birthdayCredit: 20,    // 会员生日月额度（加元），当月底到期
-  referralCredit: 10,    // 介绍奖励：给介绍人的代金券（加元）
-  referralMonths: 6,     // 介绍奖励有效期（从发券当天起算几个月）
+  inviteUrl: "https://theonea.ca/invite/",   // 请柬（取代以前的 $10 介绍优惠）；每季张数在 invites.sql，封面在 invite-art.js
   // 季度结束前几天开始在 app 里提醒（下季度 Shelf Edit、代金券到期）
   reminderDays: 21,
   shelfEditEarlyDays: 21,   // 季末最后几天新开通的 Shelf Edit 直接算下一季、当天可用（改这里也要改 shelf-season.sql 里的 21）
@@ -434,7 +433,7 @@ window.ONEA_CONFIG = {
     { zh: "Shelf Edit：入会及每次升级各送一次，其余每季会员价 $29（立减 $20，非会员 $49）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。季末最后 21 天新开通的直接算下一季，当天就能用。", en: "Shelf Edit: one free when you join and each time you move up a tier; otherwise $29/season for members ($20 off the $49 regular price). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season. If newly opened in the last 21 days of a season, it counts as the next season and can be used right away." },
     { zh: "季度按自然季：冬 12–2 月、春 3–5 月、夏 6–8 月、秋 9–11 月。", en: "Seasons: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov." },
     { zh: "生日月 $20 额度：用于正价护理（不适用于 Shelf Edit），当月底前有效。", en: "Birthday credit: $20 toward a full-price treatment (not Shelf Edit), valid until the end of your birthday month." },
-    { zh: "介绍朋友：新朋友首次到店减 $10；朋友到店后，你获得一张 $10 护理代金券，6 个月内有效。", en: "Refer a friend: they get $10 off their first visit; after their visit you receive a $10 treatment credit, valid for 6 months." },
+    { zh: "请柬：会员每季 2 张，来过的客人每季 1 张，可以送给没来过的朋友。朋友首次到店做 First Visit，加赠 20 分钟 LED 光疗。不累积到下季，不与其他优惠叠加。", en: "Invitations: 2 each season for members and 1 for guests who have visited, to give to friends who are new to us. Your friend receives a complimentary 20-min LED session with their First Visit. Invitations don't carry over and can't be combined with other offers." },
     { zh: "每次到店可使用一项优惠，优惠之间不叠加。加选搭配减 $10 是搭配价，充值赠送也不算优惠。", en: "One offer per visit; offers can't be combined. The $10 add-on pairing price and top-up bonuses aren't offers." },
     { zh: "会员可提前 6 周预约，非会员 4 周。", en: "Members can book up to 6 weeks ahead; non-members up to 4 weeks." },
     { zh: "会员福利和代金券不可兑换现金或转让。如有调整，会提前告知会员。", en: "Benefits and credits can't be exchanged for cash or transferred. If anything changes, we'll let members know in advance." }

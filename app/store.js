@@ -991,6 +991,32 @@
         return { ok: true, state: "submitted", edit: perkDemo.update("e", e.id, { submitted_at: new Date().toISOString() }) }; }
       return shelfRpc("shelf_edit_submit", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    /* ---------- 请柬 ---------- */
+    async inviteStatus(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); return c ? inviteDemo.status(c) : { ok: false, error: "nomatch" }; }
+      return shelfRpc("invite_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async inviteCreate(phone, code, guest, from, cover) {
+      if (!LIVE) { const c = demoFind(phone, code); return c ? inviteDemo.create(c, guest, from, cover) : { ok: false, error: "nomatch" }; }
+      return shelfRpc("invite_create", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_guest: guest, p_from: from, p_cover: cover });
+    },
+    async inviteVoid(phone, code, invite) {
+      if (!LIVE) { const a = inviteDemo.all(); a.forEach(x => { if (x.code === invite) x.voided_at = new Date().toISOString(); }); inviteDemo.put(a); return { ok: true }; }
+      return shelfRpc("invite_void", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_invite: invite });
+    },
+    async invitesAll() {   // 后台：最近的请柬 + 用请柬预约的记录
+      if (!LIVE) return { invites: inviteDemo.all().filter(x => !x.voided_at), bookings: [] };
+      const db = await sb();
+      const [a, b] = await Promise.all([
+        db.from("invites").select("*").is("voided_at", null).order("created_at", { ascending: false }).limit(1000),
+        db.from("bookings").select("id,name,phone,note,status,start_at,completed_at").like("note", "%请柬 Invitation:%").limit(1000)]);
+      if (a.error) throw a.error; if (b.error) throw b.error; return { invites: a.data, bookings: b.data };
+    },
+    async inviteThanked(id, on) {
+      const v = on ? new Date().toISOString() : null;
+      if (!LIVE) { const a = inviteDemo.all(); a.forEach(x => { if (x.id === id) x.thanked_at = v; }); return inviteDemo.put(a); }
+      const db = await sb(); const { error } = await db.from("invites").update({ thanked_at: v }).eq("id", id); if (error) throw error;
+    },
     async shelfRenew(phone, code) {   // 客人：申请开启下一季
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
         const mine = perkDemo.all("e").filter(x => x.client_id === c.id && x.status !== "cancelled"), k = openSeason(mine).key;
@@ -1481,6 +1507,17 @@
       Object.assign(g, { status: "cancelled", cancelled_at: new Date().toISOString() }); this.put(all); return { ok: true };
     },
     save(id, patch) { const all = this.all(), g = all.find(x => x.id === id); if (!g) throw new Error("not_found"); Object.assign(g, patch); this.put(all); return g; }
+  };
+  const inviteDemo = {
+    KEY: "onea:demo-invites",
+    all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
+    put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); } catch (e) {} },
+    end() { const d = new Date(); d.setDate(d.getDate() + 30); const a = isoOf(d), b = seasonOf().end; return a > b ? a : b; },
+    status(c) { const q = membership(c.data).status === "member" ? 2 : (c.data.history || []).length ? 1 : 0, a = this.all().filter(x => x.client_id === c.id && !x.voided_at);
+      return { ok: true, quota: q, left: Math.max(0, q - a.filter(x => x.season_key === seasonOf().key).length), expires_on: this.end(), items: a.map(x => ({ ...x, used: false })).reverse() }; },
+    create(c, guest, from, cover) { if (!this.status(c).left) return { ok: false, error: "no_quota" };
+      const n = { id: "i" + Date.now(), client_id: c.id, season_key: seasonOf().key, cover, from_name: from, guest_name: guest, code: Array.from({ length: 12 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join(""), expires_on: this.end(), created_at: new Date().toISOString(), voided_at: null, thanked_at: null, used: false };
+      const a = this.all(); a.push(n); this.put(a); return { ok: true, invite: n }; }
   };
   const renewDemo = {
     KEY: "onea:demo-renewals",

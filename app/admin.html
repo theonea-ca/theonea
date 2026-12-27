@@ -327,7 +327,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="invites" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -395,8 +395,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261227a"></script>
-<script src="store.js?v=20261227a"></script>
+<script src="config.js?v=20261227b"></script>
+<script src="store.js?v=20261227b"></script>
 <script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
@@ -453,7 +453,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadSReq(); loadGifts(); loadLetters(); loadBox(); loadLightDue();
+  loadSReq(); loadGifts(); loadInvitesAdmin(); loadLetters(); loadBox(); loadLightDue();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -1333,7 +1333,7 @@ const seasonFromKey = k => { const [y, s] = String(k||"").split("-"); const m = 
 const addMonths = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setMonth(d.getMonth() + n); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const monthEnd = iso => { const y = +iso.slice(0,4), m = +iso.slice(5,7); return `${y}-${String(m).padStart(2,"0")}-${String(new Date(y, m, 0).getDate()).padStart(2,"0")}`; };
 const cents = n => Math.round(Number(n) * 100);
-const bdAmt = () => cents(CFG.birthdayCredit || 20), refAmt = () => cents(CFG.referralCredit || 10);
+const bdAmt = () => cents(CFG.birthdayCredit || 20);
 // 券的种类看 season_key：2026-birthday = 生日月额度；ref-xxxx = 介绍奖励；2026-winter 等 = 以前的季度券
 const vKind = k => /-birthday$/.test(k||"") ? "birthday" : /^ref-/.test(k||"") ? "referral" : /^newhome-/.test(k||"") ? "welcome" : "season";
 const vLabel = v => { const k = vKind(v.season_key); return k === "birthday" ? `生日月额度 ${String(v.season_key).slice(0,4)}` : k === "referral" ? "介绍奖励" : k === "welcome" ? "新家见面礼" : `${seasonFromKey(v.season_key).zh} 季度券`; };
@@ -1344,7 +1344,6 @@ const bdKey = t => `${(t || todayStr()).slice(0,4)}-birthday`;
 const birthMonth = c => Number(c?.data?.member?.birthMonth) || 0;
 const isBdMonth = c => birthMonth(c) === +todayStr().slice(5,7);
 const newBirthday = cid => { const t = todayStr(); return { client_id: cid, season_key: bdKey(t), amount_cents: bdAmt(), issued_on: t, expires_on: monthEnd(t) }; };
-const newReferral = cid => { const t = todayStr(); return { client_id: cid, season_key: `ref-${Date.now().toString(36)}`, amount_cents: refAmt(), issued_on: t, expires_on: addMonths(t, Number(CFG.referralMonths) || 6) }; };
 const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" : "open";
 let allVouchers = [], vErr = false;
 
@@ -1420,6 +1419,33 @@ $("#sreq").addEventListener("click", async e => {
     try { await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, status: "done" }); sReqs = sReqs.filter(x => x.id !== r.id); renderSReq(); toast("已完成"); }
     catch(err) { toast("操作失败：" + (err.message || "")); }
   }
+});
+
+/* ---------- 请柬：谁邀请了谁、有没有到店；到店后私下谢谢邀请人 ---------- */
+let ivAll = [], ivAErr = false;
+const invCodeOf = b => { const m = /请柬 Invitation: ([0-9a-f]{12})/.exec(String((b && b.note) || "")); return m ? m[1] : ""; };
+const invOf = b => { const k = invCodeOf(b); return k ? ivAll.find(i => i.code === k) || null : null; };
+const ivThank = () => ivAll.filter(i => i.bk && i.bk.completed_at && !i.thanked_at);
+async function loadInvitesAdmin(){
+  try { const r = await DB.invitesAll();
+    ivAll = r.invites.map(i => ({ ...i, bk: r.bookings.filter(b => invCodeOf(b) === i.code && (b.completed_at || ["pending","confirmed"].includes(b.status))).sort((a, b) => (b.completed_at ? 1 : 0) - (a.completed_at ? 1 : 0))[0] || null })); ivAErr = false; }
+  catch(e){ ivAll = []; ivAErr = true; }
+  const box = $("#invites"), nm = i => { const c = clients.find(x => x.id === i.client_id); return c ? (c.name || "客人") : i.from_name; };
+  const rank = i => i.bk && i.bk.completed_at && !i.thanked_at ? 0 : i.bk && !i.bk.completed_at ? 1 : !i.bk ? 2 : 3, t = todayStr();
+  if (box) box.innerHTML = ivAErr ? `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">请柬读取失败。如果是第一次用，请先在 Supabase 运行 invites.sql。</p></div>`
+    : `<div class="card" style="margin:0 0 14px"><div class="sec-head"><h2>请柬</h2><span class="eyebrow">Invitations</span></div>
+      <p class="sub" style="margin-top:6px">朋友做完首次护理后，私下送邀请人一份手部护理，再点「已送谢礼」。</p>
+      ${ivAll.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 60).map(i => `<div class="bal-row"><div><div>${esc(nm(i))} → ${esc(i.guest_name)}</div>
+        <div class="sub" style="font-size:12px">${i.bk ? (i.bk.completed_at ? `${esc(i.bk.name)} 已到店${i.thanked_at ? " · 已送谢礼" : ` · <b style="font-weight:500;color:var(--warn)">待送谢礼</b>`}` : `${esc(i.bk.name)} 已预约 ${gDay(i.bk.start_at).replaceAll("-", ".")}`) : i.expires_on < t ? "已过期，没有使用" : `还没预约 · 到 ${fmtDay(i.expires_on)}`}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${i.bk && i.bk.completed_at ? (i.thanked_at ? `<button type="button" class="btn ghost sm" data-iva="un" data-id="${esc(i.id)}">撤销</button>` : `<button type="button" class="btn ghost sm" data-iva="msg" data-id="${esc(i.id)}">复制感谢</button><button type="button" class="btn solid sm" data-iva="ok" data-id="${esc(i.id)}">已送谢礼</button>`) : `<button type="button" class="btn ghost sm" data-swopen2="${esc(i.client_id)}">打开档案</button>`}</div></div>`).join("")}</div>`;
+  renderDash(); if (!$("#s-book").classList.contains("hidden")) renderBookings();
+}
+$("#invites").addEventListener("click", async e => {
+  const o = e.target.closest("[data-swopen2]"); if (o) { const c = clients.find(x => x.id === o.dataset.swopen2); if (c) openEdit(c); return; }
+  const b = e.target.closest("[data-iva]"), i = b && ivAll.find(x => x.id === b.dataset.id); if (!i) return;
+  if (b.dataset.iva === "msg") { const c = clients.find(x => x.id === i.client_id), n = (c && c.name) || i.from_name;
+    return copyText(`${n}，谢谢你把 ${i.guest_name} 介绍给我 🌿 下次来做面部护理时，想送你一份手部护理，是我的一点心意。\n\n${n}, thank you for introducing ${i.guest_name} to me 🌿 Next time you're in for a facial, I'd love to treat you to a hand ritual, just a little thank-you from me.`); }
+  try { await DB.inviteThanked(i.id, b.dataset.iva === "ok"); await loadInvitesAdmin(); toast("已更新"); } catch(err) { toast("操作失败：" + (err.message || "")); }
 });
 
 /* ---------- 礼品卡订单（客人在 app 里申请） ---------- */
@@ -1654,7 +1680,7 @@ function renderPerks(){
   const f = editForm;
   box.innerHTML = `
     <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? `会员 · 本季免费皮肤检测${(cur.data.checks||[]).some(c => c.date && c.date >= sea.start && c.date <= sea.end) ? "<b style='font-weight:500'>已用</b>" : "<b style='font-weight:500;color:var(--warn)'>未用</b>"}` : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button>${!cVouchers.some(v => v.season_key === WELCOME.key) ? `<button type="button" class="btn solid sm" data-pk="issue-welcome">发新家见面礼 $${WELCOME.cents/100}</button>` : ""}</span></div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}${!cVouchers.some(v => v.season_key === WELCOME.key) ? `<button type="button" class="btn solid sm" data-pk="issue-welcome">发新家见面礼 $${WELCOME.cents/100}</button>` : ""}</span></div>
     ${vOpen.map(vrow).join("") || `<p class="sub">${vPast.length ? "目前没有可用的代金券。" : "还没有代金券。"}</p>`}
     ${vPast.length ? `<details id="v-hist" style="margin-top:8px"${vHistOpen ? " open" : ""}><summary class="sub" style="cursor:pointer;padding:8px 0">礼券历史（${vPast.length}）</summary>${vPast.map(vrow).join("")}</details>` : ""}
     <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · ${early ? `${esc(seasonFromKey(thisEdit.season_key).zh)}（提前）` : "本季"} ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"} · 到 ${fmtDay(thisEdit ? seasonFromKey(thisEdit.season_key).end : opS.end)}${!early && hasNext ? " · 下一季已开通" : ""}</span>
@@ -1677,10 +1703,8 @@ $("#editor").addEventListener("click", async e => {
   const b = e.target.closest("[data-pk]"); if (!b || b.tagName === "SELECT") return;
   const a = b.dataset.pk, id = b.dataset.id;
   try {
-    if (a === "issue-bd" || a === "issue-ref") {
-      const ref = a === "issue-ref";
-      if (ref && !(await ask("发介绍奖励？", `给 ${cur.name || "这位客人"} 发一张 $${refAmt()/100} 代金券，有效 ${Number(CFG.referralMonths) || 6} 个月。请在被介绍的朋友到店之后再发。`, "发券"))) return;
-      const r = await DB.voucherIssue([ref ? newReferral(cur.id) : newBirthday(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); renderVCard(); toast("已发券，可以点「复制消息」发给她"); return; }
+    if (a === "issue-bd") {
+      const r = await DB.voucherIssue([newBirthday(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); renderVCard(); toast("已发券，可以点「复制消息」发给她"); return; }
     if (a === "issue-welcome") {
       if (!(await ask("发新家见面礼？", `给 ${cur.name || "这位客人"} 发一张 $${WELCOME.cents/100}「新家见面礼」，仅限正价护理，不叠加，有效期至 ${fmtDay(WELCOME.expires)}。每位客人只能发一张。`, "发券"))) return;
       const r = await DB.voucherIssue([newWelcome(cur.id)]); cVouchers = await DB.vouchersForClient(cur.id); allVouchers.push(...r); renderPerks(); renderVCard();
@@ -2529,11 +2553,12 @@ function renderDash(){
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
     + ((sReqs.length || sSwaps.length || sRenew.length || sEnd.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : sRenew.length ? `${sRenew.length} 位想续季` : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : sRenew.length && srSub ? `另有 ${srSub} 个待完成` : sEnd.length ? `本季将结束 · ${sEnd.length} 位没续` : `处理中 ${sReqs.length} 位`, !!(srSub || sRenew.length), !!(srSub || sRenew.length)) : "")
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
+    + ((ivAll.length || ivAErr) ? tile("invites", "请柬", ivAErr ? "—" : ivThank().length ? `${ivThank().length} 位待谢` : `本季送出 ${ivAll.filter(i => i.season_key === seasonOf().key).length} 张`, ivAErr ? "读取失败" : `已预约 ${ivAll.filter(i => i.bk).length} 位`, ivThank().length > 0, ivThank().length > 0) : "")
     + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${(lData?.shared || []).length} 封分享`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
     + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
     + (ltDueRows.length ? tile("lightdue", "光子 / 脱毛回访", `${ltDueRows.length} 位待问`, "做完 24–72 小时的皮肤反应", true, true) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["sreq","gifts","vcard","inbox","letters","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["sreq","gifts","invites","vcard","inbox","letters","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
 initLight();
 $("#dash").onclick = e => {
@@ -2728,8 +2753,8 @@ function bkCardHtml(b){
       ${b.status==="blocked"
         ? `<div class="meta">${esc(b.name)}</div>`
         : `<div class="nm">${esc(b.name)} <span class="sub">· ${fmtPhone(b.phone)}</span></div>
-           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
-             return `<br><b style="font-weight:500">🎁 推荐人：${r ? esc(r.name || "（未命名）") : `找不到邀请码 ${esc(k)} 对应的客人`}</b>${r ? "（朋友完成首次护理后，打开推荐人档案发介绍奖励）" : ""}`; })()}</div>
+           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const iv = invOf(b); if (iv) { const rc = clients.find(x => x.id === iv.client_id); return `<br><b style="font-weight:500">💌 请柬：${esc((rc && rc.name) || iv.from_name)} 邀请 ${esc(iv.guest_name)}</b>（First Visit 加赠 20 分钟 LED，记得多留 20 分钟${c ? "；这个手机号已有档案，请确认是不是第一次来" : ""}）`; } const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
+             return `<br><b style="font-weight:500">🎁 推荐人：${r ? esc(r.name || "（未命名）") : `找不到邀请码 ${esc(k)} 对应的客人`}</b>${r ? "（旧邀请链接，首次到店减 $10）" : ""}`; })()}</div>
            ${done ? `<div class="paidline">实收 ${money(Number(b.paid_cents)||0)} · ${esc(paySummary(b.pay))}${b.pay_note?` · ${esc(b.pay_note)}`:""}</div>` : ""}`}
       ${open ? `<div class="bk-acts">
         ${b.status==="blocked" ? `<button type="button" class="btn warn sm" data-act="del">删除占用</button>` : `
