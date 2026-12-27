@@ -700,14 +700,14 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261225a"></script>
-<script src="store.js?v=20261225b"></script>
+<script src="config.js?v=20261227a"></script>
+<script src="store.js?v=20261227a"></script>
 <script src="compat.js?v=20261207c"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=5"></script>
 <script>
-const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf, skin16, skinPath } = window.ONEA;
+const { CFG, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, LIVE, membership, seasonOf, nextSeason, seasonByKey, seasonLeft, liveEdit, skin16, skinPath } = window.ONEA;
 const CMP = window.ONEA_COMPAT;
 
 /* ================= UI TEXT ================= */
@@ -763,6 +763,10 @@ const T = {
     shelfEmpty:"护肤柜还是空的。先从每天都在用的几件开始——洁面、精华、面霜、防晒。",
     grpAttention:"需要注意", grpKeep:"保留", grpWaiting:"等待查看", stepAdd:"＋ 添加", grpOther:"其他 / 未分类", grpStopped:"不用了", stStopped:"不用了", stSwapIn:"替换「{a}」· 预计 {b} 前回复", actStop:"不用了", actResume:"改回在用", actSwap:"换成新产品", swapTitle:"换成新产品", swapFor:"替换：{a}", swapFull:"本季 {b} 次替换已经用完", swapSaved:"已提交新产品，我们会在 5 个工作日内回复", fSoreWhere:"哪里不舒服？", fSoreWherePh:"例：涂后脸颊发红刺痛，第二天脱皮", fToolNote:"美容仪 / 工具不需要填成分表。", stopAsk:"把「{n}」标为不用了？之后可以换成一件新产品。", eReplaced:"这件已经换过新产品，不能改回在用", eSwapLimit:"本季替换次数已经用完", eNotSubmitted:"提交后才能替换产品",
     vWait:"等待护理师查看", vRewait:"已修改 · 等待重新查看", adviceBy:"护理师说明", noPhoto:"还没拍成分表",
+    seaOpen:"本季开放至 {a}，请在此之前提交。", seaEarly:"已为你提前开放 {s}，今天就可以用，一直到 {a}。", seaRun:"本季护肤柜至 {a}，在此之前仍可更换产品。", seaRunS:"{s}护肤柜至 {a}，在此之前仍可更换产品。",
+    rnEnd:"本季将在 {a} 结束。想继续下一季，点一下告诉我就好。", rnPast:"上一季已结束，你的 Routine Card 和建议会一直保留在这里。", rnEarly:"现在开通直接算到 {s}：今天就能开始用，一直到 {a}。",
+    rnGoNext:"开启下一季", rnGoNew:"开启新一季", rnPrice:"{p} / 季，点了不会扣费，我会先联系你确认。", rnFree:"入会或升级赠送的次数会先抵扣。", rnSent:"已收到你的申请，我会联系你确认并开通。", rnNext:"{s}已经开通，{a} 自动开始。", rnToast:"已收到，我会尽快联系你",
+    remEnd:"本季 Shelf Edit 在 {a} 结束，想继续下一季可以在护肤柜页告诉我。", remEarly:"现在开通 Shelf Edit 直接算到 {s}，可以用到 {a}。", pSeUntil:" · 至 {a}",
     seTitle:"Shelf Edit 护肤柜整理", seIntro:"把正在用的护肤品交给我们逐件查看：哪些保留、暂停、重复或停用，再为你整理一张本季的 Routine Card。每季度一次。", sePrice:"会员首次免费，之后 $29/季度 · 非会员 $49/季度", seHow:"先联系我们：会员确认资格后直接开通；非会员付款后开通。开通后就可以在这里上传产品。", seContact:"微信联系开通（复制微信号）", seEmail:"邮件联系开通", seCopied:"已复制", seOpenTitle:"本季 Shelf Edit 已开通", seOpenNote:"按护肤步骤上传最多 20 件正在用的产品，提交前可以随时修改。全部准备好后点「准备提交」。提交后本季产品不能再修改，本季的 Shelf Edit 额度即用完；我们会在提交后 5 个工作日内回复。", seSubmit:"准备提交", seConfirmTitle:"提交前请确认", seConfirmSum:"共 {n} 件产品{b}。", seConfirmNoIngr:"，其中 {a} 件还没有成分表（护理师只能看照片判断）", seConfirmCheck:"我知道每个季度只能提交一次：提交后本季的产品不能再修改，之后只能用「换新产品」的 5 次名额。", seOnce:"每个季度只能提交一次。请把正在用的护肤品都放进来再提交，不要只放一两件。提交后，本季还有 {b} 次「换新产品」的名额：用完或不再用的产品，可以换成一件新的。", seConfirmFew:"你现在只放了 {n} 件。每季只能提交一次，确定正在用的都放进来了吗？", seConfirmGo:"确认提交", seConfirmBack:"再检查一下", seSubmitConfirm:"确认提交？提交后不能再增删或修改产品。", seSubTitle:"已提交 · {a}", seSubNote:"我们会在 5 个工作日内、{b} 前回复。完成后在本页查看每件产品的建议和 Routine Card。", seSwapNote:"本季内，用完或不再用的产品可以标为「不用了」，并换成一件新产品（本季已用 {a} / {b} 次）。新产品同样在 5 个工作日内回复。", seLocked:"已提交，产品暂时不能修改。", seClosed:"本季未开通，产品不能修改。", seDoneMsg:"本季 Shelf Edit 已完成，建议和 Routine Card 在本页。", seEmpty:"请先上传至少一件产品，再提交。", seAlready:"这个季度已经提交过了。", seErr:"提交没有成功，请稍后再试或微信联系我们。",
     fPhotos:"照片", fFront:"产品照片", fIngr:"成分表（备用）", fAddPhoto:"＋ 拍照", fRetake:"重拍", fRemove:"删除照片", fPhotoTip:"产品照片能看清品牌和名字就好。成分表请优先在下面粘贴文字；找不到文字时，再拍一张成分表照片备用。", fLoading:"读取照片中…",
     fName:"产品名称", fBrand:"品牌", fCat:"类型", fUsage:"使用频率", fOpened:"开封日期", fNote:"想告诉护理师的（可选）",
@@ -834,6 +838,10 @@ const T = {
     shelfEmpty:"Your shelf is empty. Start with what you use every day — cleanser, serum, moisturizer, sunscreen.",
     grpAttention:"Needs attention", grpKeep:"Keep", grpWaiting:"Waiting for review", stepAdd:"＋ Add", grpOther:"Other / uncategorised", grpStopped:"Not using", stStopped:"Not using", stSwapIn:"Replaces “{a}” · reply by {b}", actStop:"Not using", actResume:"Using again", actSwap:"Swap for a new product", swapTitle:"Swap for a new product", swapFor:"Replacing: {a}", swapFull:"All {b} swaps used this season", swapSaved:"New product sent — we'll reply within 5 business days", fSoreWhere:"What felt uncomfortable?", fSoreWherePh:"e.g. cheeks went red and stung, peeling the next day", fToolNote:"Devices and tools don't need an ingredient list.", stopAsk:"Mark “{n}” as not using? You can then swap it for a new product.", eReplaced:"This one has already been swapped, so it can't be set back to using", eSwapLimit:"You've used all your swaps this season", eNotSubmitted:"Swaps open after you submit",
     vWait:"Waiting for your therapist", vRewait:"Updated · waiting for review", adviceBy:"From your therapist", noPhoto:"No ingredient photo yet",
+    seaOpen:"Open until {a}. Please submit by then.", seaEarly:"{s} has been opened early for you — start today and use it until {a}.", seaRun:"This season runs until {a}. You can still swap products until then.", seaRunS:"{s} runs until {a}. You can still swap products until then.",
+    rnEnd:"This season ends on {a}. If you'd like to continue, just tap below to let me know.", rnPast:"Last season has ended. Your Routine Card and notes stay here.", rnEarly:"Open it now and it counts as {s}: start today and use it until {a}.",
+    rnGoNext:"Continue next season", rnGoNew:"Start a new season", rnPrice:"{p} per season. Tapping doesn't charge you — I'll contact you to confirm first.", rnFree:"Any complimentary Shelf Edit you have is used first.", rnSent:"Got your request. I'll contact you to confirm and open it.", rnNext:"{s} is already open for you and starts on {a}.", rnToast:"Got it — I'll be in touch soon",
+    remEnd:"This season's Shelf Edit ends on {a}. To continue next season, let me know on the My Shelf page.", remEarly:"Open Shelf Edit now and it counts as {s}, valid until {a}.", pSeUntil:" · until {a}",
     seTitle:"Shelf Edit", seIntro:"Hand us the skincare you use and we'll go through every product — keep, pause, duplicate or stop — then put together your Routine Card for the season. Once per season.", sePrice:"Members: first one free, then $29/season · regular $49/season", seHow:"Message us first: members are opened once we confirm membership; non-members once payment is received. Then you can add your products here.", seContact:"Message us on WeChat (copy ID)", seEmail:"Email us to open it", seCopied:"Copied", seOpenTitle:"Your Shelf Edit is open this season", seOpenNote:"Add up to 20 products you're using, step by step through your routine — you can edit them any time before you submit. When everything is ready, tap Ready to submit. Once submitted, this season's list can't be changed and this season's Shelf Edit is used; we'll reply within 5 business days.", seSubmit:"Ready to submit", seConfirmTitle:"Before you submit", seConfirmSum:"{n} products in total{b}.", seConfirmNoIngr:" — {a} without an ingredient list (your therapist can only go by the photos)", seConfirmCheck:"I understand I can submit only once a season: after I submit, this season's products can't be changed, and after that I can only use my 5 product swaps.", seOnce:"You can submit only once a season. Please add all the skincare you're using before you submit — not just one or two products. After you submit, you'll have {b} product swaps this season: swap anything you've finished or stopped for something new.", seConfirmFew:"You've added only {n} product(s). You can submit only once a season — is everything you use on your shelf?", seConfirmGo:"Submit", seConfirmBack:"Let me check again", seSubmitConfirm:"Submit now? You won't be able to add, remove or edit products afterwards.", seSubTitle:"Submitted · {a}", seSubNote:"We'll reply within 5 business days, by {b}. Your notes and Routine Card will appear on this page.", seSwapNote:"During the season, you can mark a product you've finished or stopped as Not using, and swap it for a new one ({a} of {b} swaps used). We'll reply to new products within 5 business days.", seLocked:"Submitted — your products can't be changed for now.", seClosed:"Shelf Edit isn't open this season, so products can't be changed.", seDoneMsg:"This season's Shelf Edit is done — your notes and Routine Card are on this page.", seEmpty:"Please add at least one product before submitting.", seAlready:"You've already submitted this season.", seErr:"That didn't go through. Please try again later or message us.",
     fPhotos:"Photos", fFront:"Product", fIngr:"Ingredients (backup)", fAddPhoto:"＋ Photo", fRetake:"Retake", fRemove:"Remove photo", fPhotoTip:"Product photo: brand and name visible. Please paste the ingredient list as text below; if you can't find it, take a photo of the ingredients as a backup.", fLoading:"Loading photos…",
     fName:"Product name", fBrand:"Brand", fCat:"Type", fUsage:"How often you use it", fOpened:"Date opened", fNote:"Anything to tell your therapist (optional)",
@@ -1218,7 +1226,7 @@ function perkRows(d){
     { i: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 10v.5M15 10v.5M9.5 14.5c1.4 1 3.6 1 5 0"/>',
       n: t("pCheck"), s: ck ? t("pUsedOn", { a: fmt(ck) }) : t("pCheckOpen"), on: !ck },
     { i: '<path d="M4 20.5h16"/><rect x="5.5" y="10" width="4" height="10.5" rx="1.3"/><path d="M6.6 10V8.2h1.8V10"/><rect x="11.5" y="12.5" width="3.6" height="8" rx="1.2"/><path d="M16.8 20.5v-4.3c0-1.5 1-2.6 2-2.6s1.2.9 1.2 2.2v4.7"/>',
-      n: "Shelf Edit", s: e ? t(e.status === "done" ? "pSeDone" : "pSeOpen") : t("pSeNone"), on: !!e && e.status !== "done", a: "data-goshelf" },
+      n: "Shelf Edit", s: e ? t(e.status === "done" ? "pSeDone" : "pSeOpen") + (e.status === "done" ? "" : t("pSeUntil", { a: fmt((seasonByKey(e.season_key) || sea).end) })) : t("pSeNone"), on: !!e && e.status !== "done", a: "data-goshelf" },
     { i: '<rect x="4" y="9" width="16" height="11" rx="1.6"/><path d="M4 13h16M12 9v11M12 9c-1.5-3.5-5-4-5-1.6C7 9 10 9 12 9zM12 9c1.5-3.5 5-4 5-1.6C17 9 14 9 12 9z"/>',
       n: t("pBd"), s: bd ? (vSt(bd) === "open" ? t("pBdOpen", { n: money0(bd.amount_cents), a: fmt(bd.expires_on) }) : vSt(bd) === "used" ? t("pBdUsed") : t("pBdExp")) : bm ? t("pBdMonth", { n: bdAmt, m: bm }) : t("pBdAuto", { n: bdAmt }), on: bd && vSt(bd) === "open" },
     { i: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17h.01M12 17h.01"/>',
@@ -2075,7 +2083,7 @@ document.addEventListener("click", e => { if (e.target.id === "bal-more") { balA
 /* ---------- 代金券 / 本季 Shelf Edit / 季末提醒 ---------- */
 const money0 = c => "$" + (c % 100 ? (c/100).toFixed(2) : c/100);
 const vSt = v => v.used_at ? "used" : v.expires_on < ymd(today) ? "expired" : "open";
-function thisSeasonEdit(){ const k = seasonOf(ymd(today)).key; return ((perks && perks.shelf_edits) || []).find(e => e.season_key === k) || null; }
+function thisSeasonEdit(){ return liveEdit((perks && perks.shelf_edits) || [], ymd(today)); }
 function checkLine(d){
   const sea = seasonOf(ymd(today));
   const c = (d.checks||[]).map(x => x && x.date).filter(x => x && x >= sea.start && x <= sea.end).sort().pop();
@@ -2114,11 +2122,10 @@ function reminderCard(){
   const days = Number(CFG.reminderDays) || 21, td = ymd(today), sea = seasonOf(td);
   const left = Math.round((parse(sea.end) - parse(td)) / 864e5), items = [];
   const isMember = memberOf(client.data, td).status === "member";
-  if (left <= days && isMember) {
-    const nxt = new Date(parse(sea.end)); nxt.setDate(nxt.getDate() + 1); const ns = seasonOf(ymd(nxt));
-    if (seState() === "open") items.push(t("remNotUsed", { a: fmt(sea.end) }));
-    items.push(t("remNext", { s: lang === "en" ? ns.en : ns.zh, a: fmt(ns.start) }));
-  }
+  const st = seState(), ns = nextSeason(td), early = seEarly();
+  if (st === "open" && !early && left <= days) items.push(t("remNotUsed", { a: fmt(sea.end) }));
+  else if ((st === "submitted" || st === "done") && !early && !seStat.next && !seStat.renew && left <= SE_END) items.push(t("remEnd", { a: fmt(sea.end) }));
+  else if (st === "closed" && isMember && seStat && !seStat.renew && left < SE_EARLY) items.push(t("remEarly", { s: L(ns), a: fmt(ns.end) }));
   ((perks && perks.vouchers) || []).filter(v => vSt(v) === "open").forEach(v => {
     const dl = Math.round((parse(v.expires_on) - parse(td)) / 864e5);
     if (dl <= days) items.push(t("remVoucher", { n: (v.amount_cents/100), a: fmt(v.expires_on) }).replace("$$", "$"));
@@ -2184,7 +2191,7 @@ async function loadShelf(){
   DB.shelfIngrSources(s.phone, s.code).then(x => { if (x && x.ok) { ingrSrc = {}; (x.items || []).forEach(r => { ingrSrc[String(r.item_id)] = r; }); if (client && !shelfEdit && !askEdit) renderShelf(); } }).catch(() => {});
   DB.shelfScanLeft(s.phone, s.code).then(x => { scanLeft = x && x.ok ? x : null; if (client && !shelfEdit && !askEdit) renderShelf(); }).catch(() => {});
   plus = pl && pl.ok ? pl : null;
-  if (st && st.ok) { seStat = st; store.set("seStat", st); } else if (!seStat) seStat = store.get("seStat", null);
+  if (st && st.ok) { seStat = st; store.set("seStat", st); renderToday(); } else if (!seStat) seStat = store.get("seStat", null);
   if (rt && rt.ok) { routine = rt.card ? { ...rt.card, published_at: rt.published_at } : null; store.set("routine", routine); }
   if (r && r.ok) {
     // 成分表 / 处方 / 不适 / 后台成分标签（shelf-compat.sql 还没运行时没有这些，搭配提醒只用类别判断）
@@ -2424,16 +2431,46 @@ function reviewCard(items){
 }
 const seState = () => (seStat && seStat.season === seasonOf(ymd(today)).key && seStat.state) || "closed";
 const canEditShelf = () => seState() === "open";
+const SE_END = Number(CFG.shelfEditEndDays) || 14, SE_EARLY = Number(CFG.shelfEditEarlyDays) || 21;
+const seEarly = () => !!(seStat && seStat.edit && seState() !== "closed" && seStat.edit.season_key !== seasonOf(ymd(today)).key);   // 提前开通的下一季
+// 季节日期：现在开放到哪天
+function seasonLine(){
+  const st = seState(); if (st === "closed") return "";
+  const s = seasonByKey(seStat.edit && seStat.edit.season_key) || seasonOf(ymd(today)), v = { s: L(s), a: fmt(s.end) };
+  return `<p style="margin:0 0 10px"><b style="font-weight:500">${t(st === "open" ? (seEarly() ? "seaEarly" : "seaOpen") : seEarly() ? "seaRunS" : "seaRun", v)}</b></p>`;
+}
+// 续季：季末前两周，或上一季已结束、本季还没开通
+function renewBox(){
+  const st = seState(), td = ymd(today), sea = seasonOf(td), ns = nextSeason(td);
+  if (!seStat || st === "open") return "";
+  if (st !== "closed") {
+    if (seEarly()) return "";
+    if (seStat.next) return `<div class="seconf"><p class="sub">${t("rnNext", { s: L(ns), a: fmt(ns.start) })}</p></div>`;
+    if (!seStat.renew && seasonLeft(td) > SE_END) return "";
+  } else if (!seStat.past && !seStat.renew) return seasonLeft(td) < SE_EARLY ? `<p class="sub" style="margin:0 0 10px"><b style="font-weight:500">${t("rnEarly", { s: L(ns), a: fmt(ns.end) })}</b></p>` : "";
+  if (seStat.renew) return `<div class="seconf"><p class="sub"><b style="font-weight:500">${t("rnSent")}</b></p></div>`;
+  const mem = memberOf(client.data, td).status === "member", p = "$" + (mem ? (CFG.shelfEditMemberPrice || 29) : (CFG.shelfEditPrice || 49));
+  return `<div class="seconf"><p class="sub" style="margin-bottom:10px"><b style="font-weight:500">${st === "closed" ? t("rnPast") : t("rnEnd", { a: fmt(sea.end) })}</b>${st === "closed" && seasonLeft(td) < SE_EARLY ? `<br>${t("rnEarly", { s: L(ns), a: fmt(ns.end) })}` : ""}</p>
+    <button type="button" class="btn solid full" data-renew>${t(st === "closed" ? "rnGoNew" : "rnGoNext")}</button>
+    <p class="sub" style="font-size:12px;margin-top:8px">${t("rnPrice", { p })}${mem ? " " + t("rnFree") : ""}</p></div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-renew]"); if (!b) return;
+  b.disabled = true;
+  const s = creds(), r = await DB.shelfRenew(s.phone, s.code).catch(() => null);
+  if (!r || !r.ok) { b.disabled = false; if (r && r.error === "already_open") { loadShelf(); return; } return toast(t("seErr")); }
+  seStat = { ...seStat, renew: true }; store.set("seStat", seStat); renderShelf(); renderToday(); toast(t("rnToast"));
+});
 const plusBizDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; } return ymd(d); };
 let seConfirm = false;
 const plusDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); d.setDate(d.getDate() + n); return ymd(d); };
 function shelfEditCard(){
   const st = seState(), e = seStat && seStat.edit, head = `<div class="sec-head" style="margin-bottom:6px"><h2>${t("seTitle")}</h2><span class="eyebrow">Shelf Edit</span></div>`;
   const swapNote = `<p class="sub" style="margin-top:8px">${t("seSwapNote",{a:(shelf && shelf.swapsUsed) || 0, b:SHELF.swapLimit})}</p>`;
-  if (st === "done") return `<section><div class="card secard">${head}<p class="sub">${t("seDoneMsg")}</p>${swapNote}</div></section>`;
+  if (st === "done") return `<section><div class="card secard">${head}${seasonLine()}<p class="sub">${t("seDoneMsg")}</p>${swapNote}${renewBox()}</div></section>`;
   if (st === "submitted") { const d = String(e.submitted_at).slice(0,10);
-    return `<section><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seSubTitle",{a:fmt(d)})}</b></p>
-      <p class="sub">${t("seSubNote",{b:fmt(plusBizDays(d, Number(CFG.shelfEditDays)||5))})}</p>${swapNote}</div></section>`; }
+    return `<section><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seSubTitle",{a:fmt(d)})}</b></p>${seasonLine()}
+      <p class="sub">${t("seSubNote",{b:fmt(plusBizDays(d, Number(CFG.shelfEditDays)||5))})}</p>${swapNote}${renewBox()}</div></section>`; }
   if (st === "open") { const its = ((shelf && shelf.items) || []).filter(x => !x.stopped_at), n = its.length;
     const noIngr = its.filter(x => x.category !== "tool" && !(x.ingr_text||"").trim()).length;
     const conf = seConfirm && n ? `<div class="seconf"><b style="font-weight:500">${t("seConfirmTitle")}</b>
@@ -2442,11 +2479,11 @@ function shelfEditCard(){
         <div class="field" style="margin-bottom:12px"><label class="chk"><input type="checkbox" id="se-ack"><span>${t("seConfirmCheck")}</span></label></div>
         <div style="display:grid;gap:10px"><button type="button" class="btn solid full" id="se-go" disabled>${t("seConfirmGo")}</button>
         <button type="button" class="btn ghost full" id="se-back">${t("seConfirmBack")}</button></div></div>` : "";
-    return `<section id="se-card"><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seOpenTitle")}</b></p>
+    return `<section id="se-card"><div class="card secard">${head}<p style="margin:4px 0 6px"><b style="font-weight:500">${t("seOpenTitle")}</b></p>${seasonLine()}
       <p class="sub">${t("seOpenNote")}</p>
       <p class="sub" style="margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line,#e5dfd6);border-radius:10px"><b style="font-weight:500">${t("seOnce",{b:SHELF.swapLimit})}</b></p>
       ${conf || `<button type="button" class="btn solid full" id="se-submit" ${n ? "" : "disabled"}>${t("seSubmit")}</button>`}</div></section>`; }
-  return `<section><div class="card secard">${head}
+  return `<section><div class="card secard">${head}${renewBox()}
     <p class="sub">${t("seIntro")}</p>
     <div class="seprice"><b>${t("sePrice")}</b></div>
     <ul class="se-facts">${["seF1","seF2","seF3"].map(k => `<li>${t(k)}</li>`).join("")}</ul>
