@@ -409,6 +409,8 @@ window.ONEA_CONFIG = {
   referralMonths: 6,     // 介绍奖励有效期（从发券当天起算几个月）
   // 季度结束前几天开始在 app 里提醒（下季度 Shelf Edit、代金券到期）
   reminderDays: 21,
+  shelfEditEarlyDays: 21,   // 季末最后几天新开通的 Shelf Edit 直接算下一季、当天可用（改这里也要改 shelf-season.sql 里的 21）
+  shelfEditEndDays: 14,     // 季末前几天开始提醒「本季即将结束」
   shelfEditMemberPrice: 29,
   shelfEditPrice: 49,
   shelfEditDays: 5,
@@ -429,7 +431,7 @@ window.ONEA_CONFIG = {
     { zh: "翡翠卡每年赠送眼部、手部护理各 1 次，金卡各 2 次。需搭配面部护理使用，每次到店限用一项，每年在你的入会周年日重新发放，不累积。", en: "Jade members receive 1 eye and 1 hand ritual each year; Gold members receive 2 of each. They're enjoyed with a facial, one per visit, and renew each year on your membership anniversary, with no carry-over." },
     { zh: "最近 12 个月内有到店就保持会员；超过 12 个月只是暂停，下次到店自动恢复。储值会员持续有效。", en: "Membership stays active if you've visited in the past 12 months. If not, it simply pauses and resumes on your next visit. Prepaid members stay active." },
     { zh: "免费皮肤检测：每季一次，搭配任意护理时做，不累积到下季。非会员 $20。", en: "Free skin check: once each season, done with any treatment; it doesn't carry over. $20 for non-members." },
-    { zh: "Shelf Edit：入会及每次升级各送一次，其余每季会员价 $29（立减 $20，非会员 $49）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。", en: "Shelf Edit: one free when you join and each time you move up a tier; otherwise $29/season for members ($20 off the $49 regular price). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season." },
+    { zh: "Shelf Edit：入会及每次升级各送一次，其余每季会员价 $29（立减 $20，非会员 $49）；付款后在 app 里开通，提交后 5 天内完成，季度结束时关闭。季末最后 21 天新开通的直接算下一季，当天就能用。", en: "Shelf Edit: one free when you join and each time you move up a tier; otherwise $29/season for members ($20 off the $49 regular price). We open it in the app once paid, finish within 5 days of your submission, and close it at the end of the season. If newly opened in the last 21 days of a season, it counts as the next season and can be used right away." },
     { zh: "季度按自然季：冬 12–2 月、春 3–5 月、夏 6–8 月、秋 9–11 月。", en: "Seasons: winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov." },
     { zh: "生日月 $20 额度：用于正价护理（不适用于 Shelf Edit），当月底前有效。", en: "Birthday credit: $20 toward a full-price treatment (not Shelf Edit), valid until the end of your birthday month." },
     { zh: "介绍朋友：新朋友首次到店减 $10；朋友到店后，你获得一张 $10 护理代金券，6 个月内有效。", en: "Refer a friend: they get $10 off their first visit; after their visit you receive a $10 treatment credit, valid for 6 months." },

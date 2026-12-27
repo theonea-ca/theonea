@@ -105,8 +105,8 @@
   // 后台什么时候显示客人的护肤柜：客人点了「确认提交」之后才显示（还在整理的草稿不显示）
   //   本季已开通 → 本季提交了才显示；本季没开通 → 以前提交过就显示（看历史）
   function shelfShown(edits) {
-    const live = (edits || []).filter(e => e.status !== "cancelled"), k = seasonOf().key;
-    const now = live.find(e => e.season_key === k);
+    const live = (edits || []).filter(e => e.status !== "cancelled");
+    const now = liveEdit(live);
     if (now) return !!now.submitted_at || now.status === "done";
     return live.some(e => e.submitted_at || e.status === "done");
   }
@@ -121,6 +121,21 @@
     const febEnd = new Date(y0 + 1, 2, 0).getDate();
     const end = { winter: `${y0 + 1}-02-${pad(febEnd)}`, spring: `${y0}-05-31`, summer: `${y0}-08-31`, autumn: `${y0}-11-30` }[k];
     return { key: `${y0}-${k}`, zh: `${y} ${n[0]}`, en: `${n[1]} ${y}`, start, end };
+  }
+
+  const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function nextSeason(iso) { const d = new Date(seasonOf(iso).end + "T12:00:00"); d.setDate(d.getDate() + 1); return seasonOf(isoOf(d)); }
+  function seasonByKey(k) { const [y, s] = String(k || "").split("-"), m = { winter: "12", spring: "03", summer: "06", autumn: "09" }[s]; return m && /^\d{4}$/.test(y) ? seasonOf(`${y}-${m}-01`) : null; }
+  const seasonLeft = iso => Math.round((new Date(seasonOf(iso).end + "T12:00:00") - new Date((iso || isoOf(new Date())) + "T12:00:00")) / 864e5);   // 离季末还有几天
+  // 现在用的 Shelf Edit：先看本季；本季没有，再看提前开通的下一季（和 shelf-season.sql 的 _shelf_edit_now 一致）
+  function liveEdit(edits, iso) {
+    const a = (edits || []).filter(e => e.status !== "cancelled"), k = seasonOf(iso).key, n = nextSeason(iso).key;
+    return a.find(e => e.season_key === k) || a.find(e => e.season_key === n) || null;
+  }
+  // 现在开通，应该算哪一季：本季已有 → 下一季；没有 → 本季，季末最后几天算下一季
+  function openSeason(edits, iso) {
+    const has = (edits || []).some(e => e.status !== "cancelled" && e.season_key === seasonOf(iso).key);
+    return has || seasonLeft(iso) < (Number(CFG.shelfEditEarlyDays) || 21) ? nextSeason(iso) : seasonOf(iso);
   }
 
   const METRICS = [
@@ -963,21 +978,43 @@
     },
     async shelfEditStatus(phone, code) {   // 客人：本季 Shelf Edit 状态 closed / open / submitted / done
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
-        const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status !== "cancelled") || null;
-        return { ok: true, season: k, state: !e ? "closed" : e.status === "done" ? "done" : e.submitted_at ? "submitted" : "open", edit: e }; }
+        const k = seasonOf().key, n = nextSeason().key, mine = perkDemo.all("e").filter(x => x.client_id === c.id && x.status !== "cancelled"), e = liveEdit(mine);
+        return { ok: true, season: k, state: !e ? "closed" : e.status === "done" ? "done" : e.submitted_at ? "submitted" : "open", edit: e,
+          next: mine.some(x => x.season_key === n), past: mine.some(x => x.season_key !== k && x.season_key !== n),
+          renew: renewDemo.all().some(x => x.client_id === c.id && x.season_key === openSeason(mine).key) }; }
       return shelfRpc("shelf_edit_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
     async shelfEditSubmit(phone, code) {   // 客人：提交，提交后锁定
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
-        const k = seasonOf().key, e = perkDemo.all("e").find(x => x.client_id === c.id && x.season_key === k && x.status === "booked");
-        if (!e) return { ok: false, error: "not_open" }; if (e.submitted_at) return { ok: false, error: "already" };
+        const e = liveEdit(perkDemo.all("e").filter(x => x.client_id === c.id));
+        if (!e || e.status !== "booked") return { ok: false, error: "not_open" }; if (e.submitted_at) return { ok: false, error: "already" };
         return { ok: true, state: "submitted", edit: perkDemo.update("e", e.id, { submitted_at: new Date().toISOString() }) }; }
       return shelfRpc("shelf_edit_submit", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
-    async shelfRequestsOpen() {   // 后台：所有处理中的 Shelf Edit 申请
-      if (!LIVE) return perkDemo.all("e").filter(x => x.status === "booked");
+    async shelfRenew(phone, code) {   // 客人：申请开启下一季
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const mine = perkDemo.all("e").filter(x => x.client_id === c.id && x.status !== "cancelled"), k = openSeason(mine).key;
+        if (mine.some(x => x.season_key === k)) return { ok: false, error: "already_open" };
+        const a = renewDemo.all(); if (!a.some(x => x.client_id === c.id && x.season_key === k)) { a.push({ id: "r" + Date.now(), client_id: c.id, season_key: k, created_at: new Date().toISOString() }); renewDemo.put(a); }
+        return { ok: true, season_key: k }; }
+      return shelfRpc("shelf_renew_request", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfRenewals() {   // 后台：续季申请（本季和下一季）
+      const ks = [seasonOf().key, nextSeason().key];
+      if (!LIVE) return renewDemo.all().filter(x => ks.includes(x.season_key));
       const db = await sb();
-      const { data, error } = await db.from("shelf_edits").select("*").eq("status", "booked").order("visit_date", { ascending: true });
+      const { data, error } = await db.from("shelf_renewals").select("*").in("season_key", ks).order("created_at", { ascending: true });
+      if (error) throw error; return data;
+    },
+    async shelfRenewalDelete(id) {
+      if (!LIVE) return renewDemo.put(renewDemo.all().filter(x => x.id !== id));
+      const db = await sb(); const { error } = await db.from("shelf_renewals").delete().eq("id", id); if (error) throw error;
+    },
+    async shelfEditsNow() {   // 后台：本季和下一季所有没取消的 Shelf Edit
+      const ks = [seasonOf().key, nextSeason().key];
+      if (!LIVE) return perkDemo.all("e").filter(x => x.status !== "cancelled" && ks.includes(x.season_key));
+      const db = await sb();
+      const { data, error } = await db.from("shelf_edits").select("*").neq("status", "cancelled").in("season_key", ks).order("visit_date", { ascending: true }).limit(5000);
       if (error) throw error; return data;
     },
     async vouchersAll() {   // 后台：所有券（只要 client_id / season_key / used_at）
@@ -1389,7 +1426,7 @@
     KEY: "onea:demo-plus",
     all() { try { const a = JSON.parse(localStorage.getItem(this.KEY) || "{}"); return { c: a.c || [], q: a.q || [] }; } catch (e) { return { c: [], q: [] }; } },
     save(a) { try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) {} },
-    edit(cid) { const k = seasonOf().key; return perkDemo.all("e").find(x => x.client_id === cid && x.season_key === k && x.status !== "cancelled") || null; },
+    edit(cid) { return liveEdit(perkDemo.all("e").filter(x => x.client_id === cid)); },
     status(cid) {
       const a = this.all(), k = seasonOf().key, e = this.edit(cid), ck = a.c.find(x => x.client_id === cid && x.season_key === k) || null;
       let due = null; if (e && e.submitted_at) { const d = new Date(e.submitted_at); d.setDate(d.getDate() + 28); due = d.toISOString().slice(0, 10); }
@@ -1445,6 +1482,11 @@
     },
     save(id, patch) { const all = this.all(), g = all.find(x => x.id === id); if (!g) throw new Error("not_found"); Object.assign(g, patch); this.put(all); return g; }
   };
+  const renewDemo = {
+    KEY: "onea:demo-renewals",
+    all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
+    put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); } catch (e) {} }
+  };
   const perkDemo = {
     K: { v: "onea:demo-vouchers", e: "onea:demo-shelfedits" },
     all(t) { try { return JSON.parse(localStorage.getItem(this.K[t]) || "[]"); } catch (e) { return []; } },
@@ -1491,5 +1533,5 @@
   const _save = DB.saveClient;
   DB.saveClient = async c => { const r = await _save(c); if (!LIVE) demoSave(); return r; };
 
-  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, SKIN16, skin16, SKIN_PATHWAY, skinPath, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf };
+  window.ONEA = { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, SKIN16, skin16, SKIN_PATHWAY, skinPath, migrateJourney, DB, blankData, normPhone, bi, membership, balSum, seasonOf, nextSeason, seasonByKey, seasonLeft, liveEdit, openSeason };
 })();

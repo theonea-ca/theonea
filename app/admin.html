@@ -395,8 +395,8 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261225a"></script>
-<script src="store.js?v=20261225b"></script>
+<script src="config.js?v=20261227a"></script>
+<script src="store.js?v=20261227a"></script>
 <script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261207b"></script>
@@ -1185,7 +1185,7 @@ $("#editor").addEventListener("click", async e => {
 });
 
 /* ========== Routine Card（草稿只有你能看；点「发布」后客人才看到） ========== */
-const { seasonOf } = window.ONEA;
+const { seasonOf, nextSeason, seasonLeft, liveEdit, openSeason } = window.ONEA;
 let rc = {}, rcDraft = null, rcState = "ready", rcDirty = false, rcSync = true;
 const blankCard = () => ({ season: seasonOf(), am: [], pm: [], weekly: [], paused: [], rhythm: [], note: { zh: "", en: "" } });
 const RC_GROUPS = [["am", "早 AM"], ["pm", "晚 PM"], ["weekly", "每周 Weekly"]];
@@ -1349,12 +1349,21 @@ const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" 
 let allVouchers = [], vErr = false;
 
 /* ---------- Shelf Edit：本季已开通的客人；从客人提交那天起 5 个工作日内完成 ---------- */
-let sReqs = [], sReqErr = false, sSwaps = [];
+let sReqs = [], sReqErr = false, sSwaps = [], sRenew = [], sEnd = [];
 const SE_DAYS = Number(CFG.shelfEditDays) || 5;
 const addBizDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; } return d.toISOString().slice(0,10); };
 async function loadSReq(){
-  try { const k = seasonOf(todayStr()).key; sReqs = (await DB.shelfRequestsOpen()).filter(r => r.season_key === k); sReqErr = false; }
-  catch(e){ sReqs = []; sReqErr = true; }
+  try {
+    const t = todayStr(), nk = nextSeason(t).key, all = await DB.shelfEditsNow(), by = {};
+    all.forEach(r => (by[r.client_id] = by[r.client_id] || []).push(r));
+    const live = Object.values(by).map(a => liveEdit(a, t)).filter(Boolean);
+    sReqs = live.filter(r => r.status === "booked"); sReqErr = false;
+    const ren = await DB.shelfRenewals().catch(() => []);
+    sRenew = ren.filter(x => !(by[x.client_id] || []).some(r => r.season_key === x.season_key));   // 开通后自动消失
+    sEnd = seasonLeft(t) <= (Number(CFG.shelfEditEndDays) || 14)
+      ? live.filter(r => r.season_key !== nk && !by[r.client_id].some(x => x.season_key === nk) && !sRenew.some(x => x.client_id === r.client_id)) : [];
+  }
+  catch(e){ sReqs = []; sRenew = []; sEnd = []; sReqErr = true; }
   sSwaps = await DB.shelfSwapsPending(seasonOf(todayStr()).key).catch(() => []);
   renderSReq();
 }
@@ -1362,7 +1371,7 @@ function renderSReq(){ _renderSReq(); renderDash(); }
 function _renderSReq(){
   const box = $("#sreq"); if (!box) return;
   if (sReqErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">Shelf Edit 读取失败。如果是第一次用，请先在 Supabase 运行 shelf-request.sql。</p></div>`; return; }
-  if (!sReqs.length && !sSwaps.length) { box.innerHTML = ""; return; }
+  if (!sReqs.length && !sSwaps.length && !sRenew.length && !sEnd.length) { box.innerHTML = ""; return; }
   const t = todayStr(), sub = sReqs.filter(r => r.submitted_at), wait = sReqs.filter(r => !r.submitted_at);
   sub.sort((a,b) => String(a.submitted_at).localeCompare(String(b.submitted_at)));
   const nameOf = r => { const c = clients.find(x => x.id === r.client_id); return c ? (c.name || "客人") : "客人"; };
@@ -1371,16 +1380,36 @@ function _renderSReq(){
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button><button type="button" class="btn solid sm" data-sr="done" data-id="${esc(r.id)}">完成</button></div></div>`; };
   const rowWait = r => `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">开通 ${fmtDay(r.paid_on || r.visit_date)} · 等客人上传提交</div></div>
       <div><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button></div></div>`;
+  const rowRenew = x => `<div class="bal-row"><div><div>${esc(nameOf(x))}</div><div class="sub" style="font-size:12px">${esc(seasonFromKey(x.season_key).zh)} · ${gDay(x.created_at).replaceAll("-", ".")} 申请</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-rn="del" data-id="${esc(x.id)}">不续了</button><button type="button" class="btn solid sm" data-swopen="${esc(x.client_id)}">打开档案</button></div></div>`;
+  const rowEnd = r => `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">${r.submitted_at || r.status === "done" ? "已提交" : `<b style="font-weight:500;color:var(--warn)">还没提交，先提醒她用掉</b>`}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-swopen="${esc(r.client_id)}">打开档案</button><button type="button" class="btn solid sm" data-rn="msg" data-id="${esc(r.id)}">复制消息</button></div></div>`;
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>Shelf Edit <span class="sub">· 待完成 ${sub.length} · 等提交 ${wait.length}</span></h2><span class="eyebrow">This season</span></div>
     <p class="sub" style="margin-top:6px">客人提交后 ${SE_DAYS} 个工作日内完成：打开档案给产品打标签、发布 Routine Card，再点「完成」。</p>
+    ${sRenew.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--warn)">客人想续季 · ${sRenew.length}</b>　收款后打开档案点「开通」，这里会自动消失</div>${sRenew.map(rowRenew).join("")}` : ""}
     <div style="margin-top:10px">${sub.map(rowSub).join("")}${wait.map(rowWait).join("")}</div>
+    ${sEnd.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">本季即将结束 · ${fmtDay(seasonOf(t).end)}（还没续的 ${sEnd.length} 位）</b></div>${sEnd.map(rowEnd).join("")}` : ""}
     ${sSwaps.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">替换的新产品 · 待查看 ${sSwaps.length}</b></div>
       ${sSwaps.map(x => { const d = String(x.swap_at).slice(0,10), due = addBizDays(d, SE_DAYS), late = due < t, c = clients.find(y => y.id === x.client_id);
         return `<div class="bal-row"><div><div>${esc(c ? (c.name || "客人") : "客人")} · ${esc(x.name)}</div><div class="sub" style="font-size:12px">提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
           <div><button type="button" class="btn ghost sm" data-swopen="${esc(x.client_id)}">打开档案</button></div></div>`; }).join("")}` : ""}</div>`;
 }
+function endMsg(r){
+  const c = clients.find(x => x.id === r.client_id), n = (c && c.name) || "", s = seasonOf(todayStr()), url = CFG.appUrl || "";
+  const en = new Date(s.end + "T12:00:00").toLocaleDateString("en-CA", { month: "long", day: "numeric" }), zh = `${+s.end.slice(5,7)}月${+s.end.slice(8,10)}日`;
+  return r.submitted_at || r.status === "done"
+    ? `${n}您好，本季的护肤柜到 ${zh} 结束，你的 Routine Card 和建议会一直保留。想继续下一季，在 App「护肤柜」页点「开启下一季」就好：${url}\n\nHi ${n || "there"}, this season's Shelf Edit ends on ${en}. Your Routine Card and notes stay in the app. If you'd like to continue, tap "Continue next season" on the My Shelf page: ${url}`
+    : `${n}您好，你的护肤柜已经开通，但还没有提交。本季开放到 ${zh}，把正在用的护肤品放进去，点「准备提交」并确认，我就会逐件看：${url}\n\nHi ${n || "there"}, your Shelf Edit is open but hasn't been submitted yet. It's open until ${en}. Add the products you're using, tap "Ready to submit" and confirm, and I'll go through each one: ${url}`;
+}
 $("#sreq").addEventListener("click", async e => {
+  const rn = e.target.closest("[data-rn]");
+  if (rn) {
+    if (rn.dataset.rn === "msg") { const r = sEnd.find(x => x.id === rn.dataset.id); if (r) copyText(endMsg(r)); return; }
+    if (!(await ask("移除这个续季申请？", "只是从列表里移除，不会通知客人。她之后还可以再申请。", "移除"))) return;
+    try { await DB.shelfRenewalDelete(rn.dataset.id); await loadSReq(); toast("已移除"); } catch(err) { toast("操作失败：" + (err.message || "")); }
+    return;
+  }
   const so = e.target.closest("[data-swopen]"); if (so) { const c = clients.find(x => x.id === so.dataset.swopen); if (c) openEdit(c); return; }
   const b = e.target.closest("[data-sr]"); if (!b) return;
   const r = sReqs.find(x => x.id === b.dataset.id); if (!r) return;
@@ -1618,15 +1647,18 @@ function renderPerks(){
       <div class="meta">${e.member_price ? "会员价" : "原价"}${e.price_cents != null ? ` $${e.price_cents/100}` : ""}${e.submitted_at ? ` · 客人已提交 ${fmtDay(String(e.submitted_at).slice(0,10))}` : e.status === "booked" ? " · 等客人提交" : ""}${e.note ? ` · ${esc(e.note)}` : ""}</div></div>
       <div class="amt"><select data-pk="estatus" data-id="${esc(e.id)}" style="width:auto;padding:6px 10px;font-size:12.5px">${Object.entries(SE).map(([k,l])=>`<option value="${k}" ${e.status===k?"selected":""}>${l}</option>`).join("")}</select>
         <button type="button" class="icon" data-pk="edel" data-id="${esc(e.id)}" title="删除">✕</button></div></div>`).join("");
-  const thisEdit = cEdits.find(e => e.season_key === sea.key && e.status !== "cancelled");
+  const thisEdit = liveEdit(cEdits), early = thisEdit && thisEdit.season_key !== sea.key, opS = openSeason(cEdits);
+  const hasNext = cEdits.some(e => e.season_key === nextSeason().key && e.status !== "cancelled");
+  const canOpen = !thisEdit || (!hasNext && (seasonLeft() < (Number(CFG.shelfEditEarlyDays) || 21) || sRenew.some(x => x.client_id === cur.id)));
+  const opT = opS.key === sea.key ? "开通本季" : `开通 ${opS.zh} `;
   const f = editForm;
   box.innerHTML = `
     <div class="sh-sum"><span class="sub"><b style="font-weight:500;color:var(--ink)">代金券</b> · ${isMember ? `会员 · 本季免费皮肤检测${(cur.data.checks||[]).some(c => c.date && c.date >= sea.start && c.date <= sea.end) ? "<b style='font-weight:500'>已用</b>" : "<b style='font-weight:500;color:var(--warn)'>未用</b>"}` : "不是会员"} · ${bm ? `生日 ${bm} 月` : "未填生日月份"}${hasBd ? " · 今年生日额度已发" : isMember && bm && !isBdMonth(cur) ? " · 生日月才能发生日额度" : ""}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${canBd ? `<button type="button" class="btn ghost sm" data-pk="issue-bd">发生日额度 $${bdAmt()/100}</button>` : ""}<button type="button" class="btn ghost sm" data-pk="issue-ref">发介绍奖励 $${refAmt()/100}</button>${!cVouchers.some(v => v.season_key === WELCOME.key) ? `<button type="button" class="btn solid sm" data-pk="issue-welcome">发新家见面礼 $${WELCOME.cents/100}</button>` : ""}</span></div>
     ${vOpen.map(vrow).join("") || `<p class="sub">${vPast.length ? "目前没有可用的代金券。" : "还没有代金券。"}</p>`}
     ${vPast.length ? `<details id="v-hist" style="margin-top:8px"${vHistOpen ? " open" : ""}><summary class="sub" style="cursor:pointer;padding:8px 0">礼券历史（${vPast.length}）</summary>${vPast.map(vrow).join("")}</details>` : ""}
-    <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · 本季 ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"}</span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">${!thisEdit ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && freeShelfLeft() > 0 ? "开通本季（入会 / 升级礼 · 免费）" : `开通本季（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
+    <div class="sh-sum" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><span class="sub"><b style="font-weight:500;color:var(--ink)">Shelf Edit 记录</b> · ${early ? `${esc(seasonFromKey(thisEdit.season_key).zh)}（提前）` : "本季"} ${thisEdit ? `<b style="font-weight:500">${SE[thisEdit.status]}</b>${thisEdit.status === "booked" ? (thisEdit.submitted_at ? " · 客人已提交" : " · 等客人上传提交") : ""}` : "未开通（客人看不到上传功能）"} · 到 ${fmtDay(thisEdit ? seasonFromKey(thisEdit.season_key).end : opS.end)}${!early && hasNext ? " · 下一季已开通" : ""}</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${canOpen ? `<button type="button" class="btn solid sm" data-pk="eopen">${isMember && freeShelfLeft() > 0 ? `${opT}（入会 / 升级礼 · 免费）` : `${opT}（已收款 $${isMember ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49)}）`}</button>` : ""}${thisEdit && thisEdit.status === "booked" && thisEdit.submitted_at ? `<button type="button" class="btn ghost sm" data-pk="eunlock" data-id="${esc(thisEdit.id)}">退回让客人修改</button>` : ""}${!f ? `<button type="button" class="btn ghost sm" data-pk="eadd">＋ 手动记录</button>` : ""}</span></div>
     ${f ? `<div class="bal-form" style="margin-top:6px"><div class="grid3">
         <div class="field"><label class="l">日期</label><input type="date" id="pe-date" value="${esc(f.visit_date)}"></div>
         <div class="field"><label class="l">状态</label><select id="pe-status">${["booked","done"].map(k=>`<option value="${k}" ${f.status===k?"selected":""}>${SE[k]}</option>`).join("")}</select></div>
@@ -1673,10 +1705,11 @@ $("#editor").addEventListener("click", async e => {
     if (a === "eopen") {
       const mem = membership(cur.data).status === "member", firstFree = mem && freeShelfLeft() > 0;
       const amt = firstFree ? 0 : mem ? (CFG.shelfEditMemberPrice||29) : (CFG.shelfEditPrice||49);
-      if (!(await ask("开通本季 Shelf Edit？", firstFree ? `${cur.name || "这位客人"} · 入会 / 升级赠送的 Shelf Edit，免费。开通后客人可以在 app 上传产品，季度结束自动关闭。` : `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。开通后客人可以在 app 上传产品，季度结束自动关闭。`, "开通"))) return;
-      const t0 = todayStr();
-      const r = await DB.shelfEditSave({ client_id: cur.id, season_key: seasonOf(t0).key, visit_date: t0, status: "booked", member_price: mem, price_cents: Math.round(amt*100), paid_on: t0 });
-      cEdits.unshift(r); renderPerks(); loadSReq(); loadShelfAdmin(cur.id); toast("已开通，可以告诉客人去 app 上传了"); return;
+      const t0 = todayStr(), S = openSeason(cEdits, t0), nx = S.key !== seasonOf(t0).key, cont = nx && !!liveEdit(cEdits, t0);
+      const when = cont ? `下一季从 ${fmtDay(S.start)} 自动开始，到 ${fmtDay(S.end)} 结束。` : `客人今天就可以在 app 上传产品，到 ${fmtDay(S.end)} 自动关闭。${nx ? "（季末开通，直接算下一季）" : ""}`;
+      if (!(await ask(`开通 ${S.zh} Shelf Edit？`, firstFree ? `${cur.name || "这位客人"} · 入会 / 升级赠送的 Shelf Edit，免费。${when}` : `${cur.name || "这位客人"} · ${mem ? "会员价" : "原价"} $${amt}，请确认已收款。${when}`, "开通"))) return;
+      const r = await DB.shelfEditSave({ client_id: cur.id, season_key: S.key, visit_date: t0, status: "booked", member_price: mem, price_cents: Math.round(amt*100), paid_on: t0 });
+      cEdits.unshift(r); renderPerks(); loadSReq(); loadShelfAdmin(cur.id); toast(cont ? `已开通，${fmtDay(S.start)} 自动开始` : "已开通，可以告诉客人去 app 上传了"); return;
     }
     if (a === "eunlock") {
       if (!(await ask("退回让客人修改？", "客人可以重新增删产品，改好后需要再提交一次，5 个工作日从新的提交日重新计算。", "退回"))) return;
@@ -2494,7 +2527,7 @@ function renderDash(){
     + tile("ledger", "记账", "收入 · 支付", "已完成的护理和储值充值", false, false)
     + tile("inbox", "到店前问卷", intakeErr ? "—" : freshIn ? `${freshIn} 份新` : "没有新的", intakeErr ? "读取失败" : "点开查看", !!freshIn, !!freshIn)
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
-    + ((sReqs.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : `本季开通 ${sReqs.length} 位`, !!srSub, !!srSub) : "")
+    + ((sReqs.length || sSwaps.length || sRenew.length || sEnd.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : sRenew.length ? `${sRenew.length} 位想续季` : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : sRenew.length && srSub ? `另有 ${srSub} 个待完成` : sEnd.length ? `本季将结束 · ${sEnd.length} 位没续` : `处理中 ${sReqs.length} 位`, !!(srSub || sRenew.length), !!(srSub || sRenew.length)) : "")
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${(lData?.shared || []).length} 封分享`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
     + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
