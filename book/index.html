@@ -498,7 +498,7 @@ function readForm(){
   $("#err3").textContent = "";
   const a = { p_items: state.sels[0].slice(), p_start: new Date(state.start).toISOString(), p_name: v("#i-name"), p_phone: v("#i-phone"),
            p_email: v("#i-email"), p_wechat: v("#i-wechat")||null, p_lang: L,
-           p_note: [two ? `同行朋友 With friend: ${v("#i-fname")} ${v("#i-fphone")}` : "", INV ? `请柬 Invitation: ${INV_CODE} · ${INV.from_name} → ${INV.guest_name} · First Visit 加赠 20 分钟 LED` : REF ? `邀请码 Invite: ${REF}` : "", v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
+           p_note: [two ? `同行朋友 With friend: ${v("#i-fname")} ${v("#i-fphone")}` : "", INV && state.sels[0].includes("first_visit") ? `请柬 Invitation: ${INV_CODE} · ${INV.from_name} → ${INV.kind === "open" ? "朋友圈扫码" : INV.guest_name} · First Visit 加赠 20 分钟 LED` : REF ? `邀请码 Invite: ${REF}` : "", v("#i-ref") ? `介绍人 Referred by: ${v("#i-ref")}` : "", v("#i-note")].filter(Boolean).join(" · ")||null };
   if (!two) return a;
   const startB = state.start + (totalsOf(state.sels[0]).min + BUFFER)*60e3;
   a.friend = { p_items: state.sels[1].slice(), p_start: new Date(startB).toISOString(), p_name: v("#i-fname"), p_phone: v("#i-fphone"),
@@ -511,6 +511,12 @@ $("#i-agree").addEventListener("change", renderBar);
 async function submit(){
   const body = readForm(); if (!body) return;
   $("#next").disabled = true;
+  // 提交前再确认一次：可能刚被别的朋友领完。先告诉客人，再点一次就按普通预约
+  if (INV && /请柬 Invitation/.test(body.p_note || "")) {
+    let q = null; try { q = await api("rpc/invite_view", { p_code: INV_CODE }); } catch(e) {}
+    if (q && q.state !== "open") { INV = null; $("#invnote").hidden = true; $("#next").disabled = false;
+      $("#err3").innerHTML = bi("这份礼物刚刚被领完了。想继续预约，再点一次就好（不含加赠的 LED）。","This gift has just been claimed. To book anyway, tap once more (without the complimentary LED)."); return; }
+  }
   // 4 周以后的时段：只有会员可以约
   const dd = DAYS.find(x => x.key === state.day);
   if (dd && dd.mem) {
@@ -610,9 +616,9 @@ $("#back").onclick = () => go(state.step-1);
 if (REF && !INV_CODE) $("#refnote").hidden = false;
 if (INV_CODE) api("rpc/invite_view", { p_code: INV_CODE }).then(r => {
   const n = $("#invnote"); if (!r || !r.ok) return; n.hidden = false;
-  if (r.state !== "open") { n.innerHTML = `<span>${r.state === "used" ? bi("这张请柬已经使用过了，仍然可以正常预约。","This invitation has already been used. You can still book as usual.") : bi("这张请柬已经过期，仍然可以正常预约。","This invitation has expired. You can still book as usual.")}</span>`; return; }
+  if (r.state !== "open") { n.innerHTML = `<span>${r.state === "used" ? (r.kind === "open" ? bi("礼物已经被领完了，仍然可以正常预约。","These gifts have all been claimed. You can still book as usual.") : bi("这张请柬已经使用过了，仍然可以正常预约。","This invitation has already been used. You can still book as usual.")) : bi("这张请柬已经过期，仍然可以正常预约。","This invitation has expired. You can still book as usual.")}</span>`; return; }
   INV = r; const f = esc(r.from_name), g = esc(r.guest_name);
-  n.innerHTML = `<span>${bi(`${g}，${f} 邀请你来 The ONEA`, `${g}, ${f} invited you to The ONEA`)}<small style="display:block;margin-top:4px">${bi(`预约 First Visit，加赠 20 分钟 LED 光疗，不用另外选。请柬已自动记录，仅限第一次来，不与其他优惠叠加。预约后，${f} 会看到请柬已使用。`, `Book the First Visit and a complimentary 20-min LED session is included; no need to add it. Your invitation is saved automatically. First-time guests only; can't be combined with other offers. ${f} will see that the invitation has been used.`)}</small></span>`;
+  n.innerHTML = `<span>${r.kind === "open" ? bi(`${f} 在 The ONEA 给你留了一份礼物`, `${f} saved a gift for you at The ONEA`) : bi(`${g}，${f} 邀请你来 The ONEA`, `${g}, ${f} invited you to The ONEA`)}<small style="display:block;margin-top:4px">${bi(`预约 First Visit，加赠 20 分钟 LED 光疗，不用另外选。请柬已自动记录，仅限第一次来，不与其他优惠叠加。预约后，${f} 会看到请柬已使用。`, `Book the First Visit and a complimentary 20-min LED session is included; no need to add it. Your invitation is saved automatically. First-time guests only; can't be combined with other offers. ${f} will see that the invitation has been used.`)}</small></span>`;
 }).catch(() => {});
 let l0=null; try{l0=localStorage.getItem("onea-lang")}catch(e){}
 setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"zh"));

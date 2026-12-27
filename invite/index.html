@@ -30,7 +30,7 @@ p{margin:12px 0}.en{display:block;color:#7D766A;font:italic 400 17px/1.5 'Cormor
   <div id="msg" aria-live="polite"></div>
 </main>
 <script src="../app/config.js?v=20261227b"></script>
-<script src="../app/invite-art.js?v=1"></script>
+<script src="../app/invite-art.js?v=2"></script>
 <script>
 (async () => {
   const CFG = window.ONEA_CONFIG, code = (new URLSearchParams(location.search).get("c") || "").toLowerCase(), $ = s => document.querySelector(s);
@@ -44,13 +44,15 @@ p{margin:12px 0}.en{display:block;color:#7D766A;font:italic 400 17px/1.5 'Cormor
   } catch (e) { net = true; }
   if (!r || !r.ok) { $("#card").remove();
     return net ? say("请柬暂时没有打开，请稍后刷新再试。", "This invitation didn't load. Please refresh in a moment.") : say("没有找到这张请柬，可能已经被收回。请向送你请柬的朋友确认。", "We couldn't find this invitation. It may have been withdrawn, so please check with your friend.", visit); }
-  const cv = await ONEA_INVITE.draw({ kind: "guest", cover: r.cover, from: r.from_name, guest: r.guest_name, expires: r.expires_on });
-  const im = new Image(); im.src = cv.toDataURL("image/jpeg", .92); im.alt = `${r.from_name} 邀请 ${r.guest_name} · Invitation from ${r.from_name}`;
+  const open = r.kind === "open";
+  if (open && r.state === "used") { $("#card").remove(); return say(`${r.from_name.replace(/[&<>]/g, "")} 留的礼物已经被领完了，仍然欢迎你来。`, "These gifts have all been claimed, but you're still welcome to visit.", visit); }
+  const cv = await ONEA_INVITE.draw({ kind: open ? "claim" : "guest", cover: r.cover, from: r.from_name, guest: r.guest_name, expires: r.expires_on });
+  const im = new Image(); im.src = cv.toDataURL("image/jpeg", .92); im.alt = `${r.from_name} 的邀请 · Invitation from ${r.from_name}`;
   $("#card").className = ""; $("#card").appendChild(im);
   if (r.state === "used") return say("这张请柬已经使用过了。", "This invitation has already been used.", visit);
   if (r.state === "expired") return say("这张请柬已经过期了，仍然欢迎你来。", "This invitation has expired, but you're still welcome to visit.", visit);
-  $("#msg").innerHTML = `<a class="btn" href="../book/?i=${code}">接受邀请，去预约<span class="en">Accept &amp; book</span></a>
-    <p class="s">仅限第一次来 The ONEA 的客人，搭配 First Visit 使用，不与其他优惠叠加。<span class="en">For first-time guests, with the First Visit treatment. Can't be combined with other offers.</span></p>`;
+  $("#msg").innerHTML = `<a class="btn" href="../book/?i=${code}">${open ? `领取礼物，去预约<span class="en">Claim &amp; book</span>` : `接受邀请，去预约<span class="en">Accept &amp; book</span>`}</a>
+    <p class="s">仅限第一次来 The ONEA 的客人，搭配 First Visit 使用，不与其他优惠叠加。${open ? "名额有限，预约成功才算领取。" : ""}<span class="en">For first-time guests, with the First Visit treatment. Can't be combined with other offers.${open ? " Limited; your booking is what claims it." : ""}</span></p>`;
 })();
 </script>
 </body>
