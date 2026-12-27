@@ -85,7 +85,7 @@
       T(`— ${o.from} —`, `400 30px ${SC}`, c.tint, W / 2, 1310, "center", 700);
     } else {
       T(o.guest, `400 76px ${SC}`, INK, W / 2, 836, "center", 860);
-      T(`${o.from} 邀请你`, `400 36px ${SC}`, c.tint, W / 2, 900, "center", 860); T(`${o.from} invites you`, `italic 400 32px ${EN}`, MUTED, W / 2, 944, "center", 860);
+      T(`${o.from} 邀请你`, `400 36px ${SC}`, c.tint, W / 2, 900, "center", 860); T(`With love, from ${o.from}`, `italic 400 32px ${EN}`, MUTED, W / 2, 944, "center", 860);
       T(c.l1, `400 30px ${SC}`, INK, W / 2, 1014, "center", 880); T(c.l2, `italic 400 29px ${EN}`, MUTED, W / 2, 1056, "center", 880);
       x.fillStyle = c.line; x.fillRect(100, 1094, W - 200, 1);
       const d = day(o.expires), q = !!o.qr, lx = q ? 100 : W / 2, al = q ? "left" : "center", mx = q ? 640 : 880;

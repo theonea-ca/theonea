@@ -2054,7 +2054,7 @@ document.addEventListener("click", async e => {
   if (e.target.closest("#iv-post")) { const b = e.target.closest("#iv-post"), n = ivs.left, cv0 = ivCover();
     if (!from()) return toast(t("ivNames")); b.disabled = true;
     const cv = await IV.draw({ kind: "moments", cover: cv0.id, from: from(), left: n }); b.disabled = false;
-    return ivShow(cv, "THE-ONEA-Invitations.jpg", `手上有 ${n} 张 The ONEA 的${cv0.zh}，想送给重要的人。想要的私信我 🌿\nI have ${n} The ONEA invitation${n > 1 ? "s" : ""} to give. Message me if you'd like one 🌿`); }
+    return ivShow(cv, "THE-ONEA-Invitations.jpg", `最近很喜欢的一家皮肤护理工作室，手里刚好有 ${n} 张请柬，想要的姐妹来找我拿 🤍\nA facial studio I've been loving lately. I have ${n} invitation${n > 1 ? "s" : ""} to give, so message me if you'd like one 🤍`); }
   if (e.target.closest("#iv-make") && !ivBusy) {
     const g = ivDraft.guest.trim(), f = from(); if (!g || !f) return toast(t("ivNames"));
     ivBusy = true; renderMember();
