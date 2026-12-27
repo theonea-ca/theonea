@@ -1,11 +1,13 @@
-/* THE ONEA — 请柬封面。app 和 /invite/ 共用。
+/* THE ONEA — 请柬封面（m1/m2 = 朋友圈版标题，gz/ge = 礼物叫法）。app 和 /invite/ 共用。
    加新节日：在 COVERS 里加一项（from / to = 客人可以选用的日期），再在 ART 里画图案。 */
 (function () {
   const COVERS = [
     { id: "newyear-2027", from: "2026-12-27", to: "2027-02-28", zh: "新春请柬", en: "Lunar New Year Invitation", tint: "#9C4436", soft: "#F2E3DA", line: "#C9A36A",
-      l1: "有些好地方，只想告诉重要的人。", l2: "Some places are only shared with the people who matter." },
+      l1: "有些好地方，只想告诉重要的人。", l2: "Some places are only shared with the people who matter.",
+      m1: "今年，一起好好照顾自己", m2: "Here's to taking better care of ourselves this year", gz: "新年礼", ge: "New Year gift" },
     { id: "classic", from: "2026-01-01", to: "2099-12-31", zh: "日常请柬", en: "An Invitation", tint: "#6E614F", soft: "#ECE6DA", line: "#B9A67F",
-      l1: "有些好地方，只想告诉重要的人。", l2: "Some places are only shared with the people who matter." }
+      l1: "有些好地方，只想告诉重要的人。", l2: "Some places are only shared with the people who matter.",
+      m1: "把时间，留一点给自己", m2: "Keep a little time for yourself", gz: "小礼物", ge: "little gift" }
   ];
   const coverById = id => COVERS.find(c => c.id === id) || COVERS[COVERS.length - 1];
   const coversOn = iso => COVERS.filter(c => c.from <= iso && iso <= c.to);
@@ -66,7 +68,7 @@
   async function draw(o) {
     const c = coverById(o.cover), cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
     const gift = ["首次到店的 First Visit，加赠 20 分钟 LED 光疗", "A complimentary 20-min LED session with your First Visit"];
-    await fonts([c.zh, c.l1, gift[0], o.from, o.guest, "邀请你我手上有张想送给重要的人私信请柬扫码前预约", "ABCabc 0123"].join(""));
+    await fonts([c.zh, c.l1, gift[0], o.from, o.guest, "邀请你我手上有张想送给重要的人私信请柬扫码前预约在给朋友留了一份领取最先位", c.m1, c.gz, "ABCabc 0123"].join(""));
     const T = (s, font, col, px, py, al, max) => { let m = /(\d+)px/.exec(font), z = +m[1]; x.font = font; if (max) while (x.measureText(s).width > max && z > 18) { z -= 2; x.font = font.replace(m[0], z + "px"); } x.fillStyle = col; x.textAlign = al || "center"; x.fillText(s, px, py); };
     x.fillStyle = "#F8F5EF"; x.fillRect(0, 0, W, H);
     const bg = x.createLinearGradient(0, 0, 0, 800); bg.addColorStop(0, c.soft); bg.addColorStop(1, "rgba(248,245,239,0)"); x.fillStyle = bg; x.fillRect(0, 0, W, 800);
@@ -74,27 +76,33 @@
     T("T H E   O N E A", `500 34px ${EN}`, INK, W / 2, 122);
     T(`${c.zh}  ·  ${c.en}`, `400 24px ${SC}`, c.tint, W / 2, 164);
     ART[c.id](x, c);
-    if (o.kind === "moments") {
-      const n = Number(o.left) || 1;
-      T(`我手上有 ${n} 张请柬`, `400 58px ${SC}`, INK, W / 2, 838);
-      T("想送给重要的人", `400 40px ${SC}`, c.tint, W / 2, 906);
-      T(n === 1 ? "I have one invitation to give to someone who matters." : `I have ${n} invitations to give to people who matter.`, `italic 400 34px ${EN}`, MUTED, W / 2, 966, "center", 880);
-      x.fillStyle = c.line; x.fillRect(W / 2 - 34, 1008, 68, 2);
-      T(gift[0], `400 27px ${SC}`, INK, W / 2, 1070, "center", 880); T(gift[1], `italic 400 28px ${EN}`, MUTED, W / 2, 1110, "center", 880);
-      T("想要的，私信我", `400 36px ${SC}`, INK, W / 2, 1204); T("Message me if you'd like one", `italic 400 31px ${EN}`, MUTED, W / 2, 1248);
-      T(`— ${o.from} —`, `400 30px ${SC}`, c.tint, W / 2, 1310, "center", 700);
+    const q = !!o.qr, foot = async cap => { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = o.qr; });
+      if (im) { x.imageSmoothingEnabled = false; x.fillStyle = "#fff"; x.fillRect(766, 1112, 214, 214); x.drawImage(im, 766, 1112, 214, 214); x.imageSmoothingEnabled = true; T(cap, `400 18px ${SC}`, MUTED, 873, 1352, "center", 214); } };
+    if (o.kind === "moments" || o.kind === "claim") {   // moments = 发朋友圈的图；claim = 朋友扫码后看到的
+      const n = Number(o.left) || 1, me = o.kind === "claim", d = day(o.expires), one = n === 1;
+      T(c.m1, `400 60px ${SC}`, INK, W / 2, 836, "center", 880);
+      T(c.m2, `italic 400 36px ${EN}`, MUTED, W / 2, 892, "center", 880);
+      x.fillStyle = c.line; x.fillRect(W / 2 - 34, 928, 68, 2);
+      T(me ? `${o.from} 在 The ONEA 给你留了一份${c.gz}` : `我在 The ONEA 给朋友留了 ${n} 份${c.gz}`, `400 36px ${SC}`, c.tint, W / 2, 996, "center", 880);
+      T(me ? `${o.from} saved a ${c.ge} for you at The ONEA` : one ? `I've saved a ${c.ge} for a friend at The ONEA` : `I've saved ${n} ${c.ge}s for friends at The ONEA`, `italic 400 31px ${EN}`, MUTED, W / 2, 1042, "center", 880);
+      const lx = q ? 100 : W / 2, al = q ? "left" : "center", mx = q ? 640 : 880;
+      x.fillStyle = c.line; x.fillRect(100, 1086, W - 200, 1);
+      T(gift[0], `400 27px ${SC}`, INK, lx, 1142, al, mx); T(gift[1], `italic 400 28px ${EN}`, MUTED, lx, 1180, al, mx);
+      T(me ? `请在 ${d.zh} 前预约` : `扫码领取，留给最先预约的 ${n} 位朋友`, `400 27px ${SC}`, c.tint, lx, 1240, al, mx);
+      T(me ? `Please book by ${d.en}` : `Scan to claim. For the first ${one ? "friend" : n + " friends"} to book`, `italic 400 28px ${EN}`, MUTED, lx, 1278, al, mx);
+      if (!me) T(`— ${o.from}`, `400 28px ${SC}`, INK, lx, 1322, al, mx);
+      if (q) await foot("扫码领取 · Scan to claim");
     } else {
       T(o.guest, `400 76px ${SC}`, INK, W / 2, 836, "center", 860);
       T(`${o.from} 邀请你`, `400 36px ${SC}`, c.tint, W / 2, 900, "center", 860); T(`With love, from ${o.from}`, `italic 400 32px ${EN}`, MUTED, W / 2, 944, "center", 860);
       T(c.l1, `400 30px ${SC}`, INK, W / 2, 1014, "center", 880); T(c.l2, `italic 400 29px ${EN}`, MUTED, W / 2, 1056, "center", 880);
       x.fillStyle = c.line; x.fillRect(100, 1094, W - 200, 1);
-      const d = day(o.expires), q = !!o.qr, lx = q ? 100 : W / 2, al = q ? "left" : "center", mx = q ? 640 : 880;
+      const d = day(o.expires), lx = q ? 100 : W / 2, al = q ? "left" : "center", mx = q ? 640 : 880;
       T(gift[0], `400 27px ${SC}`, INK, lx, 1150, al, mx); T(gift[1], `italic 400 28px ${EN}`, MUTED, lx, 1190, al, mx);
       T(`请在 ${d.zh} 前预约`, `400 25px ${SC}`, c.tint, lx, 1246, al, mx); T(`Please book by ${d.en}`, `italic 400 27px ${EN}`, MUTED, lx, 1282, al, mx);
-      if (q) { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = o.qr; });
-        if (im) { x.imageSmoothingEnabled = false; x.fillStyle = "#fff"; x.fillRect(766, 1112, 214, 214); x.drawImage(im, 766, 1112, 214, 214); x.imageSmoothingEnabled = true; T("扫码打开 · Scan to open", `400 17px ${SC}`, MUTED, 873, 1352, "center", 214); } }
+      if (q) await foot("扫码打开 · Scan to open");
     }
-    T("171 Queens Avenue, London ON  ·  theonea.ca", `400 23px ${EN}`, MUTED, o.kind === "guest" && o.qr ? 100 : W / 2, 1352, o.kind === "guest" && o.qr ? "left" : "center");
+    T("171 Queens Avenue, London ON  ·  theonea.ca", `400 23px ${EN}`, MUTED, q ? 100 : W / 2, 1360, q ? "left" : "center");
     return cv;
   }
   window.ONEA_INVITE = { COVERS, coverById, coversOn, draw };

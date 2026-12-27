@@ -701,9 +701,9 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261227b"></script>
-<script src="store.js?v=20261227b"></script>
+<script src="store.js?v=20261227c"></script>
 <script src="compat.js?v=20261207c"></script>
-<script src="invite-art.js?v=1"></script>
+<script src="invite-art.js?v=2"></script>
 <script src="../skintype/data.js?v=3"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=5"></script>
@@ -752,7 +752,7 @@ const T = {
     balHistory:"使用记录", balMore:"查看全部 {n} 笔记录", balTerms:"储值条款", balTypes:{topup:"储值充值",bonus:"充值赠送",redeem:"余额付款",refund:"余额退款",adjust:"余额调整"},
     ivTitle:"请柬", ivEye:"Invitations", ivStudioSub:"送给重要的朋友", ivLead:"把喜欢的地方，介绍给重要的人。写上朋友的名字，请柬就只属于 TA。", ivGift:"朋友首次到店做 First Visit，会收到你带去的礼物：20 分钟 LED 光疗。",
     ivLeft:"本季还有 {a} 张，共 {b} 张", ivNone:"本季的请柬都送出去了，{a} 起会有新的。", ivZero:"第一次到店后，这里会有一张请柬，可以送给朋友。", ivGuest:"朋友的称呼", ivGuestPh:"例：Lily / 小雨", ivFrom:"你的署名", ivCover:"封面", ivMake:"写好这张请柬", ivMaking:"正在写…",
-    ivPost:"发朋友圈：我有请柬", ivPostSub:"先发一张「我手上有 {n} 张请柬」，等朋友来私信你，再写上 TA 的名字送出。", ivSent:"已送出的请柬", ivOpen:"待使用 · {a} 前预约", ivUsed:"朋友已使用", ivExp:"已过期", ivView:"查看", ivVoid:"撤回", ivVoidAsk:"撤回给 {n} 的请柬？对方手上的那张会失效，名额会还给你。",
+    ivPost:"发朋友圈，让朋友扫码领", ivPostSub:"不用写名字。朋友扫图上的二维码就能预约领取，先到先得，和写名字的请柬共用这 {n} 个名额。", ivClaimed:"本季已有 {n} 位朋友扫码领取", ivSent:"已送出的请柬", ivOpen:"待使用 · {a} 前预约", ivUsed:"朋友已使用", ivExp:"已过期", ivView:"查看", ivVoid:"撤回", ivVoidAsk:"撤回给 {n} 的请柬？对方手上的那张会失效，名额会还给你。",
     ivNames:"请填写朋友的称呼和你的署名", ivNoQ:"本季的请柬已经用完了", ivErr:"没有成功，请稍后再试", ivLoadErr:"请柬暂时没有加载出来，请稍后再打开。", ivSave:"保存 / 分享图片", ivCap:"复制配文", ivCapOk:"配文已复制", ivHold:"也可以长按图片保存。", ivClose:"关闭", ivTc:"仅限第一次来的朋友，搭配 First Visit 使用，不与其他优惠叠加，也不累积到下季。朋友用请柬预约后，你会看到「已使用」。", ivToday:"你有 {n} 张{c}还没送出", ivTodaySub:"送给一位重要的朋友",
     tWallet:"护理钱包", tJourney:"皮肤旅程", tJourneySub:"已体验的「第一次」", tJourneyStart:"从第一次护理开始", moreTitle:"更多", moreQuiz:"测测你的护肤人格",
     wxFreezeH:"今天很冷，皮肤需要多一层保护。", wxFreezeD:"护肤后等 10–15 分钟再出门，面霜可以厚一点，嘴唇和鼻翼也别忘了。", wxColdH:"暖气房里，皮肤比你想的更渴。", wxColdD:"洁面后尽快上保湿，晚上可以多叠一层面霜。", wxHumidH:"又热又闷，保湿换清爽一点的。", wxHumidD:"晚上洁面要彻底。", wxDryH:"今天空气偏干。", wxDryD:"保湿别省，可以加一层保湿精华。", wxMildH:"今天天气温和。", wxMildD:"照平常的步骤就好。",
@@ -830,7 +830,7 @@ const T = {
     balHistory:"History", balMore:"See all {n} transactions", balTerms:"Balance terms", balTypes:{topup:"Top-up",bonus:"Bonus",redeem:"Paid from balance",refund:"Refund",adjust:"Adjustment"},
     ivTitle:"Invitations", ivEye:"请柬", ivStudioSub:"For a friend who matters", ivLead:"Share a place you love with someone who matters. Add your friend's name and the invitation is theirs alone.", ivGift:"With their First Visit, your friend receives a gift from you: a 20-min LED session.",
     ivLeft:"{a} of {b} left this season", ivNone:"You've given all your invitations this season. New ones arrive on {a}.", ivZero:"After your first visit, you'll have an invitation here to give to a friend.", ivGuest:"Your friend's name", ivGuestPh:"e.g. Lily", ivFrom:"Signed by", ivCover:"Cover", ivMake:"Write this invitation", ivMaking:"Writing…",
-    ivPost:"Post: I have invitations", ivPostSub:"Post a card saying you have {n} to give. When a friend messages you, write one with their name.", ivSent:"Invitations you've given", ivOpen:"Not used yet · book by {a}", ivUsed:"Used by your friend", ivExp:"Expired", ivView:"View", ivVoid:"Withdraw", ivVoidAsk:"Withdraw the invitation for {n}? Their copy will stop working and you'll get it back.",
+    ivPost:"Post it for friends to claim", ivPostSub:"No name needed. Friends scan the code to book and claim, first come, first served. It shares the same {n} left with your named invitations.", ivClaimed:"Claimed by scan this season: {n}", ivSent:"Invitations you've given", ivOpen:"Not used yet · book by {a}", ivUsed:"Used by your friend", ivExp:"Expired", ivView:"View", ivVoid:"Withdraw", ivVoidAsk:"Withdraw the invitation for {n}? Their copy will stop working and you'll get it back.",
     ivNames:"Please add your friend's name and yours", ivNoQ:"You've used all your invitations this season", ivErr:"That didn't go through. Please try again later.", ivLoadErr:"Your invitations didn't load. Please open this page again later.", ivSave:"Save / share image", ivCap:"Copy caption", ivCapOk:"Caption copied", ivHold:"You can also press and hold the image to save it.", ivClose:"Close", ivTc:"For friends who are new to us, with the First Visit treatment. Can't be combined with other offers and doesn't carry over. Once your friend books with it, you'll see it marked as used.", ivToday:"Invitations to give: {n}", ivTodaySub:"For a friend who matters",
     tWallet:"Wallet", tJourney:"Skin Journey", tJourneySub:"Firsts so far", tJourneyStart:"Starts with your first visit", moreTitle:"More", moreQuiz:"Discover your Skin Personality",
     wxFreezeH:"Very cold today — give your skin an extra layer.", wxFreezeD:"Wait 10–15 minutes after skincare before heading out, use a richer cream, and protect your lips and around your nose.", wxColdH:"Indoor heating leaves skin thirstier than you think.", wxColdD:"Moisturize right after cleansing, and add an extra layer of cream at night.", wxHumidH:"Hot and humid — go lighter on moisturizer.", wxHumidD:"Cleanse thoroughly at night.", wxDryH:"The air is dry today.", wxDryD:"Don't skip moisturizer; a hydrating serum helps.", wxMildH:"Mild weather today.", wxMildD:"Your usual routine is all you need.",
@@ -1990,6 +1990,7 @@ $("#v-member").addEventListener("click", async e => {
 const IV = window.ONEA_INVITE;
 let ivs = null, ivErr = false, ivBusy = false, ivDraft = { guest: "", from: null, cover: null };
 const ivCovers = () => IV.coversOn(ymd(today));
+const ivMyName = () => { const n = String((client && client.name) || "").trim(); return /^[A-Za-z][A-Za-z'’-]*\s/.test(n) ? n.split(/\s+/)[0] : n; };   // 英文名默认只用名，不带姓
 const ivCover = () => IV.coverById(ivDraft.cover || ivCovers()[0].id);
 async function loadInvites(){
   const s = creds(), r = await DB.inviteStatus(s.phone, s.code).catch(() => null);
@@ -2007,7 +2008,7 @@ function inviteCard(){
   const wrap = x => `<section id="invite"><div class="card">${head}${x}</div></section>`;
   if (!ivs) return wrap(`<p class="sub" style="margin-top:10px">${ivErr ? t("ivLoadErr") : t("loading")}</p>`);
   if (!ivs.quota) return wrap(`<p class="sub" style="margin-top:10px">${t("ivZero")}</p>`);
-  const cs = ivCovers(), cur = ivCover(), from = ivDraft.from == null ? ((client && client.name) || "") : ivDraft.from, td = ymd(today);
+  const cs = ivCovers(), cur = ivCover(), from = ivDraft.from == null ? ivMyName() : ivDraft.from, td = ymd(today);
   const form = ivs.left > 0 ? `
     <p style="margin:12px 0"><b style="font-weight:500">${t("ivLeft", { a: ivs.left, b: ivs.quota })}</b></p>
     ${cs.length > 1 ? `<div class="field"><label>${t("ivCover")}</label><div class="seg">${cs.map(c => `<button type="button" class="${c.id === cur.id ? "on" : ""}" aria-pressed="${c.id === cur.id}" data-ivcover="${c.id}">${esc(L(c))}</button>`).join("")}</div></div>` : ""}
@@ -2016,8 +2017,9 @@ function inviteCard(){
     <button type="button" class="btn solid full" id="iv-make" ${ivBusy ? "disabled" : ""}>${t(ivBusy ? "ivMaking" : "ivMake")}</button>
     <button type="button" class="btn ghost full" id="iv-post" style="margin-top:10px">${t("ivPost")}</button>
     <p class="sub" style="font-size:12px;margin-top:8px">${t("ivPostSub", { n: ivs.left })}</p>` : `<p style="margin:12px 0"><b style="font-weight:500">${t("ivNone", { a: fmt(nextSeason(td).start) })}</b></p>`;
-  const list = (ivs.items || []).length ? `<div class="eyebrow" style="margin-top:16px">${t("ivSent")}</div><ul class="btx">${ivs.items.map(i => { const ex = !i.used && i.expires_on < td;
-    return `<li><div>${esc(i.guest_name)}<small>${i.used ? t("ivUsed") : ex ? t("ivExp") : t("ivOpen", { a: fmt(i.expires_on) })}</small></div>${i.used || ex ? "" : `<span style="display:flex;gap:14px;white-space:nowrap"><button type="button" class="linkbtn" data-ivview="${esc(i.code)}">${t("ivView")}</button><button type="button" class="linkbtn" data-ivvoid="${esc(i.code)}">${t("ivVoid")}</button></span>`}</li>`; }).join("")}</ul>` : "";
+  const got = ivs.claimed ? `<p class="sub" style="margin-top:12px">${t("ivClaimed", { n: ivs.claimed })}</p>` : "";
+  const list = got + ((ivs.items || []).length ? `<div class="eyebrow" style="margin-top:16px">${t("ivSent")}</div><ul class="btx">${ivs.items.map(i => { const ex = !i.used && i.expires_on < td;
+    return `<li><div>${esc(i.guest_name)}<small>${i.used ? t("ivUsed") : ex ? t("ivExp") : t("ivOpen", { a: fmt(i.expires_on) })}</small></div>${i.used || ex ? "" : `<span style="display:flex;gap:14px;white-space:nowrap"><button type="button" class="linkbtn" data-ivview="${esc(i.code)}">${t("ivView")}</button><button type="button" class="linkbtn" data-ivvoid="${esc(i.code)}">${t("ivVoid")}</button></span>`}</li>`; }).join("")}</ul>` : "");
   return wrap(`<p class="sub" style="margin-top:6px">${t("ivGift")}</p>${form}${list}<p class="sub" style="font-size:11.5px;margin-top:12px">${t("ivTc")}</p>`);
 }
 function ivQRUrl(url){   // 二维码库没加载出来时返回空，图上就不放码，配文里仍有链接
@@ -2050,11 +2052,16 @@ document.addEventListener("click", async e => {
   const w = e.target.closest("[data-ivvoid]");
   if (w) { const i = ivs.items.find(x => x.code === w.dataset.ivvoid); if (!i || !confirm(t("ivVoidAsk", { n: i.guest_name }))) return;
     const s = creds(), r = await DB.inviteVoid(s.phone, s.code, i.code).catch(() => null); if (!r || !r.ok) toast(t(r && r.error === "used" ? "ivUsed" : "ivErr")); loadInvites(); return; }
-  const from = () => String(ivDraft.from == null ? ((client && client.name) || "") : ivDraft.from).trim();
-  if (e.target.closest("#iv-post")) { const b = e.target.closest("#iv-post"), n = ivs.left, cv0 = ivCover();
+  const from = () => String(ivDraft.from == null ? ivMyName() : ivDraft.from).trim();
+  if (e.target.closest("#iv-post")) { const b = e.target.closest("#iv-post"), cv0 = ivCover();
     if (!from()) return toast(t("ivNames")); b.disabled = true;
-    const cv = await IV.draw({ kind: "moments", cover: cv0.id, from: from(), left: n }); b.disabled = false;
-    return ivShow(cv, "THE-ONEA-Invitations.jpg", `最近很喜欢的一家皮肤护理工作室，手里刚好有 ${n} 张请柬，想要的姐妹来找我拿 🤍\nA facial studio I've been loving lately. I have ${n} invitation${n > 1 ? "s" : ""} to give, so message me if you'd like one 🤍`); }
+    const s = creds(), r = await DB.inviteOpen(s.phone, s.code, from(), cv0.id).catch(() => null);
+    if (!r || !r.ok) { b.disabled = false; toast(t(r && r.error === "no_quota" ? "ivNoQ" : "ivErr")); loadInvites(); return; }
+    const qr = await ivQRUrl(`${CFG.inviteUrl}?c=${r.code}`);
+    if (!qr) { b.disabled = false; return toast(t("ivErr")); }   // 这张图没有码就没有用
+    const cv = await IV.draw({ kind: "moments", cover: cv0.id, from: from(), left: r.left, expires: r.expires_on, qr }); b.disabled = false;
+    const ny = /^newyear/.test(cv0.id), n = r.left;
+    return ivShow(cv, "THE-ONEA-Gift.jpg", `${ny ? "新年第一件事，先把自己照顾好。" : "忙归忙，也要留点时间给自己。"}给朋友留了 ${n} 份小礼物，图里扫码就能领 🤍\n${ny ? "First thing this year: taking care of myself." : "Making a little time for myself."} I saved ${n > 1 ? n + " little gifts for friends" : "a little gift for a friend"}, just scan to claim 🤍`); }
   if (e.target.closest("#iv-make") && !ivBusy) {
     const g = ivDraft.guest.trim(), f = from(); if (!g || !f) return toast(t("ivNames"));
     ivBusy = true; renderMember();

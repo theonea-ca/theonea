@@ -1000,6 +1000,10 @@
       if (!LIVE) { const c = demoFind(phone, code); return c ? inviteDemo.create(c, guest, from, cover) : { ok: false, error: "nomatch" }; }
       return shelfRpc("invite_create", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_guest: guest, p_from: from, p_cover: cover });
     },
+    async inviteOpen(phone, code, from, cover) {   // 朋友圈版：一个码，先到先得
+      if (!LIVE) { const c = demoFind(phone, code); return c ? inviteDemo.open(c, from, cover) : { ok: false, error: "nomatch" }; }
+      return shelfRpc("invite_open", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_from: from, p_cover: cover });
+    },
     async inviteVoid(phone, code, invite) {
       if (!LIVE) { const a = inviteDemo.all(); a.forEach(x => { if (x.code === invite) x.voided_at = new Date().toISOString(); }); inviteDemo.put(a); return { ok: true }; }
       return shelfRpc("invite_void", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_invite: invite });
@@ -1011,6 +1015,10 @@
         db.from("invites").select("*").is("voided_at", null).order("created_at", { ascending: false }).limit(1000),
         db.from("bookings").select("id,name,phone,note,status,start_at,completed_at").like("note", "%请柬 Invitation:%").limit(1000)]);
       if (a.error) throw a.error; if (b.error) throw b.error; return { invites: a.data, bookings: b.data };
+    },
+    async inviteThankedIds(id, ids) {   // 朋友圈版：按预约逐个记谢礼
+      if (!LIVE) { const a = inviteDemo.all(); a.forEach(x => { if (x.id === id) x.thanked_ids = ids; }); return inviteDemo.put(a); }
+      const db = await sb(); const { error } = await db.from("invites").update({ thanked_ids: ids }).eq("id", id); if (error) throw error;
     },
     async inviteThanked(id, on) {
       const v = on ? new Date().toISOString() : null;
@@ -1513,8 +1521,12 @@
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
     put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); } catch (e) {} },
     end() { const d = new Date(); d.setDate(d.getDate() + 30); const a = isoOf(d), b = seasonOf().end; return a > b ? a : b; },
-    status(c) { const q = membership(c.data).status === "member" ? 2 : (c.data.history || []).length ? 1 : 0, a = this.all().filter(x => x.client_id === c.id && !x.voided_at);
+    status(c) { const q = membership(c.data).status === "member" ? 2 : (c.data.history || []).length ? 1 : 0, a = this.all().filter(x => x.client_id === c.id && !x.voided_at && x.kind !== "open");
       return { ok: true, quota: q, left: Math.max(0, q - a.filter(x => x.season_key === seasonOf().key).length), expires_on: this.end(), items: a.map(x => ({ ...x, used: false })).reverse() }; },
+    open(c, from, cover) { const st = this.status(c); if (!st.left) return { ok: false, error: "no_quota" };
+      const a = this.all(); let r = a.find(x => x.client_id === c.id && x.kind === "open" && x.season_key === seasonOf().key);
+      if (!r) { r = { id: "o" + Date.now(), client_id: c.id, kind: "open", season_key: seasonOf().key, guest_name: "", code: "abcdef012345", created_at: new Date().toISOString(), voided_at: null, thanked_ids: [] }; a.push(r); }
+      Object.assign(r, { from_name: from, cover, expires_on: this.end() }); this.put(a); return { ok: true, code: r.code, left: st.left, expires_on: r.expires_on }; },
     create(c, guest, from, cover) { if (!this.status(c).left) return { ok: false, error: "no_quota" };
       const n = { id: "i" + Date.now(), client_id: c.id, season_key: seasonOf().key, cover, from_name: from, guest_name: guest, code: Array.from({ length: 12 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join(""), expires_on: this.end(), created_at: new Date().toISOString(), voided_at: null, thanked_at: null, used: false };
       const a = this.all(); a.push(n); this.put(a); return { ok: true, invite: n }; }
