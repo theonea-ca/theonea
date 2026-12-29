@@ -169,13 +169,13 @@
     const soreAll = sore.filter(p => has(p, "fragrance", "eoil", "preserv"));
     if (sore.length) add("priority", "discomfort", T("用后有不适，建议先评估", "Discomfort after use"),
       T("你标记了这些产品用后有刺痛、发红或脱皮等不适。建议先暂停使用，并联系护理师评估。如果出现明显红肿、灼痛或起疹，请咨询医生。" + (soreAll.length ? `其中 ${soreAll.map(p => p.name).join("、")} 含香精、精油或常见致敏防腐剂，可能和不适有关。` : ""),
-        "You noted stinging, redness or peeling after using these. We suggest pausing them and checking in with your therapist. If you have marked swelling, burning or a rash, please see a doctor." + (soreAll.length ? ` ${soreAll.map(p => p.name).join(", ")} contain${soreAll.length > 1 ? "" : "s"} fragrance, essential oils or allergy-prone preservatives, which may be related.` : "")), sore);
+        "You noted stinging, redness or peeling after using these. We suggest pausing them and checking in with your esthetician. If you have marked swelling, burning or a rash, please see a doctor." + (soreAll.length ? ` ${soreAll.map(p => p.name).join(", ")} contain${soreAll.length > 1 ? "" : "s"} fragrance, essential oils or allergy-prone preservatives, which may be related.` : "")), sore);
 
     // 01 · 维A类 + 果酸/水杨酸
     let h = pair(isRet, isAcid);
     if (h.length) add("care", "ret_acid", T("维A类与去角质酸叠加", "Retinoid + exfoliating acids"),
       T("这些产品可能在同一时段使用。叠加可能增加干燥、刺痛或脱皮的风险。可以考虑错开不同的晚上使用，具体频率请和护理师确认。",
-        "These may be used at the same time of day. Layering them can raise the chance of dryness, stinging or peeling. Alternating nights is one option — check the frequency with your therapist."), h);
+        "These may be used at the same time of day. Layering them can raise the chance of dryness, stinging or peeling. Alternating nights is one option — check the frequency with your esthetician."), h);
 
     // 02 · 维A酸（不含阿达帕林）+ 过氧化苯甲酰
     h = pair(p => has(p, "tretinoin"), isBPO);
@@ -230,30 +230,30 @@
     const alg = using.filter(p => has(p, "fragrance", "eoil", "preserv") && !soreAll.includes(p));
     if (alg.length) add("tip", "allergen", T("可能致敏的成分", "Possible allergens"),
       T("这些产品含香精、致敏香料、精油或常见致敏防腐剂。大多数人可以正常使用；如果你是敏感肌、曾经过敏，或用后发痒、起红疹，请告诉护理师。",
-        "These contain fragrance, fragrance allergens, essential oils or allergy-prone preservatives. Most people use them without problems — if your skin is sensitive, you've had reactions before, or you notice itching or a rash, let your therapist know."), alg);
+        "These contain fragrance, fragrance allergens, essential oils or allergy-prone preservatives. Most people use them without problems — if your skin is sensitive, you've had reactions before, or you notice itching or a rash, let your esthetician know."), alg);
 
     // 可能致痘（只看免洗产品）
     const com = leaveOn.filter(p => has(p, "comedo"));
     if (com.length) add("tip", "comedo", T("可能致痘的成分", "Potentially pore-clogging ingredients"),
       T("这些免洗产品含有被认为可能致痘的成分。是否会长闭口、粉刺，和浓度、配方以及个人肤质关系很大，只作参考；容易长痘的话可以和护理师确认。",
-        "These leave-on products contain ingredients considered potentially pore-clogging. Whether they cause clogged pores depends a lot on the amount, the formula and your skin, so treat this as a guide — if you break out easily, check with your therapist."), com);
+        "These leave-on products contain ingredients considered potentially pore-clogging. Whether they cause clogged pores depends a lot on the amount, the formula and your skin, so treat this as a guide — if you break out easily, check with your esthetician."), com);
 
     // 致癌分类相关（IARC 分类；说明“危害”不等于“风险”）
     const car = using.filter(p => p.carc.length);
     if (car.length) out.push({ level: "tip", code: "carc", title: T("致癌分类相关成分", "Ingredients with a cancer classification"),
       body: T("这些产品含有被国际癌症研究机构（IARC）列入致癌分类的成分。IARC 分类说明的是物质本身有没有致癌的可能，不代表在护肤品的正常用量下会致癌。下面写明了每个成分的分类和证据来源；如果想换成不含这些成分的产品，可以和护理师讨论。",
-        "These contain ingredients the International Agency for Research on Cancer (IARC) has classified for cancer. An IARC classification describes whether a substance can cause cancer at all, not whether it does at the amounts used in skincare. Each ingredient's classification and the basis for it are listed below; if you'd prefer products without them, talk to your therapist."),
+        "These contain ingredients the International Agency for Research on Cancer (IARC) has classified for cancer. An IARC classification describes whether a substance can cause cancer at all, not whether it does at the amounts used in skincare. Each ingredient's classification and the basis for it are listed below; if you'd prefer products without them, talk to your esthetician."),
       items: car.map(p => p.name), details: car.map(p => ({ name: p.name, notes: p.carc })) });
 
     // 处方产品
     const rx = using.filter(p => p.rx);
     if (rx.length) add("tip", "rx", T("处方产品", "Prescription products"),
-      T("标记为医生处方的产品不参与搭配检测，请按医嘱使用。护理师会在 Shelf Edit 时一起确认。", "Products marked as prescribed aren't included in these checks — please follow your doctor's directions. Your therapist will go over them at your Shelf Edit."), rx);
+      T("标记为医生处方的产品不参与搭配检测，请按医嘱使用。护理师会在 Shelf Edit 时一起确认。", "Products marked as prescribed aren't included in these checks — please follow your doctor's directions. Your esthetician will go over them at your Shelf Edit."), rx);
 
     // 信息不足
     const unknown = using.filter(p => p.src === "none");   // 包括成分表太短的
     if (unknown.length) add("info", "unknown", T("信息不足", "Not enough information"),
-      T("这些产品还没有完整的成分信息，暂时无法检测，等待护理师复核。可以打开产品粘贴完整成分表，或者等护理师看过照片后补上。", "These don't have a full ingredient list yet, so they can't be checked and are waiting for your therapist to review. You can paste the complete list into the product, or your therapist will add it after reviewing your photos."), unknown);
+      T("这些产品还没有完整的成分信息，暂时无法检测，等待护理师复核。可以打开产品粘贴完整成分表，或者等护理师看过照片后补上。", "These don't have a full ingredient list yet, so they can't be checked and are waiting for your esthetician to review. You can paste the complete list into the product, or your esthetician will add it after reviewing your photos."), unknown);
 
     const rank = { priority: 0, care: 1, tip: 2, info: 3 };
     out.sort((a, b) => rank[a.level] - rank[b.level]);
@@ -287,7 +287,7 @@
   };
   // 每件产品的判断来源
   const SOURCES = {
-    admin:   { zh: "护理师已确认", en: "Confirmed by your therapist" },
+    admin:   { zh: "护理师已确认", en: "Confirmed by your esthetician" },
     ingr:    { zh: "系统识别",     en: "Detected from ingredients" },
     hint:    { zh: "按类别推测",   en: "Estimated from product type" },
     pending: { zh: "待复核",       en: "Awaiting review" }
@@ -302,9 +302,9 @@
     title:   { zh: "护肤搭配提醒", en: "Routine Review" },
     tagline: { zh: "护理在工作室，日常在家里，我们陪你一起照顾皮肤。", en: "Treatments at the studio, daily care at home — we're with you every step of the way." },
     clear:   { zh: "暂未发现风险提示。根据目前录入的信息，没有触发已有的检测规则，但这不代表绝对安全。", en: "No flags detected. Based on what's been entered, none of our checks were triggered — this doesn't guarantee there are no issues." },
-    insufficient: { zh: "信息不足，暂时无法检测。请在产品里粘贴成分表，或等护理师看过照片后补上。", en: "Not enough information to check yet. Paste the ingredient lists into your products, or your therapist will add them after reviewing your photos." },
+    insufficient: { zh: "信息不足，暂时无法检测。请在产品里粘贴成分表，或等护理师看过照片后补上。", en: "Not enough information to check yet. Paste the ingredient lists into your products, or your esthetician will add them after reviewing your photos." },
     disclaimer: { zh: "大部分提醒不代表产品不适合你，也不需要立刻停用（标为「优先评估」的除外）。The ONEA 会结合你的实际肤况给出个人建议。", en: "Most flags don't mean a product is wrong for you or that you need to stop it right away (except those marked Priority Review). The ONEA will give you personal advice based on your actual skin." },
-    consult: { zh: "具体怎么用，请咨询你的护理师", en: "Ask your therapist how to use them" }
+    consult: { zh: "具体怎么用，请咨询你的护理师", en: "Ask your esthetician how to use them" }
   };
 
   window.ONEA_COMPAT = { CLASSES, detect, profile, labels, review, LEVELS, SOURCES, TEXT, REFS };

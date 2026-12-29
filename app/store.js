@@ -419,7 +419,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes","client_light_records"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes","client_light_records","care_worries"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -784,6 +784,35 @@
       return data;
     },
     // 肌肤检测报告 PDF（skin-reports.sql）。演示模式存在本机。
+    /* ---------- 护理后「有点担心」：客人发给护理师 ---------- */
+    async careWorry(phone, code, day, care, note) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const a = worryDemo.all().filter(x => !(x.client_id === c.id && x.visit_day === day)); a.push({ id: "w" + Date.now(), client_id: c.id, visit_day: day, care, note, created_at: new Date().toISOString(), handled_at: null }); worryDemo.put(a); return { ok: true }; }
+      return shelfRpc("care_worry", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_day: day, p_care: care || null, p_note: note || null });
+    },
+    async careWorries() {   // 后台：还没处理的
+      if (!LIVE) return worryDemo.all().filter(x => !x.handled_at);
+      const db = await sb(); const { data, error } = await db.from("care_worries").select("*").is("handled_at", null).order("created_at", { ascending: true });
+      if (error) throw error; return data;
+    },
+    async careWorryDone(id) {
+      const at = new Date().toISOString();
+      if (!LIVE) return worryDemo.put(worryDemo.all().map(x => x.id === id ? { ...x, handled_at: at } : x));
+      const db = await sb(); const { error } = await db.from("care_worries").update({ handled_at: at }).eq("id", id); if (error) throw error;
+    },
+    /* ---------- 会员手册 PDF：只有会员能取 ---------- */
+    async memberKitPdf(phone, code, k) {
+      if (!LIVE) return { ok: false, error: "not_ready" };
+      return shelfRpc("member_kit_pdf", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_lang: k });
+    },
+    async kitFiles() {   // 后台：已上传哪几份
+      if (!LIVE) return [];
+      const db = await sb(); const { data, error } = await db.from("kit_files").select("lang,file_name,updated_at"); if (error) throw error; return data;
+    },
+    async kitUpload(k, pdf, name) {
+      if (!LIVE) throw new Error("演示模式不能上传");
+      const db = await sb(); const { error } = await db.from("kit_files").upsert({ lang: k, pdf, file_name: name, updated_at: new Date().toISOString() }); if (error) throw error;
+    },
     async skinReportUpload(clientId, pdf, fileName) {   // 后台
       if (!LIVE) { const id = "r" + Date.now(), k = "onea:demo-report:" + id;
         try { localStorage.setItem(k, JSON.stringify({ client_id: clientId, pdf, file_name: fileName })); } catch (e) { throw new Error("演示模式下本机存不下这么大的文件"); }
@@ -881,9 +910,9 @@
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.list(c.id); }
       return shelfRpc("letter_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
-    async letterWrite(phone, code, body, months, on, share, theme) {
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.write(c.id, body, months, on, share, theme); }
-      return shelfRpc("letter_write", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_body: body, p_months: months, p_on: on || null, p_share: !!share, p_theme: theme || null });
+    async letterWrite(phone, code, body, months, on, theme) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.write(c.id, body, months, on, theme); }
+      return shelfRpc("letter_write", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_body: body, p_months: months, p_on: on || null, p_share: false, p_theme: theme || null });
     },
     async letterOpen(phone, code, id) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.open(c.id, id); }
@@ -1355,6 +1384,10 @@
     }
   };
   /* ---------- 时光信：演示模式（只存在这个浏览器） ---------- */
+  const worryDemo = {
+    all() { try { return JSON.parse(localStorage.getItem("onea:demo-worry") || "[]"); } catch (e) { return []; } },
+    put(a) { try { localStorage.setItem("onea:demo-worry", JSON.stringify(a)); } catch (e) {} }
+  };
   const letterDemo = {
     KEY: "onea:demo-letters",
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
@@ -1367,9 +1400,9 @@
     list(cid) {
       const d = torontoDay();
       return { ok: true, today: d, ny: this.nyStatus(cid), letters: this.all().filter(x => x.client_id === cid).sort((a, b) => a.deliver.localeCompare(b.deliver))
-        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, share: x.share, theme: x.theme || null, ny_no: x.ny_no || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
+        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, theme: x.theme || null, ny_no: x.ny_no || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
     },
-    write(cid, body, months, on, share, theme) {
+    write(cid, body, months, on, theme) {
       const d = torontoDay(), b = String(body || "").trim(), all = this.all();
       if (!b) return { ok: false, error: "empty" }; if (b.length > 2000) return { ok: false, error: "too_long" };
       if (theme === "ny2027") { const st = this.nyStatus(cid);
@@ -1379,10 +1412,9 @@
       if (!dl) return { ok: false, error: "bad_date" };
       if (all.some(x => x.client_id === cid && x.written === d)) return { ok: false, error: "one_per_day" };
       if (all.filter(x => x.client_id === cid && x.deliver > d).length >= 5) return { ok: false, error: "too_many" };
-      const n = { id: "l" + Date.now().toString(36), client_id: cid, body: b, written: d, deliver: dl, share: !!share,
-                  share_no: share ? Math.max(0, ...all.map(x => x.share_no || 0)) + 1 : null, opened: null, theme: theme === "ny2027" ? "ny2027" : null,
+      const n = { id: "l" + Date.now().toString(36), client_id: cid, body: b, written: d, deliver: dl, opened: null, theme: theme === "ny2027" ? "ny2027" : null,
                   ny_no: theme === "ny2027" ? Math.max(0, ...all.map(x => x.ny_no || 0)) + 1 : null };
-      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, share: n.share, theme: n.theme, ny_no: n.ny_no };
+      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, theme: n.theme, ny_no: n.ny_no };
     },
     open(cid, id) {
       const all = this.all(), x = all.find(y => y.id === id && y.client_id === cid);
@@ -1391,8 +1423,7 @@
     },
     admin() {
       const all = this.all(), d = torontoDay(), fut = all.filter(x => x.deliver > d).map(x => x.deliver).sort();
-      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: this.nyStatus(null),
-        shared: all.filter(x => x.share_no).sort((a, b) => a.share_no - b.share_no).map(x => ({ no: x.share_no, body: x.body, written: x.written, theme: x.theme || null })) };
+      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: this.nyStatus(null) };
     }
   };
   /* ---------- 护肤柜：共用工具 + 演示模式 ---------- */

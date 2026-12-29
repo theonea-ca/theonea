@@ -14,8 +14,7 @@
 --     每位客人一封新年信，统一在 2028 年 1 月 1 日寄达，用限定的 2027 信封和火漆印
 --     每位参与者按顺序拿到编号 No.001 – No.100（私密的信也算），app 里可以保存电子纪念卡
 --     试营业预热：网址加 ?ny=1 可以提前写，提前写的也算在 100 位里
---   · 客人可以勾选「愿意匿名分享到 100 Letters」——只有勾选的信，后台才看得到内容，并自动编号 No.1、No.2…
---     没勾选的信，后台只显示数量，看不到内容
+--   · 信是私密的：只有客人自己能打开，后台只显示数量，看不到内容（2026-12-29 起取消匿名分享）
 -- ============================================================
 
 create table if not exists public.future_letters (
@@ -104,13 +103,9 @@ begin
   if n >= 5 then return json_build_object('ok', false, 'error', 'too_many'); end if;
 
   insert into public.future_letters (client_id, body, written_on, deliver_on, share_ok, theme)
-    values (a.cid, b, d, dl, coalesce(p_share, false), th) returning * into r;
+    values (a.cid, b, d, dl, false, th) returning * into r;
   if th = 'ny2027' then
     update public.future_letters set ny_no = (select coalesce(max(ny_no), 0) + 1 from public.future_letters) where id = r.id returning * into r;
-  end if;
-  if r.share_ok then
-    perform pg_advisory_xact_lock(hashtext('onea_letter_share_no'));
-    update public.future_letters set share_no = (select coalesce(max(share_no), 0) + 1 from public.future_letters) where id = r.id;
   end if;
   return json_build_object('ok', true, 'id', r.id, 'written', r.written_on, 'deliver', r.deliver_on, 'share', r.share_ok, 'theme', r.theme, 'ny_no', r.ny_no);
 end $$;
@@ -129,7 +124,7 @@ begin
   return json_build_object('ok', true, 'id', r.id, 'body', r.body, 'written', r.written_on, 'deliver', r.deliver_on, 'theme', r.theme, 'ny_no', r.ny_no);
 end $$;
 
--- ---------- 后台：统计 + 愿意分享的信（匿名，按编号） ----------
+-- ---------- 后台：只有统计，没有信的内容 ----------
 create or replace function public.letter_admin()
 returns json language plpgsql security definer set search_path = public as $$
 declare d date := public._tor_today();
@@ -141,9 +136,7 @@ begin
     'sealed',  (select count(*) from public.future_letters where deliver_on > d),
     'opened',  (select count(*) from public.future_letters where opened_at is not null),
     'next',    (select min(deliver_on) from public.future_letters where deliver_on > d),
-    'ny',      public._ny_status(null),
-    'shared',  coalesce((select json_agg(json_build_object('no', share_no, 'body', body, 'written', written_on, 'theme', theme) order by share_no)
-                 from public.future_letters where share_ok and share_no is not null), '[]'::json));
+    'ny',      public._ny_status(null));
 end $$;
 
 -- ---------- 每天：到期的信发邮件提醒 ----------

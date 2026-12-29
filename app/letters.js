@@ -6,7 +6,7 @@
     zh: {
       eyebrow: "Letters to Future Me · 时光信",
       cardT: "写一封信给未来的自己", cardS: "写下此刻的你。选一个日子，让它在那天回到你身边。",
-      write: "写一封信", mine: "我的信 · {n}",
+      write: "写一封信", writeS: "写信", privRow: "只有你自己能看到", nyShort: "2028 年元旦寄回给你", mine: "我的信 · {n}",
       onWay: "{n} 封信在路上", nextIn: "最近一封 {a} 寄达 · 还有 {d} 天", nextTmr: "最近一封明天寄达",
       arrivedT: "你有一封来自过去的信", arrivedS: "这是你在 {a} 写给自己的。找一个安静的时刻，再打开它。", openIt: "拆开这封信",
       wTitle: "写给未来的自己", wLead: "不用写很多，也不用写得很好。写给此刻的你，或者未来的你。",
@@ -14,7 +14,7 @@
       ph: ["最近的我，正在努力……", "希望那时候的你，已经……", "今天想对自己说一句谢谢，因为……", "如果你又开始焦虑，请记得……"],
       when: "什么时候寄给你？", m3: "3 个月后", m6: "半年后", m12: "1 年后", custom: "自选日期",
       arrive: "将在 {a} 寄达", pick: "请选择 1 个月到 3 年之间的日期",
-      share: "愿意匿名分享到「100 Letters · 写给自己的100封信」", shareS: "不会显示你的名字。只有勾选后，护理师才能看到这封信的内容。",
+      priv: "这封信只属于你", privS: "只有你登录后才能打开。工作室后台不显示信的内容，护理师也不会查看。",
       sealNote: "信写好就会封存。到日期之前，你自己也看不到内容。", seal: "封存这封信", sealing: "正在封存…",
       count: "{n} / 2000", close: "关闭", back: "← 返回",
       sealedT: "已封存", sealedS: "它会在 {a} 回到你身边。<br>那天我们会发邮件提醒你，打开 app 首页也能看到。",
@@ -22,7 +22,6 @@
       done: "好的",
       mineT: "我的信", mineS: "在路上的信是封存的，到了那天才能打开。",
       sealedRow: "{a} 寄达", writtenOn: "写于 {a}", daysLeft: "还有 {d} 天", unread: "未拆", read: "已拆", none: "还没有写过信。",
-      shared: "已匿名分享",
       from: "来自 {a} 的你", reread: "再读一遍",
       bookNext: "预约下一次护理", writeAgain: "再写一封给未来",
       eEmpty: "先写几句话吧", eDay: "今天已经写过一封了，明天再来写吧", eMany: "最多同时有 5 封信在路上", eDate: "请选择 1 个月到 3 年之间的日期", eLong: "信太长了，请控制在 2000 字以内",
@@ -37,7 +36,7 @@
     en: {
       eyebrow: "Letters to Future Me · 时光信",
       cardT: "Write a letter to your future self", cardS: "Capture who you are right now. Pick a day, and it will find its way back to you.",
-      write: "Write a letter", mine: "My letters · {n}",
+      write: "Write a letter", writeS: "Write", privRow: "Only you can read it", nyShort: "Returns to you on January 1, 2028", mine: "My letters · {n}",
       onWay: "{n} on the way", nextIn: "Next arrives {a} · in {d} days", nextTmr: "Next one arrives tomorrow",
       arrivedT: "A letter from your past self", arrivedS: "You wrote this on {a}. Find a quiet moment, then open it.", openIt: "Open the letter",
       wTitle: "To my future self", wLead: "It doesn't need to be long, or perfect. Write to who you are now, or who you'll be.",
@@ -45,7 +44,7 @@
       ph: ["Lately I've been working on…", "I hope by now you've…", "Today I want to thank myself for…", "If you're feeling anxious again, remember…"],
       when: "When should it reach you?", m3: "In 3 months", m6: "In 6 months", m12: "In 1 year", custom: "Pick a date",
       arrive: "Arrives on {a}", pick: "Choose a date between 1 month and 3 years from now",
-      share: "Share anonymously in \"100 Letters to Myself\"", shareS: "Your name is never shown. Your esthetician can only read this letter if you tick this.",
+      priv: "This letter is yours alone", privS: "Only you can open it, from your own account. The studio's admin never shows what you wrote, and your esthetician won't read it.",
       sealNote: "Once written, your letter is sealed. Not even you can read it before the day arrives.", seal: "Seal this letter", sealing: "Sealing…",
       count: "{n} / 2000", close: "Close", back: "← Back",
       sealedT: "Sealed", sealedS: "It will come back to you on {a}.<br>We'll email you that day, and it'll be waiting on your app home screen.",
@@ -53,7 +52,6 @@
       done: "Done",
       mineT: "My letters", mineS: "Letters on the way stay sealed until their day.",
       sealedRow: "Arrives {a}", writtenOn: "Written {a}", daysLeft: "{d} days to go", unread: "Unopened", read: "Opened", none: "You haven't written a letter yet.",
-      shared: "Shared anonymously",
       from: "From you, {a}", reread: "Read again",
       bookNext: "Book your next treatment", writeAgain: "Write another letter",
       eEmpty: "Write a few words first", eDay: "You've already written one today — come back tomorrow", eMany: "You can have up to 5 letters on the way", eDate: "Choose a date between 1 month and 3 years from now", eLong: "Please keep it under 2000 characters",
@@ -90,7 +88,7 @@
   const isNY = x => x && x.theme === NY.theme;
   const envCls = x => isNY(x) ? "lenv ny" : "lenv";
   let data = null;          // { ok, letters: [...] } 或 { ok:false, error:"not_ready" }
-  const freshDraft = () => ({ body: "", months: nyCan() ? null : 6, on: "", share: false, busy: false, theme: nyCan() ? NY.theme : null });
+  const freshDraft = () => ({ body: "", months: nyCan() ? null : 6, on: "", busy: false, theme: nyCan() ? NY.theme : null });
   let draft = freshDraft();
 
   /* ---------- 样式 ---------- */
@@ -118,8 +116,7 @@
   .lopts button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
   .lsheet input[type=date]{width:100%;margin-top:8px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;color:var(--ink)}
   .larrive{margin-top:10px;font-family:var(--serif-zh);font-size:14px;color:#7A6A4E}
-  .lshare{display:flex;gap:10px;align-items:flex-start;margin-top:22px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
-  .lshare input{margin-top:3px;accent-color:#1E1E1E;width:17px;height:17px;flex:none}
+  .lshare{display:flex;gap:10px;align-items:flex-start;margin-top:22px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
   .lshare div{font-size:13.5px;line-height:1.6}.lshare small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
   .lsheet .lnote{font-size:12px;color:var(--muted);text-align:center;margin:18px 0 10px;line-height:1.7}
   /* 封存 / 拆信 动画舞台 */
@@ -181,27 +178,26 @@
   const list = () => (data && data.ok && data.letters) || [];
 
   /* ---------- 首页卡片 ---------- */
-  function card() {
-    if (!launched() || (data && data.error === "not_ready")) return "";
-    const L = list(), td = torDay();
-    const arrived = L.filter(x => x.deliver <= td && !x.opened).sort((a, b) => a.deliver.localeCompare(b.deliver))[0];
-    if (arrived) { const ny = isNY(arrived); return `<section><div class="lcard arrived">
+  const ready = () => launched() && !(data && data.error === "not_ready");
+  const firstArrived = () => list().filter(x => x.deliver <= torDay() && !x.opened).sort((a, b) => a.deliver.localeCompare(b.deliver))[0];
+  // 信到了：单独一张卡，放在小仪式前面
+  function arrived() {
+    const x = ready() && firstArrived(); if (!x) return "";
+    const ny = isNY(x), n = list().length;
+    return `<section><div class="lcard arrived">
       <div class="eyebrow">${w(ny ? "nyEyebrow" : "eyebrow")}</div>
-      <h2>${w(ny ? "nyArrivedT" : "arrivedT")}</h2><p class="sub" style="margin-top:4px">${w(ny ? "nyArrivedS" : "arrivedS", { a: fmtL(arrived.written) })}</p>
-      <div class="lacts">${L.length > 1 ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : `<span class="${envCls(arrived)}"></span>`}<button class="btn sm solid" data-lopen="${esc(arrived.id)}">${w("openIt")}</button></div></div></section>`; }
-    const way = L.filter(x => x.deliver > td);
-    const nx = way[0];
-    const ny = nyOn(), st = nySt(), mine = nyMine();
-    const prog = ny && st ? `<div class="lnyp"><div class="bar"><i style="width:${Math.min(100, Math.round(st.count / (st.max || NY.max) * 100))}%"></i></div>
-      <small><span>${w("nyProg", { n: st.count, m: st.max || NY.max })}</span><span>${w("nyEnd", { m: st.max || NY.max, a: fmtL(nyEnd()).replace(/^\d{4}年|, \d{4}$/g, "") })}</span></small></div>` : "";
-    return `<section><div class="lcard ${ny ? "ny" : ""}">
-      <div class="eyebrow">${w(ny ? "nyEyebrow" : "eyebrow")}</div>
-      <h2>${w(ny ? "nyCardT" : "cardT")}</h2><p class="sub" style="margin-top:4px">${w(ny ? "nyCardS" : "cardS")}</p>
-      ${prog}
-      ${ny && mine ? `<div class="lnymine"><span>${w("nyMine", { n: pad3(mine) })}</span><button class="linkbtn" data-lnycard="${mine}">${w("nyCard")}</button></div>` : ""}
-      ${nx ? `<div class="lway"><span class="${envCls(nx)}"></span><div><b>${w("onWay", { n: way.length })}</b><div class="sub" style="font-size:12px">${daysTo(nx.deliver) === 1 ? w("nextTmr") : w("nextIn", { a: fmtL(nx.deliver), d: daysTo(nx.deliver) })}</div></div></div>` : ""}
-      <div class="lacts">${L.length ? `<button class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : "<span></span>"}<button class="btn sm ${nyCan() || !nx ? "solid" : "ghost"}" data-lwrite>${w("write")}</button></div>
-    </div></section>`;
+      <h2>${w(ny ? "nyArrivedT" : "arrivedT")}</h2><p class="sub" style="margin-top:4px">${w(ny ? "nyArrivedS" : "arrivedS", { a: fmtL(x.written) })}</p>
+      <div class="lacts">${n > 1 ? `<button class="linkbtn" data-lmine>${w("mine", { n })}</button>` : `<span class="${envCls(x)}"></span>`}<button class="btn sm solid" data-lopen="${esc(x.id)}">${w("openIt")}</button></div></div></section>`;
+  }
+  // 平时：「今日小仪式」里的一行
+  function row() {
+    if (!ready()) return "";
+    const L = list(), td = torDay(), way = L.filter(x => x.deliver > td), nx = way[0], ny = nyCan(), st = nySt(), mine = nyMine();
+    const sub = nx ? `${w("onWay", { n: way.length })} · ${daysTo(nx.deliver) === 1 ? w("nextTmr") : w("nextIn", { a: fmtL(nx.deliver), d: daysTo(nx.deliver) })}`
+      : ny ? `${w("nyShort")}${st ? " · " + w("nyProg", { n: st.count, m: st.max || NY.max }) : ""}` : w("cardS");
+    return `<div class="rrow"><div><div class="rt">${w(ny ? "nyCardT" : "cardT")}</div><small>${sub}</small><small>🔒 ${w("privRow")}</small>
+      ${L.length ? `<button type="button" class="linkbtn" data-lmine>${w("mine", { n: L.length })}</button>` : ""}${mine ? `<button type="button" class="linkbtn" data-lnycard="${mine}">${w("nyCard")}</button>` : ""}</div>
+      <button type="button" class="btn sm ${ny || !nx ? "solid" : "ghost"}" data-lwrite>${w("writeS")}</button></div>`;
   }
 
   /* ---------- 弹出层 ---------- */
@@ -241,14 +237,13 @@
       <div class="lopts">${ny ? `<button type="button" class="lny ${isN ? "on" : ""}" data-lny>${w("nyOpt")}<small>${w("nyOptS", { n: st ? Math.max(0, (st.max || NY.max) - st.count) : NY.max })}</small></button>` : ""}${opt(3, "m3")}${opt(6, "m6")}${opt(12, "m12")}${opt(0, "custom")}</div>
       ${!isN && draft.months === 0 ? `<input type="date" id="lon" min="${addM(td, 1)}" max="${addM(td, 36)}" value="${esc(draft.on)}">` : ""}
       <div class="larrive" id="larrive">${dl ? w("arrive", { a: fmtL(dl) }) : w("pick")}</div>
-      <label class="lshare"><input type="checkbox" id="lshare" ${draft.share ? "checked" : ""}><div>${w("share")}<small>${w("shareS")}</small></div></label>
+      <div class="lshare"><span aria-hidden="true">🔒</span><div>${w("priv")}<small>${w("privS")}</small></div></div>
       <p class="lnote">${w("sealNote")}</p>
       <button type="button" class="btn solid full" data-lseal ${draft.busy ? "disabled" : ""}>${w(draft.busy ? "sealing" : "seal")}</button>`;
   }
-  function openWrite() { const f = freshDraft(); draft = { ...f, body: draft.body || "", share: !!draft.share }; sheet(writeHtml()); }
+  function openWrite() { const f = freshDraft(); draft = { ...f, body: draft.body || "" }; sheet(writeHtml()); }
   function onInput(e) {
     if (e.target.id === "lbody") { draft.body = e.target.value; const c = document.getElementById("lcount"); if (c) c.textContent = w("count", { n: draft.body.length }); }
-    if (e.target.id === "lshare") draft.share = e.target.checked;
     if (e.target.id === "lon") { draft.on = e.target.value; const a = document.getElementById("larrive"); const dl = arriveOn(); if (a) a.textContent = dl ? w("arrive", { a: fmtL(dl) }) : w("pick"); }
   }
   async function seal() {
@@ -258,7 +253,7 @@
     draft.busy = true; sheet(writeHtml());
     const c = creds(); let r;
     const isN = draft.theme === NY.theme;
-    try { r = await DB.letterWrite(c.phone, c.code, draft.body, isN ? 0 : draft.months, isN || draft.months ? null : draft.on, draft.share, isN ? NY.theme : null); } catch (e) { r = { ok: false, error: "network" }; }
+    try { r = await DB.letterWrite(c.phone, c.code, draft.body, isN ? 0 : draft.months, isN || draft.months ? null : draft.on, isN ? NY.theme : null); } catch (e) { r = { ok: false, error: "network" }; }
     if (!r || !r.ok) { draft.busy = false; sheet(writeHtml()); return toast(w(ERR[r && r.error] || "eNet")); }
     data = data && data.ok ? data : { ok: true, letters: [] };
     data.letters.push({ id: r.id, written: r.written, deliver: r.deliver, share: r.share, theme: r.theme || null, ready: false, opened: false, body: null });
@@ -315,7 +310,7 @@
       return `<div class="lrow ${ready ? (x.opened ? "done" : "ready") : ""}" ${ready ? `data-lopen="${esc(x.id)}" ${x.opened ? "data-replay" : ""}` : ""}>
         <span class="${envCls(x)}"></span>
         <div class="lt"><div>${ready ? w("writtenOn", { a: fmtL(x.written) }) : w("sealedRow", { a: fmtL(x.deliver) })}</div>
-          <small>${ready ? w("sealedRow", { a: fmtL(x.deliver) }) : w("writtenOn", { a: fmtL(x.written) }) + " · " + w("daysLeft", { d: daysTo(x.deliver) })}${x.share ? " · " + w("shared") : ""}</small></div>
+          <small>${ready ? w("sealedRow", { a: fmtL(x.deliver) }) : w("writtenOn", { a: fmtL(x.written) }) + " · " + w("daysLeft", { d: daysTo(x.deliver) })}</small></div>
         ${x.ny_no ? `<button type="button" class="tag nyt" data-lnycard="${x.ny_no}" style="background:none;cursor:pointer;font:inherit;font-size:11px">No.${pad3(x.ny_no)}</button>` : isNY(x) && !ready ? `<span class="tag nyt">${w("nyTag")}</span>` : ""}<span class="tag">${ready ? (x.opened ? w("read") : w("unread")) : "🔒"}</span></div>`;
     };
     sheet(top() + `<h1 style="margin-top:14px">${w("mineT")}</h1><p class="sub">${w("mineS")}</p>
@@ -376,6 +371,6 @@
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("lsheet")) closeSheet(); });
 
-  window.LETTERS = { load, card, reset: () => { data = null; } };
+  window.LETTERS = { load, arrived, row, reset: () => { data = null; } };
   if (typeof client !== "undefined" && client) { load(); renderToday(); }
 })();

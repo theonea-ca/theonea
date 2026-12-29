@@ -327,7 +327,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="invites" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="worry" class="dp hidden"></div><div id="kitbox" class="dp hidden"></div><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="invites" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -395,12 +395,12 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261227b"></script>
-<script src="store.js?v=20261227c"></script>
+<script src="config.js?v=20261229a"></script>
+<script src="store.js?v=20261229a"></script>
 <script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
-<script src="compat.js?v=20261207b"></script>
-<script src="../skintype/data.js?v=3"></script>
+<script src="compat.js?v=20261229a"></script>
+<script src="../skintype/data.js?v=4"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership, SKIN16, skin16, skinPath } = window.ONEA;
 const $ = s => document.querySelector(s);
@@ -453,7 +453,7 @@ async function openList(){
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadSReq(); loadGifts(); loadInvitesAdmin(); loadLetters(); loadBox(); loadLightDue();
+  loadWorry(); loadKit(); loadSReq(); loadGifts(); loadInvitesAdmin(); loadLetters(); loadBox(); loadLightDue();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -735,7 +735,7 @@ function renderEditor(){
     <div class="card">
       <div id="quiz-box" style="margin-bottom:14px"></div>
       <div class="grid2">
-        <div class="field"><label class="l">肤质 <span class="sub" style="font-size:12px">· 有 16 型检测时，客人看到的是最近一次的 16 型</span></label><select data-p="data.skinType">${opt("skinType", d.skinType)}</select></div>
+        <div class="field"><label class="l">肤质 <span class="sub" style="font-size:12px">· 自动取最近一次 16 型检测，客人只看到这个</span></label><p style="margin:10px 0 0">${(() => { const k = [...(d.checks || [])].filter(c => c && window.ONEA.skin16(c.type)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0], x = k && window.ONEA.skin16(k.type); return x ? `<b style="font-weight:500">${x.code}</b> · ${esc(x.zh)}` : `<span class="sub">还没有 16 型检测，在下面「皮肤检测」里记一条就会显示</span>`; })()}</p></div>
         <div class="field"><label class="l">敏感程度</label><select data-p="data.sensitivity">${opt("sensitivity", d.sensitivity)}</select></div>
       </div>
       <label class="l">当前目标</label>${biField("data.goal", d.goal, {ph:["例：稳定屏障 · 减少泛红","e.g. Calm the barrier"]})}
@@ -791,7 +791,6 @@ function renderEditor(){
 
 /* ========== 护肤人格测试结果（客人在 app 里自评） ========== */
 let quizRow = null, quizState = "ready";   // ready | loading | error | notready
-const QZ_SKIN = { dry: "dry", combo: "combo", oily: "oily", normal: "normal" };       // 测试结果 → 档案「肤质」
 const QZ_SENS = { none: "none", mild: "mild", moderate: "moderate" };                  // 测试结果 → 档案「敏感程度」
 async function loadQuizAdmin(id){
   quizRow = null;
@@ -825,19 +824,19 @@ function renderQuizAdmin(){
     ["防晒", r.spf != null ? spf[r.spf] : "—"],
     ["A 醇 / 酸类", r.actives ? act[r.actives] : "—"]
   ];
-  const wantSkin = QZ_SKIN[r.skin] || "", wantSens = QZ_SENS[r.sens] || "";
-  const same = (!wantSkin || cur.data.skinType === wantSkin) && (!wantSens || cur.data.sensitivity === wantSens);
+  const wantSens = QZ_SENS[r.sens] || "";
+  const same = cur.data.sensitivity === wantSens;
   box.innerHTML = `<div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFAF7">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-weight:500">护肤人格测试 · 客人自评</b><span class="sub" style="font-size:12px">${r.at ? fmtDay(String(r.at).slice(0, 10)) : ""}</span></div>
     <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:8px;font-size:13.5px">${rows.map(([k, v]) => `<span class="sub">${k}</span><span>${v}</span>`).join("")}</div>
-    ${(wantSkin || wantSens) ? (same
-      ? `<p class="sub" style="margin-top:10px;font-size:12px">下面的肤质和敏感程度已经和测试结果一致。</p>`
-      : `<button type="button" class="btn ghost sm" id="quiz-apply" style="margin-top:10px">用测试结果填入下面的肤质和敏感程度</button>
+    ${wantSens ? (same
+      ? `<p class="sub" style="margin-top:10px;font-size:12px">下面的敏感程度已经和测试结果一致。</p>`
+      : `<button type="button" class="btn ghost sm" id="quiz-apply" style="margin-top:10px">用测试结果填入下面的敏感程度</button>
          <p class="sub" style="margin-top:6px;font-size:12px">只是客人的自评。你检测后的判断优先，填入后可以再改；记得点保存。</p>`) : ""}
   </div>`;
   const b = $("#quiz-apply");
   if (b) b.onclick = () => {
-    [["data.skinType", wantSkin], ["data.sensitivity", wantSens]].forEach(([path, v]) => {
+    [["data.sensitivity", wantSens]].forEach(([path, v]) => {
       if (!v) return;
       const el = $(`#editor [data-p="${path}"]`);
       if (el) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -2552,17 +2551,19 @@ function renderDash(){
   const tile = (id, k, v, sub, flag, warn) => `<button type="button" class="dt ${dashOpen===id?"on":""}" data-dash="${id}">${flag?`<i class="flag"></i>`:""}
     <span class="k">${k}</span><span class="v">${v}</span><span class="s ${warn?"w":""}">${sub}</span></button>`;
   box.innerHTML = bookTile
+    + ((wList.length || wErr) ? tile("worry", "护理后有点担心", wErr ? "—" : `${wList.length} 位等你联系`, wErr === "setup" ? "请先运行 dec29-update.sql" : wErr ? "读取失败" : "点开查看", !!wList.length, true) : "")
     + tile("ledger", "记账", "收入 · 支付", "已完成的护理和储值充值", false, false)
     + tile("inbox", "到店前问卷", intakeErr ? "—" : freshIn ? `${freshIn} 份新` : "没有新的", intakeErr ? "读取失败" : "点开查看", !!freshIn, !!freshIn)
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
     + ((sReqs.length || sSwaps.length || sRenew.length || sEnd.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : sRenew.length ? `${sRenew.length} 位想续季` : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : sRenew.length && srSub ? `另有 ${srSub} 个待完成` : sEnd.length ? `本季将结束 · ${sEnd.length} 位没续` : `处理中 ${sReqs.length} 位`, !!(srSub || sRenew.length), !!(srSub || sRenew.length)) : "")
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + ((ivAll.length || ivAErr) ? tile("invites", "请柬", ivAErr ? "—" : ivThank().length ? `${ivThank().length} 位待谢` : `本季送出 ${ivAll.filter(i => i.season_key === seasonOf().key && (i.kind !== "open" || i.bk)).length} 张`, ivAErr ? "读取失败" : `已预约 ${ivAll.filter(i => i.bk).length} 位`, ivThank().length > 0, ivThank().length > 0) : "")
-    + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${(lData?.shared || []).length} 封分享`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
+    + tile("kitbox", "会员手册", kErr ? "—" : kFiles.length === 2 ? "已上传 ✓" : `还差 ${2 - kFiles.length} 份`, kErr === "setup" ? "请先运行 dec29-update.sql" : kErr ? "读取失败" : "中文版 · 英文版 PDF", !kErr && kFiles.length < 2, !!kErr || kFiles.length < 2)
+    + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${lData?.writers || 0} 位写过`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
     + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
     + (ltDueRows.length ? tile("lightdue", "光子 / 脱毛回访", `${ltDueRows.length} 位待问`, "做完 24–72 小时的皮肤反应", true, true) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["sreq","gifts","invites","vcard","inbox","letters","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["worry","kitbox","sreq","gifts","invites","vcard","inbox","letters","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
 initLight();
 $("#dash").onclick = e => {
@@ -2642,7 +2643,54 @@ $("#boxcard").addEventListener("click", async e => {
   loadBox();
 });
 
-/* ---------- 时光信 · 100 Letters（只显示客人勾选「匿名分享」的信） ---------- */
+/* ---------- 护理后「有点担心」 ---------- */
+let wList = [], wErr = false;
+const setupErr = (e, k) => new RegExp(k + "|schema cache|relation").test(String((e && e.message) || "")) ? "setup" : true;
+async function loadWorry(){
+  try { wList = await DB.careWorries(); wErr = false; } catch(e){ wList = []; wErr = setupErr(e, "care_worries"); }
+  renderWorry();
+}
+function renderWorry(){
+  const box = $("#worry"); if (box) box.innerHTML = `<div class="card" style="margin:0 0 14px"><div class="sec-head"><h2>护理后有点担心 <span class="sub">· ${wList.length}</span></h2><span class="eyebrow">Aftercare</span></div>
+    ${wList.length ? wList.map(x => { const c = clients.find(y => y.id === x.client_id) || {}, h = Math.floor((Date.now() - Date.parse(x.created_at)) / 36e5);
+      return `<div class="bal-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div>${esc(c.name || "客人")} · ${esc(c.phone || "")}</div><div class="sub" style="font-size:12px">${fmtDay(x.visit_day)} 做的护理 · ${h < 1 ? "刚刚" : h < 24 ? h + " 小时前" : Math.floor(h / 24) + " 天前"}告诉你的</div>
+        <div style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${x.note ? esc(x.note) : `<span class="sub">没有写具体情况</span>`}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-wopen="${esc(x.client_id)}">打开档案</button><button type="button" class="btn solid sm" data-wdone="${esc(x.id)}">已联系</button></div></div>`; }).join("") : `<p class="sub" style="margin-top:8px">${wErr ? "读取失败，请稍后再试。" : "都联系过了。"}</p>`}</div>`;
+  renderDash();
+}
+$("#worry").addEventListener("click", async e => {
+  const o = e.target.closest("[data-wopen]"); if (o) { const c = clients.find(x => x.id === o.dataset.wopen); if (c) openEdit(c); return; }
+  const d = e.target.closest("[data-wdone]"); if (!d) return; d.disabled = true;
+  try { await DB.careWorryDone(d.dataset.wdone); wList = wList.filter(x => x.id !== d.dataset.wdone); renderWorry(); toast("已标记"); }
+  catch(err) { d.disabled = false; toast("操作失败：" + (err.message || "")); }
+});
+
+/* ---------- 会员手册 PDF ---------- */
+let kFiles = [], kErr = false;
+async function loadKit(){
+  try { kFiles = await DB.kitFiles(); kErr = false; } catch(e){ kFiles = []; kErr = setupErr(e, "kit_files"); }
+  renderKit();
+}
+function renderKit(){
+  const box = $("#kitbox"), row = (k, n) => { const f = kFiles.find(x => x.lang === k);
+    return `<div class="bal-row"><div><div>${n}</div><div class="sub" style="font-size:12px">${f ? `✓ ${esc(f.file_name || "已上传")} · ${fmtDay(String(f.updated_at).slice(0, 10))}` : "还没有上传"}</div></div>
+      <label class="btn ${f ? "ghost" : "solid"} sm" style="cursor:pointer">${f ? "换一份" : "上传 PDF"}<input type="file" accept="application/pdf,.pdf" data-kitup="${k}" hidden></label></div>`; };
+  if (box) box.innerHTML = `<div class="card" style="margin:0 0 14px"><div class="sec-head"><h2>会员手册</h2><span class="eyebrow">28-Day Kit</span></div>
+    <p class="sub" style="margin:6px 0 10px">上传后，只有会员登录 app 才能打开。</p>${row("zh", "中文版")}${row("en", "英文版")}</div>`;
+  renderDash();
+}
+$("#kitbox").addEventListener("change", async e => {
+  const inp = e.target.closest("[data-kitup]"), f = inp && inp.files[0]; if (!f) return;
+  if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return toast("只能上传 PDF 文件");
+  if (f.size > 6e6) return toast("文件太大，请控制在 6 MB 以内");
+  toast("正在上传…");
+  try {
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+    await DB.kitUpload(inp.dataset.kitup, "data:application/pdf;base64," + String(data).split(",")[1], f.name); await loadKit(); toast("已上传");
+  } catch(err) { toast("上传失败：" + ((err && err.message) || "网络问题")); }
+});
+
+/* ---------- 时光信 · 100 Letters（信是私密的，后台只有数量，没有内容） ---------- */
 let lData = null, lErr = false;
 async function loadLetters(){
   try { lData = await DB.letterAdmin(); lErr = false; }
@@ -2653,15 +2701,10 @@ function renderLetters(){ _renderLetters(); renderDash(); }
 function _renderLetters(){
   const box = $("#letters"); if (!box) return;
   if (lErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">${lErr === "setup" ? "时光信还没有设置：请先在 Supabase → SQL Editor 运行 letters.sql。" : "时光信读取失败，请稍后再试。"}</p></div>`; return; }
-  const d = lData || { total: 0, writers: 0, sealed: 0, opened: 0, shared: [] }, sh = d.shared || [];
-  const ms = [1, 10, 30, 50, 100], nextM = ms.find(m => m > sh.length);
+  const d = lData || { total: 0, writers: 0, sealed: 0, opened: 0 };
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>时光信 <span class="sub">· 共 ${d.total} 封 · ${d.writers} 位客人写过</span></h2><span class="eyebrow">100 Letters</span></div>
-    <p class="sub" style="margin-top:6px">在路上 ${d.sealed} 封${d.next ? `（最近一封 ${fmtDay(d.next)} 寄达）` : ""} · 已拆开 ${d.opened} 封。<br><b style="font-weight:500;color:var(--ink)">首期新年信：${d.ny?.count || 0} / ${d.ny?.max || 100} 位</b>（满 ${d.ny?.max || 100} 位或 ${fmtDay(d.ny?.end || "2027-02-28")} 结束 · ${d.ny?.open === false ? "已结束" : "进行中"} · 2028.01.01 寄达）<br>客人没勾选「匿名分享」的信，这里只算数量，看不到内容。</p>
-    <div class="sub" style="font-size:12.5px;margin-top:12px"><b style="font-weight:500;color:var(--ink)">匿名分享的信 · ${sh.length} / 100</b>${nextM ? ` · 下一个节点：第 ${nextM} 封` : " · 已满 100 封 🎉"}</div>
-    ${sh.length ? sh.slice().reverse().map(x => `<div class="bal-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="sub" style="font-size:12px">No.${x.no} · 写于 ${fmtDay(x.written)}${x.theme === "ny2027" ? " · 新年信" : ""}</div>
-      <div style="white-space:pre-wrap;word-break:break-word;line-height:1.75;margin-top:4px">${esc(x.body)}</div></div></div>`).join("")
-      : `<p class="sub" style="margin-top:8px">还没有客人匿名分享。</p>`}
+    <p class="sub" style="margin-top:6px">在路上 ${d.sealed} 封${d.next ? `（最近一封 ${fmtDay(d.next)} 寄达）` : ""} · 已拆开 ${d.opened} 封。<br><b style="font-weight:500;color:var(--ink)">首期新年信：${d.ny?.count || 0} / ${d.ny?.max || 100} 位</b>（满 ${d.ny?.max || 100} 位或 ${fmtDay(d.ny?.end || "2027-02-28")} 结束 · ${d.ny?.open === false ? "已结束" : "进行中"} · 2028.01.01 寄达）<br>信只有客人自己能打开，这里只有数量，看不到内容。</p>
   </div>`;
 }
 
