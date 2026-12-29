@@ -359,3 +359,6 @@ revoke all on function public.shelf_unlock(uuid) from public, anon;
 grant execute on function public.shelf_unlock(uuid) to authenticated;
 grant execute on function public.shelf_save(text, text, uuid, json), public.shelf_list(text, text), public.shelf_edit_submit(text, text),
   public.shelf_set_stopped(text, text, uuid, boolean), public.shelf_delete(text, text, uuid) to anon, authenticated;
+
+-- ---------- 5. 取消「买前问一问」（从来没有人用过，表留空不删） ----------
+drop function if exists public.shelf_ask_save(text, text, json);

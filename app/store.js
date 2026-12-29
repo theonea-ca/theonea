@@ -412,7 +412,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes","client_light_records","care_worries","shelf_slots"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","box_prizes","box_codes","client_light_records","care_worries","shelf_slots"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -1170,7 +1170,7 @@
       return data;
     },
 
-    /* ---------- Shelf Edit 升级：季中回访 + 买前问一问 ---------- */
+    /* ---------- Shelf Edit 升级：季中回访 ---------- */
     async shelfPlusStatus(phone, code) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return plusDemo.status(c.id); }
       return shelfRpc("shelf_plus_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
@@ -1179,40 +1179,18 @@
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return plusDemo.checkin(c.id, p); }
       return shelfRpc("shelf_checkin_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p });
     },
-    async shelfAskSave(phone, code, p) {
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return plusDemo.ask(c.id, p); }
-      return shelfRpc("shelf_ask_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p });
-    },
-    async plusForClient(clientId) {   // 后台：某位客人的回访 + 买前问一问（不含大图）
-      if (!LIVE) { const a = plusDemo.all(); return { checkins: a.c.filter(x => x.client_id === clientId), asks: a.q.filter(x => x.client_id === clientId).map(x => ({ ...x, front: undefined, ingredients: undefined })) }; }
+    async plusForClient(clientId) {   // 后台：某位客人的季中回访
+      if (!LIVE) return { checkins: plusDemo.all().c.filter(x => x.client_id === clientId) };
       const db = await sb();
-      const [c, q] = await Promise.all([
-        db.from("shelf_checkins").select("*").eq("client_id", clientId).order("created_at", { ascending: false }).limit(20),
-        db.from("shelf_asks").select("id,client_id,season_key,name,brand,category,usage,ingr_text,note,thumb,sys,verdict,reply_zh,reply_en,created_at,replied_at").eq("client_id", clientId).order("created_at", { ascending: false }).limit(40)
-      ]);
-      if (c.error) throw c.error; if (q.error) throw q.error;
-      return { checkins: c.data, asks: q.data };
+      const { data, error } = await db.from("shelf_checkins").select("*").eq("client_id", clientId).order("created_at", { ascending: false }).limit(20);
+      if (error) throw error; return { checkins: data };
     },
-    async plusPending() {   // 后台首页：{ client_id: 待处理数 }（没回复的买前问一问 + 没看过的回访）
-      const rows = !LIVE ? (() => { const a = plusDemo.all(); return a.q.filter(x => !x.replied_at).concat(a.c.filter(x => !x.seen_at)); })() : await (async () => {
-        const db = await sb();
-        const [q, c] = await Promise.all([db.from("shelf_asks").select("client_id").is("replied_at", null).limit(2000), db.from("shelf_checkins").select("client_id").is("seen_at", null).limit(2000)]);
-        if (q.error) throw q.error; if (c.error) throw c.error; return q.data.concat(c.data);
+    async plusPending() {   // 后台首页：{ client_id: 待处理数 }（没看过的回访）
+      const rows = !LIVE ? plusDemo.all().c.filter(x => !x.seen_at) : await (async () => {
+        const db = await sb(); const { data, error } = await db.from("shelf_checkins").select("client_id").is("seen_at", null).limit(2000);
+        if (error) throw error; return data;
       })();
       return rows.reduce((m, r) => (m[r.client_id] = (m[r.client_id] || 0) + 1, m), {});
-    },
-    async askPhotos(id) {   // 后台：买前问一问的两张大图
-      if (!LIVE) { const x = plusDemo.all().q.find(r => r.id === id) || {}; return { front: x.front || null, ingredients: x.ingredients || null }; }
-      const db = await sb();
-      const { data, error } = await db.from("shelf_asks").select("front,ingredients").eq("id", id).single();
-      if (error) throw error; return data;
-    },
-    async askReply(id, verdict, zh, en) {   // 后台：回复买前问一问（保存即发给客人）
-      const patch = { verdict: verdict || null, reply_zh: zh || null, reply_en: en || null, replied_at: new Date().toISOString() };
-      if (!LIVE) return plusDemo.patch("q", id, patch);
-      const db = await sb();
-      const { data, error } = await db.from("shelf_asks").update(patch).eq("id", id).select("id,verdict,reply_zh,reply_en,replied_at").single();
-      if (error) throw error; return data;
     },
     async checkinSeen(id) {   // 后台：回访标记为已看
       const patch = { seen_at: new Date().toISOString() };
@@ -1481,7 +1459,7 @@
     }
   };
 
-  /* ---------- 季中回访 + 买前问一问：演示模式 ---------- */
+  /* ---------- 季中回访：演示模式 ---------- */
   const plusDemo = {
     KEY: "onea:demo-plus",
     all() { try { const a = JSON.parse(localStorage.getItem(this.KEY) || "{}"); return { c: a.c || [], q: a.q || [] }; } catch (e) { return { c: [], q: [] }; } },
@@ -1490,8 +1468,7 @@
     status(cid) {
       const a = this.all(), k = seasonOf().key, e = this.edit(cid), ck = a.c.find(x => x.client_id === cid && x.season_key === k) || null;
       let due = null; if (e && e.submitted_at) { const d = new Date(e.submitted_at); d.setDate(d.getDate() + 28); due = d.toISOString().slice(0, 10); }
-      const asks = a.q.filter(x => x.client_id === cid).map(x => ({ ...x, front: undefined, ingredients: undefined })).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
-      return { ok: true, season: k, checkin_due: due, checkin: ck ? { ...ck, at: ck.created_at } : null, asks_open: !!e, asks_used: asks.filter(x => x.season_key === k).length, asks_limit: 5, asks };
+      return { ok: true, season: k, checkin_due: due, checkin: ck ? { ...ck, at: ck.created_at } : null };
     },
     checkin(cid, p) {
       const a = this.all(), k = seasonOf().key, st = this.status(cid);
@@ -1499,13 +1476,6 @@
       if (st.checkin) return { ok: false, error: "already" };
       a.c.push({ id: "c" + Date.now(), client_id: cid, season_key: k, feel: p.feel, sore_ids: p.sore_ids || [], followed: p.followed, note: p.note || "", created_at: new Date().toISOString(), seen_at: null });
       this.save(a); return { ok: true };
-    },
-    ask(cid, p) {
-      const a = this.all(), k = seasonOf().key;
-      if (!this.edit(cid)) return { ok: false, error: "not_open" };
-      if (a.q.filter(x => x.client_id === cid && x.season_key === k).length >= 5) return { ok: false, error: "ask_limit" };
-      const id = "q" + Date.now(); a.q.push({ ...p, id, client_id: cid, season_key: k, created_at: new Date().toISOString(), verdict: null, reply_zh: null, reply_en: null, replied_at: null });
-      this.save(a); return { ok: true, id };
     },
     patch(kind, id, patch) { const a = this.all(), r = a[kind].find(x => x.id === id); if (r) Object.assign(r, patch); this.save(a); return r; }
   };
