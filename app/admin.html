@@ -395,11 +395,11 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div id="modal" class="modal hidden"><div class="box"><h2 id="m-title"></h2><p id="m-text"></p><div class="acts"><button class="btn ghost sm" id="m-no">取消</button><button class="btn solid sm" id="m-yes">确定</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=20261229a"></script>
-<script src="store.js?v=20261229a"></script>
+<script src="config.js?v=20261229b"></script>
+<script src="store.js?v=20261229b"></script>
 <script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
-<script src="compat.js?v=20261229a"></script>
+<script src="compat.js?v=20261229b"></script>
 <script src="../skintype/data.js?v=4"></script>
 <script>
 const { CFG, LIVE, PRESETS, SHELF, METRICS, JOURNEY, migrateJourney, DB, blankData, normPhone, bi, membership, SKIN16, skin16, skinPath } = window.ONEA;
@@ -908,13 +908,16 @@ const SHV = k => SHELF.verdict[k] ? `${SHELF.verdict[k].zh} · ${SHELF.verdict[k
 const SHL = (g, k) => SHELF[g][k] ? SHELF[g][k].zh : "";
 // 草稿和已发布版本不一样 = 还没发布
 const shUnpub = r => !!r.verdict && (r.verdict !== r.pub_verdict || (r.advice_zh||"") !== (r.pub_advice_zh||"") || (r.advice_en||"") !== (r.pub_advice_en||""));
+let shDrafts = 0;
 async function loadShelfAdmin(id){
   shRows = []; shOpen = null; shPhotos = {}; shDraft = {}; shX = null; shActDraft = {};
   if (!id) { shState = "ready"; return renderShelfAdmin(); }
   shState = "loading"; renderShelfAdmin();
-  try { const [r, x, ed] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null), DB.shelfEditsForClient(id).catch(() => null)]); if (!cur || cur.id !== id) return;
-    shHidden = !!r.length && ed != null && !DB.shelfShown(ed);   // 客人还没提交：草稿不显示
-    shRows = shHidden ? [] : r; shX = x; shState = "ready";
+  try { const [r, xs] = await Promise.all([DB.shelfForClient(id), DB.shelfExtrasAdmin(id).catch(() => null)]); if (!cur || cur.id !== id) return;
+    // 只显示客人提交过的；草稿不显示，只告诉你还有几件
+    const ord = k => { const i = SHELF.steps.indexOf(k === "retinoid" ? "serum" : k); return i < 0 ? 99 : i; };
+    shRows = r.filter(x => x.submitted_at).map(x => ({ ...x, needs_review: x.needs_review && !x.in_draft && !(xs && xs[x.id] && xs[x.id].stopped_at) })).sort((a, b) => ord(a.category) - ord(b.category));
+    shDrafts = r.length - shRows.length; shHidden = !!r.length && !shRows.length; shX = xs; shState = "ready";
     shSrc = await DB.ingrSrcAdmin(r.map(i => i.id)).catch(() => ({})); }
   catch(e) { shState = "error"; }
   renderShelfAdmin();
@@ -929,9 +932,9 @@ function renderShelfAdmin(){
   if (shState === "loading") { box.innerHTML = `<p class="sub">读取中…</p>`; return; }
   if (shState === "error") { box.innerHTML = `<p class="sub" style="color:var(--warn)">护肤柜读取失败。如果是第一次用，请先在 Supabase 运行 shelf.sql。</p>`; return; }
   if (shHidden) { box.innerHTML = `<p class="sub">客人还在整理护肤柜，还没有提交。客人在 app 里点「确认提交」之后，产品才会显示在这里。</p>`; return; }
-  if (!shRows.length) { box.innerHTML = `<p class="sub">客人还没有上传护肤品（最多 ${SHELF.limit} 件）。</p>`; return; }
+  if (!shRows.length) { box.innerHTML = `<p class="sub">客人还没有上传护肤品（11 类，每类每季最多 ${SHELF.catLimit} 件）。</p>`; return; }
   const pend = shRows.filter(r => r.needs_review).length, unpub = shRows.filter(shUnpub).length;
-  box.innerHTML = `<div class="sh-sum"><span class="sub">${shRows.length} / ${SHELF.limit} 件 · ${pend ? `<b style="color:var(--warn);font-weight:500">${pend} 件待看</b>` : "都看过了"}${unpub ? ` · ${unpub} 件标签未发布` : ""}</span>
+  box.innerHTML = `<div class="sh-sum"><span class="sub">${shRows.length} 件 · ${pend ? `<b style="color:var(--warn);font-weight:500">${pend} 件待看</b>` : "都看过了"}${unpub ? ` · ${unpub} 件标签未发布` : ""}${shDrafts ? ` · 客人还有 ${shDrafts} 件没提交` : ""}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">${unpub ? `<button type="button" class="btn solid sm" data-shpub>发布标签给客人（${unpub}）</button>` : ""}<button type="button" class="btn ghost sm" data-shmsg>复制通知消息</button></span></div>
     <p class="sub" style="font-size:12px;margin-bottom:6px">标签和说明先存成草稿，客人看不到；点「发布标签给客人」后才会显示在客人的护肤柜里。</p>
     ${shReviewBox()}
@@ -1073,6 +1076,7 @@ function ingrTools(r){
 }
 /* ---------- 护肤搭配提醒（规则在 compat.js；客人在 app 里看到的是同一份） ---------- */
 const RX = { yes: "医生处方", no: "非处方", unsure: "不确定是否处方" };
+const dayOf = iso => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 function shActLine(r){
   const p = CMP.profile(r), a = CMP.labels([...p.cls], "zh");
   const src = { admin: "护理师已确认", ingr: "系统识别", hint: "按类别推测", none: "待复核" }[p.src];
@@ -1080,10 +1084,9 @@ function shActLine(r){
   const bits = tool ? [] : [a.length ? a.join(" · ") : (p.src === "none" ? "" : "无需注意的活性成分")].filter(Boolean);
   if (src && !tool) bits.push(`（${src}）`);
   if (r.rx) bits.push(RX[r.rx] || "");
-  const orig = r.swap_for ? shMerged().find(x => x.id === r.swap_for) : null;
   return `${bits.length ? `<div class="sh-acts">${esc(bits.join(" "))}</div>` : ""}${r.discomfort ? `<div class="sh-acts" style="color:var(--warn)">客人标记：用后有不适${r.discomfort_note ? "——" + esc(r.discomfort_note) : ""}</div>` : ""}
     ${r.stopped_at ? `<div class="sh-acts" style="color:var(--muted)">客人已标为不用了（${fmtDay(String(r.stopped_at).slice(0,10))}）</div>` : ""}
-    ${r.swap_for ? `<div class="sh-acts">替换的新产品${orig ? "：替换「" + esc(orig.name) + "」" : ""} · 提交 ${fmtDay(String(r.swap_at).slice(0,10))} · 截止 ${fmtDay(addBizDays(String(r.swap_at).slice(0,10), SE_DAYS))}</div>` : ""}`;
+    ${r.submitted_at && r.needs_review ? `<div class="sh-acts">提交 ${fmtDay(dayOf(r.submitted_at))} · 截止 ${fmtDay(addBizDays(dayOf(r.submitted_at), SE_DAYS))}</div>` : ""}`;
 }
 function shActEditor(r){
   if (r.category === "tool") return "";
@@ -1347,7 +1350,7 @@ const vStatus = v => v.used_at ? "used" : v.expires_on < todayStr() ? "expired" 
 let allVouchers = [], vErr = false;
 
 /* ---------- Shelf Edit：本季已开通的客人；从客人提交那天起 5 个工作日内完成 ---------- */
-let sReqs = [], sReqErr = false, sSwaps = [], sRenew = [], sEnd = [];
+let sReqs = [], sReqErr = false, sRenew = [], sEnd = [];
 const SE_DAYS = Number(CFG.shelfEditDays) || 5;
 const addBizDays = (iso, n) => { const d = new Date(String(iso).slice(0,10) + "T12:00:00"); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; } return d.toISOString().slice(0,10); };
 async function loadSReq(){
@@ -1362,19 +1365,19 @@ async function loadSReq(){
       ? live.filter(r => r.season_key !== nk && !by[r.client_id].some(x => x.season_key === nk) && !sRenew.some(x => x.client_id === r.client_id)) : [];
   }
   catch(e){ sReqs = []; sRenew = []; sEnd = []; sReqErr = true; }
-  sSwaps = await DB.shelfSwapsPending(seasonOf(todayStr()).key).catch(() => []);
   renderSReq();
 }
 function renderSReq(){ _renderSReq(); renderDash(); }
 function _renderSReq(){
   const box = $("#sreq"); if (!box) return;
   if (sReqErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">Shelf Edit 读取失败。如果是第一次用，请先在 Supabase 运行 shelf-request.sql。</p></div>`; return; }
-  if (!sReqs.length && !sSwaps.length && !sRenew.length && !sEnd.length) { box.innerHTML = ""; return; }
+  if (!sReqs.length && !sRenew.length && !sEnd.length) { box.innerHTML = ""; return; }
   const t = todayStr(), sub = sReqs.filter(r => r.submitted_at), wait = sReqs.filter(r => !r.submitted_at);
-  sub.sort((a,b) => String(a.submitted_at).localeCompare(String(b.submitted_at)));
+  const at = r => r.batch_at || r.submitted_at;   // 最早一批还没完成的提交
+  sub.sort((a,b) => String(at(a)).localeCompare(String(at(b))));
   const nameOf = r => { const c = clients.find(x => x.id === r.client_id); return c ? (c.name || "客人") : "客人"; };
-  const rowSub = r => { const d = String(r.submitted_at).slice(0,10), due = addBizDays(d, SE_DAYS), late = due < t;
-    return `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
+  const rowSub = r => { const d = dayOf(at(r)), n = shelfPend[r.client_id] || 0, due = addBizDays(d, SE_DAYS), late = due < t;
+    return `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">${n ? n + " 件待看 · " : ""}提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button><button type="button" class="btn solid sm" data-sr="done" data-id="${esc(r.id)}">完成</button></div></div>`; };
   const rowWait = r => `<div class="bal-row"><div><div>${esc(nameOf(r))}</div><div class="sub" style="font-size:12px">开通 ${fmtDay(r.paid_on || r.visit_date)} · 等客人上传提交</div></div>
       <div><button type="button" class="btn ghost sm" data-sr="open" data-id="${esc(r.id)}">打开档案</button></div></div>`;
@@ -1384,21 +1387,17 @@ function _renderSReq(){
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost sm" data-swopen="${esc(r.client_id)}">打开档案</button><button type="button" class="btn solid sm" data-rn="msg" data-id="${esc(r.id)}">复制消息</button></div></div>`;
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>Shelf Edit <span class="sub">· 待完成 ${sub.length} · 等提交 ${wait.length}</span></h2><span class="eyebrow">This season</span></div>
-    <p class="sub" style="margin-top:6px">客人提交后 ${SE_DAYS} 个工作日内完成：打开档案给产品打标签、发布 Routine Card，再点「完成」。</p>
+    <p class="sub" style="margin-top:6px">客人提交后 ${SE_DAYS} 个工作日内完成：打开档案给产品打标签、发布 Routine Card，再点「完成」。客人季内可以分几次提交（每类最多 3 件），有新的提交会重新出现在这里。</p>
     ${sRenew.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--warn)">客人想续季 · ${sRenew.length}</b>　收款后打开档案点「开通」，这里会自动消失</div>${sRenew.map(rowRenew).join("")}` : ""}
     <div style="margin-top:10px">${sub.map(rowSub).join("")}${wait.map(rowWait).join("")}</div>
-    ${sEnd.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">本季即将结束 · ${fmtDay(seasonOf(t).end)}（还没续的 ${sEnd.length} 位）</b></div>${sEnd.map(rowEnd).join("")}` : ""}
-    ${sSwaps.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">替换的新产品 · 待查看 ${sSwaps.length}</b></div>
-      ${sSwaps.map(x => { const d = String(x.swap_at).slice(0,10), due = addBizDays(d, SE_DAYS), late = due < t, c = clients.find(y => y.id === x.client_id);
-        return `<div class="bal-row"><div><div>${esc(c ? (c.name || "客人") : "客人")} · ${esc(x.name)}</div><div class="sub" style="font-size:12px">提交 ${fmtDay(d)} · <b style="font-weight:500;${late?"color:var(--warn)":""}">截止 ${fmtDay(due)}${late?"（已超时）":""}</b></div></div>
-          <div><button type="button" class="btn ghost sm" data-swopen="${esc(x.client_id)}">打开档案</button></div></div>`; }).join("")}` : ""}</div>`;
+    ${sEnd.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">本季即将结束 · ${fmtDay(seasonOf(t).end)}（还没续的 ${sEnd.length} 位）</b></div>${sEnd.map(rowEnd).join("")}` : ""}</div>`;
 }
 function endMsg(r){
   const c = clients.find(x => x.id === r.client_id), n = (c && c.name) || "", s = seasonOf(todayStr()), url = CFG.appUrl || "";
   const en = new Date(s.end + "T12:00:00").toLocaleDateString("en-CA", { month: "long", day: "numeric" }), zh = `${+s.end.slice(5,7)}月${+s.end.slice(8,10)}日`;
   return r.submitted_at || r.status === "done"
     ? `${n}您好，本季的护肤柜到 ${zh} 结束，你的 Routine Card 和建议会一直保留。想继续下一季，在 App「护肤柜」页点「开启下一季」就好：${url}\n\nHi ${n || "there"}, this season's Shelf Edit ends on ${en}. Your Routine Card and notes stay in the app. If you'd like to continue, tap "Continue next season" on the My Shelf page: ${url}`
-    : `${n}您好，你的护肤柜已经开通，但还没有提交。本季开放到 ${zh}，把正在用的护肤品放进去，点「准备提交」并确认，我就会逐件看：${url}\n\nHi ${n || "there"}, your Shelf Edit is open but hasn't been submitted yet. It's open until ${en}. Add the products you're using, tap "Ready to submit" and confirm, and I'll go through each one: ${url}`;
+    : `${n}您好，你的护肤柜已经开通，但还没有提交。本季开放到 ${zh}，先放每天在用的几件就好，点「提交」并确认，我就会逐件看，之后还可以再补：${url}\n\nHi ${n || "there"}, your Shelf Edit is open but hasn't been submitted yet. It's open until ${en}. Start with the few you use every day, tap "Submit" and confirm, and I'll go through each one. You can add more later: ${url}`;
 }
 $("#sreq").addEventListener("click", async e => {
   const rn = e.target.closest("[data-rn]");
@@ -1694,7 +1693,7 @@ function renderPerks(){
         <div class="field"><label class="l">价格</label><select id="pe-member"><option value="1" ${f.member_price?"selected":""}>会员价 $${CFG.shelfEditMemberPrice||29}</option><option value="0" ${!f.member_price?"selected":""}>原价 $${CFG.shelfEditPrice||49}</option></select></div></div>
       <div class="field"><label class="l">备注（只有你看得到）</label><input id="pe-note" placeholder="例：定金 $30 已抵扣"></div>
       <div style="display:flex;gap:8px"><button type="button" class="btn solid sm" data-pk="esave">保存记录</button><button type="button" class="btn ghost sm" data-pk="ecancel">取消</button></div></div>` : ""}
-    ${erows || (!f ? `<p class="sub">还没有 Shelf Edit 记录。每季度一次，不累积，不顺延。</p>` : "")}`;
+    ${erows || (!f ? `<p class="sub">还没有 Shelf Edit 记录。每季开通一次，季内每类最多提交 3 件；没用完的名额不顺延到下一季。</p>` : "")}`;
 }
 $("#editor").addEventListener("change", async e => {
   const el = e.target; if (el.dataset.pk !== "estatus") return;
@@ -1739,8 +1738,9 @@ $("#editor").addEventListener("click", async e => {
       cEdits.unshift(r); renderPerks(); loadSReq(); loadShelfAdmin(cur.id); toast(cont ? `已开通，${fmtDay(S.start)} 自动开始` : "已开通，可以告诉客人去 app 上传了"); return;
     }
     if (a === "eunlock") {
-      if (!(await ask("退回让客人修改？", "客人可以重新增删产品，改好后需要再提交一次，5 个工作日从新的提交日重新计算。", "退回"))) return;
-      const r = cEdits.find(x => x.id === id); Object.assign(r, await DB.shelfEditSave({ id: r.id, client_id: r.client_id, season_key: r.season_key, submitted_at: null }));
+      if (!(await ask("退回让客人修改？", "还没看过的产品会退回给客人修改，用掉的名额也会退回。已经看过的不受影响。改好后客人需要再提交一次。", "退回"))) return;
+      const r = cEdits.find(x => x.id === id); const x = await DB.shelfUnlock(cur.id); if (x && x.edit) Object.assign(r, x.edit);
+      try { shelfPend = await DB.shelfPending(); } catch (e2) {}
       renderPerks(); loadSReq(); loadShelfAdmin(cur.id); toast("已退回"); return;
     }
     if (a === "esave") {
@@ -2555,7 +2555,7 @@ function renderDash(){
     + tile("ledger", "记账", "收入 · 支付", "已完成的护理和储值充值", false, false)
     + tile("inbox", "到店前问卷", intakeErr ? "—" : freshIn ? `${freshIn} 份新` : "没有新的", intakeErr ? "读取失败" : "点开查看", !!freshIn, !!freshIn)
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
-    + ((sReqs.length || sSwaps.length || sRenew.length || sEnd.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : sRenew.length ? `${sRenew.length} 位想续季` : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : sRenew.length && srSub ? `另有 ${srSub} 个待完成` : sEnd.length ? `本季将结束 · ${sEnd.length} 位没续` : `处理中 ${sReqs.length} 位`, !!(srSub || sRenew.length), !!(srSub || sRenew.length)) : "")
+    + ((sReqs.length || sRenew.length || sEnd.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : sRenew.length ? `${sRenew.length} 位想续季` : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : sRenew.length && srSub ? `另有 ${srSub} 个待完成` : sEnd.length ? `本季将结束 · ${sEnd.length} 位没续` : `处理中 ${sReqs.length} 位`, !!(srSub || sRenew.length), !!(srSub || sRenew.length)) : "")
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + ((ivAll.length || ivAErr) ? tile("invites", "请柬", ivAErr ? "—" : ivThank().length ? `${ivThank().length} 位待谢` : `本季送出 ${ivAll.filter(i => i.season_key === seasonOf().key && (i.kind !== "open" || i.bk)).length} 张`, ivAErr ? "读取失败" : `已预约 ${ivAll.filter(i => i.bk).length} 位`, ivThank().length > 0, ivThank().length > 0) : "")
     + tile("kitbox", "会员手册", kErr ? "—" : kFiles.length === 2 ? "已上传 ✓" : `还差 ${2 - kFiles.length} 份`, kErr === "setup" ? "请先运行 dec29-update.sql" : kErr ? "读取失败" : "中文版 · 英文版 PDF", !kErr && kFiles.length < 2, !!kErr || kFiles.length < 2)
