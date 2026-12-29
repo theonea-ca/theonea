@@ -52,7 +52,7 @@
       // 按护肤步骤排序（客人按这个顺序填写）；retinoid / other 是旧类别，只用来显示以前的产品
       remover: { zh: "卸妆", en: "Makeup remover" },
       cleanser: { zh: "洁面", en: "Cleanser" },
-      exfoliant: { zh: "酸类 / 物理去角质", en: "Acids / exfoliant" },
+      exfoliant: { zh: "去角质", en: "Exfoliant" },
       toner: { zh: "爽肤水 / 化妆水", en: "Toner" },
       serum: { zh: "精华", en: "Serum" },
       moisturizer: { zh: "乳液 / 面霜", en: "Lotion / cream" },
@@ -64,8 +64,8 @@
       retinoid: { zh: "A醇 / 视黄醇", en: "Retinoid" },
       other: { zh: "其他", en: "Other" }
     },
-    steps: ["remover", "cleanser", "exfoliant", "toner", "serum", "moisturizer", "eye", "sunscreen", "mask", "oil", "tool"],
-    swapLimit: 5,
+    steps: ["remover", "cleanser", "exfoliant", "toner", "serum", "moisturizer", "eye", "mask", "sunscreen", "oil", "tool"],
+    catLimit: 3,   // 每类每季最多几件（改这里也要改 dec29-update.sql 的 _shelf_cat_limit）
     usage: {
       am: { zh: "早上用", en: "Mornings" },
       pm: { zh: "晚上用", en: "Evenings" },
@@ -80,7 +80,7 @@
       duplicate: { zh: "重复", en: "Duplicate" },
       stop: { zh: "停用", en: "Stop" }
     },
-    limit: 20,
+    limit: 60,   // 护肤柜总上限（包括以前季度和不用了的）
     // Routine Card 自动生成时的步骤顺序
     // Routine Card 里的步骤顺序（清洁 → 去角质 → 爽肤水 → 仪器 → 面膜 → 精华 → 维A类 → 眼部 → 面霜 → 面油 → 防晒）
     order: ["remover", "cleanser", "exfoliant", "toner", "tool", "mask", "serum", "retinoid", "eye", "moisturizer", "oil", "sunscreen", "other"],
@@ -103,13 +103,6 @@
   };
   // 自然季：12–2 冬，3–5 春，6–8 夏，9–11 秋
   // 后台什么时候显示客人的护肤柜：客人点了「确认提交」之后才显示（还在整理的草稿不显示）
-  //   本季已开通 → 本季提交了才显示；本季没开通 → 以前提交过就显示（看历史）
-  function shelfShown(edits) {
-    const live = (edits || []).filter(e => e.status !== "cancelled");
-    const now = liveEdit(live);
-    if (now) return !!now.submitted_at || now.status === "done";
-    return live.some(e => e.submitted_at || e.status === "done");
-  }
   function seasonOf(iso) {
     const d = iso ? new Date(iso + "T12:00:00") : new Date(), m = d.getMonth() + 1;
     const k = m === 12 || m <= 2 ? "winter" : m <= 5 ? "spring" : m <= 8 ? "summer" : "autumn";
@@ -419,7 +412,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","shelf_asks","box_prizes","box_codes","client_light_records"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","box_prizes","box_codes","client_light_records","care_worries","shelf_slots"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -731,7 +724,7 @@
     },
     /* ---------- 护肤柜：客人自己写（验证手机号+访问码），你在后台打标签 ---------- */
     async shelfList(phone, code) {
-      if (!LIVE) { const c = demoFind(phone, code); return c ? { ok: true, limit: SHELF.limit, items: shelfDemo.clientRows(c.id) } : { ok: false, error: "nomatch" }; }
+      if (!LIVE) { const c = demoFind(phone, code); return c ? { ok: true, limit: SHELF.limit, slots: shelfDemo.slots(c.id), items: shelfDemo.clientRows(c.id) } : { ok: false, error: "nomatch" }; }
       return shelfRpc("shelf_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
     async shelfPhotos(phone, code, id) {
@@ -779,11 +772,40 @@
       if (!clientId) return [];
       if (!LIVE) return shelfDemo.rows(clientId);
       const db = await sb();
-      const { data, error } = await db.from("shelf_items").select("id,client_id,name,brand,category,usage,opened,note,thumb,verdict,advice_zh,advice_en,created_at,updated_at,reviewed_at,needs_review,pub_verdict,pub_advice_zh,pub_advice_en,published_at").eq("client_id", clientId).order("created_at", { ascending: true });
+      const { data, error } = await db.from("shelf_items").select("id,client_id,name,brand,category,usage,opened,note,thumb,verdict,advice_zh,advice_en,created_at,updated_at,reviewed_at,needs_review,pub_verdict,pub_advice_zh,pub_advice_en,published_at,submitted_at,submitted_season,in_draft").eq("client_id", clientId).order("created_at", { ascending: true });
       if (error) throw error;
       return data;
     },
     // 肌肤检测报告 PDF（skin-reports.sql）。演示模式存在本机。
+    /* ---------- 护理后「有点担心」：客人发给护理师 ---------- */
+    async careWorry(phone, code, day, care, note) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
+        const a = worryDemo.all().filter(x => !(x.client_id === c.id && x.visit_day === day)); a.push({ id: "w" + Date.now(), client_id: c.id, visit_day: day, care, note, created_at: new Date().toISOString(), handled_at: null }); worryDemo.put(a); return { ok: true }; }
+      return shelfRpc("care_worry", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_day: day, p_care: care || null, p_note: note || null });
+    },
+    async careWorries() {   // 后台：还没处理的
+      if (!LIVE) return worryDemo.all().filter(x => !x.handled_at);
+      const db = await sb(); const { data, error } = await db.from("care_worries").select("*").is("handled_at", null).order("created_at", { ascending: true });
+      if (error) throw error; return data;
+    },
+    async careWorryDone(id) {
+      const at = new Date().toISOString();
+      if (!LIVE) return worryDemo.put(worryDemo.all().map(x => x.id === id ? { ...x, handled_at: at } : x));
+      const db = await sb(); const { error } = await db.from("care_worries").update({ handled_at: at }).eq("id", id); if (error) throw error;
+    },
+    /* ---------- 会员手册 PDF：只有会员能取 ---------- */
+    async memberKitPdf(phone, code, k) {
+      if (!LIVE) return { ok: false, error: "not_ready" };
+      return shelfRpc("member_kit_pdf", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_lang: k });
+    },
+    async kitFiles() {   // 后台：已上传哪几份
+      if (!LIVE) return [];
+      const db = await sb(); const { data, error } = await db.from("kit_files").select("lang,file_name,updated_at"); if (error) throw error; return data;
+    },
+    async kitUpload(k, pdf, name) {
+      if (!LIVE) throw new Error("演示模式不能上传");
+      const db = await sb(); const { error } = await db.from("kit_files").upsert({ lang: k, pdf, file_name: name, updated_at: new Date().toISOString() }); if (error) throw error;
+    },
     async skinReportUpload(clientId, pdf, fileName) {   // 后台
       if (!LIVE) { const id = "r" + Date.now(), k = "onea:demo-report:" + id;
         try { localStorage.setItem(k, JSON.stringify({ client_id: clientId, pdf, file_name: fileName })); } catch (e) { throw new Error("演示模式下本机存不下这么大的文件"); }
@@ -819,17 +841,13 @@
       return data || {};
     },
     async shelfPending() {   // { client_id: 待查看件数 }，客人还没提交的不算
-      const [rows, edits] = !LIVE ? [shelfDemo.all().filter(needsReview), perkDemo.all("e")] : await (async () => {
+      const rows = !LIVE ? shelfDemo.all().filter(r => needsReview(r) && r.submitted_at && !r.in_draft && !r.stopped_at) : await (async () => {
         const db = await sb();
-        const [a, e] = await Promise.all([
-          db.from("shelf_items").select("client_id").eq("needs_review", true).limit(2000),
-          db.from("shelf_edits").select("client_id,season_key,status,submitted_at").limit(5000)]);
-        if (a.error) throw a.error; if (e.error) throw e.error; return [a.data, e.data];
+        const { data, error } = await db.from("shelf_items").select("client_id").eq("needs_review", true).eq("in_draft", false).not("submitted_at", "is", null).is("stopped_at", null).limit(5000);
+        if (error) throw error; return data;
       })();
-      const by = (edits || []).reduce((m, e) => ((m[e.client_id] = m[e.client_id] || []).push(e), m), {});
-      return rows.filter(r => shelfShown(by[r.client_id])).reduce((m, r) => (m[r.client_id] = (m[r.client_id] || 0) + 1, m), {});
+      return rows.reduce((m, r) => (m[r.client_id] = (m[r.client_id] || 0) + 1, m), {});
     },
-    shelfShown(edits) { return shelfShown(edits); },
     async shelfPublish(clientId) {
       if (!LIVE) return shelfDemo.publish(clientId);
       const db = await sb();
@@ -881,9 +899,9 @@
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.list(c.id); }
       return shelfRpc("letter_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
-    async letterWrite(phone, code, body, months, on, share, theme) {
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.write(c.id, body, months, on, share, theme); }
-      return shelfRpc("letter_write", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_body: body, p_months: months, p_on: on || null, p_share: !!share, p_theme: theme || null });
+    async letterWrite(phone, code, body, months, on, theme) {
+      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.write(c.id, body, months, on, theme); }
+      return shelfRpc("letter_write", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_body: body, p_months: months, p_on: on || null, p_share: false, p_theme: theme || null });
     },
     async letterOpen(phone, code, id) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return letterDemo.open(c.id, id); }
@@ -984,12 +1002,13 @@
           renew: renewDemo.all().some(x => x.client_id === c.id && x.season_key === openSeason(mine).key) }; }
       return shelfRpc("shelf_edit_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
-    async shelfEditSubmit(phone, code) {   // 客人：提交，提交后锁定
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
-        const e = liveEdit(perkDemo.all("e").filter(x => x.client_id === c.id));
-        if (!e || e.status !== "booked") return { ok: false, error: "not_open" }; if (e.submitted_at) return { ok: false, error: "already" };
-        return { ok: true, state: "submitted", edit: perkDemo.update("e", e.id, { submitted_at: new Date().toISOString() }) }; }
+    async shelfEditSubmit(phone, code) {   // 客人：提交现在的草稿，每件用掉该类别的 1 个名额；季内可以分几次
+      if (!LIVE) { const c = demoFind(phone, code); return c ? shelfDemo.submit(c.id) : { ok: false, error: "nomatch" }; }
       return shelfRpc("shelf_edit_submit", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async shelfUnlock(clientId) {   // 后台：把还没看的退回给客人修改，名额也退回
+      if (!LIVE) return shelfDemo.unlock(clientId);
+      const db = await sb(); const { data, error } = await db.rpc("shelf_unlock", { p_client: clientId }); if (error) throw error; return data;
     },
     /* ---------- 请柬 ---------- */
     async inviteStatus(phone, code) {
@@ -1115,7 +1134,7 @@
     /* ---------- 护肤搭配提醒：成分表 / 处方 / 不适 / 后台成分标签（shelf-compat.sql） ---------- */
     async shelfExtraList(phone, code) {   // 客人
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; const rows = shelfDemo.all().filter(r => r.client_id === c.id);
-        return { ok: true, swaps_used: rows.filter(r => r.swap_season === seasonOf().key).length, items: rows.map(shelfDemo.extra) }; }
+        return { ok: true, items: rows.map(shelfDemo.extra) }; }
       return shelfRpc("shelf_extra_list", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
     async shelfExtraSave(phone, code, id, extra) {   // 客人
@@ -1129,35 +1148,14 @@
     async shelfSetStopped(phone, code, id, stopped) {   // 客人：不用了 / 改回在用（shelf-v2.sql）
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
         const all = shelfDemo.all(), r = all.find(x => x.id === id && x.client_id === c.id); if (!r) return { ok: false, error: "not_found" };
-        if (!stopped && all.some(x => x.swap_for === id)) return { ok: false, error: "replaced" };
+        if (!stopped && !shelfDemo.sent(r) && shelfDemo.full(c.id, r.category, id)) return { ok: false, error: "cat_limit" };
         r.stopped_at = stopped ? (r.stopped_at || new Date().toISOString()) : null; shelfDemo.put(all); return { ok: true }; }
       return shelfRpc("shelf_set_stopped", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id, p_stopped: !!stopped });
-    },
-    async shelfSwapAdd(phone, code, replacesId, item) {   // 客人：换成新产品（提交后，每季最多 5 件）
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
-        const all = shelfDemo.all(), season = seasonOf().key;
-        if (!all.some(x => x.id === replacesId && x.stopped_at)) return { ok: false, error: "not_stopped" };
-        if (all.some(x => x.swap_for === replacesId)) return { ok: false, error: "already_replaced" };
-        const used = all.filter(x => x.client_id === c.id && x.swap_season === season).length; if (used >= SHELF.swapLimit) return { ok: false, error: "swap_limit" };
-        const now = new Date().toISOString(), id = "s" + Date.now();
-        all.push({ id, client_id: c.id, name: item.name, brand: item.brand || null, category: item.category || null, usage: item.usage || null, opened: item.opened || null, note: item.note || null,
-          thumb: item.thumb || null, ingr_text: (item.ingr_text || "").trim() || null, rx: item.rx || null, discomfort: !!item.discomfort, discomfort_note: item.discomfort ? (item.discomfort_note || null) : null,
-          swap_for: replacesId, swap_season: season, swap_at: now, created_at: now, updated_at: now, reviewed_at: null });
-        shelfDemo.put(all); return { ok: true, id, swaps_used: used + 1 }; }
-      return shelfRpc("shelf_swap_add", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_replaces: replacesId, p_item: item });
-    },
-    async shelfSwapsPending(seasonKey) {   // 后台：本季替换的新产品里，还没查看的
-      const rows = !LIVE ? shelfDemo.all().filter(r => r.swap_season === seasonKey) : await (async () => {
-        const db = await sb();
-        const { data, error } = await db.from("shelf_items").select("id,client_id,name,swap_at,updated_at,reviewed_at").eq("swap_season", seasonKey);
-        if (error) return []; return data || [];
-      })();
-      return rows.filter(r => !r.reviewed_at || Date.parse(r.updated_at) > Date.parse(r.reviewed_at)).sort((a, b) => String(a.swap_at).localeCompare(String(b.swap_at)));
     },
     async shelfExtrasAdmin(clientId) {   // 后台：{ id: {...} }；还没运行 SQL 时返回 null
       const rows = !LIVE ? shelfDemo.all().filter(r => r.client_id === clientId).map(shelfDemo.extra) : await (async () => {
         const db = await sb();
-        let { data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,discomfort_note,actives_admin,stopped_at,swap_for,swap_season,swap_at").eq("client_id", clientId);
+        let { data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,discomfort_note,actives_admin,stopped_at").eq("client_id", clientId);
         if (error) ({ data, error } = await db.from("shelf_items").select("id,ingr_text,rx,discomfort,actives_admin").eq("client_id", clientId));   // 还没运行 shelf-v2.sql
         if (error) return null; return data || [];
       })();
@@ -1172,7 +1170,7 @@
       return data;
     },
 
-    /* ---------- Shelf Edit 升级：季中回访 + 买前问一问 ---------- */
+    /* ---------- Shelf Edit 升级：季中回访 ---------- */
     async shelfPlusStatus(phone, code) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return plusDemo.status(c.id); }
       return shelfRpc("shelf_plus_status", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
@@ -1181,40 +1179,18 @@
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return plusDemo.checkin(c.id, p); }
       return shelfRpc("shelf_checkin_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p });
     },
-    async shelfAskSave(phone, code, p) {
-      if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" }; return plusDemo.ask(c.id, p); }
-      return shelfRpc("shelf_ask_save", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p });
-    },
-    async plusForClient(clientId) {   // 后台：某位客人的回访 + 买前问一问（不含大图）
-      if (!LIVE) { const a = plusDemo.all(); return { checkins: a.c.filter(x => x.client_id === clientId), asks: a.q.filter(x => x.client_id === clientId).map(x => ({ ...x, front: undefined, ingredients: undefined })) }; }
+    async plusForClient(clientId) {   // 后台：某位客人的季中回访
+      if (!LIVE) return { checkins: plusDemo.all().c.filter(x => x.client_id === clientId) };
       const db = await sb();
-      const [c, q] = await Promise.all([
-        db.from("shelf_checkins").select("*").eq("client_id", clientId).order("created_at", { ascending: false }).limit(20),
-        db.from("shelf_asks").select("id,client_id,season_key,name,brand,category,usage,ingr_text,note,thumb,sys,verdict,reply_zh,reply_en,created_at,replied_at").eq("client_id", clientId).order("created_at", { ascending: false }).limit(40)
-      ]);
-      if (c.error) throw c.error; if (q.error) throw q.error;
-      return { checkins: c.data, asks: q.data };
+      const { data, error } = await db.from("shelf_checkins").select("*").eq("client_id", clientId).order("created_at", { ascending: false }).limit(20);
+      if (error) throw error; return { checkins: data };
     },
-    async plusPending() {   // 后台首页：{ client_id: 待处理数 }（没回复的买前问一问 + 没看过的回访）
-      const rows = !LIVE ? (() => { const a = plusDemo.all(); return a.q.filter(x => !x.replied_at).concat(a.c.filter(x => !x.seen_at)); })() : await (async () => {
-        const db = await sb();
-        const [q, c] = await Promise.all([db.from("shelf_asks").select("client_id").is("replied_at", null).limit(2000), db.from("shelf_checkins").select("client_id").is("seen_at", null).limit(2000)]);
-        if (q.error) throw q.error; if (c.error) throw c.error; return q.data.concat(c.data);
+    async plusPending() {   // 后台首页：{ client_id: 待处理数 }（没看过的回访）
+      const rows = !LIVE ? plusDemo.all().c.filter(x => !x.seen_at) : await (async () => {
+        const db = await sb(); const { data, error } = await db.from("shelf_checkins").select("client_id").is("seen_at", null).limit(2000);
+        if (error) throw error; return data;
       })();
       return rows.reduce((m, r) => (m[r.client_id] = (m[r.client_id] || 0) + 1, m), {});
-    },
-    async askPhotos(id) {   // 后台：买前问一问的两张大图
-      if (!LIVE) { const x = plusDemo.all().q.find(r => r.id === id) || {}; return { front: x.front || null, ingredients: x.ingredients || null }; }
-      const db = await sb();
-      const { data, error } = await db.from("shelf_asks").select("front,ingredients").eq("id", id).single();
-      if (error) throw error; return data;
-    },
-    async askReply(id, verdict, zh, en) {   // 后台：回复买前问一问（保存即发给客人）
-      const patch = { verdict: verdict || null, reply_zh: zh || null, reply_en: en || null, replied_at: new Date().toISOString() };
-      if (!LIVE) return plusDemo.patch("q", id, patch);
-      const db = await sb();
-      const { data, error } = await db.from("shelf_asks").update(patch).eq("id", id).select("id,verdict,reply_zh,reply_en,replied_at").single();
-      if (error) throw error; return data;
     },
     async checkinSeen(id) {   // 后台：回访标记为已看
       const patch = { seen_at: new Date().toISOString() };
@@ -1355,6 +1331,10 @@
     }
   };
   /* ---------- 时光信：演示模式（只存在这个浏览器） ---------- */
+  const worryDemo = {
+    all() { try { return JSON.parse(localStorage.getItem("onea:demo-worry") || "[]"); } catch (e) { return []; } },
+    put(a) { try { localStorage.setItem("onea:demo-worry", JSON.stringify(a)); } catch (e) {} }
+  };
   const letterDemo = {
     KEY: "onea:demo-letters",
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
@@ -1367,9 +1347,9 @@
     list(cid) {
       const d = torontoDay();
       return { ok: true, today: d, ny: this.nyStatus(cid), letters: this.all().filter(x => x.client_id === cid).sort((a, b) => a.deliver.localeCompare(b.deliver))
-        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, share: x.share, theme: x.theme || null, ny_no: x.ny_no || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
+        .map(x => ({ id: x.id, written: x.written, deliver: x.deliver, theme: x.theme || null, ny_no: x.ny_no || null, ready: x.deliver <= d, opened: !!x.opened, body: x.deliver <= d ? x.body : null })) };
     },
-    write(cid, body, months, on, share, theme) {
+    write(cid, body, months, on, theme) {
       const d = torontoDay(), b = String(body || "").trim(), all = this.all();
       if (!b) return { ok: false, error: "empty" }; if (b.length > 2000) return { ok: false, error: "too_long" };
       if (theme === "ny2027") { const st = this.nyStatus(cid);
@@ -1379,10 +1359,9 @@
       if (!dl) return { ok: false, error: "bad_date" };
       if (all.some(x => x.client_id === cid && x.written === d)) return { ok: false, error: "one_per_day" };
       if (all.filter(x => x.client_id === cid && x.deliver > d).length >= 5) return { ok: false, error: "too_many" };
-      const n = { id: "l" + Date.now().toString(36), client_id: cid, body: b, written: d, deliver: dl, share: !!share,
-                  share_no: share ? Math.max(0, ...all.map(x => x.share_no || 0)) + 1 : null, opened: null, theme: theme === "ny2027" ? "ny2027" : null,
+      const n = { id: "l" + Date.now().toString(36), client_id: cid, body: b, written: d, deliver: dl, opened: null, theme: theme === "ny2027" ? "ny2027" : null,
                   ny_no: theme === "ny2027" ? Math.max(0, ...all.map(x => x.ny_no || 0)) + 1 : null };
-      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, share: n.share, theme: n.theme, ny_no: n.ny_no };
+      all.push(n); this.put(all); return { ok: true, id: n.id, written: d, deliver: dl, theme: n.theme, ny_no: n.ny_no };
     },
     open(cid, id) {
       const all = this.all(), x = all.find(y => y.id === id && y.client_id === cid);
@@ -1391,8 +1370,7 @@
     },
     admin() {
       const all = this.all(), d = torontoDay(), fut = all.filter(x => x.deliver > d).map(x => x.deliver).sort();
-      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: this.nyStatus(null),
-        shared: all.filter(x => x.share_no).sort((a, b) => a.share_no - b.share_no).map(x => ({ no: x.share_no, body: x.body, written: x.written, theme: x.theme || null })) };
+      return { ok: true, total: all.length, writers: new Set(all.map(x => x.client_id)).size, sealed: fut.length, opened: all.filter(x => x.opened).length, next: fut[0] || null, ny: this.nyStatus(null) };
     }
   };
   /* ---------- 护肤柜：共用工具 + 演示模式 ---------- */
@@ -1402,7 +1380,7 @@
     try {
       const db = await sb();
       const { data, error } = await db.rpc(fn, args);
-      if (error) return { ok: false, error: /shelf_locked/.test(String(error.message || "")) ? "locked" : /function|schema cache/.test(String(error.message || "")) ? "not_ready" : "network" };
+      if (error) return { ok: false, error: /shelf_locked/.test(String(error.message || "")) ? "locked" : /cat_limit/.test(String(error.message || "")) ? "cat_limit" : /function|schema cache/.test(String(error.message || "")) ? "not_ready" : "network" };
       return data;
     } catch (e) { return { ok: false, error: "network" }; }
   }
@@ -1412,10 +1390,35 @@
     src(id, v) { const a = this.srcAll().filter(x => x.item_id !== id); a.push({ item_id: id, ...v }); try { localStorage.setItem("onea:demo-ingrsrc", JSON.stringify(a)); } catch (e) {} },
     all() { try { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); } catch (e) { return []; } },
     put(rows) { try { localStorage.setItem(this.KEY, JSON.stringify(rows)); return true; } catch (e) { return false; } },
+    // 名额：每类每季 3 件，提交才算
+    cat: c => c === "retinoid" ? "serum" : SHELF.steps.includes(c) ? c : "",
+    edit(cid) { return liveEdit(perkDemo.all("e").filter(x => x.client_id === cid)); },
+    sent(r) { const e = this.edit(r.client_id); return !!(e && r.submitted_season === e.season_key); },
+    slotRows() { try { return JSON.parse(localStorage.getItem("onea:demo-slots") || "[]"); } catch (e) { return []; } },
+    slots(cid) { const e = this.edit(cid); return this.slotRows().filter(x => e && x.client_id === cid && x.season_key === e.season_key).reduce((m, x) => (m[x.category] = (m[x.category] || 0) + 1, m), {}); },
+    drafts(cid) { return this.all().filter(r => r.client_id === cid && !r.stopped_at && !this.sent(r)); },
+    full(cid, category, exceptId) { const k = this.cat(category); return !!k && (this.slots(cid)[k] || 0) + this.drafts(cid).filter(r => r.id !== exceptId && this.cat(r.category) === k).length >= SHELF.catLimit; },
+    submit(cid) {
+      const e = this.edit(cid); if (!e) return { ok: false, error: "not_open" };
+      const ds = this.drafts(cid), used = this.slots(cid); if (!ds.length) return { ok: false, error: "empty_shelf" };
+      if (ds.some(r => !this.cat(r.category))) return { ok: false, error: "need_cat" };
+      const bad = SHELF.steps.find(k => (used[k] || 0) + ds.filter(r => this.cat(r.category) === k).length > SHELF.catLimit); if (bad) return { ok: false, error: "cat_limit", cat: bad };
+      const now = new Date().toISOString(), all = this.all(), ids = ds.map(r => r.id);
+      all.forEach(r => { if (ids.includes(r.id)) Object.assign(r, { submitted_at: now, submitted_season: e.season_key, in_draft: false, updated_at: now }); }); this.put(all);
+      localStorage.setItem("onea:demo-slots", JSON.stringify(this.slotRows().concat(ds.map(r => ({ client_id: cid, season_key: e.season_key, category: this.cat(r.category), item_id: r.id })))));
+      return { ok: true, state: "submitted", n: ds.length, edit: perkDemo.update("e", e.id, { submitted_at: e.submitted_at || now, batch_at: e.status === "done" || !e.batch_at ? now : e.batch_at, status: "booked" }) };
+    },
+    unlock(cid) {
+      const e = this.edit(cid); if (!e) return { ok: false }; const all = this.all(), back = [];
+      all.forEach(r => { if (r.client_id === cid && r.submitted_season === e.season_key && needsReview(r)) { back.push(r.id); Object.assign(r, { submitted_at: null, submitted_season: null, in_draft: true }); } }); this.put(all);
+      localStorage.setItem("onea:demo-slots", JSON.stringify(this.slotRows().filter(x => !back.includes(x.item_id))));
+      const left = all.some(r => r.client_id === cid && r.submitted_season === e.season_key);
+      return { ok: true, n: back.length, edit: perkDemo.update("e", e.id, left ? { status: "done", batch_at: null } : { submitted_at: null, batch_at: null }) };
+    },
     photos() { try { return JSON.parse(localStorage.getItem(this.PKEY) || "{}"); } catch (e) { return {}; } },
     putPhotos(p) { try { localStorage.setItem(this.PKEY, JSON.stringify(p)); return true; } catch (e) { return false; } },
     extra: r => ({ id: r.id, ingr_text: r.ingr_text || null, rx: r.rx || null, discomfort: !!r.discomfort, discomfort_note: r.discomfort_note || null,
-      actives_admin: Array.isArray(r.actives_admin) ? r.actives_admin : null, stopped_at: r.stopped_at || null, swap_for: r.swap_for || null, swap_season: r.swap_season || null, swap_at: r.swap_at || null }),
+      actives_admin: Array.isArray(r.actives_admin) ? r.actives_admin : null, stopped_at: r.stopped_at || null }),
     rows(cid) {   // 后台
       return this.all().filter(r => r.client_id === cid).map(r => ({ ...r, needs_review: needsReview(r) }))
         .sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -1425,7 +1428,7 @@
       return this.rows(cid).map(r => ({ id: r.id, name: r.name, brand: r.brand, category: r.category, usage: r.usage, opened: r.opened, note: r.note, thumb: r.thumb,
         has_front: !!ph[r.id]?.front, has_ingredients: !!ph[r.id]?.ingredients,
         verdict: r.pub_verdict || null, advice_zh: r.pub_advice_zh || "", advice_en: r.pub_advice_en || "", published_at: r.published_at || null,
-        needs_review: !r.pub_verdict || r.updated_at > r.published_at }));
+        submitted_at: r.submitted_at || null, sent: this.sent(r), needs_review: !r.pub_verdict || r.updated_at > r.published_at }));
     },
     publish(cid) {
       const all = this.all(), now = new Date(Date.now() + 2).toISOString(); let n = 0;
@@ -1435,10 +1438,11 @@
     save(cid, id, it) {
       const all = this.all(), now = new Date().toISOString();
       const fields = { name: String(it.name).trim(), brand: it.brand || "", category: it.category || "", usage: it.usage || "", opened: it.opened || "", note: it.note || "" };
-      if (id) { const r = all.find(x => x.id === id && x.client_id === cid); if (!r) return { ok: false, error: "not_found" }; Object.assign(r, fields, { updated_at: now }); }
+      if (id) { const r = all.find(x => x.id === id && x.client_id === cid); if (!r) return { ok: false, error: "not_found" }; if (this.sent(r)) return { ok: false, error: "locked" }; if (this.full(cid, fields.category, id)) return { ok: false, error: "cat_limit" }; Object.assign(r, fields, { updated_at: now, in_draft: true }); }
       else {
         if (all.filter(x => x.client_id === cid).length >= SHELF.limit) return { ok: false, error: "too_many" };
-        id = "s" + Date.now().toString(36); all.push({ id, client_id: cid, ...fields, thumb: "", verdict: null, advice_zh: "", advice_en: "", created_at: now, updated_at: now, reviewed_at: null });
+        if (this.full(cid, fields.category)) return { ok: false, error: "cat_limit" };
+        id = "s" + Date.now().toString(36); all.push({ id, client_id: cid, ...fields, thumb: "", verdict: null, advice_zh: "", advice_en: "", created_at: now, updated_at: now, reviewed_at: null, submitted_at: null, submitted_season: null, in_draft: true });
       }
       const r = all.find(x => x.id === id); if ("thumb" in it) r.thumb = it.thumb || "";
       const ph = this.photos(), p = ph[id] || {};
@@ -1455,7 +1459,7 @@
     }
   };
 
-  /* ---------- 季中回访 + 买前问一问：演示模式 ---------- */
+  /* ---------- 季中回访：演示模式 ---------- */
   const plusDemo = {
     KEY: "onea:demo-plus",
     all() { try { const a = JSON.parse(localStorage.getItem(this.KEY) || "{}"); return { c: a.c || [], q: a.q || [] }; } catch (e) { return { c: [], q: [] }; } },
@@ -1464,8 +1468,7 @@
     status(cid) {
       const a = this.all(), k = seasonOf().key, e = this.edit(cid), ck = a.c.find(x => x.client_id === cid && x.season_key === k) || null;
       let due = null; if (e && e.submitted_at) { const d = new Date(e.submitted_at); d.setDate(d.getDate() + 28); due = d.toISOString().slice(0, 10); }
-      const asks = a.q.filter(x => x.client_id === cid).map(x => ({ ...x, front: undefined, ingredients: undefined })).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
-      return { ok: true, season: k, checkin_due: due, checkin: ck ? { ...ck, at: ck.created_at } : null, asks_open: !!e, asks_used: asks.filter(x => x.season_key === k).length, asks_limit: 5, asks };
+      return { ok: true, season: k, checkin_due: due, checkin: ck ? { ...ck, at: ck.created_at } : null };
     },
     checkin(cid, p) {
       const a = this.all(), k = seasonOf().key, st = this.status(cid);
@@ -1473,13 +1476,6 @@
       if (st.checkin) return { ok: false, error: "already" };
       a.c.push({ id: "c" + Date.now(), client_id: cid, season_key: k, feel: p.feel, sore_ids: p.sore_ids || [], followed: p.followed, note: p.note || "", created_at: new Date().toISOString(), seen_at: null });
       this.save(a); return { ok: true };
-    },
-    ask(cid, p) {
-      const a = this.all(), k = seasonOf().key;
-      if (!this.edit(cid)) return { ok: false, error: "not_open" };
-      if (a.q.filter(x => x.client_id === cid && x.season_key === k).length >= 5) return { ok: false, error: "ask_limit" };
-      const id = "q" + Date.now(); a.q.push({ ...p, id, client_id: cid, season_key: k, created_at: new Date().toISOString(), verdict: null, reply_zh: null, reply_en: null, replied_at: null });
-      this.save(a); return { ok: true, id };
     },
     patch(kind, id, patch) { const a = this.all(), r = a[kind].find(x => x.id === id); if (r) Object.assign(r, patch); this.save(a); return r; }
   };

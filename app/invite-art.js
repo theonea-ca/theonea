@@ -2,7 +2,8 @@
    加新节日：在 COVERS 里加一项（from / to = 客人可以选用的日期），再在 ART 里画图案。 */
 (function () {
   const COVERS = [
-    { id: "newyear-2027", from: "2026-12-27", to: "2027-02-28", zh: "新春请柬", en: "Lunar New Year Invitation", tint: "#9C4436", soft: "#F2E3DA", line: "#C9A36A",
+    { id: "newyear-2027", from: "2026-12-27", to: "2027-02-28", home: ["2027-01-23", "2027-02-14"],   // home = 首页显示的日子（2027 春节是 2 月 6 日）
+      zh: "新春请柬", en: "Lunar New Year Invitation", tint: "#9C4436", soft: "#F2E3DA", line: "#C9A36A",
       l1: "有些好地方，只想告诉重要的人。", l2: "Some places are only shared with the people who matter.",
       m1: "今年，一起好好照顾自己", m2: "Here's to taking better care of ourselves this year", gz: "新年礼", ge: "New Year gift" },
     { id: "classic", from: "2026-01-01", to: "2099-12-31", zh: "日常请柬", en: "An Invitation", tint: "#6E614F", soft: "#ECE6DA", line: "#B9A67F",

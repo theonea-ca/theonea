@@ -177,6 +177,7 @@ body.s3{padding-bottom:170px}
     <p class="lead"><span class="zh">只用于预约联系。</span><span class="en">Used only to arrange your visit.</span></p>
     <div class="summary" id="sum3"></div>
     <div id="ledup"></div>
+    <p id="prenote" class="sub" style="font-size:13px;margin:0 0 14px" hidden><span class="zh">已带入你在 app 里的资料，可以修改。</span><span class="en">Filled in from your app profile. You can edit it.</span></p>
     <div class="f" data-k="name"><label><span class="zh">姓名</span><span class="en">Name</span> <i>*</i></label><input id="i-name" autocomplete="name"></div>
     <div class="f" data-k="phone"><label><span class="zh">手机号</span><span class="en">Phone</span> <i>*</i></label><input id="i-phone" type="tel" autocomplete="tel" placeholder="519 555 0123"></div>
     <div class="f" data-k="email"><label><span class="zh">邮箱</span><span class="en">Email</span> <i>*</i> <span style="font-size:12px">· <span class="zh">预约确认会发到这里</span><span class="en">we'll send your confirmation here</span></span></label><input id="i-email" type="email" autocomplete="email" inputmode="email"></div>
@@ -473,7 +474,20 @@ $("#ledup").onclick = e => {
   }
   renderStep3(); renderBar();
 };
+// 在 The ONEA app 里登录过（同一台设备、30 天内）：自动带入姓名、手机号、邮箱；已经填了的不覆盖
+let prefilled = false;
+function prefill(){
+  if (prefilled) return; prefilled = true;
+  try {
+    const g = k => JSON.parse(localStorage.getItem("onea:" + k) || "null"), s = g("session");
+    if (!s || !s.phone || !s.at || Date.now() - s.at > 30 * 864e5) return;
+    const put = (id, v) => { const el = $(id); if (el && !el.value && v) { el.value = v; return true; } return false; };
+    const n = [put("#i-name", (g("cache") || {}).name), put("#i-phone", s.phone), put("#i-email", (g("contact") || {}).email)];
+    if (n.some(Boolean)) $("#prenote").hidden = false;
+  } catch (e) {}
+}
 function renderStep3(){
+  prefill();
   $("#sum3").innerHTML = summaryHTML();
   renderLedUp();
   $("#friendf").hidden = state.party!==2;
