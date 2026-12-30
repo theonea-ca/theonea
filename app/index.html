@@ -654,6 +654,21 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 .more details[open] .mrow .arrow{transform:rotate(90deg)}
 .more .mfold-in{padding:12px 0 4px}
 [hidden]{display:none!important}
+/* 一份心意 */
+.heartcard{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:linear-gradient(150deg,#FBF5EA,#EFE3CE);border:1px solid #DCC9A6;border-radius:18px;padding:18px}
+.heartcard .eyebrow{color:#8C7650}.heartcard .ht{font-family:var(--serif-zh);font-size:18px;line-height:1.5;margin-top:4px}
+.heartcard small{display:block;font-size:12.5px;color:#6E6150;line-height:1.6;margin-top:2px}
+.heartcard .seal,.hgift .seal{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#6E604F;color:#FBF8F2;font-family:var(--serif-en);font-size:20px}
+.hgift{max-width:440px;margin:6vh auto 0;text-align:center}
+.hgift .paper{position:relative;background:linear-gradient(170deg,#FFFDF8,#F7EFE0);border:1px solid #DCC9A6;border-radius:22px;padding:44px 24px 26px;animation:hrise .8s cubic-bezier(.2,.7,.2,1) both}
+.hgift .seal{position:absolute;top:-23px;left:50%;margin-left:-23px;animation:hseal .6s .35s ease both}
+.hgift .msg{font-family:var(--serif-zh);font-size:18px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 10px}
+.hgift .sign{font-family:var(--serif-en);font-style:italic;font-size:19px;color:#8C7650}
+.hgift .what{border-top:1px solid #E3D5BB;margin-top:22px;padding-top:20px}
+.hgift .what b{display:block;font-family:var(--serif-zh);font-weight:400;font-size:21px}
+@keyframes hrise{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes hseal{from{opacity:0;transform:scale(1.7)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hgift .paper,.hgift .seal{animation:none}}
 /* 可折叠区块 */
 .fold>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;min-height:28px}
 .fold>summary::-webkit-details-marker{display:none}
@@ -723,7 +738,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261229c"></script>
-<script src="store.js?v=20261229c"></script>
+<script src="store.js?v=20261230a"></script>
 <script src="compat.js?v=20261229c"></script>
 <script src="invite-art.js?v=3"></script>
 <script src="../skintype/data.js?v=4"></script>
@@ -783,7 +798,7 @@ const T = {
     wxEyebrow:"今日 · 伦敦", wxRh:"湿度 {n}%", wxFreeze:"今天很冷：护肤后等 10–15 分钟再出门，面霜可以厚一点，嘴唇和鼻翼也别忘了。", wxCold:"天冷又开暖气，室内会特别干：洁面后尽快上保湿，晚上可以多叠一层面霜。", wxHumid:"又热又闷：保湿换清爽一点的，晚上洁面要彻底。", wxDry:"今天空气偏干：保湿别省，可以加一层保湿精华。", wxMild:"今天天气温和，照平常的步骤就好。", wxUvHigh:"紫外线强（UV {u}）：SPF 30+，在户外每 2 小时补涂一次。", wxUvMid:"紫外线中等（UV {u}）：出门前记得防晒。", wxUvRecent:"最近刚做过护理，皮肤对光更敏感，白天出门仍要防晒。", wxWind:"今天风大，冷风会带走皮肤的水分：出门前面颊、嘴唇多涂一层，围巾挡一挡。", wxSens:"皮肤容易泛红刺痛的话，今晚先跳过酸类和 A 醇，以温和保湿为主。", wxDryType:"偏干的皮肤今天可以在面霜外面再薄薄叠一层面油或修护膏。", wxStrict:"你 {n} 天前做了{a}，这段时间皮肤对光很敏感：即使阴天、下雪也要 SPF 30+，出门戴帽子，每 2 小时补涂。", wxFromShelf:"用你护肤柜里的", wxShelfRich:"{a}：今天可以涂厚一点，晚上再叠一层。", wxShelfSpf:"{a}：出门前 15 分钟涂好。", wxFeels:"体感 {n}°C", wxWindKmh:"风 {n} km/h", wxSrc:"天气数据：加拿大环境与气候变化部",
     shelfSubClosed:"开通本季 Shelf Edit 后，就可以在这里按护肤步骤放进你正在用的护肤品，由护理师逐件查看。",
     retry:"重试", loading:"正在加载…", optional:"（可选）", seF1:"加拿大境内都可以远程使用", seF2:"护理师人工逐件查看，不只是系统判断", seF3:"提交后 5 个工作日内回复，附本季 Routine Card", firstAddT:"先添加第一件每天在用的产品", firstAddS:"先放最常用的就好，每类最多 3 件，之后还可以再补。", firstAddOther:"添加其他类别的产品 →", fPhotoWhy:"不拍照也可以，直接填名字就行。照片只用来识别产品和查看成分，只有你和护理师能看到；删除产品时照片一起删除。AI 识别每次会用掉一次本季识别次数。", rvNote:"这是系统根据已录入信息做的初步筛查：没有提醒不代表没有问题，最终以护理师的建议为准。", wlDeposit:"预约定金单独支付，不在钱包里，到店时抵扣当次护理。",
-    wlTitle:"我的护理钱包", wlBalSub:"储值与礼卡 · 长期有效，可用于任何护理", wlMix:"储值 {b} · {n} 张代金券", wlRule:"代金券用于正价护理（不适用于 Shelf Edit），每次到店限用一项；储值余额可以和它一起使用。", wlPast:"已使用 / 已过期", wlEmpty:"目前没有可用额度。",
+    hgEye:"A little something", hgNew:"Rina 送你的一份心意", hgTap:"点开看看", hgFor:"送给你", hgLed:"LED 光疗 · 20 分钟", hgLedS:"下次来做面部护理时，躺着多放松一会儿。", hgUntil:"有效至 {a}", hgRule:"搭配面部护理使用，算作当次的一项优惠。如果你对光敏感，或正在用会让皮肤怕光的药，请先告诉我。", hgClose:"关闭", wlTitle:"我的护理钱包", wlBalSub:"储值与礼卡 · 长期有效，可用于任何护理", wlMix:"储值 {b} · {n} 张代金券", wlRule:"代金券用于正价护理（不适用于 Shelf Edit），每次到店限用一项；储值余额可以和它一起使用。", wlPast:"已使用 / 已过期", wlEmpty:"目前没有可用额度。",
     navShelf:"护肤柜", shelfTitle:"我的护肤柜", shelfSub:"按 11 个护肤步骤，把正在用的护肤品放进来，护理师逐件查看。每类最多 3 件，可以分几次提交。",
     shelfCount:"护肤柜里有 {n} 件", shelfWaiting:"{n} 件等待护理师查看", shelfAllSeen:"提交的都看过了", shelfAdd:"＋ 添加护肤品", 
     shelfEmpty:"护肤柜还是空的。先从每天都在用的几件开始——洁面、精华、面霜、防晒。",
@@ -861,7 +876,7 @@ const T = {
     wxEyebrow:"Today · London", wxRh:"Humidity {n}%", wxFreeze:"Very cold today: wait 10–15 minutes after skincare before heading out, use a richer cream, and protect your lips and around your nose.", wxCold:"Cold outside, heating inside — the air gets very dry: moisturize right after cleansing, and add an extra layer of cream at night.", wxHumid:"Hot and humid: switch to a lighter moisturizer and cleanse thoroughly at night.", wxDry:"The air is dry today: don't skip moisturizer; a hydrating serum helps.", wxMild:"Mild weather today — your usual routine is all you need.", wxUvHigh:"Strong UV (UV {u}): SPF 30+, reapply every 2 hours outdoors.", wxUvMid:"Moderate UV (UV {u}): wear sunscreen before you head out.", wxUvRecent:"You've had a treatment recently and your skin is more sensitive to light — wear sunscreen when you're out during the day.", wxWind:"Windy today, and cold wind pulls moisture from your skin: add an extra layer on your cheeks and lips before you go out, and use a scarf.", wxSens:"If your skin tends to get red or stingy, skip acids and retinoids tonight and keep it gentle and hydrating.", wxDryType:"For drier skin, add a thin layer of face oil or balm over your cream today.", wxStrict:"You had {a} {n} days ago, so your skin is extra sensitive to light: SPF 30+ even on cloudy or snowy days, wear a hat, and reapply every 2 hours.", wxFromShelf:"From your shelf", wxShelfRich:"{a}: go a little thicker today, and add another layer tonight.", wxShelfSpf:"{a}: apply 15 minutes before you head out.", wxFeels:"Feels like {n}°C", wxWindKmh:"Wind {n} km/h", wxSrc:"Weather data: Environment and Climate Change Canada",
     shelfSubClosed:"Once your Shelf Edit is open for the season, you can add the skincare you use here, step by step, for your esthetician to review.",
     retry:"Try again", loading:"Loading…", optional:"(optional)", seF1:"Available remotely anywhere in Canada", seF2:"Every product reviewed by your esthetician, not just the system", seF3:"Reply within 5 business days, with your Routine Card for the season", firstAddT:"Add your first everyday product", firstAddS:"Start with what you use most. Up to 3 per step, and you can add more later.", firstAddOther:"Add something else →", fPhotoWhy:"Photos are optional — you can just type the name. They're only used to identify the product and check ingredients, and only you and your esthetician can see them; they're deleted with the product. Each AI scan uses one of this season's scans.", rvNote:"This is an automatic first check based on what's been entered. No flag doesn't mean no issue — your esthetician's advice is what counts.", wlDeposit:"Booking deposits are paid separately, aren't held in your wallet, and are applied at your visit.",
-    wlTitle:"My Wallet", wlBalSub:"Prepaid & gift cards · no expiry, for any treatment", wlMix:"Balance {b} · {n} credit(s)", wlRule:"Credits apply to full-price treatments (not Shelf Edit), one per visit. Your balance can be used alongside one.", wlPast:"Used / expired", wlEmpty:"No credit available right now.",
+    hgEye:"A little something", hgNew:"A little gift from Rina", hgTap:"Tap to open", hgFor:"For you", hgLed:"LED light therapy · 20 min", hgLedS:"A little extra time to rest at your next facial.", hgUntil:"Valid until {a}", hgRule:"Enjoy it with any facial. It counts as your one offer for that visit. If you're sensitive to light, or take medicine that makes you so, please tell me first.", hgClose:"Close", wlTitle:"My Wallet", wlBalSub:"Prepaid & gift cards · no expiry, for any treatment", wlMix:"Balance {b} · {n} credit(s)", wlRule:"Credits apply to full-price treatments (not Shelf Edit), one per visit. Your balance can be used alongside one.", wlPast:"Used / expired", wlEmpty:"No credit available right now.",
     navShelf:"Shelf", shelfTitle:"My Shelf", shelfSub:"Add the skincare you use across 11 routine steps, and your esthetician will go through each one. Up to 3 per step, and you can submit in more than one go.",
     shelfCount:"{n} on your shelf", shelfWaiting:"{n} waiting for your esthetician", shelfAllSeen:"Everything you submitted has been reviewed", shelfAdd:"＋ Add a product", 
     shelfEmpty:"Your shelf is empty. Start with what you use every day — cleanser, serum, moisturizer, sunscreen.",
@@ -966,7 +981,7 @@ const store = {
   del(k){ try{localStorage.removeItem("onea:"+k);}catch(e){} }
 };
 let lang = store.get("lang", (navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en");
-let balance = null, balAll = false, perks = null, notes = null, noteBusy = false, upcoming = null;
+let balance = null, balAll = false, hearts = null, perks = null, notes = null, noteBusy = false, upcoming = null;
 let contact = null, ctEditing = false, ctBusy = false, ctDraft = "";
 let gifts = null, gAmt = 10000, gCustom = false, gConfirm = false, gBusy = false, gDraft = { to_name: "", to_phone: "", message: "" };
 // 有充值且没有全部退款，就算储值会员——即使档案里的「储值」开关还没保存
@@ -1040,6 +1055,8 @@ async function doLogin(phone, code, silent){
     DB.shelfPlusStatus(phone, code).then(x => { if (!client) return; if (x && x.ok) { plus = x; renderToday(); } }).catch(()=>{});
     squiz = null;
     DB.skinQuizGet(phone, code).then(x => { if (!client) return; squiz = x && x.ok ? x : null; renderToday(); renderProfile(); }).catch(()=>{});
+    hearts = null;
+    DB.heartsGet(phone, code).then(x => { if (x && x.ok && client) { hearts = x.items || []; renderToday(); renderMember(); } }).catch(()=>{});
     DB.perksGet(phone, code).then(x => { if (x && x.ok && client) { perks = x; store.set("perks", x); renderToday(); renderProfile(); } }).catch(()=>{});
     $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
     renderAll(); loadShelf(); return;
@@ -1073,6 +1090,27 @@ function journeyState(){
   return { j, doneN, idx };
 }
 
+/* ---------- 一份心意：护理师单独送给这位客人的 LED 光疗；没收到的客人什么都看不到 ---------- */
+const heartList = () => (hearts || []).filter(x => x.expires_on >= ymd(today));
+const heartNote = x => lang === "en" ? x.note_en || x.note_zh : x.note_zh || x.note_en;
+function heartCard(){
+  return heartList().map(x => `<section style="margin-top:18px"><button type="button" class="heartcard" data-heart="${esc(x.id)}"><span><span class="eyebrow">${t("hgEye")}</span>
+    <span class="ht" style="display:block">${t(x.opened_at ? "hgLed" : "hgNew")}</span><small>${x.opened_at ? t("hgUntil", { a: fmt(x.expires_on) }) : t("hgTap")}</small></span><span class="seal" aria-hidden="true">O</span></button></section>`).join("");
+}
+function openHeart(id){
+  const x = heartList().find(y => y.id === id); if (!x) return;
+  document.querySelectorAll("#heart-sheet").forEach(e => e.remove());
+  const el = document.createElement("div"); el.className = "cgsheet"; el.id = "heart-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", t("hgNew"));
+  el.innerHTML = `<div class="cgtop"><span class="eyebrow">The ONEA</span><button type="button" class="linkbtn" data-cgclose>${t("hgClose")}</button></div>
+    <div class="hgift"><div class="paper"><span class="seal" aria-hidden="true">O</span>
+      <div class="msg">${esc(heartNote(x))}</div><div class="sign">— Rina</div>
+      <div class="what"><span class="eyebrow">${t("hgFor")}</span><b style="margin-top:6px">${t("hgLed")}</b><p class="sub" style="margin-top:4px">${t("hgLedS")}</p>
+        <a class="btn solid full" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener" style="margin-top:18px">${t("book")}</a>
+        <p class="sub" style="font-size:12px;margin-top:14px">${t("hgUntil", { a: fmt(x.expires_on) })}<br>${t("hgRule")}</p></div></div></div>`;
+  document.body.appendChild(el); document.documentElement.style.overflow = "hidden";
+  if (!x.opened_at) { x.opened_at = new Date().toISOString(); renderToday(); const s = creds(); DB.heartOpen(s.phone, s.code, id).catch(() => {}); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-heart]"); if (b) openHeart(b.dataset.heart); });
 function renderToday(){
   const d = client.data, h = today.getHours();
   const { j, doneN, idx } = journeyState();
@@ -1093,6 +1131,7 @@ function renderToday(){
   $("#v-today").innerHTML = `
     <div class="eyebrow">${dateLine}</div>
     <h1>${greet}${(()=>{ const m=memberOf(d, ymd(today)); return m.status==="member" ? `<a href="#" class="mbadge" data-gomember>${t(m.prepaid?"prepaidBadge":"memberBadge")} ›</a>` : ""; })()}</h1>
+    ${heartCard()}
     ${(() => {
       // 主卡只放一张：护理后几天 → 护理后须知；否则 → 下次预约 / 建议下次时间 / 安排下一次护理
       const care = careCard(), visit = upcomingCard() + nextCard();
@@ -2125,12 +2164,14 @@ function walletCard(){
   const open = vs.filter(v => vSt(v) === "open").sort((x, y) => String(x.expires_on).localeCompare(String(y.expires_on)));
   const past = vs.filter(v => vSt(v) !== "open");
   const hasTx = !!(b && (b.tx || []).length);
-  if (!hasTx && !vs.length) return "";
+  const hs = heartList().filter(x => x.opened_at);
+  if (!hasTx && !vs.length && !hs.length) return "";
   const vName = v => t(/-birthday$/.test(v.season_key || "") ? "vBd" : /^ref-/.test(v.season_key || "") ? "vRef" : /^newhome-/.test(v.season_key || "") ? "vNew" : "vSea");
   const total = balC + open.reduce((a, v) => a + (Number(v.amount_cents) || 0), 0);
   const lines = [];
   if (hasTx) lines.push(`<li><div>${t("tBalance")}<small>${t("wlBalSub")}</small></div><span class="a">${money0(balC)}</span></li>`);
   open.forEach(v => lines.push(`<li><div>${vName(v)}<small>${t("vUntil", { a: fmt(v.expires_on) })}</small></div><span class="a">${money0(v.amount_cents)}</span></li>`));
+  hs.forEach(x => lines.push(`<li><div>${t("hgLed")}<small>${t("hgEye")} · ${t("vUntil", { a: fmt(x.expires_on) })}</small></div><span class="a">× 1</span></li>`));
   const sg = c => (c > 0 ? "+" : c < 0 ? "−" : "") + money0(Math.abs(c));
   const txRows = hasTx ? (balAll ? b.tx : b.tx.slice(0, 5)).map(x => {
     const name = (lang === "en" ? x.label_en || x.label_zh : x.label_zh || x.label_en) || T[lang].balTypes[x.type] || "";
@@ -2917,7 +2958,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { clearLocal(); squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); if (window.LETTERS) LETTERS.reset(); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { clearLocal(); hearts = null; squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); if (window.LETTERS) LETTERS.reset(); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */

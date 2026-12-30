@@ -412,7 +412,7 @@
     /* ---------- 一键备份：读出后台能看到的所有表 ---------- */
     async backupAll() {
       const TABLES = ["clients","bookings","balance_transactions","consent_forms","consent_links","intake_submissions","client_comfort",
-                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","box_prizes","box_codes","client_light_records","care_worries","shelf_slots"];
+                      "vouchers","shelf_edits","shelf_items","shelf_photos","routine_cards","note_draws","services","gift_orders","skin_quiz","shelf_checkins","box_prizes","box_codes","client_light_records","care_worries","shelf_slots","heart_gifts"];
       const out = { app: "THE ONEA", made_at: new Date().toISOString(), tables: {}, errors: {} };
       if (!LIVE) {
         for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("onea:")) out.tables[k] = localStorage.getItem(k); }
@@ -884,6 +884,32 @@
         return { ok: true, vouchers: perkDemo.list("v", c.id), shelf_edits: perkDemo.list("e", c.id).filter(x => x.status !== "cancelled") }; }
       return shelfRpc("member_perks", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
     },
+    /* ---------- 一份心意：后台单独送给某位客人 ---------- */
+    async heartsGet(phone, code) {
+      if (!LIVE) { const c = demoFind(phone, code); return c ? { ok: true, items: heartDemo.all().filter(x => x.client_id === c.id && !x.used_at && x.expires_on >= torontoDay()) } : { ok: false, error: "nomatch" }; }
+      return shelfRpc("heart_gifts_get", { p_phone: normPhone(phone), p_code: String(code || "").trim() });
+    },
+    async heartOpen(phone, code, id) {
+      if (!LIVE) { heartDemo.patch(id, { opened_at: new Date().toISOString() }); return { ok: true }; }
+      return shelfRpc("heart_gift_open", { p_phone: normPhone(phone), p_code: String(code || "").trim(), p_id: id });
+    },
+    async heartsAll() {   // 后台：全部
+      if (!LIVE) return heartDemo.all();
+      const db = await sb(); const { data, error } = await db.from("heart_gifts").select("*").order("created_at", { ascending: false }).limit(2000); if (error) throw error; return data;
+    },
+    async heartSend(row) {
+      if (!LIVE) { const r = { id: "h" + Date.now(), created_at: new Date().toISOString(), opened_at: null, used_at: null, kind: "led", ...row }; heartDemo.put([r, ...heartDemo.all()]); return r; }
+      const db = await sb(); const { data, error } = await db.from("heart_gifts").insert(row).select().single(); if (error) throw error; return data;
+    },
+    async heartUsed(id, used) {
+      const v = { used_at: used ? new Date().toISOString() : null };
+      if (!LIVE) return heartDemo.patch(id, v);
+      const db = await sb(); const { data, error } = await db.from("heart_gifts").update(v).eq("id", id).select().single(); if (error) throw error; return data;
+    },
+    async heartDelete(id) {
+      if (!LIVE) return heartDemo.put(heartDemo.all().filter(x => x.id !== id));
+      const db = await sb(); const { error } = await db.from("heart_gifts").delete().eq("id", id); if (error) throw error;
+    },
     /* ---------- 一签一念：每天一张 ---------- */
     async noteList(phone, code) {
       if (!LIVE) { const c = demoFind(phone, code); if (!c) return { ok: false, error: "nomatch" };
@@ -1331,6 +1357,11 @@
     }
   };
   /* ---------- 时光信：演示模式（只存在这个浏览器） ---------- */
+  const heartDemo = {
+    all() { try { return JSON.parse(localStorage.getItem("onea:demo-hearts") || "[]"); } catch (e) { return []; } },
+    put(a) { try { localStorage.setItem("onea:demo-hearts", JSON.stringify(a)); } catch (e) {} },
+    patch(id, v) { const a = this.all(), r = a.find(x => x.id === id); if (r) Object.assign(r, v); this.put(a); return r; }
+  };
   const worryDemo = {
     all() { try { return JSON.parse(localStorage.getItem("onea:demo-worry") || "[]"); } catch (e) { return []; } },
     put(a) { try { localStorage.setItem("onea:demo-worry", JSON.stringify(a)); } catch (e) {} }
