@@ -327,7 +327,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
   <div class="top"><div class="wordmark">THE ONEA<small>后台</small></div><button class="btn solid" id="new-client">＋ 新客人</button></div>
   <div id="demo-banner" class="banner hidden">演示模式：数据只存在这个浏览器。客人端用同一个浏览器打开就能看到你录入的内容。</div>
   <div class="dash" id="dash"></div>
-  <div id="dash-panel"><div id="worry" class="dp hidden"></div><div id="kitbox" class="dp hidden"></div><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="invites" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="letters" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
+  <div id="dash-panel"><div id="worry" class="dp hidden"></div><div id="kitbox" class="dp hidden"></div><div id="sreq" class="dp hidden"></div><div id="gifts" class="dp hidden"></div><div id="invites" class="dp hidden"></div><div id="vcard" class="dp hidden"></div><div id="inbox" class="dp hidden"></div><div id="boxcard" class="dp hidden"></div><div id="lightdue" class="dp hidden"></div></div>
   <div class="hidden"><div id="bkcard"></div><div id="ledcard"></div><div id="backupcard"></div></div>
   <h1 style="margin-top:26px">客人档案</h1>
   <p class="sub" id="list-count"></p>
@@ -396,7 +396,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261229c"></script>
-<script src="store.js?v=20261230a"></script>
+<script src="store.js?v=20261230b"></script>
 <script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261229c"></script>
@@ -454,7 +454,7 @@ async function openList(){
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
   try { allHearts = await DB.heartsAll(); hErr = false; } catch(e){ allHearts = []; hErr = true; }
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
-  loadWorry(); loadKit(); loadSReq(); loadGifts(); loadInvitesAdmin(); loadLetters(); loadBox(); loadLightDue();
+  loadWorry(); loadKit(); loadSReq(); loadGifts(); loadInvitesAdmin(); loadBox(); loadLightDue();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
   const m = location.hash.match(/ref=([A-Z0-9-]+)/i);   // 邮件里的「去确认定金」按钮
   if (m) {
@@ -2569,11 +2569,10 @@ function renderDash(){
     + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
     + ((ivAll.length || ivAErr) ? tile("invites", "请柬", ivAErr ? "—" : ivThank().length ? `${ivThank().length} 位待谢` : `本季送出 ${ivAll.filter(i => i.season_key === seasonOf().key && (i.kind !== "open" || i.bk)).length} 张`, ivAErr ? "读取失败" : `已预约 ${ivAll.filter(i => i.bk).length} 位`, ivThank().length > 0, ivThank().length > 0) : "")
     + tile("kitbox", "会员手册", kErr ? "—" : kFiles.length === 2 ? "已上传 ✓" : `还差 ${2 - kFiles.length} 份`, kErr === "setup" ? "请先运行 dec29-update.sql" : kErr ? "读取失败" : "中文版 · 英文版 PDF", !kErr && kFiles.length < 2, !!kErr || kFiles.length < 2)
-    + tile("letters", "时光信 · 100 Letters", lErr === "setup" ? "待设置" : lErr ? "—" : `${lData?.writers || 0} 位写过`, lErr === "setup" ? "请先运行 letters.sql" : lErr ? "读取失败" : `共 ${lData?.total || 0} 封 · ${lData?.sealed || 0} 封在路上`, false, !!lErr)
     + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
     + (ltDueRows.length ? tile("lightdue", "光子 / 脱毛回访", `${ltDueRows.length} 位待问`, "做完 24–72 小时的皮肤反应", true, true) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
-  ["worry","kitbox","sreq","gifts","invites","vcard","inbox","letters","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
+  ["worry","kitbox","sreq","gifts","invites","vcard","inbox","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
 }
 initLight();
 $("#dash").onclick = e => {
@@ -2699,24 +2698,6 @@ $("#kitbox").addEventListener("change", async e => {
     await DB.kitUpload(inp.dataset.kitup, "data:application/pdf;base64," + String(data).split(",")[1], f.name); await loadKit(); toast("已上传");
   } catch(err) { toast("上传失败：" + ((err && err.message) || "网络问题")); }
 });
-
-/* ---------- 时光信 · 100 Letters（信是私密的，后台只有数量，没有内容） ---------- */
-let lData = null, lErr = false;
-async function loadLetters(){
-  try { lData = await DB.letterAdmin(); lErr = false; }
-  catch(e){ lData = null; lErr = e.message === "setup" ? "setup" : true; }
-  renderLetters();
-}
-function renderLetters(){ _renderLetters(); renderDash(); }
-function _renderLetters(){
-  const box = $("#letters"); if (!box) return;
-  if (lErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">${lErr === "setup" ? "时光信还没有设置：请先在 Supabase → SQL Editor 运行 letters.sql。" : "时光信读取失败，请稍后再试。"}</p></div>`; return; }
-  const d = lData || { total: 0, writers: 0, sealed: 0, opened: 0 };
-  box.innerHTML = `<div class="card" style="margin:0 0 14px">
-    <div class="sec-head"><h2>时光信 <span class="sub">· 共 ${d.total} 封 · ${d.writers} 位客人写过</span></h2><span class="eyebrow">100 Letters</span></div>
-    <p class="sub" style="margin-top:6px">在路上 ${d.sealed} 封${d.next ? `（最近一封 ${fmtDay(d.next)} 寄达）` : ""} · 已拆开 ${d.opened} 封。<br><b style="font-weight:500;color:var(--ink)">首期新年信：${d.ny?.count || 0} / ${d.ny?.max || 100} 位</b>（满 ${d.ny?.max || 100} 位或 ${fmtDay(d.ny?.end || "2027-02-28")} 结束 · ${d.ny?.open === false ? "已结束" : "进行中"} · 2028.01.01 寄达）<br>信只有客人自己能打开，这里只有数量，看不到内容。</p>
-  </div>`;
-}
 
 /* ---------- 一键备份 ---------- */
 function renderBackupCard(){ _renderBackupCard(); renderDash(); }

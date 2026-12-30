@@ -738,7 +738,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261229c"></script>
-<script src="store.js?v=20261230a"></script>
+<script src="store.js?v=20261230b"></script>
 <script src="compat.js?v=20261229c"></script>
 <script src="invite-art.js?v=3"></script>
 <script src="../skintype/data.js?v=4"></script>
@@ -1050,7 +1050,6 @@ async function doLogin(phone, code, silent){
     DB.giftMine(phone, code).then(x => { if (x && x.ok && client) { gifts = x.orders || []; store.set("gifts", gifts); renderStudio(); renderGift(); } }).catch(()=>{});
     notes = store.get("notes", null);
     DB.noteList(phone, code).then(x => { if (x && x.ok && client) { notes = x; store.set("notes", x); renderToday(); } else if (x && x.error === "not_ready") { notes = { ok: false, error: "not_ready" }; renderToday(); } }).catch(()=>{});
-    if (window.LETTERS) LETTERS.load();
     plus = null;
     DB.shelfPlusStatus(phone, code).then(x => { if (!client) return; if (x && x.ok) { plus = x; renderToday(); } }).catch(()=>{});
     squiz = null;
@@ -1141,7 +1140,6 @@ function renderToday(){
     ${reminderCard()}
     ${inviteToday()}
     ${weatherCard()}
-    ${window.LETTERS ? LETTERS.arrived() : ""}
     ${ritualCard()}
     ${moreList()}
     <div class="foot">${t("footToday")}</div>`;
@@ -1653,9 +1651,9 @@ const NOTES = window.ONEA_NOTES || [], NTOTAL = NOTES.length;
 const torontoToday = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const noteByN = n => NOTES[n-1];
 const ritualOpts = (day, extra={}) => ({ total: NTOTAL, logo: "../guide/img/logo.png", date: day, doneLabel: t("ntDone"), ...extra });
-// 今日小仪式：抽签 + 写信，合成一张卡
+// 今日小仪式：抽签
 function ritualCard(){
-  const rows = noteCard() + (window.LETTERS ? LETTERS.row() : "");
+  const rows = noteCard();
   return rows ? `<section><div class="ncard" id="ncard"><div class="eyebrow">${t("rtTitle")}</div>${rows}</div></section>` : "";
 }
 function noteCard(){
@@ -2958,7 +2956,7 @@ function renderStudio(){
       <div class="card howto">${t("installText")}</div></section>
     <button class="btn ghost logout" id="logout">${t("logout")}</button>
     <div class="foot">Inspired by global skincare traditions.<br>Thoughtfully refined for your skin.</div>`;
-  $("#logout").onclick = () => { clearLocal(); hearts = null; squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); if (window.LETTERS) LETTERS.reset(); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
+  $("#logout").onclick = () => { clearLocal(); hearts = null; squiz = null; store.del("session"); store.del("cache"); store.del("balance"); store.del("shelf"); store.del("routine"); store.del("perks"); store.del("seStat"); store.del("notes"); store.del("letters"); store.del("gifts"); store.del("contact"); store.del("upcoming"); upcoming=[]; contact=null; ctEditing=false; gifts=null; gConfirm=false; gDraft={ to_name: "", to_phone: "", message: "" }; notes=null; seStat=null; perks=null; routine=null; client=null; balance=null; balAll=false; shelf=null; shelfEdit=null; $("#in-code").value=""; applyStatic(); showLogin(); };
 }
 
 /* ================= NAV ================= */
@@ -2992,6 +2990,5 @@ setInterval(dayCheck, 60000);
 
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(()=>{}); } catch(e) {} }
 </script>
-<script src="letters.js?v=20261229c"></script>
 </body>
 </html>
