@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="花瓣合上收紧，花瓣绽放放松。跟着莲花练盆底，新手一组不到两分钟。A follow-along pelvic floor practice.">
+<meta property="og:title" content="花开花合 · 盆底跟练 Bloom and Close">
+<meta property="og:description" content="花瓣合上收紧，花瓣绽放放松。新手一组不到两分钟。">
+<meta property="og:image" content="https://theonea.ca/bloom/share.jpg">
+<meta property="og:url" content="https://theonea.ca/bloom/">
+<meta name="theme-color" content="#4a1238">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="apple-touch-icon" href="../app/icon-180.png">
+<title>THE ONEA · 花开花合 Bloom and Close</title>
+<meta name="claude:search" content="A THE ONEA branded Kegel rhythm game for women, with a button to switch between Chinese and English. A lotus on a dusk pond closes to cue a squeeze and opens to cue a full release, while drops and ribbons of light fall to show what is next. Three levels, soft original music, optional press-and-hold scoring, and a daily set count. Also known as a pelvic floor trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* One dusk palette in both themes: berry sky, coral horizon, butter light */
+:root{--ink:#fff3ea;--deep:#35102c;--gold:#ffd98a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--deep);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,#word{font-family:"Noto Serif SC","Songti SC",STSong,serif;font-weight:700;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;min-height:44px;border:0;border-radius:22px;cursor:pointer;background:#35102c99;padding:8px 18px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:var(--gold);color:var(--deep);font-weight:700;font-size:18px;min-height:52px;border-radius:26px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;text-align:center}
+#hud button{pointer-events:auto}
+#top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding:14px 16px;max-width:620px;margin:auto}
+#bar{order:3;flex:0 0 100%;height:6px;border-radius:3px;background:#35102c80;overflow:hidden}
+#fill{height:100%;width:0;background:var(--gold)}
+#cue{position:absolute;left:0;right:0;top:68%;padding:0 16px;text-shadow:0 1px 8px #35102c}
+#word{font-size:clamp(42px,13vw,60px)}
+#sub{margin:8px 0 0;font-size:17px}
+#tip{position:absolute;left:16px;right:16px;bottom:18px;margin:0;font-size:14px}
+.panel{position:fixed;left:0;right:0;bottom:0;max-height:100%;overflow:auto;padding:22px 20px 20px;background:linear-gradient(#35102c00,#35102ce6 70px)}
+.panel>div{max-width:440px;margin:auto}
+.panel h1{font-size:36px}
+.panel p{margin:8px 0 14px}
+#lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#lv button{border-radius:16px;padding:9px 4px;background:#7a2750;line-height:1.35}
+#lv b{display:block;font-size:17px}#lv span{font-size:13px}
+#lv [aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;background:#7a2750}
+#sheet{background:var(--ink);color:var(--deep);top:0}
+#sheet h2{font-size:22px;margin:20px 0 6px}#sheet h2:first-child{margin-top:4px}
+#sheet ul{margin:0 0 18px;padding-left:20px}#sheet li{margin:5px 0}
+#sheet .go{background:var(--deep);color:var(--ink)}
+#res{font-size:18px}
+#hud button{font-size:14px;padding:8px 14px}.row button{line-height:1.3}
+#sheet li{margin:9px 0}
+@media(max-height:700px){.panel{padding:18px 20px 12px}.panel h1{font-size:30px}.panel p{margin:6px 0 10px;font-size:15px}}
+#logo{position:fixed;top:14px;left:18px;width:76px;height:auto;filter:brightness(0) invert(1)}
+#lang{position:fixed;top:14px;right:16px;font-size:14px;padding:8px 16px}
+html[lang=en] #lv b{font-size:15px}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] #word{font-family:"Cormorant Garamond",Georgia,serif}
+@media(min-height:780px){#logo{left:50%;transform:translateX(-50%);width:136px}}
+a.b{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;background:#7a2750;color:inherit;text-decoration:none;padding:8px 14px;text-align:center;line-height:1.3}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<img id="logo" src="../guide/img/logo.png" alt="The ONEA Facial &amp; Skin Studio">
+<button id="lang"></button>
+<div id="hud" hidden>
+ <div id="top"><button id="snd"></button><div id="bar"><div id="fill"></div></div><button id="pau">暂停<i>Pause</i></button></div>
+ <div id="cue"><div id="word" aria-live="polite"></div><p id="sub"></p></div>
+ <p id="tip">收紧时按住屏幕，放松时松手。不按也能练。<i>Hold the screen as you squeeze, let go as you release. Or just follow along.</i></p>
+</div>
+<section class="panel" id="home"><div>
+ <h1>花开花合跟练<i>Bloom and Close</i></h1>
+ <p>花瓣合上，收紧盆底；花瓣绽放，完全放松。<i>Petals close: squeeze. Petals open: fully release.</i></p>
+ <div id="lv"></div>
+ <button class="go" id="start">开始<i>Start</i></button>
+ <div class="row"><button id="how">要领和注意事项<i>How to do it and when not to</i></button><a class="b app" href="../app/" hidden>返回 APP<i>Back to the app</i></a></div>
+ <p id="today" style="margin:12px 0 0;font-size:14px"></p>
+</div></section>
+<section class="panel" id="end" hidden><div>
+ <h1 id="et"></h1><p id="res"></p>
+ <button class="go" id="again">继续</button>
+ <div class="row"><button id="back">回到首页<i>Home</i></button><a class="b app" href="../app/" hidden>返回 APP<i>Back to the app</i></a></div>
+</div></section>
+<section class="panel" id="sheet" hidden><div>
+ <h2>怎么收紧<i>How to squeeze</i></h2>
+ <ul><li>像同时憋尿和憋气（放屁），把盆底整片往上、往里提。<i>Lift the whole pelvic floor up and in, as if holding back urine and gas at the same time.</i></li><li>肚子、大腿和屁股都不用力。<i>Keep your belly, thighs and buttocks relaxed.</i></li><li>正常呼吸，不要憋气。<i>Breathe normally. Don’t hold your breath.</i></li><li>第一次练，躺着最容易找到感觉。<i>The first time, lying down makes it easiest to feel.</i></li></ul>
+ <h2>怎么放松<i>How to release</i></h2>
+ <ul><li>每次都松到底，再收下一次。<i>Let go completely before the next squeeze.</i></li><li>跟不上就跳过一个，不用追。<i>If you fall behind, skip one. No need to catch up.</i></li></ul>
+ <h2>先别练的情况<i>When not to start yet</i></h2>
+ <ul><li>有盆腔痛、同房痛或排尿困难：盆底可能已经偏紧，先看医生或盆底物理治疗师。<i>Pelvic pain, pain during sex or trouble urinating: your pelvic floor may already be too tight. See a doctor or pelvic floor physiotherapist first.</i></li><li>刚生完孩子、做过盆腔手术、有漏尿或下坠感：先评估，再决定怎么练。<i>Recent birth, pelvic surgery, urine leaks or a feeling of heaviness: get assessed first, then decide how to train.</i></li><li>练的时候疼，就停下来。<i>If it hurts, stop.</i></li><li>不要在小便时憋停来练习。<i>Don’t practise by stopping your urine midstream.</i></li></ul>
+ <p>手机只能感应手指，感应不到肌肉。这是跟练工具，不能代替医疗评估。<i>Your phone senses your finger, not your muscles. This is a follow-along tool, not a medical assessment.</i></p>
+ <button class="go" id="close">知道了<i>Got it</i></button>
+</div></section>
+<script>{
+// Text is written once as 中文<i>English</i>; L() shows only the chosen language
+const $=i=>document.getElementById(i),L=s=>s.replace(/^([\s\S]*?)<i>([\s\S]*?)<\/i>\s*$/,(m,z,e)=>lang==='en'?e:z),c=$('c'),g=c.getContext('2d');
+// Each block: [repetitions, squeeze seconds, release seconds]
+const LV=[{n:'新手<i>Beginner</i>',s:'保持 3 秒<i>Hold 3 s</i>',b:[[5,3,4],[5,1,2],[5,3,4]]},{n:'进阶<i>Intermediate</i>',s:'保持 5 秒<i>Hold 5 s</i>',b:[[5,5,5],[8,1,2],[5,5,5]]},{n:'熟练<i>Advanced</i>',s:'保持 10 秒<i>Hold 10 s</i>',b:[[5,10,10],[10,1,2],[5,10,10]]}];
+for(const l of LV){let t=5;l.q=[];l.b.forEach(([n,d,r],i)=>{if(i)t+=6;for(let k=0;k<n;k++){l.q.push({t,d,r});t+=d+r}});l.T=t}
+const mmss=s=>Math.floor(s/60)+' 分 '+String(s%60).padStart(2,'0')+' 秒';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const day=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const ps=new URLSearchParams(location.search);
+let lang=['zh','en'].includes(ps.get('lang'))?ps.get('lang'):location.hash==='#en'?'en':location.hash==='#zh'?'zh':get('kegel-lang')||(/^zh/i.test(navigator.language)?'zh':'en'),ended=null;
+const fixed=[...document.querySelectorAll('i')].map(i=>[i.parentNode,i.parentNode.innerHTML]);
+let lv=Math.min(2,get('kegel-lv')|0),t=0,run=false,view='home',press=false,used=false,on=[],off=[],open=1,last=0,beat=-1,sound=true,W,H,bg,ac,lock,mode='',subt='';
+
+// ---- scene ----
+const ell=(x,X,Y,a,b,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(X,Y,a,b,0,0,7);x.fill()};
+const lin=(x,y0,y1,...s)=>{const q=x.createLinearGradient(0,y0,0,y1);s.forEach((k,i)=>q.addColorStop(i/(s.length-1),k));return q};
+function size(){
+ const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);
+ bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;const x=bg.getContext('2d');x.scale(d,d);
+ const y=H*.57;x.fillStyle=lin(x,0,y,'#4a1238','#a83558','#f7a07c');x.fillRect(0,0,W,y);
+ ell(x,W*.5,y-H*.06,H*.17,H*.17,'#ffd9a055');ell(x,W*.5,y-H*.06,H*.125,H*.125,'#ffe3b4');
+ for(const [h,f,p] of[[.09,'#d9677099',1],[.055,'#a33f5f',3]]){x.fillStyle=f;x.beginPath();x.moveTo(0,y);for(let i=0;i<=W;i+=6)x.lineTo(i,y-H*h*(.55+.45*Math.sin(i/W*5+p)*Math.cos(i/W*3-p)));x.lineTo(W,y);x.fill()}
+ x.fillStyle=lin(x,y,H,'#c9566a','#7a2750','#35102c');x.fillRect(0,y,W,H-y);
+ for(let i=0;i<14;i++)ell(x,W*.5+Math.sin(i*7)*H*.06,y+6+i*i*.9,H*.12*(1-i/16),1.4,'#ffe3b455');
+ const R=rad();for(const [a,b,s] of[[-1.75,.3,.75],[1.8,.22,.85],[-.55,.42,.8],[.75,.5,.7],[2.7,.75,.6],[-2.8,.8,.7]]){const X=W/2+a*R,Y=H*.585+b*R*.5;ell(x,X,Y+4,s*R,s*R*.23,'#35102c66');ell(x,X,Y,s*R,s*R*.22,'#2f6b57');ell(x,X-s*R*.08,Y-s*R*.03,s*R*.85,s*R*.16,'#4b8f6c');x.strokeStyle='#2f6b57';x.lineWidth=1.2;x.beginPath();for(let k=0;k<9;k++){x.moveTo(X,Y);x.lineTo(X+Math.cos(k*.7)*s*R*.85,Y+Math.sin(k*.7)*s*R*.17)}x.stroke()}
+}
+const rad=()=>Math.min(W*.33,H*.2,190);
+function petal(a,L,w,k){
+ g.save();g.rotate(a);const q=g.createLinearGradient(0,0,0,-L);q.addColorStop(0,k?'#fff4e6':'#f9c9cf');q.addColorStop(.55,k?'#fbc3cf':'#ee93ac');q.addColorStop(1,k?'#e8557f':'#c93a69');
+ g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-w*1.1,-L*.3,-w*.95,-L*.72,0,-L);g.bezierCurveTo(w*.95,-L*.72,w*1.1,-L*.3,0,0);g.fill();
+ g.strokeStyle='#fff1ec88';g.lineWidth=1.3;g.stroke();
+ g.strokeStyle='#c93a6940';g.beginPath();for(const m of[-.4,0,.4]){g.moveTo(0,-L*.12);g.quadraticCurveTo(m*w,-L*.5,m*w*.45,-L*.85)}g.stroke();g.restore()
+}
+function lotus(R,o,glow){
+ const f=.1+.9*o,fan=(n,A,L,w,k)=>{const m=(n-1)/2;for(let j=0;j<n;j++){const i=j%2?n-1-(j>>1):j>>1,a=(i-m)/m*A;petal(a*f,R*L*(1-.12*Math.abs(a)*o),R*w*(.8+.2*o),k)}};
+ fan(7,1.42,1.02,.25,0);fan(6,1.05,1,.25,1);
+ if(o>.25){g.globalAlpha=Math.min(1,(o-.25)*2);ell(g,0,-R*.4,R*.2,R*.13,'#ffd98a');for(let i=0;i<9;i++)ell(g,(i-4)*R*.05,-R*(.5+.04*Math.cos(i*2)),3,3,'#fff0bd');g.globalAlpha=1}
+ fan(5,.95,.74,.24,1);fan(3,.42,.56,.23,1);
+ if(glow>0){const q=g.createRadialGradient(0,-R*.5,0,0,-R*.5,R*.75);q.addColorStop(0,'#ffe9a8cc');q.addColorStop(1,'#ffd98a00');g.globalAlpha=glow;g.fillStyle=q;g.fillRect(-R,-R*1.4,R*2,R*1.8);g.globalAlpha=1}
+}
+function draw(now){
+ g.drawImage(bg,0,0,W,H);const R=rad(),x=W/2,by=view==='home'||view==='end'?H*(H<700?.31:.36):H*.6,hy=by-R*.72;
+ if(view==='play'){
+  const top=94,v=(hy-top)/5;g.save();g.beginPath();g.rect(0,top,W,hy-top);g.clip();
+  g.fillStyle='#fff3ea1f';g.fillRect(x-1,top,2,hy-top);
+  for(const q of LV[lv].q){const y=hy-(q.t-t)*v,e=hy-(q.t+q.d-t)*v;if(y<top||e>hy)continue;
+   if(q.d>1){g.fillStyle='#ffd98a';g.shadowColor='#ffd98a';g.shadowBlur=14;g.beginPath();g.roundRect(x-15,e,30,y-e,15);g.fill();g.shadowBlur=0;ell(g,x-5,y-14,4,7,'#ffffffaa')}
+   else{g.fillStyle='#fff3ea';g.beginPath();g.moveTo(x,y-34);g.bezierCurveTo(x+4,y-22,x+13,y-16,x+13,y-9);g.arc(x,y-9,13,0,Math.PI);g.bezierCurveTo(x-13,y-16,x-4,y-22,x,y-34);g.fill()}}
+  g.restore()}
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,o=view==='play'?open:still?1:.55+.45*Math.cos(now/1700);
+ if(press&&view==='play')for(const k of[1.25,1.6]){g.strokeStyle='#ffd98a99';g.lineWidth=2;g.beginPath();g.ellipse(x,by,R*k,R*k*.2,0,0,7);g.stroke()}
+ g.save();g.translate(x,by);g.save();g.scale(1,-.42);g.globalAlpha=1;if(view==='play')ell(g,0,-R*.02,R*(.4+.5*o),R*.3,'#35102c55');g.restore();lotus(R,o,1-o);g.restore()
+}
+
+// ---- sound: soft plucks on a one-second pulse ----
+function tone(f,d,v,type='sine',to){if(!sound||!ac)return;const n=ac.currentTime,s=ac.createOscillator(),a=ac.createGain();s.type=type;s.frequency.setValueAtTime(f,n);if(to)s.frequency.exponentialRampToValueAtTime(to,n+d*.6);a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+.02);a.gain.exponentialRampToValueAtTime(.0005,n+d);s.connect(a).connect(ac.destination);s.start(n);s.stop(n+d)}
+const SC=[262,294,330,392,440,523,587,659],ME=[0,2,4,3,5,4,2,3,1,3,5,6,4,3,2,1];
+function pulse(b){const i=b>>1;if(b%2===0){tone(SC[ME[i%16]],1.6,.09,'triangle');if(i%4===0){tone([131,110,175,196][(i>>2)%4],4,.11);tone([196,165,262,294][(i>>2)%4],4,.05)}}else if(i%2)tone(SC[ME[(i+5)%16]]*2,.9,.025)}
+
+// ---- game ----
+const EN={'收紧':'Squeeze','放松':'Release','准备':'Get ready'};
+const now=()=>LV[lv].q.find(q=>t<q.t+q.d+q.r);
+function text(){
+ const q=now(),l=LV[lv];let m,s;
+ if(q&&t>=q.t&&t<q.t+q.d){const n=Math.ceil(q.t+q.d-t);m='收紧';s=q.d>1?`往上提，保持 ${n} 秒<i>Lift and hold, ${n} s</i>`:'快收一下<i>Quick squeeze</i>'}
+ else{const k=l.q.find(k=>k.t>t),w=k?k.t-t:0,n=Math.ceil(w);m=t<l.q[0].t?'准备':'放松';s=m==='准备'?`${n} 秒后开始<i>Starting in ${n} s</i>`:!k?'松到底，慢慢呼吸<i>Let go fully, breathe slowly</i>':w<=1?'下一个来了<i>Next one coming</i>':w>5.5&&t>5&&w>l.q[Math.max(0,l.q.indexOf(k)-1)].r?`松到底，歇一歇 ${n}<i>Let go fully and rest, ${n} s</i>`:`松到底，正常呼吸 ${n}<i>Let go fully, breathe normally, ${n} s</i>`}
+ $('tip').hidden=m!=='准备';
+ if(m!==mode){if(m==='收紧'){tone(392,.7,.13,'sine',587);try{navigator.vibrate?.(60)}catch{}}else if(mode==='收紧')tone(587,.9,.1,'sine',294);mode=m;$('word').textContent=lang==='en'?EN[m]:m;$('word').style.color=m==='收紧'?'#ffd98a':'#fff3ea'}
+ if(s!==subt)$('sub').textContent=L(subt=s)
+}
+function step(dt){
+ t+=dt;const l=LV[lv],i=l.q.findIndex(q=>t<q.t+q.d+q.r),q=l.q[i],sq=q&&t>=q.t&&t<q.t+q.d;
+ if(q&&t>=q.t)if(sq){if(press)on[i]=(on[i]||0)+dt}else if(!press)off[i]=(off[i]||0)+dt;
+ open+=((sq?0:1)-open)*(1-Math.exp(-dt*(sq?7:4)));
+ const b=Math.floor(t*2);if(b!==beat){beat=b;pulse(b)}
+ text();$('fill').style.width=Math.min(100,t/l.T*100)+'%';if(t>=l.T)finish()
+}
+function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(run)step(dt);draw(n);requestAnimationFrame(loop)}
+function show(v){view=v;$('home').hidden=v!=='home';$('logo').hidden=$('lang').hidden=v==='play';$('hud').hidden=v!=='play';$('end').hidden=v!=='end';if(v==='home')home()}
+function audio(){try{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume()}catch{}navigator.wakeLock?.request('screen').then(w=>{lock?.release();lock=w}).catch(()=>{})}
+function begin(){audio();t=0;on=[];off=[];used=press=false;open=1;beat=-1;mode='';run=true;show('play')}
+function score(){const q=LV[lv].q;return[q.filter((k,i)=>(on[i]||0)>=k.d*.6).length,q.filter((k,i)=>(off[i]||0)>=k.r*.6).length,q.length]}
+function pause(){if(!run)return;run=false;press=false;endView('歇一下<i>Take a break</i>','练到哪都可以停，准备好了再继续。<i>Stop anywhere. Carry on when you’re ready.</i>','继续<i>Continue</i>')}
+function endView(a,b,k){ended=[a,b,k];$('et').textContent=L(a);$('res').textContent=L(b);$('again').textContent=L(k);show('end')}
+function finish(){run=false;press=false;lock?.release().catch(()=>{});lock=null;const d=get('kegel-day'),n=(d&&d.d===day()?d.n:0)+1;put('kegel-day',{d:day(),n});const[a,b,T]=score();t=0;
+ endView('这一组练完了<i>Set complete</i>',used?`收紧按准 ${a} / ${T} 次，放松到位 ${b} / ${T} 次。今天第 ${n} 组。<i>Squeezes on time: ${a} of ${T}. Full releases: ${b} of ${T}. Set ${n} today.</i>`:`跟完了 ${T} 次收紧和放松。今天第 ${n} 组。<i>You followed ${T} squeezes and releases. Set ${n} today.</i>`,'再练一组<i>Another set</i>')}
+function home(){$('lv').innerHTML=LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===lv}"><b>${L(l.n)}</b><span>${L(l.s)}</span></button>`).join('');const d=get('kegel-day'),n=d&&d.d===day()?d.n:0;$('today').textContent=L(`这一组约 ${mmss(LV[lv].T)}。`+(n?`今天已练 ${n} 组，`:'')+'一天最多 3 组就够了。'+`<i>About ${Math.floor(LV[lv].T/60)} min ${LV[lv].T%60} s. ${n?`Sets done today: ${n}. `:''}Up to 3 sets a day is plenty.</i>`)}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){lv=+b.dataset.i;put('kegel-lv',lv);home()}};
+// 第一次练之前，先看一遍动作要领和注意事项
+let first=false;
+$('start').onclick=()=>{if(get('kegel-seen'))return begin();first=true;$('sheet').hidden=false;$('sheet').scrollTop=0};$('pau').onclick=pause;$('back').onclick=()=>{t=0;show('home')};
+$('again').onclick=()=>{if(t>0){audio();run=true;show('play')}else begin()};
+$('snd').onclick=()=>{sound=!sound;sndText()};
+const sndText=()=>$('snd').textContent=L(sound?'声音：开<i>Sound: on</i>':'声音：关<i>Sound: off</i>');
+function setLang(l){lang=l;document.documentElement.lang=l==='en'?'en':'zh-CN';$('lang').textContent=l==='en'?'中文':'English';for(const [e,h] of fixed)e.textContent=L(h);sndText();home();if(ended){$('et').textContent=L(ended[0]);$('res').textContent=L(ended[1]);$('again').textContent=L(ended[2])}}
+$('lang').onclick=()=>{setLang(lang==='en'?'zh':'en');put('kegel-lang',lang)};
+$('how').onclick=()=>{first=false;$('sheet').hidden=false;$('sheet').scrollTop=0};$('close').onclick=()=>{$('sheet').hidden=true;put('kegel-seen',1);if(first){first=false;begin()}};
+document.querySelectorAll('.app').forEach(a=>a.hidden=!ps.has('app'));
+const down=()=>{if(run)press=used=true},up=()=>press=false;
+c.addEventListener('pointerdown',down);for(const e of['pointerup','pointercancel','blur'])addEventListener(e,up);
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.code==='Space'&&view==='play'&&e.target.tagName!=='BUTTON'){e.preventDefault();down()}});addEventListener('keyup',e=>{if(e.code==='Space')up()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('resize',size);
+const boot=d=>{if(d&&d.t>0&&LV[d.lv]){lv=d.lv;t=d.t;on=d.on||[];off=d.off||[];used=!!d.used;endView('歇一下<i>Take a break</i>','练到哪都可以停，准备好了再继续。<i>Stop anywhere. Carry on when you’re ready.</i>','继续<i>Continue</i>')}else show('home')};
+size();setLang(lang);show('home');requestAnimationFrame(n=>{last=n;loop(n)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,t,on,off,used}));if(hot?.ready)hot.ready(boot);else if(hot?.data)boot(hot.data);
+}</script></body></html>
