@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;min-height:46px;border:1px solid #E3BE7A99;bor
 #logo{width:92px;height:auto;filter:brightness(0) invert(1)}
 h1{font:400 clamp(42px,13vw,58px)/1.1 "Ma Shan Zheng","Noto Serif SC","Songti SC",serif;color:var(--gold);margin:6px 0 4px}
 html[lang=en] h1{font:600 42px/1.1 "Cormorant Garamond",Georgia,serif}
-p{margin:0;max-width:34ch}
+p{margin:0 auto;max-width:34ch}
 #cup{border:0;background:none;padding:0;width:min(76vw,38vh,320px);border-radius:30px}
 #cup svg{display:block;width:100%;height:auto;overflow:visible}
 #all{transform-origin:160px 330px}.shake #all{animation:sh .22s linear 7}
@@ -143,7 +143,7 @@ function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';$
 function label(){
  const z=lang==='zh',have=kept()!==null;
  $('draw').textContent=have?(z?'看我的签':'See my slip'):phase==='soon'?(z?'1 月 1 日开签':'Opens January 1'):phase==='over'?(z?'活动已结束':'This event has ended'):(z?'诚心摇一签':'Shake and draw');
- $('note').textContent=have?(z?'你的 2027 开年签，已经抽好了。':'You have drawn your 2027 slip.'):phase==='soon'?(z?'新年第一天，来抽你的第一支好签。':'Come back on New Year\u2019s Day.'):phase==='over'?(z?'谢谢你来，我们明年再见。':'Thank you for coming. See you next year.'):(z?'一人一签，支支都是好签，图个好彩头。':'One slip each, all of them good. Just for luck and fun.');
+ $('note').textContent=have?(z?'你的 2027 开年签，已经抽好了。':'You have drawn your 2027 slip.'):phase==='soon'?(z?'新年第一天，来抽你的第一支好签。':'Come back on New Year\'s Day.'):phase==='over'?(z?'谢谢你来，我们明年再见。':'Thank you for coming. See you next year.'):(z?'一人一签，支支都是好签，图个好彩头。':'One slip each, all of them good. Just for luck and fun.');
  $('draw').disabled=$('cup').disabled=!have&&phase!=='open';$('cup').setAttribute('aria-label',$('draw').textContent)}
 const open=()=>{$('home').hidden=true;$('res').hidden=false;draw();scrollTo(0,0)};
 const wait=t=>new Promise(r=>setTimeout(r,t));
