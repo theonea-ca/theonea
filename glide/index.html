@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THE ONEA · 随光 面部按摩跟练 Glide</title>
+<meta name="description" content="跟着光点，给自己做 3 分钟面部按摩。A three-minute follow-the-light face massage.">
+<meta name="claude:search" content="THE ONEA follow-along face massage. Two points of light glide over a drawn face on a dusk background and a person follows them with fingers or a gua sha board for about three minutes, through seven steps from neck to forehead. A button switches between Chinese and English. Also known as a guided gua sha or facial massage timer.">
+<meta name="theme-color" content="#4a1238">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Same dusk palette as Bloom and Close, in both themes */
+:root{--ink:#fff3ea;--deep:#35102c;--gold:#ffd98a;--plum:#7a2750}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;color:var(--ink);background:linear-gradient(#4a1238,#a83558 48%,#7a2750 66%,#35102c 88%);background-color:var(--deep);font:16px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:"Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;font-weight:600;line-height:1.15;margin:0}
+html[lang=en] h1,html[lang=en] h2{font-family:"Cormorant Garamond",Georgia,serif}
+button,a.b{font:inherit;color:inherit;min-height:44px;border:0;border-radius:22px;cursor:pointer;background:var(--plum);padding:8px 14px;line-height:1.3;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:var(--gold);color:var(--deep);font-weight:700;font-size:18px;min-height:52px;border-radius:26px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app{height:100%;min-height:560px;display:flex;flex-direction:column;max-width:560px;margin:auto}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:14px 16px 0;height:62px}
+#top button{font-size:14px;background:#35102c99}
+#logo{width:76px;height:auto;filter:brightness(0) invert(1)}
+#face{flex:1;min-height:0;width:100%;display:block}
+.panel{padding:6px 20px 18px}
+.panel p{margin:6px 0 12px}
+h1{font-size:32px}
+#mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#mode button{border-radius:16px;flex-direction:column}#mode small{font-size:13px;font-weight:400}
+#mode [aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+#play{min-height:196px;text-align:center}
+#play h2{font-size:30px;color:var(--gold)}
+#tip{min-height:48px;margin:6px auto 10px;max-width:24em}
+#dots{display:flex;justify-content:center;gap:9px;height:12px}#dots i{width:11px;height:11px;border-radius:50%;background:#fff3ea40}#dots i.on{background:var(--gold)}
+#bar{height:6px;border-radius:3px;background:#35102c99;overflow:hidden;margin:16px 0 8px}#fill{height:100%;width:0;background:var(--gold)}
+#left{font-size:14px}
+#stars{display:flex;gap:10px;margin:4px 0 12px}#stars svg{width:28px;height:28px}
+#sheet{position:fixed;inset:0;overflow:auto;background:var(--ink);color:var(--deep);padding:22px 20px 24px;z-index:3}
+#sheet>div{max-width:440px;margin:auto}#sheet h2{font-size:23px;margin:20px 0 6px}#sheet h2:first-child{margin-top:4px}
+#sheet ul{margin:0;padding-left:20px}#sheet li{margin:8px 0}#sheet .go{background:var(--deep);color:var(--ink);margin-top:20px}
+</style></head><body>
+<div id="app">
+<div id="top"><img id="logo" src="../guide/img/logo.png" alt="The ONEA Facial &amp; Skin Studio"><button id="snd" hidden></button><button id="lang"></button><button id="pau" hidden data-z="暂停" data-e="Pause"></button></div>
+<svg id="face" viewBox="20 24 360 456" aria-hidden="true"><defs>
+<radialGradient id="mo"><stop offset="0" stop-color="#ffe9c4"/><stop offset="1" stop-color="#ffd3a0"/></radialGradient>
+<linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6d6"/><stop offset="1" stop-color="#f3b9a2"/></linearGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#fffdf0"/><stop offset=".28" stop-color="#ffe38f"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+<circle cx="200" cy="212" r="186" fill="#ffd9a0" opacity=".22"/><circle cx="200" cy="212" r="158" fill="url(#mo)"/>
+<path d="M200 28c32 0 48 20 45 42-3 18-20 28-45 28s-42-10-45-28c-3-22 13-42 45-42z" fill="#54203f"/><path d="M172 46c14-10 42-10 56 2M166 62c20-12 48-12 68 0" fill="none" stroke="#8a3f63" stroke-width="2"/>
+<path d="M200 62c80 0 124 52 122 132-1 44-8 70-24 92-30-30-24-90-30-130-40-8-96-8-136 0-6 40 0 100-30 130-16-22-23-48-24-92-2-80 42-132 122-132z" fill="#54203f"/>
+<path d="M146 338v76c-4 26-62 32-104 66h316c-42-34-100-40-104-66v-76z" fill="#eeb09a"/><path d="M146 366c30 26 78 26 108 0v24c-30 22-78 22-108 0z" fill="#d98f80" opacity=".5"/>
+<path d="M146 446c18 8 34 10 46 18M254 446c-18 8-34 10-46 18" fill="none" stroke="#b9685f" stroke-width="2" stroke-linecap="round"/>
+<path d="M96 206c-16-8-22 8-18 28 4 18 12 32 24 28zM304 206c16-8 22 8 18 28-4 18-12 32-24 28z" fill="#f3b9a2"/>
+<path d="M200 82c72 0 110 48 108 124-1 66-22 114-62 146-18 15-32 20-46 20s-28-5-46-20c-40-32-61-80-62-146-2-76 36-124 108-124z" fill="url(#sk)"/>
+<path d="M90 196c2-76 44-122 110-122s108 46 110 122c-20-30-28-56-36-74-46-18-102-18-148 0-8 18-16 44-36 74z" fill="#54203f"/><path d="M200 78c-40 4-72 24-88 66M200 78c40 4 72 24 88 66M200 78c-24 6-46 16-62 34M200 78c24 6 46 16 62 34" fill="none" stroke="#8a3f63" stroke-width="2"/>
+<g fill="none" stroke="#6b2b45" stroke-linecap="round" stroke-width="3"><path d="M128 194c14-11 32-12 48-5M272 194c-14-11-32-12-48-5" stroke-width="4"/><path d="M130 220c14 13 32 13 46 0M270 220c-14 13-32 13-46 0"/><path d="M138 227l-5 6M147 231l-3 7M158 231l1 7M262 227l5 6M253 231l3 7M242 231l-1 7" stroke-width="2"/><path d="M190 274c5 6 15 6 20 0" stroke-width="2.5" stroke="#b9685f"/></g>
+<path d="M174 314c10-8 18-10 26-5 8-5 16-3 26 5-8 13-17 17-26 17s-18-4-26-17z" fill="#c4506a"/><path d="M174 314c16 4 36 4 52 0" fill="none" stroke="#8f3049" stroke-width="2"/>
+<ellipse cx="136" cy="268" rx="24" ry="14" fill="#ef8f86" opacity=".4"/><ellipse cx="264" cy="268" rx="24" ry="14" fill="#ef8f86" opacity=".4"/>
+<g id="hands" fill="none" stroke-linecap="round"></g></svg>
+<section class="panel" id="home"><h1 data-z="随光" data-e="Glide"></h1><p data-z="跟着光点，给自己做 3 分钟面部按摩。" data-e="Follow the light for a three-minute face massage."></p>
+<div id="mode"></div><button class="go" id="start" data-z="开始" data-e="Start"></button>
+<div class="row"><button id="how" data-z="手法和注意事项" data-e="How to and when not to"></button><a class="b app" href="../app/" hidden data-z="返回 APP" data-e="Back to the app"></a></div></section>
+<section class="panel" id="play" hidden><h2 id="name" aria-live="polite"></h2><p id="tip"></p><div id="dots"></div><div id="bar"><div id="fill"></div></div><div id="left"></div></section>
+<section class="panel" id="end" hidden><h1 id="et"></h1><p id="er"></p><div id="stars"></div><button class="go" id="again"></button><div class="row"><button id="back" data-z="回到首页" data-e="Home"></button><a class="b app" href="../app/" hidden data-z="返回 APP" data-e="Back to the app"></a></div></section>
+<section class="panel" id="lock" hidden><h1 data-z="会员专属" data-e="Members only"></h1><p data-z="这是 The ONEA 会员的小游戏。请从 APP 登录后打开。" data-e="This is a game for The ONEA members. Please sign in and open it from the app."></p><a class="b go" href="../app/" data-z="打开 APP" data-e="Open the app"></a></section>
+</div>
+<section id="sheet" hidden><div>
+<h2 data-z="开始之前" data-e="Before you start"></h2><ul><li data-z="洗净双手和脸，抹上足够的面油或面霜，让手指滑得动。" data-e="Wash your hands and face, then use enough face oil or cream for easy slip."></li><li data-z="力道像摸花瓣，皮肤只是轻轻移动。眼周和脖子要更轻。" data-e="Use the pressure you would use on a petal. Go even lighter around the eyes and neck."></li><li data-z="脖子只走两侧，不按喉咙正中间。" data-e="On the neck, stay on the sides and never press the front of the throat."></li><li data-z="用刮痧板时放平贴着皮肤，先清洁再用。脸上不需要刮红。" data-e="Lay a clean gua sha board nearly flat. Your face should not turn red."></li></ul>
+<h2 data-z="这些情况先别做" data-e="Skip it for now if"></h2><ul><li data-z="刚做完光子、微针或刷酸。等护理师说可以了再开始。" data-e="You have just had IPL, microneedling or a peel. Wait until your esthetician says it is fine."></li><li data-z="皮肤正在发炎、长红肿的痘、晒伤、起疹或有伤口。" data-e="Your skin is inflamed, sunburnt, broken out in sore spots or a rash, or has open cuts."></li><li data-z="最近打过针剂、填充，或做过面部手术。先问给你做的医生。" data-e="You have recently had injectables, fillers or facial surgery. Ask the provider who treated you first."></li><li data-z="容易淤青、在吃抗凝血药，或脖子、脸上有不明肿块。先问医生。" data-e="You bruise easily, take blood thinners, or have an unexplained lump on your face or neck. Ask your doctor first."></li><li data-z="过程中觉得疼、发热或头晕，就停下来。" data-e="Stop if you feel pain, heat or dizziness."></li></ul>
+<button class="go" id="close" data-z="知道了" data-e="Got it"></button></div></section>
+<script>{
+// 会员通行证：会员打开 APP 时写入，7 天有效。OPEN=true 只用于预览
+const OPEN=false;
+const $=i=>document.getElementById(i),ps=new URLSearchParams(location.search);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const allowed=OPEN||(get('onea:gamepass')||0)>Date.now();
+// path on the right half of the drawing; the left hand is its mirror. 6 strokes of 4 s each
+const ST=[
+{z:'颈侧，向下',e:'Neck, downwards',tz:'从耳下滑到锁骨，只走两侧，最轻的力道。',te:'From below the ear to the collarbone. Sides only, lightest touch.',p:'M294 280C284 322 256 344 246 380C242 404 242 430 262 452'},
+{z:'下巴到耳下',e:'Chin to ear',tz:'沿着下颌线，慢慢滑到耳朵下面。',te:'Glide slowly along the jaw to just below the ear.',p:'M208 360C244 356 284 312 296 256'},
+{z:'嘴角到耳前',e:'Mouth to ear',tz:'从嘴角向外向上，嘴巴放松。',te:'Out and up from the corner of the mouth. Relax your lips.',p:'M234 316C258 310 284 280 298 236'},
+{z:'鼻翼到太阳穴',e:'Nose to temple',tz:'顺着颧骨下缘，往外往上带。',te:'Follow the underside of the cheekbone, out and up.',p:'M220 272C250 278 282 246 300 196'},
+{z:'眼下到太阳穴',e:'Under-eye to temple',tz:'用无名指，走在眼眶骨上，不拉扯。',te:'Use your ring finger on the bone below the eye. No tugging.',p:'M218 240C238 262 276 254 300 200'},
+{z:'眉心到太阳穴',e:'Brow to temple',tz:'从眉心向上，再向两边抚平额头。',te:'Up from between the brows, then out across the forehead.',p:'M208 184C206 146 250 138 278 172'},
+{z:'收尾，向下',e:'Finish, downwards',tz:'从太阳穴经过耳前，一路滑到锁骨。',te:'From the temple, past the ear and down to the collarbone.',p:'M300 184C312 226 302 258 294 280C284 322 256 344 246 380C242 404 242 430 262 452'}];
+const N=6,D=4,IN=3,LEN=IN+N*D,T=ST.length*LEN;
+let lang=['zh','en'].includes(ps.get('lang'))?ps.get('lang'):get('glide-lang')||(/^zh/i.test(navigator.language)?'zh':'en'),mode=get('glide-mode')==='board'?'board':'hand',t=0,run=false,view='',last=0,cur=-1,stroke=-2,beat=-1,sound=true,ac,lock,first=false,ended=null;
+const W=(z,e)=>lang==='zh'?z:e;
+const side=m=>`<g ${m?'transform="translate(400 0) scale(-1 1)"':''}><path class="tr" stroke="#fff8e0" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 9"/><path class="ln" stroke="#ffd35e" stroke-width="13" stroke-opacity=".6"/><circle class="gl" r="30" fill="url(#gl)" stroke="none"/><circle class="pt" r="9" fill="#fffdf0" stroke="#e0a040" stroke-width="2"/></g>`;
+$('hands').innerHTML=side(0)+side(1);
+const H=[...$('hands').children].map(g=>({g,tr:g.querySelector('.tr'),ln:g.querySelector('.ln'),gl:g.querySelector('.gl'),pt:g.querySelector('.pt')}));
+function setPath(i){for(const h of H){h.tr.setAttribute('d',ST[i].p);h.ln.setAttribute('d',ST[i].p);h.L=h.tr.getTotalLength()}}
+// k: 0..1 along the path; a: brightness
+function light(k,a,on){H.forEach((h,i)=>{h.g.style.opacity=on[i]?1:.0;const q=h.tr.getPointAtLength(h.L*k);for(const c of[h.gl,h.pt]){c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.style.opacity=a}h.ln.style.opacity=a;h.ln.setAttribute('stroke-dasharray',h.L*k+' '+h.L*2)})}
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function tone(f,d,v,type='sine'){if(!sound||!ac)return;const n=ac.currentTime,s=ac.createOscillator(),a=ac.createGain();s.type=type;s.frequency.value=f;a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+.03);a.gain.exponentialRampToValueAtTime(.0005,n+d);s.connect(a).connect(ac.destination);s.start(n);s.stop(n+d)}
+const SC=[196,220,262,294,330,392,440,523],ME=[2,4,5,4,6,5,4,2,3,4,2,1,0,1,2,4];
+function pulse(b){if(b%4===0)[[131,196,330],[110,165,262],[147,220,349],[98,196,294]][(b>>2)%4].forEach((f,i)=>tone(f,4.6,[.1,.05,.035][i]));if(b%4!==3)tone(SC[ME[b%16]]*2,1.8,.05,'triangle')}
+function say(s){if(!sound||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=lang==='zh'?'zh-CN':'en-CA';u.rate=.9;u.volume=.9;speechSynthesis.speak(u)}catch{}}
+const hush=()=>{try{speechSynthesis.cancel()}catch{}};
+function words(){const i=Math.min(ST.length-1,t/LEN|0),s=ST[i],w=t-i*LEN,n=w<IN?-1:(w-IN)/D|0;
+ $('name').textContent=W(s.z,s.e);
+ const extra=mode==='board'?(n<3?W('先做一边。','One side first.'):W('换另一边。','Now the other side.')):W('两边一起。','Both sides together.');
+ $('tip').textContent=W(s.tz,s.te)+(lang==='zh'?'':' ')+extra;
+ $('dots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('');
+ const r=Math.max(0,Math.ceil(T-t));$('left').textContent=W(`第 ${i+1} / ${ST.length} 步 · 还有 ${r/60|0}:${String(r%60).padStart(2,'0')}`,`Step ${i+1} of ${ST.length} · ${r/60|0}:${String(r%60).padStart(2,'0')} left`)}
+let sec=-1;
+function step(dt){t+=dt;if(t>=T)return finish();const i=t/LEN|0,w=t-i*LEN;
+ if(i!==cur){cur=i;setPath(i);say(W(ST[i].z,ST[i].e)+(lang==='zh'?'。':'. ')+W(ST[i].tz,ST[i].te))}
+ const n=w<IN?-1:(w-IN)/D|0;if(n!==stroke){stroke=n;if(mode==='board'&&n===3)say(W('换另一边','Other side'))}
+ const on=mode==='board'?(n<3?[1,0]:[0,1]):[1,1];
+ if(w<IN)light(ease(w/IN),.35,on);else{const u=(w-IN)%D/D;u<.76?light(ease(u/.76),1,on):light(1,Math.max(0,1-(u-.76)/.14),on)}
+ const b=t|0;if(b!==beat){beat=b;pulse(b)}if((t*2|0)!==sec){sec=t*2|0;words()}$('fill').style.width=t/T*100+'%'}
+function idle(n){const k=n/1000%5/5;light(k<.75?ease(k/.75):1,k<.75?.9:Math.max(0,.9-(k-.75)*5),[1,1])}
+function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(run)step(dt);else if(view==='home'){matchMedia('(prefers-reduced-motion:reduce)').matches?light(.6,.9,[1,1]):idle(n)}requestAnimationFrame(loop)}
+function show(v){view=v;for(const k of['home','play','end','lock'])$(k).hidden=k!==v;$('logo').hidden=$('lang').hidden=v==='play';$('snd').hidden=$('pau').hidden=v!=='play';if(v==='home'){setPath(3);cur=-1}if(v==='end'||v==='lock')light(0,0,[0,0])}
+function wake(){try{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume()}catch{}navigator.wakeLock?.request('screen').then(w=>{lock?.release();lock=w}).catch(()=>{})}
+function begin(){wake();t=0;cur=-1;stroke=-2;beat=-1;sec=-1;run=true;show('play');words()}
+function pause(){if(!run)return;run=false;hush();ended='pause';endText();show('end')}
+function finish(){run=false;hush();lock?.release().catch(()=>{});lock=null;t=0;put('glide-n',(get('glide-n')||0)+1);ended='done';endText();show('end');tone(523,2,.08);tone(659,2.4,.06)}
+function endText(){if(!ended)return;const n=get('glide-n')||0,lit=n?((n-1)%7)+1:0,d=ended==='done';
+ $('et').textContent=d?W('做完了，脸也松了','All done'):W('歇一下','Take a break');
+ $('er').textContent=d?(lit===7?W('七颗星全亮了，谢谢你好好照顾自己。','All seven stars are lit. Lovely work.'):W(`点亮第 ${lit} 颗星。什么时候想做，再回来。`,`Star ${lit} is lit. Come back whenever you like.`)):W('准备好了再继续。','Carry on when you are ready.');
+ $('stars').innerHTML=d?Array.from({length:7},(_,i)=>`<svg viewBox="0 0 24 24"><path d="M12 1.5c1.2 6.4 4 9.300 10.500 10.500-6.500 1.200-9.300 4.100-10.500 10.500-1.200-6.400-4-9.300-10.500-10.500 6.500-1.200 9.300-4.100 10.500-10.500z" fill="${i<lit?'#ffd98a':'#fff3ea33'}"/></svg>`).join(''):'';
+ $('again').textContent=d?W('再做一次','Do it again'):W('继续','Continue')}
+function modes(){$('mode').innerHTML=[['hand','用手指','Fingers','两边一起做','Both sides at once'],['board','用刮痧板','Gua sha board','一次做一边','One side at a time']].map(m=>`<button data-m="${m[0]}" aria-pressed="${m[0]===mode}"><b>${W(m[1],m[2])}</b><small>${W(m[3],m[4])}</small></button>`).join('')}
+const sndText=()=>$('snd').textContent=sound?W('声音：开','Sound: on'):W('声音：关','Sound: off');
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';$('lang').textContent=l==='zh'?'English':'中文';document.querySelectorAll('[data-z]').forEach(e=>e.textContent=l==='zh'?e.dataset.z:e.dataset.e);modes();sndText();endText()}
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;put('glide-mode',mode);modes()}};
+const sheet=()=>{$('sheet').hidden=false;$('sheet').scrollTop=0};
+$('start').onclick=()=>{if(get('glide-seen'))return begin();first=true;sheet()};$('how').onclick=()=>{first=false;sheet()};
+$('close').onclick=()=>{$('sheet').hidden=true;put('glide-seen',1);if(first){first=false;begin()}};
+$('pau').onclick=pause;$('back').onclick=()=>{t=0;show('home')};
+$('again').onclick=()=>{if(ended==='pause'&&t>0){wake();run=true;show('play')}else begin()};
+$('snd').onclick=()=>{sound=!sound;if(!sound)hush();sndText()};
+$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');put('glide-lang',lang)};
+document.querySelectorAll('.app').forEach(a=>a.hidden=!ps.has('app'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+setPath(3);setLang(lang);show(allowed?'home':'lock');requestAnimationFrame(n=>{last=n;loop(n)});
+}</script></body></html>

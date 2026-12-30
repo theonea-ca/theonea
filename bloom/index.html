@@ -76,6 +76,10 @@ a.b{flex:1;display:flex;align-items:center;justify-content:center;min-height:44p
  <div class="row"><button id="how">要领和注意事项<i>How to do it and when not to</i></button><a class="b app" href="../app/" hidden>返回 APP<i>Back to the app</i></a></div>
  <p id="today" style="margin:12px 0 0;font-size:14px"></p>
 </div></section>
+<section class="panel" id="lock" hidden><div>
+ <h1>会员专属<i>Members only</i></h1><p>这是 The ONEA 会员的小游戏。请从 APP 登录后打开。<i>This is a game for The ONEA members. Please sign in and open it from the app.</i></p>
+ <a class="b go" style="background:var(--gold);color:var(--deep)" href="../app/">打开 APP<i>Open the app</i></a>
+</div></section>
 <section class="panel" id="end" hidden><div>
  <h1 id="et"></h1><p id="res"></p>
  <button class="go" id="again">继续</button>
@@ -196,6 +200,8 @@ addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.code==='Space'&&view==='play'&&e.target.tagName!=='BUTTON'){e.preventDefault();down()}});addEventListener('keyup',e=>{if(e.code==='Space')up()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('resize',size);
 const boot=d=>{if(d&&d.t>0&&LV[d.lv]){lv=d.lv;t=d.t;on=d.on||[];off=d.off||[];used=!!d.used;endView('歇一下<i>Take a break</i>','练到哪都可以停，准备好了再继续。<i>Stop anywhere. Carry on when you’re ready.</i>','继续<i>Continue</i>')}else show('home')};
-size();setLang(lang);show('home');requestAnimationFrame(n=>{last=n;loop(n)});
+// 会员通行证：会员打开 APP 时写入，7 天有效
+const allowed=(get('onea:gamepass')||0)>Date.now();
+size();setLang(lang);show('home');if(!allowed){$('home').hidden=true;$('lock').hidden=false}requestAnimationFrame(n=>{last=n;loop(n)});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({lv,t,on,off,used}));if(hot?.ready)hot.ready(boot);else if(hot?.data)boot(hot.data);
 }</script></body></html>
