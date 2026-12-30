@@ -824,6 +824,7 @@ const T = {
     remTitle:"季度提醒", remNext:"下季度（{s}）的 Shelf Edit 从 {a} 起可以开通。", remNotUsed:"本季 Shelf Edit 已开通，还没提交产品，{a} 前有效，不顺延。", remVoucher:"你的 ${n} 代金券 {a} 到期，到店时记得用。",
     rcTitle:"我的 Routine Card", rcAm:"早上护肤流程 · AM", rcPm:"晚上护肤流程 · PM", rcSaveAm:"保存早上流程卡", rcSavePm:"保存晚上流程卡", rcSaveHint:"长按图片，选择「存储到照片」/「保存图片」，不用登录也能随时查看。", rcSaveClose:"关闭", rcSaveTip:"保存成图片后，不登录 app 也能随时查看。", rcWeekly:"每周 Weekly", rcPaused:"暂停 / 停用", rcRhythm:"护理节奏 Treatment Rhythm", rcUpdated:"护理师更新于 {a}", rcSeason:"本季", rcShow:"展开全部", rcHide:"收起",
     eNotReady:"护肤柜还在准备中，请稍后再来看看。", eLoad:"网络不稳定，护肤柜暂时打不开。", opened:"开封 {a}",
+    nyT:"2027 开年签", nyS:"二十四支好签，摇一支属于你的。", nyB:"去摇签", nyMine:"你的开年签已经抽好了。", nyLook:"看我的签",
     rtTitle:"Today's Ritual · 今日小仪式", ntTitle:"抽一张给自己的温柔提醒", ntSub:"每天一张，抽到的都会收进签册。", ntDraw:"抽签", ntDrawing:"正在摇签筒…",
     ntToday:"今日一签", ntOpen:"再看一次", ntTomorrow:"明天再来抽新的一张", ntBook:"我的签册", ntBookN:"我的签册 · {n} / {m}", ntBookSub:"已收集 {n} 张，共 {m} 张。点一张就能重新打开。",
     ntEmpty:"还没有抽过签。", ntErr:"签筒还在准备中，请稍后再来。", ntNet:"网络不稳定，请稍后再试", ntClose:"关闭", ntDone:"收好这张签 · Done"
@@ -902,6 +903,7 @@ const T = {
     remTitle:"Seasonal reminder", remNext:"Your Shelf Edit for next season ({s}) can be opened from {a}.", remNotUsed:"Your Shelf Edit is open but you haven't submitted yet — it's valid until {a} and doesn't carry over.", remVoucher:"Your ${n} credit expires {a} — remember to use it at your next visit.",
     rcTitle:"My Routine Card", rcAm:"Morning routine · AM", rcPm:"Evening routine · PM", rcSaveAm:"Save morning card", rcSavePm:"Save evening card", rcSaveHint:"Press and hold the image and choose Save to Photos — then you can check it any time without logging in.", rcSaveClose:"Close", rcSaveTip:"Save them as images to check any time, even without logging in.", rcWeekly:"Weekly", rcPaused:"Paused / stopped", rcRhythm:"Treatment Rhythm", rcUpdated:"Updated by your esthetician {a}", rcSeason:"This season", rcShow:"Show all", rcHide:"Show less",
     eNotReady:"My Shelf is still being set up. Please check back soon.", eLoad:"Connection problem — your shelf can't be opened right now.", opened:"Opened {a}",
+    nyT:"2027 New Year Fortune", nyS:"24 lucky slips. Shake out yours.", nyB:"Draw", nyMine:"You have drawn your slip.", nyLook:"See it",
     rtTitle:"Today's Ritual", ntTitle:"Draw a gentle note for today", ntSub:"One a day, kept in your collection.", ntDraw:"Draw", ntDrawing:"Shaking the vessel…",
     ntToday:"Today's note", ntOpen:"Open", ntTomorrow:"A new note tomorrow", ntBook:"My notes", ntBookN:"My notes · {n} / {m}", ntBookSub:"{n} of {m} collected. Tap any note to open it again.",
     ntEmpty:"No notes yet.", ntErr:"Healing Notes are still being set up. Please check back soon.", ntNet:"Connection problem — please try again.", ntClose:"Close", ntDone:"Keep this note · Done"
@@ -1653,8 +1655,16 @@ const noteByN = n => NOTES[n-1];
 const ritualOpts = (day, extra={}) => ({ total: NTOTAL, logo: "../guide/img/logo.png", date: day, doneLabel: t("ntDone"), ...extra });
 // 今日小仪式：抽签
 function ritualCard(){
-  const rows = noteCard();
+  const rows = signRow() + noteCard();
   return rows ? `<section><div class="ncard" id="ncard"><div class="eyebrow">${t("rtTitle")}</div>${rows}</div></section>` : "";
+}
+// 2027 开年签（1/1–2/20 显示；网址加 ?ny=1 可以提前看）。抽签页在 /2027/
+function signRow(){
+  const td = torontoToday();
+  if (!/[?&]ny=1/.test(location.search) && (td < "2027-01-01" || td > "2027-02-20")) return "";
+  let mine = null; try { mine = localStorage.getItem("onea-sign-2027"); } catch(e) {}
+  return `<div class="rrow"><div><div class="rt">${t("nyT")}</div><small>${t(mine === null ? "nyS" : "nyMine")}</small></div>
+      <a class="btn sm ${mine === null ? "solid" : "ghost"}" href="../2027/?app=1&lang=${lang === "en" ? "en" : "zh"}">${t(mine === null ? "nyB" : "nyLook")}</a></div>`;
 }
 function noteCard(){
   if (!NTOTAL || (notes && notes.error === "not_ready")) return "";

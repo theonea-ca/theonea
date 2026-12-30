@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="摇一支属于你的 2027 开年签。二十四节气，二十四支好签。Shake the cup and draw your 2027 New Year fortune.">
+<meta property="og:title" content="2027 开年签 · 你会抽到哪一支？">
+<meta property="og:description" content="二十四节气，二十四支好签。THE ONEA 2027 New Year Fortune">
+<meta property="og:image" content="https://theonea.ca/2027/share.jpg">
+<meta property="og:url" content="https://theonea.ca/2027/">
+<meta name="theme-color" content="#8E2A2B">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="apple-touch-icon" href="../app/icon-180.png">
+<title>THE ONEA · 2027 开年签 New Year Fortune</title>
+<meta name="claude:search" content="THE ONEA 2027 New Year fortune draw. A person taps a bamboo cup on a cinnabar and gold page, a stick rises, and one of 24 lucky slips appears as a card to save and share. Each slip follows a solar term, with a short poem, a beauty tip, a wish and a lucky colour. A button switches between Chinese and English. Also known as 开年签, 新年签 or fortune sticks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@500;600&display=swap">
+<style>
+/* New Year cinnabar in both themes: cinnabar ground, gold line, rice-paper cards */
+:root{--red:#8E2A2B;--dark:#5E1A1F;--gold:#E3BE7A;--paper:#FBF3E4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;color:var(--paper);background:radial-gradient(circle at 50% 42%,#B8453C,var(--red) 45%,var(--dark));background-color:var(--dark);font:16px/1.6 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;overflow-x:hidden}
+button:disabled{cursor:default}#draw:disabled{opacity:.75}
+button{font:inherit;color:inherit;min-height:46px;border:1px solid #E3BE7A99;border-radius:23px;background:#5E1A1F99;padding:6px 18px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:var(--gold);color:var(--dark);font-weight:600;font-size:18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#lang{position:absolute;top:14px;right:14px;z-index:2;font-size:14px}
+#home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 18px 24px;text-align:center}
+#logo{width:92px;height:auto;filter:brightness(0) invert(1)}
+h1{font:400 clamp(42px,13vw,58px)/1.1 "Ma Shan Zheng","Noto Serif SC","Songti SC",serif;color:var(--gold);margin:6px 0 4px}
+html[lang=en] h1{font:600 42px/1.1 "Cormorant Garamond",Georgia,serif}
+p{margin:0;max-width:34ch}
+#cup{border:0;background:none;padding:0;width:min(76vw,38vh,320px);border-radius:30px}
+#cup svg{display:block;width:100%;height:auto;overflow:visible}
+#all{transform-origin:160px 330px}.shake #all{animation:sh .22s linear 7}
+@keyframes sh{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-8px)}}
+#pick{transition:transform .7s cubic-bezier(.2,.9,.3,1)}.up #pick{transform:translateY(-92px)}
+#res{padding:70px 16px 28px;display:grid;gap:14px;justify-items:center;text-align:center}
+#card{display:block;width:100%;max-width:430px;box-shadow:0 18px 40px #3a0d1199;animation:in .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(-26px) scale(.96)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+a{color:var(--gold)}a.b{display:inline-flex;align-items:center;min-height:46px;border:1px solid #E3BE7A99;border-radius:23px;background:#5E1A1F99;padding:6px 18px;color:inherit;text-decoration:none}
+#foot{font-size:14px;border-top:1px solid #E3BE7A55;padding-top:14px;width:100%;max-width:430px;display:grid;gap:6px;justify-items:center}
+</style></head><body>
+<button id="lang"></button>
+<section id="home">
+<div><img id="logo" src="../guide/img/logo.png" alt="The ONEA Facial &amp; Skin Studio"><h1 data-z="2027 开年签" data-e="2027 New Year Fortune"></h1><p data-z="二十四节气，二十四支好签。" data-e="24 solar terms, 24 lucky slips."></p></div>
+<button id="cup"><svg viewBox="0 0 320 380" aria-hidden="true"><defs>
+<linearGradient id="b"><stop offset="0" stop-color="#7A4A25"/><stop offset=".3" stop-color="#D9A760"/><stop offset=".55" stop-color="#B9813F"/><stop offset="1" stop-color="#5F3519"/></linearGradient>
+<linearGradient id="k"><stop offset="0" stop-color="#F6DDA8"/><stop offset="1" stop-color="#CF9F55"/></linearGradient></defs>
+<circle cx="160" cy="190" r="168" fill="#E3BE7A" opacity=".13"/><circle cx="160" cy="190" r="168" fill="none" stroke="#E3BE7A" stroke-width="1.5"/><circle cx="160" cy="190" r="158" fill="none" stroke="#E3BE7A" stroke-width=".7"/>
+<ellipse cx="160" cy="346" rx="92" ry="13" fill="#3a0d11" opacity=".5"/>
+<g id="all"><g id="sticks"></g><g id="pick"><rect x="151" y="66" width="18" height="190" rx="4" fill="url(#k)"/><path d="M151 70a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v24h-18z" fill="#B8332E"/></g>
+<path d="M92 172h136l-7 160q-61 22-122 0z" fill="url(#b)"/><ellipse cx="160" cy="172" rx="68" ry="13" fill="none" stroke="#F0CF93" stroke-width="5"/>
+<path d="M95 206q65 20 130 0M100 318q60 19 120 0" fill="none" stroke="#5F3519" stroke-width="5"/>
+<rect x="131" y="222" width="58" height="80" rx="4" fill="#A42E2A" stroke="#F0CF93" stroke-width="2"/><text x="160" y="277" text-anchor="middle" font-size="42" fill="#F6DDA8" font-family="'Ma Shan Zheng','Noto Serif SC','Songti SC',serif">美</text></g></svg></button>
+<div style="display:grid;gap:10px;justify-items:center"><button class="go" id="draw" ></button><p id="note" style="font-size:14px"></p></div>
+</section>
+<section id="res" hidden>
+<img id="card" alt=""><p data-z="长按图片保存，晒出你的开年签。" data-e="Press and hold the card to save and share it."></p>
+<div class="row"><button class="go" id="share" data-z="复制链接，请朋友也抽一支" data-e="Copy the link for a friend"></button><button id="again" hidden data-z="再摇一次（预览）" data-e="Draw again (preview)"></button><a class="b" id="app" href="../app/" hidden data-z="返回 APP" data-e="Back to the app"></a></div>
+<div id="foot"><p data-z="一人一签，记得把图片存下来，让它陪你一整年。" data-e="One slip each. Save the picture and keep it for the year."></p><a id="site" href="https://theonea.ca/" data-z="认识 The ONEA" data-e="Meet The ONEA"></a></div>
+</section>
+<script>{
+// term | English term | title | English title | poem (4 x 5) | English poem | do | English do | wish | English wish | kind | colour name | English colour | colour
+const D=`立春|Start of Spring|枝头见喜|Joy on the Branch|东风初入户 枝上一点红 旧事随冰去 新喜在途中|The east wind is at the door. Something good is on its way.|换一支新口红，去见想见的人|Try a new lipstick and see someone you miss|今年的好消息，都先到你这里|May good news reach you first|0|胭脂红|Rouge|#B5424A
+雨水|Rain Water|水润花开|Dewy and in Bloom|细雨润芳庭 花开不作声 莫嫌光阴慢 滴滴养倾城|Soft rain, silent flowers. Beauty grows drop by drop.|好好补水，慢慢变美|Hydrate well and take your time|你的耐心，今年都会开花|May your patience bloom this year|1|水绿|Water green|#8FB3A5
+惊蛰|Insects Awaken|一鸣惊人|Heard at Last|春雷动九天 万物醒窗前 君有十年功 一朝众人看|Spring thunder wakes the world. Your quiet work is about to be seen.|露出额头，抬头走路|Hair back, chin up, walk tall|准备了很久的事，今年被看见|May what you worked for be noticed|2|杏黄|Apricot|#D9A441
+春分|Spring Equinox|桃花入命|Peach Blossom Luck|昼夜各平分 桃花恰入门 先将自己爱 自有惜花人|Peach blossom at the gate. Love yourself, and love will know the way.|穿一次最喜欢的那条裙子|Wear the dress you love most|遇见的人，都懂得珍惜你|May the one you meet treasure you|3|桃粉|Peach pink|#E3A0A0
+清明|Clear and Bright|眉目清朗|Clear Eyes, Clear Heart|雨过远山明 眉间无俗情 拂去尘千点 照见旧时晴|Rain clears the far hills. Wipe off the dust and find the sun.|修一次眉，放下一件旧事|Shape your brows and let one old thing go|心里的事，一件一件变轻|May your heart grow lighter|4|天青|Sky blue|#8FB0B8
+谷雨|Grain Rain|好事将成|Almost There|一雨百谷生 微功渐渐成 莫问花开晚 香来自满城|One rain, a hundred seeds. Late flowers still fill the town with scent.|整理梳妆台，给好东西留位置|Tidy your vanity and make room for good things|付出去的，今年加倍回来|May what you gave come back double|5|秧绿|Sprout green|#8FA36B
+立夏|Start of Summer|光彩照人|Radiant|新荷出水时 日暖绿荫迟 不必添脂粉 光从笑里知|A new lotus leaves the water. Your glow begins with a smile.|素颜出门一次，记得涂防晒|Go bare-faced for a day, with sunscreen|夸你的人，都是真心的|May every compliment be sincere|1|荷粉|Lotus pink|#E0A3A8
+小满|Grain Buds|恰到好处|Just Enough|麦浪未全黄 清风已送香 人生小满好 不必满庭芳|The wheat is not yet gold, and already smells sweet. Enough is lovely.|护肤做减法，快乐做加法|Less on your skin, more in your day|想要的刚好有，有的刚好喜欢|May you have just what you love|4|麦金|Wheat gold|#D2AE6D
+芒种|Grain in Ear|落子生金|Seeds of Gold|垄上播春晖 秋来满载归 今朝一粒种 他日一仓辉|Plant one seed today. Come home in autumn with a full cart.|存一笔只给自己的钱|Save a little money just for you|钱包和气色，都越来越好|May your wallet and your glow both grow|5|琥珀|Amber|#C58A3D
+夏至|Summer Solstice|日长心安|Long Days, Calm Heart|长昼树阴浓 蝉声入梦中 但能安一枕 便是好颜容|Deep shade and cicada song. Good sleep is good beauty.|今晚早睡一小时|Go to bed an hour early tonight|每次醒来，都觉得世界还不错|May you wake up glad|4|竹青|Bamboo|#7C9A82
+小暑|Minor Heat|清风自来|The Breeze Finds You|荷风过小塘 竹影上衣裳 不逐他人热 清心自有凉|Wind crosses the lotus pond. No need to chase what others chase.|约一个让你放松的朋友|See the friend who puts you at ease|合适的人，会自己走到你身边|May the right people find you|2|薄荷|Mint|#A9C4B1
+大暑|Major Heat|热烈盛放|In Full Bloom|赤日照红榴 花开火未休 平生爱热闹 何必带娇羞|Pomegranate flowers burn bright in the sun. Why be shy?|大声笑，拍一张不修的照片|Laugh out loud and take an unedited photo|喜欢你的人，喜欢全部的你|May you be loved, all of you|3|石榴红|Pomegranate|#B83A3A
+立秋|Start of Autumn|贵人将至|Good Company Coming|一叶报新凉 清音过短墙 门前鞋履响 来者带春光|One leaf brings the cool. Footsteps at the door, bright as spring.|主动说一声你好|Be the first to say hello|关键的时候，总有人拉你一把|May a hand reach out when you need it|2|桂黄|Osmanthus|#D8A94F
+处暑|End of Heat|颗粒归仓|Harvest Home|暑去晚风轻 归来月正明 前功犹未冷 一笔一笔赢|Heat fades and the moon is bright. Every small effort counts.|清点瓶瓶罐罐，先用完再买新|Finish your open bottles before buying more|没白费的努力，今年一起到账|May every effort pay off|5|栗棕|Chestnut|#9A6B45
+白露|White Dew|肤若凝露|Skin Like Dew|白露未成霜 窗前试晚妆 莫言秋色淡 秋水在眉旁|Dew has not turned to frost. Autumn shines in your eyes.|换上秋天的面霜|Switch to your autumn cream|镜子里的你，越看越顺眼|May you like the face in the mirror|1|月白|Moon white|#C9D3D3
+秋分|Autumn Equinox|花好月圆|Full Moon, Full Heart|秋色两均匀 清辉照故人 团圆不在远 举盏即相亲|The same moon lights old friends. Raise a cup and you are together.|和重要的人好好吃一顿饭|Share a slow meal with someone who matters|想念的人，也正在想你|May the one you miss be missing you|3|藕荷|Lotus root|#BFA3B5
+寒露|Cold Dew|静水流深|Still Water Runs Deep|寒塘映月深 落叶静无音 水缓行千里 功夫在用心|Leaves fall without a sound. Slow water travels far.|放下手机，专心照顾自己一次|Put down the phone and look after yourself|慢一点，也稳稳到达|May you arrive in your own time|2|黛蓝|Ink blue|#4E6478
+霜降|Frost Descends|柿柿如意|Sweet as Persimmon|霜重柿先红 灯笼挂碧空 甜从寒后得 如意在怀中|Persimmons redden after frost, like lanterns in the sky.|涂一支暖色口红，给自己一点甜|Wear a warm lipstick and have something sweet|事事如意，样样顺手|May everything go your way|0|柿红|Persimmon|#CF6338
+立冬|Start of Winter|温养有时|A Time to Restore|炉暖一壶茶 新寒不到家 此时勤养蓄 来岁满枝花|Tea on a warm stove. Rest now, and bloom next year.|泡一杯热茶，抹一层厚面霜|Make hot tea and put on a rich cream|被好好照顾，也好好照顾自己|May you be cared for, and care for yourself|4|驼色|Camel|#B08D68
+小雪|Minor Snow|素心如雪|Pure as Snow|小雪落无痕 梅香暗入门 素颜何所惧 骨里有乾坤|Snow lands without a trace. Bare-faced and unafraid.|夸自己三句，不许重复|Give yourself three compliments, no repeats|不需要证明，你本来就很好|May you know you are already enough|1|雪色|Snow|#E6E2DA
+大雪|Major Snow|瑞雪兆丰|Snow Brings Plenty|大雪覆千家 银光入户斜 丰年先有信 金玉作灯花|Snow on a thousand roofs. A rich year sends word ahead.|给自己包一个红包|Give yourself a red envelope|进账不断，烦恼清零|May money come in and worries go out|5|鎏金|Gilt|#C9A14A
+冬至|Winter Solstice|好运归来|Luck Returns|至夜一阳生 寒窗渐渐明 最长天已过 步步向春行|The longest night is over. Every step now leads to spring.|吃一碗热的，说一句没关系|Eat something warm and say it's okay|难的都过去，好的刚开始|May the hard part be over|0|暖橙|Warm orange|#D98B4B
+小寒|Minor Cold|暗香有意|A Quiet Fragrance|小寒梅自开 不为世人栽 识得香中意 自有雅人来|Plum blossom opens for itself. The right one will notice.|选一支属于自己的香|Choose a scent that is yours alone|欣赏你的人，正在靠近|May your admirer be on the way|3|梅紫|Plum|#8E5A70
+大寒|Major Cold|万象更新|All Things New|岁暮换新颜 春归一水间 回头皆坦路 抬眼是青山|Spring is just across the water. Look up: green hills.|剪一次头发，换一种心情|Get a haircut and a fresh start|新的一年，新的自己|May the new year bring a new you|0|青黛|Teal|#5B7A78`.split('\n').map(l=>l.split('|'));
+const KIND=[['好运签','Luck','好运连连'],['美丽签','Beauty','美由心生'],['贵人签','Friendship','贵人相助'],['桃花签','Love','桃花朵朵'],['平安签','Peace','平安喜乐'],['财运签','Fortune','财源广进']];
+const EL=[['木','Wood','东','East'],['火','Fire','南','South'],['金','Metal','西','West'],['水','Water','北','North']];
+const $=i=>document.getElementById(i),c=document.createElement('canvas'),g=c.getContext('2d');c.width=1080;c.height=1440;
+const get=k=>{try{return localStorage.getItem(k)}catch{}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+// 活动时间（多伦多日期）。网址加 ?preview=1 可以提前试抽，不会保存、可以反复抽
+const START='2027-01-01',END='2027-02-20',KEY='onea-sign-2027',LINK='https://theonea.ca/2027/';
+const ps=new URLSearchParams(location.search),preview=ps.has('preview'),today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const phase=preview?'open':today<START?'soon':today>END?'over':'open';
+let lang=['zh','en'].includes(ps.get('lang'))?ps.get('lang'):get('onea-sign-lang')||(/^zh/i.test(navigator.language)?'zh':'en'),n=0,busy=false;
+const kept=()=>{const v=preview?null:get(KEY);return /^\d+$/.test(v||'')&&+v<24?+v:null};
+const num=i=>{const s='一二三四五六七八九十';i++;return i<=10?s[i-1]:i<20?'十'+s[i-11]:'二十'+(i>20?s[i-21]:'')};
+const R='#A42E2A',INK='#3B2420',GO='#B98A45';
+const BR='"Ma Shan Zheng","Noto Serif SC","Songti SC","Noto Serif CJK SC",serif',ZH='"Noto Serif SC","Songti SC","Noto Serif CJK SC",serif',EN='"Cormorant Garamond",Georgia,serif';
+const el=(x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
+const tx=(s,x,y,f,col,al='left')=>{g.font=f;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y)};
+const vert=(s,x,y,size,step,col,fam,w='')=>[...s].forEach((h,i)=>tx(h,x,y+i*step,w+' '+size+'px '+fam,col,'center'));
+function wrap(s,x,y,w,lh,f,col){g.font=f;g.fillStyle=col;g.textAlign='left';const cjk=/[一-鿿]/.test(s),a=cjk?[...s]:s.split(' ');let l='';for(const k of a){const t=l+(l&&!cjk?' ':'')+k;if(g.measureText(t).width>w&&l&&!/[，。]/.test(k)){g.fillText(l,x,y);y+=lh;l=k}else l=t}g.fillText(l,x,y);return y+lh}
+const plum=(x,y,r,f)=>{for(let i=0;i<5;i++){const a=i*1.257-1.57;el(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,r*.5,f)}for(let i=0;i<8;i++){const a=i*.785;g.strokeStyle='#F3D9A0';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5);g.stroke()}el(x,y,r*.16,r*.16,'#F3D9A0')};
+const branch=(pts,w,col)=>{g.strokeStyle=col;g.lineCap='round';g.lineWidth=w;g.beginPath();g.moveTo(pts[0],pts[1]);g.bezierCurveTo(...pts.slice(2));g.stroke()};
+const hill=(y,h,p,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(40,900);for(let x=40;x<=560;x+=6)g.lineTo(x,y-h*(.5+.5*Math.sin(x/95+p)*Math.cos(x/170-p)));g.lineTo(560,900);g.fill()};
+function petal(a,L,w,t,b){g.save();g.rotate(a);const q=g.createLinearGradient(0,0,0,-L);q.addColorStop(0,b);q.addColorStop(1,t);g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-w*1.1,-L*.3,-w*.95,-L*.75,0,-L);g.bezierCurveTo(w*.95,-L*.75,w*1.1,-L*.3,0,0);g.fill();g.strokeStyle='#B98A45aa';g.lineWidth=2;g.stroke();g.restore()}
+// moon-gate picture for each season, centre 300,590 radius 215
+function scene(s,col){
+ g.save();g.beginPath();g.arc(300,590,215,0,7);g.clip();const sky=[['#F8E3D2','#EFC3B0'],['#F6E3C2','#E9B79A'],['#F3DDB2','#D9A15F'],['#E4E4E0','#B9C2C4']][s],q=g.createLinearGradient(0,375,0,805);q.addColorStop(0,sky[0]);q.addColorStop(1,sky[1]);g.fillStyle=q;g.fillRect(80,370,440,440);
+ el([390,300,330,395][s],[480,520,520,480][s],[60,110,125,58][s],[60,110,125,58][s],s===3?'#FFFFFFcc':'#FFF8E8');
+ if(s===0){hill(780,150,.6,'#C9A79A');hill(800,80,2.6,'#A9786C');branch([70,740,170,650,220,640,330,470],15,'#5A332A');branch([215,628,300,610,360,600,440,640],9,'#5A332A');branch([160,680,170,600,150,540,190,470],8,'#5A332A');for(const [x,y,r] of[[330,470,36],[270,555,40],[440,640,34],[365,606,38],[190,470,32],[165,570,36],[215,640,30],[300,425,18],[475,665,16]])plum(x,y,r,'#C4473F')}
+ if(s===1){g.fillStyle='#8FA58A';g.fillRect(80,725,440,90);for(const [x,y,a] of[[160,745,95],[440,750,100],[300,780,130]]){el(x,y,a,20,'#5F7F63');el(x,y-4,a*.88,14,'#7C9A7B')}g.save();g.translate(300,755);const F=(k,A,L,w,t,b)=>{const h=(k-1)/2;for(let j=0;j<k;j++){const i=j%2?k-1-(j>>1):j>>1;petal((i-h)/h*A,L*(1-.1*Math.abs(i-h)/h),w,t,b)}};F(7,1.35,205,52,'#C4473F','#F3C9B8');F(5,.95,185,52,'#DE8C7C','#FBE9DC');F(3,.45,135,46,'#EFBBA9','#FFF8EC');g.restore()}
+ if(s===2){hill(770,130,1.4,'#B9824A');g.fillStyle='#A56E3B';g.fillRect(80,740,440,80);for(let i=0;i<9;i++)el(330+Math.sin(i*5)*18,750+i*7,95-i*8,2.5,'#FFF1CDaa');branch([540,400,450,430,400,440,300,420],11,'#5A332A');branch([430,432,400,480,390,500,340,540],7,'#5A332A');for(const [x,y,a] of[[310,420,-1.7],[360,425,.5],[410,440,2.6],[350,530,-2.2],[395,480,.9],[460,425,-.4],[480,420,2.7]]){g.save();g.translate(x,y);g.rotate(a);petal(0,74,24,'#8A9A5B','#C9C48A');g.restore()}for(const [x,y] of[[330,440],[348,455],[372,450],[384,520],[366,532],[420,470],[436,462],[450,452],[318,452]])for(let i=0;i<4;i++)el(x+Math.cos(i*1.57)*7,y+Math.sin(i*1.57)*7,6,6,'#F0A93A')}
+ if(s===3){hill(700,190,.2,'#8FA0A6');hill(740,120,2.2,'#EEF0EE');hill(790,90,4,'#FFFFFF');branch([530,760,430,690,400,650,250,560],15,'#4C312C');branch([395,650,360,580,380,540,340,470],8,'#4C312C');for(const [x,y,r] of[[250,560,36],[320,600,32],[340,470,34],[372,545,30],[430,692,36],[300,640,20]])plum(x,y,r,'#B63A3A');for(let i=0;i<34;i++)el(95+(i*.618034%1)*410,385+(i*.754878%1)*400,3+i%3,3+i%3,'#FFFFFF')}
+ g.restore();g.strokeStyle=GO;g.lineWidth=5;g.beginPath();g.arc(300,590,217,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(300,590,229,0,7);g.stroke();el(300,819,7,7,col)}
+function frame(m,r,w){g.strokeStyle=GO;g.lineWidth=w;g.beginPath();const a=m,b=1080-m,t=m,e=1440-m;g.moveTo(a+r,t);g.lineTo(b-r,t);g.arc(b,t,r,Math.PI,Math.PI/2,true);g.lineTo(b,e-r);g.arc(b,e,r,-Math.PI/2,Math.PI,true);g.lineTo(a+r,e);g.arc(a,e,r,0,-Math.PI/2,true);g.lineTo(a,t+r);g.arc(a,t,r,Math.PI/2,0,true);g.stroke()}
+let logo=null;
+function draw(){
+ const [zt,et,zn,en,zp,ep,zd,ed,zw,ew,k,zc,ec,col]=D[n],s=n/6|0,K=KIND[k],E=EL[s],z=lang==='zh';
+ g.textBaseline='alphabetic';g.fillStyle='#FBF3E4';g.fillRect(0,0,1080,1440);const q=g.createRadialGradient(540,600,100,540,720,900);q.addColorStop(0,'#FFFBF100');q.addColorStop(1,'#E7CFA5aa');g.fillStyle=q;g.fillRect(0,0,1080,1440);
+ // cloud scales at the foot
+ g.strokeStyle='#B98A4533';g.lineWidth=2;for(let y=0;y<5;y++)for(let x=-1;x<13;x++)for(const r of[46,32,18]){g.beginPath();g.arc(x*92+(y%2)*46,1440-y*24+30,r,Math.PI,0);g.stroke()}
+ frame(30,34,5);frame(44,34,1.5);
+ if(logo){const h=150,w=h*logo.width/logo.height;g.drawImage(logo,540-w/2,66,w,h)}
+ tx(z?'2027 开年签 · 丁未羊年':'2027 New Year Fortune · Year of the Goat',540,272,z?'600 34px '+ZH:'600 38px '+EN,R,'center');
+ g.fillStyle=GO;g.fillRect(90,300,900,1.5);scene(s,col);
+ if(z){vert(zn,900,440,134,148,R,BR,'400');vert('第'+num(n)+'签·'+zt,1000,366,27,36,INK,ZH,'500');zp.split(' ').forEach((l,i)=>vert(l,778-i*66,400,42,66,INK,ZH,'500'));
+  g.fillStyle=R;g.beginPath();g.roundRect(588,762,190,58,29);g.fill();tx(K[0],683,802,'600 32px '+ZH,'#FBF3E4','center')}
+ else{tx(`No. ${n+1} · ${et}`,560,366,'600 34px '+EN,INK);const big=['Snow Brings Plenty','Peach Blossom Luck','Good Company Coming'].includes(en)?60:84;let y=wrap(en,560,big>60?446:432,440,big-2,`600 ${big}px `+EN,R);y=wrap(ep,560,y+2,430,48,'italic 500 40px '+EN,INK);g.fillStyle=R;g.beginPath();g.roundRect(560,766,190,56,28);g.fill();tx(K[1],655,804,'600 34px '+EN,'#FBF3E4','center')}
+ const F=z?'500 38px '+ZH:'500 40px '+EN,lab=(y,a)=>{el(130,y-13,36,36,R);tx(a,130,y+(z?1:0),z?'600 38px '+ZH:'600 '+(a.length>2?25:32)+'px '+EN,'#FBF3E4','center')};
+ lab(930,z?'宜':'Do');wrap(z?zd:ed,194,930,800,48,F,INK);lab(1030,z?'愿':'Wish');wrap(z?zw:ew,194,1030,800,48,F,INK);
+ g.fillStyle=GO;g.fillRect(90,1094,900,1.5);
+ [[z?'五行':'Element',z?E[0]:E[1]],[z?'吉位':'Direction',z?E[2]:E[3]],[z?'开运色':'Lucky colour',z?zc:ec]].forEach(([a,b],i)=>{const x=94+[0,190,400][i];tx(a,x,1146,z?'500 27px '+ZH:'500 32px '+EN,'#80551F');tx(b,x,1200,z?'600 40px '+ZH:'600 42px '+EN,INK);if(i===2){const w=g.measureText(b).width;el(x+w+36,1186,19,19,col);g.strokeStyle=GO;g.lineWidth=2;g.stroke()}});
+ g.save();g.translate(900,1212);g.rotate(.06);g.fillStyle=R;g.beginPath();g.roundRect(-82,-82,164,164,12);g.fill();g.strokeStyle='#FBF3E4';g.lineWidth=3;g.strokeRect(-70,-70,140,140);[[35,-10],[35,55],[-35,-10],[-35,55]].forEach((p,i)=>tx(K[2][i],p[0],p[1],'600 56px '+ZH,'#FBF3E4','center'));g.restore();
+ tx('THE ONEA',94,1300,'600 44px '+EN,R);tx('Slow Beauty · One Ritual    theonea.ca',94,1344,'500 32px '+EN,INK);
+ $('card').src=c.toDataURL('image/jpeg',.93);$('card').alt=z?`第${num(n)}签 ${zt} ${zn}：${zp}。宜：${zd}。愿：${zw}`:`No. ${n+1}, ${et}: ${en}. ${ep} Do: ${ed}. Wish: ${ew}.`}
+const fonts=()=>{const t=D.flat().join('')+'第签二十五行吉位开运色宜愿丁未羊年'+KIND.flat().join('')+'东南西北金木水火土美';return Promise.race([Promise.all(['400 40px "Ma Shan Zheng"','500 40px "Noto Serif SC"','600 40px "Noto Serif SC"','600 40px "Cormorant Garamond"','500 40px "Cormorant Garamond"','italic 500 40px "Cormorant Garamond"'].map(f=>document.fonts.load(f,t))),new Promise(r=>setTimeout(r,6000))]).catch(()=>{})};
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';$('lang').textContent=l==='zh'?'English':'中文';document.querySelectorAll('[data-z]').forEach(e=>e.textContent=l==='zh'?e.dataset.z:e.dataset.e);label();if(!$('res').hidden)draw()}
+function label(){
+ const z=lang==='zh',have=kept()!==null;
+ $('draw').textContent=have?(z?'看我的签':'See my slip'):phase==='soon'?(z?'1 月 1 日开签':'Opens January 1'):phase==='over'?(z?'活动已结束':'This event has ended'):(z?'诚心摇一签':'Shake and draw');
+ $('note').textContent=have?(z?'你的 2027 开年签，已经抽好了。':'You have drawn your 2027 slip.'):phase==='soon'?(z?'新年第一天，来抽你的第一支好签。':'Come back on New Year\u2019s Day.'):phase==='over'?(z?'谢谢你来，我们明年再见。':'Thank you for coming. See you next year.'):(z?'一人一签，支支都是好签，图个好彩头。':'One slip each, all of them good. Just for luck and fun.');
+ $('draw').disabled=$('cup').disabled=!have&&phase!=='open';$('cup').setAttribute('aria-label',$('draw').textContent)}
+const open=()=>{$('home').hidden=true;$('res').hidden=false;draw();scrollTo(0,0)};
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function pull(){if(busy)return;const old=kept();if(old!==null){n=old;return open()}if(phase!=='open')return;busy=true;n=Math.floor(Math.random()*24);if(!preview)put(KEY,n);$('cup').className='shake';try{navigator.vibrate?.([40,60,40,60,40])}catch{}await wait(1550);$('cup').className='up';await wait(900);open();$('cup').className='';busy=false;label()}
+$('sticks').innerHTML=[[-15,104],[-9,120],[-4,92],[5,100],[10,116],[16,98]].map(([a,h])=>`<g transform="rotate(${a} 160 330)"><rect x="152" y="${190-h}" width="16" height="190" rx="4" fill="url(#k)" stroke="#A97A3A" stroke-width=".7"/><rect x="152" y="${190-h}" width="16" height="20" rx="4" fill="#B8332E"/></g>`).join('');
+$('cup').onclick=$('draw').onclick=pull;$('again').onclick=()=>{$('res').hidden=true;$('home').hidden=false;scrollTo(0,0)};$('again').hidden=!preview;$('app').hidden=!ps.has('app');
+$('share').onclick=async()=>{const z=lang==='zh';let ok=true;try{await navigator.clipboard.writeText((z?'我抽到了 2027 开年签「'+D[n][2]+'」，你也来抽一支：':'My 2027 slip is "'+D[n][3]+'". Draw yours: ')+LINK)}catch{ok=false}$('share').textContent=ok?(z?'已复制，去发给朋友吧':'Copied'):LINK.slice(8);setTimeout(()=>$('share').textContent=lang==='zh'?$('share').dataset.z:$('share').dataset.e,2600)};
+$('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');put('onea-sign-lang',lang)};
+const im=new Image;im.onload=()=>{const k=document.createElement('canvas');k.width=im.width;k.height=im.height;const x=k.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=R;x.fillRect(0,0,k.width,k.height);logo=k;if(!$('res').hidden)draw()};im.src=$('logo').src;
+setLang(lang);if(kept()!==null&&ps.has('app'))pull();fonts().then(()=>{if(!$('res').hidden)draw()});
+}</script></body></html>
