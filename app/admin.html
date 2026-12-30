@@ -396,7 +396,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=20261229c"></script>
-<script src="store.js?v=20261229c"></script>
+<script src="store.js?v=20261230a"></script>
 <script src="light-admin.js?v=20261225a"></script>
 <script src="../box/event.js?v=2"></script>
 <script src="compat.js?v=20261229c"></script>
@@ -452,6 +452,7 @@ async function openList(){
   $("#demo-banner").classList.toggle("hidden", LIVE);
   $("#reset-demo").hidden = LIVE; $("#signout").hidden = !LIVE;
   $("#reset-demo").classList.toggle("hidden", LIVE); $("#signout").classList.toggle("hidden", !LIVE);   // 正式模式不显示「重置演示数据」
+  try { allHearts = await DB.heartsAll(); hErr = false; } catch(e){ allHearts = []; hErr = true; }
   try { allVouchers = await DB.vouchersAll(); vErr = false; } catch(e){ allVouchers = []; vErr = true; }
   loadWorry(); loadKit(); loadSReq(); loadGifts(); loadInvitesAdmin(); loadLetters(); loadBox(); loadLightDue();
   renderBkCard(); renderLedCard(); renderBackupCard(); renderDash(); renderVCard(); renderInbox(); renderList(); show("s-list");
@@ -533,7 +534,7 @@ function openEdit(c, pre){
   loadShelfAdmin(cur.id);
   loadPlusAdmin(cur.id);
   loadRoutine(cur.id);
-  loadPerks(cur.id);
+  heartForm = null; renderHeart(); loadPerks(cur.id);
   loadConsent(cur.id);
   loadLight(cur.id);
   loadQuizAdmin(cur.id);
@@ -711,6 +712,10 @@ function renderEditor(){
 
   <div class="sec"><div class="sec-head"><h2>储值余额</h2><span class="eyebrow">Prepaid balance</span></div>
     <div class="card" id="bal-box"></div>
+  </div>
+
+  <div class="sec"><div class="sec-head"><h2>送一份心意</h2><span class="eyebrow">A little gift</span></div>
+    <div class="card" id="heart-box"></div>
   </div>
 
   <div class="sec"><div class="sec-head"><h2>代金券 · Shelf Edit 记录</h2><span class="eyebrow">Credits &amp; Shelf Edits</span></div>
@@ -1603,6 +1608,52 @@ $("#editor").addEventListener("click", async e => {
   catch(err) { toast("生成失败：" + (err.message || "")); b.disabled = false; }
 });
 
+/* ---------- 送一份心意：单独送给这位客人的 LED 光疗 ---------- */
+let allHearts = [], hErr = false, heartForm = null;
+const HEART_DAYS = 21;
+const hStatus = x => x.used_at ? "used" : x.expires_on < todayStr() ? "expired" : "open";
+const openHearts = cid => cid ? allHearts.filter(x => x.client_id === cid && hStatus(x) === "open") : [];
+const newHeart = () => { const d = new Date(todayStr() + "T12:00:00"); d.setDate(d.getDate() + HEART_DAYS); return { zh: "谢谢你一直以来的信任。\n这份小小的心意，送给你。", en: "Thank you for trusting me with your skin.\nHere's a little something, just for you.", exp: d.toISOString().slice(0, 10) }; };
+const heartMsg = (x, name) => `${name ? name + "，" : ""}我在 app 里给你留了一份小心意 🤍 打开首页就能看到：${CFG.appUrl || ""}\n\nHi ${name || "there"}, I've left a little something for you in the app 🤍 You'll see it on the home page: ${CFG.appUrl || ""}`;
+function renderHeart(){
+  const box = $("#heart-box"); if (!box) return;
+  if (!cur?.id) { box.innerHTML = `<p class="sub">保存档案后才能送。</p>`; return; }
+  if (hErr) { box.innerHTML = `<p class="sub" style="color:var(--warn)">读取失败。如果是第一次用，请先在 Supabase 运行 heart-gifts.sql。</p>`; return; }
+  const mine = allHearts.filter(x => x.client_id === cur.id), f = heartForm, ST = { open: "未使用", used: "已使用", expired: "已过期" };
+  box.innerHTML = `<div class="sh-sum"><span class="sub">LED 光疗 20 分钟。只有 ${esc(cur.name || "这位客人")} 能看到，别的客人不会知道。</span>${f ? "" : `<button type="button" class="btn solid sm" data-hg="new">🤍 送一份心意</button>`}</div>
+    ${f ? `<div class="bal-form"><label class="l">写给她的话（客人可见，署名 Rina）</label>
+      <div class="bi"><div class="tagz" data-l="中"><textarea data-hgf="zh" maxlength="300" rows="4">${esc(f.zh)}</textarea></div><div class="tagz" data-l="EN"><textarea data-hgf="en" maxlength="600" rows="4">${esc(f.en)}</textarea></div></div>
+      <div class="field" style="margin-top:12px"><label class="l">有效期至</label><input type="date" data-hgf="exp" min="${todayStr()}" value="${esc(f.exp)}"></div>
+      <div style="display:flex;gap:8px"><button type="button" class="btn solid sm" data-hg="send">送给她</button><button type="button" class="btn ghost sm" data-hg="cancel">取消</button></div></div>` : ""}
+    ${mine.map(x => { const st = hStatus(x); return `<div class="bal-row"><div style="min-width:0"><div>LED 光疗 · 20 分钟</div>
+      <div class="meta">${new Date(x.created_at).toLocaleDateString("zh-CN")} 送出 · 有效至 ${fmtDay(x.expires_on)} · ${x.opened_at ? "客人已拆开" : "客人还没拆"}</div><div class="meta" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.note_zh)}</div></div>
+      <div class="amt"><span class="sh-st ${st === "open" ? "new" : "done"}">${ST[st]}</span><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+        ${st === "open" ? `<button type="button" class="btn ghost sm" data-hg="msg" data-id="${esc(x.id)}">复制消息</button><button type="button" class="btn solid sm" data-hg="use" data-id="${esc(x.id)}">已使用</button>` : ""}
+        ${st === "used" ? `<button type="button" class="btn ghost sm" data-hg="unuse" data-id="${esc(x.id)}">恢复</button>` : `<button type="button" class="icon" data-hg="del" data-id="${esc(x.id)}" title="收回">✕</button>`}</div></div></div>`; }).join("")}`;
+}
+$("#editor").addEventListener("input", e => { const k = e.target.dataset.hgf; if (k && heartForm) heartForm[k] = e.target.value; });
+$("#editor").addEventListener("click", async e => {
+  const b = e.target.closest("[data-hg]"); if (!b) return;
+  const a = b.dataset.hg, x = allHearts.find(y => y.id === b.dataset.id), cid = cur.id, nm = cur.name || "这位客人";
+  try {
+    if (a === "new") { heartForm = newHeart(); return renderHeart(); }
+    if (a === "cancel") { heartForm = null; return renderHeart(); }
+    if (a === "msg") return copyText(heartMsg(x, cur.name));
+    if (a === "send") {
+      const f = heartForm, zh = f.zh.trim(), en = f.en.trim();
+      if (!zh || !en) return toast("中文和英文都要写，英文可以点「译 EN」");
+      if (!f.exp || f.exp < todayStr()) return toast("有效期要在今天或以后");
+      if (openHearts(cid).length && !(await ask("再送一份？", `${nm} 还有一份没用的 LED 心意。确定再送一份吗？`, "再送一份"))) return;
+      if (!(await ask("送出这份心意？", `送给 ${nm}：LED 光疗 20 分钟，有效至 ${fmtDay(f.exp)}。送出后她打开 app 就能看到。`, "送出"))) return;
+      const r = await DB.heartSend({ client_id: cid, note_zh: zh, note_en: en, expires_on: f.exp });
+      allHearts.unshift(r); if (cur && cur.id === cid) { heartForm = null; renderHeart(); } toast("已送出。想提醒她去看，可以点「复制消息」"); return;
+    }
+    if (a === "use" || a === "unuse") { Object.assign(x, await DB.heartUsed(x.id, a === "use")); renderHeart(); toast(a === "use" ? "已标记使用" : "已恢复"); return; }
+    if (a === "del") { if (!(await ask("收回这份心意？", x.opened_at ? "客人已经拆开看过了，收回后她的 app 里会消失。" : "客人还没拆，收回后她不会知道。", "收回"))) return;
+      await DB.heartDelete(x.id); allHearts = allHearts.filter(y => y.id !== x.id); renderHeart(); toast("已收回"); }
+  } catch(err) { toast("操作失败：" + (err.message || "网络问题")); }
+});
+
 let cVouchers = [], cEdits = [], perkState = "ready", editForm = null;
 async function loadPerks(id){
   cVouchers = []; cEdits = []; editForm = null;
@@ -2346,6 +2397,7 @@ function doneQuickHtml(){
   if (!hasBal && doneCtx.avail > 0) chips.push(`<button type="button" class="chip" data-act="dl-bal">＋ 用余额付（可用 ${money(doneCtx.avail)}）</button>`);
   doneCtx.vouchers.filter(v => vStatus(v) === "open" && !inUse.has(v.id)).forEach(v =>
     chips.push(`<button type="button" class="chip" data-act="dl-v" data-v="${esc(v.id)}">＋ 代金券：${esc(vLabel(v))} $${v.amount_cents/100}（至 ${fmtDay(v.expires_on)}）</button>`));
+  if (openHearts(doneCtx.cid).length) chips.push(`<button type="button" class="chip" data-act="hg-use">🤍 这次用了 LED 心意</button>`);
   const warn = (doneCtx.balErr ? "余额读取失败。" : "") + (doneCtx.vErr ? "代金券读取失败。" : "");
   if (!chips.length && !warn) return "";
   return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${chips.join("")}</div>${warn ? `<div class="sub" style="color:var(--warn);margin-top:6px">${warn}</div>` : ""}`;
@@ -2758,7 +2810,7 @@ function bkCardHtml(b){
       ${b.status==="blocked"
         ? `<div class="meta">${esc(b.name)}</div>`
         : `<div class="nm">${esc(b.name)} <span class="sub">· ${fmtPhone(b.phone)}</span></div>
-           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const iv = invOf(b); if (iv) { const rc = clients.find(x => x.id === iv.client_id); return `<br><b style="font-weight:500">💌 请柬：${esc((rc && rc.name) || iv.from_name)} ${iv.kind === "open" ? "的朋友圈扫码领取" : `邀请 ${esc(iv.guest_name)}`}</b>（First Visit 加赠 20 分钟 LED，记得多留 20 分钟${c ? "；这个手机号已有档案，请确认是不是第一次来" : ""}）`; } const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
+           <div class="meta">${esc(bkItems(b))} · $${Number(b.total_price)} · ${esc(b.ref)}${b.email?` · ${esc(b.email)}`:""}${b.wechat?` · 微信 ${esc(b.wechat)}`:""}${c?" · 已有档案":" · 新客人"}${!done && bkAlive(b) && c && openHearts(c.id).some(x => dayKey(s) <= x.expires_on) ? `<br><b style="font-weight:500">🤍 她有一份 LED 心意还没用，这次可能要多留 20 分钟</b>` : ""}${it?" · 已填问卷":""}${b.note?`<br>备注：${esc(b.note)}`:""}${(()=>{ const iv = invOf(b); if (iv) { const rc = clients.find(x => x.id === iv.client_id); return `<br><b style="font-weight:500">💌 请柬：${esc((rc && rc.name) || iv.from_name)} ${iv.kind === "open" ? "的朋友圈扫码领取" : `邀请 ${esc(iv.guest_name)}`}</b>（First Visit 加赠 20 分钟 LED，记得多留 20 分钟${c ? "；这个手机号已有档案，请确认是不是第一次来" : ""}）`; } const k = refCodeOf(b); if (!k) return ""; const r = referrerOf(b);
              return `<br><b style="font-weight:500">🎁 推荐人：${r ? esc(r.name || "（未命名）") : `找不到邀请码 ${esc(k)} 对应的客人`}</b>${r ? "（旧邀请链接，首次到店减 $10）" : ""}`; })()}</div>
            ${done ? `<div class="paidline">实收 ${money(Number(b.paid_cents)||0)} · ${esc(paySummary(b.pay))}${b.pay_note?` · ${esc(b.pay_note)}`:""}</div>` : ""}`}
       ${open ? `<div class="bk-acts">
@@ -2892,6 +2944,11 @@ $("#bk-list").onclick = async e => {
       if (!t) return toast("已经没有要付的金额了");
       doneLines.push({ m:"credit", c:t, v:v.id }); doneLines = doneLines.filter(x => x.c > 0 || x.m !== "cash");
       renderBookings(); if (old) toast("优惠不叠加，已换成这张券"); return;
+    }
+    if (act === "hg-use") {
+      const x = openHearts(doneCtx.cid).sort((p, q) => p.expires_on.localeCompare(q.expires_on))[0]; if (!x) return;
+      if (doneLines.some(y => y.v) && !(await ask("这次已经用了代金券", "优惠一次只用一项。确定这次也用 LED 心意吗？", "确定"))) return;
+      Object.assign(x, await DB.heartUsed(x.id, true)); renderBookings(); toast("已标记使用，不影响收款金额"); return;
     }
     if (act === "balmsg") { await copyText(bkBalMsg[b.id]); return; }
     if (act === "done-save") {
