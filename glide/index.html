@@ -2,8 +2,8 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>THE ONEA · 随光 面部按摩跟练 Glide</title>
-<meta name="description" content="跟着光点，给自己做 3 分钟面部按摩。A three-minute follow-the-light face massage.">
-<meta name="claude:search" content="THE ONEA follow-along face massage. Two points of light glide over a drawn face on a dusk background and a person follows them with fingers or a gua sha board for about three minutes, through seven steps from neck to forehead. A button switches between Chinese and English. Also known as a guided gua sha or facial massage timer.">
+<meta name="description" content="跟着光点，给自己做 4 分半钟的面部按摩。A four-and-a-half-minute follow-the-light face massage.">
+<meta name="claude:search" content="THE ONEA follow-along face massage. Two points of light glide over a drawn face on a dusk background and a person follows them with their hands for about four minutes, through eleven steps that mostly end by gliding past the ear down to the collarbone. A button switches between Chinese and English. Also known as a guided facial massage timer.">
 <meta name="theme-color" content="#4a1238">
 <link rel="icon" href="../app/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,13 +29,11 @@ button,a.b{font:inherit;color:inherit;min-height:44px;border:0;border-radius:22p
 .panel{padding:6px 20px 18px}
 .panel p{margin:6px 0 12px}
 h1{font-size:32px}
-#mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-#mode button{border-radius:16px;flex-direction:column}#mode small{font-size:13px;font-weight:400}
-#mode [aria-pressed=true]{background:var(--ink);color:var(--deep)}
 .row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
-#play{min-height:196px;text-align:center}
+#play{min-height:226px;text-align:center}
 #play h2{font-size:30px;color:var(--gold)}
 #tip{min-height:48px;margin:6px auto 10px;max-width:24em}
+#cue{font-weight:700;margin-bottom:10px}
 #dots{display:flex;justify-content:center;gap:9px;height:12px}#dots i{width:11px;height:11px;border-radius:50%;background:#fff3ea40}#dots i.on{background:var(--gold)}
 #bar{height:6px;border-radius:3px;background:#35102c99;overflow:hidden;margin:16px 0 8px}#fill{height:100%;width:0;background:var(--gold)}
 #left{font-size:14px}
@@ -62,15 +60,15 @@ h1{font-size:32px}
 <path d="M174 314c10-8 18-10 26-5 8-5 16-3 26 5-8 13-17 17-26 17s-18-4-26-17z" fill="#c4506a"/><path d="M174 314c16 4 36 4 52 0" fill="none" stroke="#8f3049" stroke-width="2"/>
 <ellipse cx="136" cy="268" rx="24" ry="14" fill="#ef8f86" opacity=".4"/><ellipse cx="264" cy="268" rx="24" ry="14" fill="#ef8f86" opacity=".4"/>
 <g id="hands" fill="none" stroke-linecap="round"></g></svg>
-<section class="panel" id="home"><h1 data-z="随光" data-e="Glide"></h1><p data-z="跟着光点，给自己做 3 分钟面部按摩。" data-e="Follow the light for a three-minute face massage."></p>
-<div id="mode"></div><button class="go" id="start" data-z="开始" data-e="Start"></button>
+<section class="panel" id="home"><h1 data-z="随光" data-e="Glide"></h1><p data-z="跟着光点，给自己做 4 分半钟的面部按摩。" data-e="Follow the light for a four-and-a-half-minute face massage."></p>
+<button class="go" id="start" data-z="开始" data-e="Start"></button>
 <div class="row"><button id="how" data-z="手法和注意事项" data-e="How to and when not to"></button><a class="b app" href="../app/" hidden data-z="返回 APP" data-e="Back to the app"></a></div></section>
-<section class="panel" id="play" hidden><h2 id="name" aria-live="polite"></h2><p id="tip"></p><div id="dots"></div><div id="bar"><div id="fill"></div></div><div id="left"></div></section>
+<section class="panel" id="play" hidden><h2 id="name" aria-live="polite"></h2><p id="tip"></p><div id="cue"></div><div id="dots"></div><div id="bar"><div id="fill"></div></div><div id="left"></div></section>
 <section class="panel" id="end" hidden><h1 id="et"></h1><p id="er"></p><div id="stars"></div><button class="go" id="again"></button><div class="row"><button id="back" data-z="回到首页" data-e="Home"></button><a class="b app" href="../app/" hidden data-z="返回 APP" data-e="Back to the app"></a></div></section>
 <section class="panel" id="lock" hidden><h1 data-z="会员专属" data-e="Members only"></h1><p data-z="这是 The ONEA 会员的小游戏。请从 APP 登录后打开。" data-e="This is a game for The ONEA members. Please sign in and open it from the app."></p><a class="b go" href="../app/" data-z="打开 APP" data-e="Open the app"></a></section>
 </div>
 <section id="sheet" hidden><div>
-<h2 data-z="开始之前" data-e="Before you start"></h2><ul><li data-z="洗净双手和脸，抹上足够的面油或面霜，让手指滑得动。" data-e="Wash your hands and face, then use enough face oil or cream for easy slip."></li><li data-z="力道像摸花瓣，皮肤只是轻轻移动。眼周和脖子要更轻。" data-e="Use the pressure you would use on a petal. Go even lighter around the eyes and neck."></li><li data-z="脖子只走两侧，不按喉咙正中间。" data-e="On the neck, stay on the sides and never press the front of the throat."></li><li data-z="用刮痧板时放平贴着皮肤，先清洁再用。脸上不需要刮红。" data-e="Lay a clean gua sha board nearly flat. Your face should not turn red."></li></ul>
+<h2 data-z="开始之前" data-e="Before you start"></h2><ul><li data-z="洗净双手和脸，抹上厚厚一层按摩霜或面油。手滑不动，就再加。" data-e="Wash your hands and face, then apply a generous layer of massage cream or oil. Add more if your hands drag."></li><li data-z="脸颊和额头用稳稳的压力，感觉舒服、不疼。靠按压，不靠来回搓。" data-e="On the cheeks and forehead use steady pressure that feels good and never hurts. Press, do not rub."></li><li data-z="眼周和脖子只用最轻的力道。脖子走两侧，不按喉咙。" data-e="Around the eyes and on the neck, use your lightest touch. Stay on the sides of the neck, never the throat."></li><li data-z="一天最多一次。做完用温热的湿毛巾轻轻擦净。" data-e="Once a day at most. Finish by wiping gently with a warm damp towel."></li></ul>
 <h2 data-z="这些情况先别做" data-e="Skip it for now if"></h2><ul><li data-z="刚做完光子、微针或刷酸。等护理师说可以了再开始。" data-e="You have just had IPL, microneedling or a peel. Wait until your esthetician says it is fine."></li><li data-z="皮肤正在发炎、长红肿的痘、晒伤、起疹或有伤口。" data-e="Your skin is inflamed, sunburnt, broken out in sore spots or a rash, or has open cuts."></li><li data-z="最近打过针剂、填充，或做过面部手术。先问给你做的医生。" data-e="You have recently had injectables, fillers or facial surgery. Ask the provider who treated you first."></li><li data-z="容易淤青、在吃抗凝血药，或脖子、脸上有不明肿块。先问医生。" data-e="You bruise easily, take blood thinners, or have an unexplained lump on your face or neck. Ask your doctor first."></li><li data-z="过程中觉得疼、发热或头晕，就停下来。" data-e="Stop if you feel pain, heat or dizziness."></li></ul>
 <button class="go" id="close" data-z="知道了" data-e="Got it"></button></div></section>
 <script>{
@@ -79,22 +77,28 @@ const OPEN=false;
 const $=i=>document.getElementById(i),ps=new URLSearchParams(location.search);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const allowed=OPEN||(get('onea:gamepass')||0)>Date.now();
-// path on the right half of the drawing; the left hand is its mirror. 6 strokes of 4 s each
+// Right half of the drawing; the left hand is its mirror.
+// seg: [kind, path, seconds]  g = glide, h = press and hold, d = down past the ear to the collarbone
+const DN='C304 236 300 262 292 282C282 322 256 344 246 380C242 404 242 430 262 452',down=(x,y,t=2.6)=>['d',`M${x} ${y}${DN}`,t],lowDown=(x,y,t=2.4)=>['d',`M${x} ${y}C296 268 294 276 292 282C282 322 256 344 246 380C242 404 242 430 262 452`,t],hold=t=>['h','',t];
 const ST=[
-{z:'颈侧，向下',e:'Neck, downwards',tz:'从耳下滑到锁骨，只走两侧，最轻的力道。',te:'From below the ear to the collarbone. Sides only, lightest touch.',p:'M294 280C284 322 256 344 246 380C242 404 242 430 262 452'},
-{z:'下巴到耳下',e:'Chin to ear',tz:'沿着下颌线，慢慢滑到耳朵下面。',te:'Glide slowly along the jaw to just below the ear.',p:'M208 360C244 356 284 312 296 256'},
-{z:'嘴角到耳前',e:'Mouth to ear',tz:'从嘴角向外向上，嘴巴放松。',te:'Out and up from the corner of the mouth. Relax your lips.',p:'M234 316C258 310 284 280 298 236'},
-{z:'鼻翼到太阳穴',e:'Nose to temple',tz:'顺着颧骨下缘，往外往上带。',te:'Follow the underside of the cheekbone, out and up.',p:'M220 272C250 278 282 246 300 196'},
-{z:'眼下到太阳穴',e:'Under-eye to temple',tz:'用无名指，走在眼眶骨上，不拉扯。',te:'Use your ring finger on the bone below the eye. No tugging.',p:'M218 240C238 262 276 254 300 200'},
-{z:'眉心到太阳穴',e:'Brow to temple',tz:'从眉心向上，再向两边抚平额头。',te:'Up from between the brows, then out across the forehead.',p:'M208 184C206 146 250 138 278 172'},
-{z:'收尾，向下',e:'Finish, downwards',tz:'从太阳穴经过耳前，一路滑到锁骨。',te:'From the temple, past the ear and down to the collarbone.',p:'M300 184C312 226 302 258 294 280C284 322 256 344 246 380C242 404 242 430 262 452'}];
-const N=6,D=4,IN=3,LEN=IN+N*D,T=ST.length*LEN;
-let lang=['zh','en'].includes(ps.get('lang'))?ps.get('lang'):get('glide-lang')||(/^zh/i.test(navigator.language)?'zh':'en'),mode=get('glide-mode')==='board'?'board':'hand',t=0,run=false,view='',last=0,cur=-1,stroke=-2,beat=-1,sound=true,ac,lock,first=false,ended=null;
+{z:'准备，打开通道',e:'Warm up',tz:'四指并拢，从耳前轻轻滑到锁骨。',te:'Fingers together, glide lightly from the ear to the collarbone.',n:3,g:[down(300,196,3.6)]},
+{z:'额头',e:'Forehead',tz:'三指放在额头中央，向两边抚开，再滑到锁骨。',te:'Three fingers at the centre, smooth outwards, then down.',n:3,g:[['g','M206 152C236 140 264 148 284 176L300 198',2.8],down(300,198)]},
+{z:'眼周',e:'Around the eyes',tz:'用中指，沿眼眶骨走一圈，最轻的力道。',te:'Middle finger, one circle on the bone around the eye. Lightest touch.',n:3,g:[['g','M288 218C272 242 236 242 220 224',2],hold(.8),['g','M220 224C222 204 262 198 296 206',2],hold(.8),down(296,206)]},
+{z:'下巴到嘴角',e:'Chin and mouth',tz:'从下巴中央绕过嘴角，到鼻子下方，停一下。',te:'From the chin, around the mouth to below the nose. Pause.',n:3,g:[['g','M203 352C234 350 248 324 238 308C230 294 214 290 205 293',2.6],hold(1)]},
+{z:'鼻翼两侧',e:'Sides of the nose',tz:'中指在鼻翼旁上下轻滑，再向外带开。',te:'Slide up and down beside the nose, then sweep outwards.',n:3,g:[['g','M217 282L213 254L217 282L213 254L217 278',2.4],['g','M217 278C248 278 278 250 300 198',1.8],down(300,198)]},
+{z:'从下往上，托起脸颊',e:'Lift the cheeks',tz:'从下巴经过嘴角，推到鼻翼旁，停两秒，再向外。',te:'From the chin past the mouth to beside the nose. Hold, then out.',n:3,g:[['g','M204 356C240 346 252 312 234 282C227 268 223 256 224 248',2.6],hold(1.8),['g','M224 248C248 256 278 240 300 198',1.8],down(300,198)]},
+{z:'斜向上推，一次一边',e:'Diagonal lift, one side',tz:'一手扶住下巴，另一手从下颌斜推到鼻翼旁。',te:'Steady your chin with one hand. Push up from the jaw with the other.',n:4,one:1,g:[['g','M284 296C266 290 240 268 226 248',2.2],hold(1.8),['g','M226 248C250 256 278 240 300 198',1.8],down(300,198)]},
+{z:'颧骨下，向外',e:'Under the cheekbones',tz:'用掌根贴住鼻翼旁，沿颧骨慢慢向外推。',te:'With the heels of your hands, press slowly outwards.',n:3,g:[['g','M222 272C252 280 284 254 300 210',2.6],down(300,210)]},
+{z:'嘴角到耳前',e:'Mouth to ear',tz:'掌根放在嘴角旁，向斜上方带到耳前。',te:'Heels of the hands beside the mouth, lift up towards the ears.',n:3,g:[['g','M236 318C262 314 288 288 298 244',2.4],lowDown(298,244)]},
+{z:'下颌线，一次一边',e:'Jawline, one side',tz:'手掌托住下巴，沿下颌线滑到耳下。',te:'Cup your chin and glide along the jaw to below the ear.',n:4,one:1,g:[['g','M206 366C246 360 286 316 297 260',2.6],lowDown(297,260)]},
+{z:'收尾，慢慢呼吸',e:'Finish and breathe',tz:'从额头中央，一路抚到锁骨。',te:'From the forehead all the way down to the collarbone.',n:2,g:[['g','M206 152C236 140 264 148 284 176L300 198',3.2],down(300,198,3.4)]}];
+const IN=4,GAP=.7;let T=0;for(const s of ST){s.r=s.g.reduce((a,x)=>a+x[2],0)+GAP;s.t0=T;T+=s.len=IN+s.n*s.r}
+let lang=['zh','en'].includes(ps.get('lang'))?ps.get('lang'):get('glide-lang')||(/^zh/i.test(navigator.language)?'zh':'en'),t=0,run=false,view='',last=0,cur=-1,stroke=-2,beat=-1,sound=true,ac,lock,first=false,ended=null;
 const W=(z,e)=>lang==='zh'?z:e;
 const side=m=>`<g ${m?'transform="translate(400 0) scale(-1 1)"':''}><path class="tr" stroke="#fff8e0" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 9"/><path class="ln" stroke="#ffd35e" stroke-width="13" stroke-opacity=".6"/><circle class="gl" r="30" fill="url(#gl)" stroke="none"/><circle class="pt" r="9" fill="#fffdf0" stroke="#e0a040" stroke-width="2"/></g>`;
 $('hands').innerHTML=side(0)+side(1);
 const H=[...$('hands').children].map(g=>({g,tr:g.querySelector('.tr'),ln:g.querySelector('.ln'),gl:g.querySelector('.gl'),pt:g.querySelector('.pt')}));
-function setPath(i){for(const h of H){h.tr.setAttribute('d',ST[i].p);h.ln.setAttribute('d',ST[i].p);h.L=h.tr.getTotalLength()}}
+let drawn='';function setPath(p){if(p===drawn||!p)return;drawn=p;for(const h of H){h.tr.setAttribute('d',p);h.ln.setAttribute('d',p);h.L=h.tr.getTotalLength()}}
 // k: 0..1 along the path; a: brightness
 function light(k,a,on){H.forEach((h,i)=>{h.g.style.opacity=on[i]?1:.0;const q=h.tr.getPointAtLength(h.L*k);for(const c of[h.gl,h.pt]){c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.style.opacity=a}h.ln.style.opacity=a;h.ln.setAttribute('stroke-dasharray',h.L*k+' '+h.L*2)})}
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
@@ -103,24 +107,29 @@ const SC=[196,220,262,294,330,392,440,523],ME=[2,4,5,4,6,5,4,2,3,4,2,1,0,1,2,4];
 function pulse(b){if(b%4===0)[[131,196,330],[110,165,262],[147,220,349],[98,196,294]][(b>>2)%4].forEach((f,i)=>tone(f,4.6,[.1,.05,.035][i]));if(b%4!==3)tone(SC[ME[b%16]]*2,1.8,.05,'triangle')}
 function say(s){if(!sound||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=lang==='zh'?'zh-CN':'en-CA';u.rate=.9;u.volume=.9;speechSynthesis.speak(u)}catch{}}
 const hush=()=>{try{speechSynthesis.cancel()}catch{}};
-function words(){const i=Math.min(ST.length-1,t/LEN|0),s=ST[i],w=t-i*LEN,n=w<IN?-1:(w-IN)/D|0;
- $('name').textContent=W(s.z,s.e);
- const extra=mode==='board'?(n<3?W('先做一边。','One side first.'):W('换另一边。','Now the other side.')):W('两边一起。','Both sides together.');
- $('tip').textContent=W(s.tz,s.te)+(lang==='zh'?'':' ')+extra;
- $('dots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('');
- const r=Math.max(0,Math.ceil(T-t));$('left').textContent=W(`第 ${i+1} / ${ST.length} 步 · 还有 ${r/60|0}:${String(r%60).padStart(2,'0')}`,`Step ${i+1} of ${ST.length} · ${r/60|0}:${String(r%60).padStart(2,'0')} left`)}
-let sec=-1;
-function step(dt){t+=dt;if(t>=T)return finish();const i=t/LEN|0,w=t-i*LEN;
- if(i!==cur){cur=i;setPath(i);say(W(ST[i].z,ST[i].e)+(lang==='zh'?'。':'. ')+W(ST[i].tz,ST[i].te))}
- const n=w<IN?-1:(w-IN)/D|0;if(n!==stroke){stroke=n;if(mode==='board'&&n===3)say(W('换另一边','Other side'))}
- const on=mode==='board'?(n<3?[1,0]:[0,1]):[1,1];
- if(w<IN)light(ease(w/IN),.35,on);else{const u=(w-IN)%D/D;u<.76?light(ease(u/.76),1,on):light(1,Math.max(0,1-(u-.76)/.14),on)}
+// where are we: step, repetition (-1 = getting ready), segment, 0..1 inside it
+function at(){let i=ST.findIndex(s=>t<s.t0+s.len);if(i<0)i=ST.length-1;const s=ST[i],w=t-s.t0-IN;if(w<0)return{i,s,n:-1,k:0};const n=Math.min(s.n-1,w/s.r|0);let u=w-n*s.r;for(let k=0;k<s.g.length;k++){if(u<s.g[k][2])return{i,s,n,k,u:u/s.g[k][2]};u-=s.g[k][2]}return{i,s,n,k:-1,u:u/GAP}}
+const CUE={g:['跟着光滑动','Follow the light'],h:['轻按，停住','Press and hold'],d:['滑到锁骨','Down to the collarbone']};
+function words(){const a=at(),s=a.s;$('name').textContent=W(s.z,s.e);$('tip').textContent=W(s.tz,s.te);
+ $('dots').innerHTML=Array.from({length:s.n},(_,k)=>`<i class="${k<=a.n?'on':''}"></i>`).join('');
+ $('cue').textContent=a.n<0?W('手放好，准备','Hands in place'):a.k<0?W('再来','And again'):W(...CUE[s.g[a.k][0]]);
+ const r=Math.max(0,Math.ceil(T-t));$('left').textContent=W(`第 ${a.i+1} / ${ST.length} 步 · 还有 ${r/60|0}:${String(r%60).padStart(2,'0')}`,`Step ${a.i+1} of ${ST.length} · ${r/60|0}:${String(r%60).padStart(2,'0')} left`)}
+let sec=-1,mark='';
+function step(dt){t+=dt;if(t>=T)return finish();const a=at(),s=a.s;
+ if(a.i!==cur){cur=a.i;say(W(s.z,s.e)+(lang==='zh'?'。':'. ')+W(s.tz,s.te))}
+ const on=s.one?(a.n<s.n/2?[1,0]:[0,1]):[1,1];
+ if(s.one&&a.n===s.n/2&&stroke!==a.n)say(W('换另一边','Other side'));stroke=a.n;
+ const path=k=>{while(k>0&&!s.g[k][1])k--;return s.g[k][1]};
+ if(a.n<0){setPath(s.g[0][1]);light(0,.45+.35*Math.sin(t*4),on)}
+ else if(a.k<0)light(1,Math.max(0,1-a.u*1.6),on);
+ else{setPath(path(a.k));const h=s.g[a.k][0]==='h';light(h?1:ease(a.u),1,on);for(const x of H)x.gl.setAttribute('r',h?30+12*Math.sin(a.u*Math.PI):30)}
+ const m=a.i+'/'+a.n+'/'+a.k;if(m!==mark){mark=m;if(a.k>=0&&a.n>=0&&s.g[a.k][0]==='h')tone(784,1.4,.05);words()}
  const b=t|0;if(b!==beat){beat=b;pulse(b)}if((t*2|0)!==sec){sec=t*2|0;words()}$('fill').style.width=t/T*100+'%'}
 function idle(n){const k=n/1000%5/5;light(k<.75?ease(k/.75):1,k<.75?.9:Math.max(0,.9-(k-.75)*5),[1,1])}
 function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(run)step(dt);else if(view==='home'){matchMedia('(prefers-reduced-motion:reduce)').matches?light(.6,.9,[1,1]):idle(n)}requestAnimationFrame(loop)}
-function show(v){view=v;for(const k of['home','play','end','lock'])$(k).hidden=k!==v;$('logo').hidden=$('lang').hidden=v==='play';$('snd').hidden=$('pau').hidden=v!=='play';if(v==='home'){setPath(3);cur=-1}if(v==='end'||v==='lock')light(0,0,[0,0])}
+function show(v){view=v;for(const k of['home','play','end','lock'])$(k).hidden=k!==v;$('logo').hidden=$('lang').hidden=v==='play';$('snd').hidden=$('pau').hidden=v!=='play';if(v==='home'){setPath(ST[7].g[0][1]);cur=-1}if(v==='end'||v==='lock')light(0,0,[0,0])}
 function wake(){try{ac=ac||new(window.AudioContext||webkitAudioContext);ac.resume()}catch{}navigator.wakeLock?.request('screen').then(w=>{lock?.release();lock=w}).catch(()=>{})}
-function begin(){wake();t=0;cur=-1;stroke=-2;beat=-1;sec=-1;run=true;show('play');words()}
+function begin(){wake();t=0;cur=-1;stroke=-2;beat=-1;sec=-1;mark='';run=true;show('play');words()}
 function pause(){if(!run)return;run=false;hush();ended='pause';endText();show('end')}
 function finish(){run=false;hush();lock?.release().catch(()=>{});lock=null;t=0;put('glide-n',(get('glide-n')||0)+1);ended='done';endText();show('end');tone(523,2,.08);tone(659,2.4,.06)}
 function endText(){if(!ended)return;const n=get('glide-n')||0,lit=n?((n-1)%7)+1:0,d=ended==='done';
@@ -128,10 +137,8 @@ function endText(){if(!ended)return;const n=get('glide-n')||0,lit=n?((n-1)%7)+1:
  $('er').textContent=d?(lit===7?W('七颗星全亮了，谢谢你好好照顾自己。','All seven stars are lit. Lovely work.'):W(`点亮第 ${lit} 颗星。什么时候想做，再回来。`,`Star ${lit} is lit. Come back whenever you like.`)):W('准备好了再继续。','Carry on when you are ready.');
  $('stars').innerHTML=d?Array.from({length:7},(_,i)=>`<svg viewBox="0 0 24 24"><path d="M12 1.5c1.2 6.4 4 9.300 10.500 10.500-6.500 1.200-9.300 4.100-10.500 10.500-1.200-6.400-4-9.300-10.500-10.500 6.500-1.200 9.300-4.100 10.500-10.500z" fill="${i<lit?'#ffd98a':'#fff3ea33'}"/></svg>`).join(''):'';
  $('again').textContent=d?W('再做一次','Do it again'):W('继续','Continue')}
-function modes(){$('mode').innerHTML=[['hand','用手指','Fingers','两边一起做','Both sides at once'],['board','用刮痧板','Gua sha board','一次做一边','One side at a time']].map(m=>`<button data-m="${m[0]}" aria-pressed="${m[0]===mode}"><b>${W(m[1],m[2])}</b><small>${W(m[3],m[4])}</small></button>`).join('')}
 const sndText=()=>$('snd').textContent=sound?W('声音：开','Sound: on'):W('声音：关','Sound: off');
-function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';$('lang').textContent=l==='zh'?'English':'中文';document.querySelectorAll('[data-z]').forEach(e=>e.textContent=l==='zh'?e.dataset.z:e.dataset.e);modes();sndText();endText()}
-$('mode').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;put('glide-mode',mode);modes()}};
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';$('lang').textContent=l==='zh'?'English':'中文';document.querySelectorAll('[data-z]').forEach(e=>e.textContent=l==='zh'?e.dataset.z:e.dataset.e);sndText();endText()}
 const sheet=()=>{$('sheet').hidden=false;$('sheet').scrollTop=0};
 $('start').onclick=()=>{if(get('glide-seen'))return begin();first=true;sheet()};$('how').onclick=()=>{first=false;sheet()};
 $('close').onclick=()=>{$('sheet').hidden=true;put('glide-seen',1);if(first){first=false;begin()}};
@@ -141,5 +148,5 @@ $('snd').onclick=()=>{sound=!sound;if(!sound)hush();sndText()};
 $('lang').onclick=()=>{setLang(lang==='zh'?'en':'zh');put('glide-lang',lang)};
 document.querySelectorAll('.app').forEach(a=>a.hidden=!ps.has('app'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-setPath(3);setLang(lang);show(allowed?'home':'lock');requestAnimationFrame(n=>{last=n;loop(n)});
+setPath(ST[7].g[0][1]);setLang(lang);show(allowed?'home':'lock');requestAnimationFrame(n=>{last=n;loop(n)});
 }</script></body></html>
