@@ -9,9 +9,9 @@
 <link rel="icon" href="../app/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400&family=Noto+Serif+SC:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600&display=swap">
 <style>
-:root{--bg:#F7F6F2;--card:#FBFAF7;--sand:#D9D2C4;--line:#E4DED2;--soft:#EFEBE3;--ink:#1E1E1E;--mute:#6b665c;--warm:#A27B55;--err:#A0533F;
+:root{--bg:#F7F6F2;--card:#FBFAF7;--sand:#D9D2C4;--line:#E4DED2;--soft:#EFEBE3;--ink:#1E1E1E;--mute:#6b665c;--mid:#4d483f;--pale:#787165;--warm:#A27B55;--tip:#8A623D;--err:#A0533F;
   --serif:"Noto Serif SC","Songti SC",Georgia,serif;--disp:"Italiana","Cormorant Garamond",Georgia,serif;--sans:"Jost","Helvetica Neue",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.7 var(--serif);-webkit-text-size-adjust:100%}
@@ -48,17 +48,37 @@ html[data-lang=en] h1{font:400 34px/1.2 var(--disp)}
 .tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warm);margin-left:6px;vertical-align:middle}
 .catnote{font:300 12.5px/1.7 var(--sans);color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 13px;margin-bottom:12px}
-.svc{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:16px 16px 16px 48px;border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.svc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 13px;padding:15px 16px 15px 49px;border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:10px;cursor:pointer;transition:.15s}
 .svc.on{border-color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
 .svc::before{content:"";position:absolute;left:16px;top:18px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mute);box-sizing:border-box;background:transparent}
 .svc.on::before{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23F7F6F2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
-.svc .n{font:400 16px/1.45 var(--serif)}
-html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
-.svc .p{font:400 16px var(--sans);text-align:right;white-space:nowrap}
-.svc .d{font:300 12.5px/1.6 var(--sans);color:var(--mute);grid-column:1/-1}
-.svc .m{font:300 12.5px var(--sans);color:var(--mute);text-align:right}
-.svc .tag{display:inline-block;font:400 11px var(--sans);color:var(--warm);border:1px solid #e2d3c3;border-radius:99px;padding:1px 8px;margin-top:4px}
-.svc .p s{color:var(--mute);font-size:13px;margin-right:4px}
+/* 主次：分组标题 > 护理名和价格 > 适合谁 > 副名和时长 > 护理内容 */
+.grp{font:600 21px/1.4 var(--serif);letter-spacing:.04em;margin:36px 0 12px}
+html[data-lang=en] .grp{font:400 27px/1.2 var(--disp);letter-spacing:0}
+.svc .n{font:600 17.5px/1.45 var(--serif)}
+.svc .n em{font:300 14px var(--serif);color:var(--mid);white-space:nowrap}
+html[data-lang=en] .svc .n{font:500 17.5px/1.35 var(--sans)}
+.svc .fit{font:400 14.5px/1.55 var(--sans);color:var(--mid);margin-top:3px}
+.svc .p{font:500 17px/1.5 var(--sans);text-align:right;white-space:nowrap}
+.svc .m{font:300 13px/1.6 var(--sans);color:var(--pale)}
+.svc .d{font:300 13.5px/1.65 var(--sans);color:var(--mute);grid-column:1/-1;margin-top:3px}
+.svc .d.inc{border-top:1px solid var(--line);margin-top:11px;padding-top:10px}
+.svc .d.tip{font-weight:400;color:var(--tip)}
+.svc .tag{display:inline-block;font:400 13px/1.5 var(--sans);color:var(--tip);border:1px solid #e2d3c3;border-radius:12px;padding:2px 10px;margin-top:5px}
+.svc.tbd{background:var(--soft);border-color:var(--sand);margin-top:28px}
+.svc.tbd.on{background:#fff;border-color:var(--ink)}
+.pair{margin:-2px 0 14px 33px}
+.pair>small{display:block;font:400 13px/1.5 var(--sans);color:var(--mute);margin-bottom:5px}
+.pair button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;margin-bottom:6px;font:400 14px/1.5 var(--sans);color:var(--ink);text-align:left;cursor:pointer}
+.pair button>span:last-child{flex:none}
+.pair button small{font:300 13px var(--sans);opacity:.75;margin-right:8px}
+.pair button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.again{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--sand);border-radius:14px;padding:12px 16px;margin-top:4px;color:var(--ink);text-align:left;cursor:pointer}
+.again small{display:block;font:300 13px/1.5 var(--sans);color:var(--mute)}
+.again b{font:500 16px/1.45 var(--serif)}
+html[data-lang=en] .again b{font-family:var(--sans)}
+.again i{flex:none;font:400 14px var(--sans);border:1px solid var(--ink);border-radius:99px;padding:8px 14px}
+.svc .p s{color:var(--mute);font-weight:300;font-size:13px;margin-right:4px}
 
 /* date & time */
 /* party: me + a friend */
@@ -102,9 +122,6 @@ html[data-lang=en] .svc .n{font-family:var(--disp);font-size:19px}
 .summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:22px;font-family:var(--sans)}
 .summary .when{font:400 16px/1.5 var(--serif);margin-bottom:8px}
 .summary .li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#3c3934;padding:3px 0}
-.ledup{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0 16px;font:300 13px/1.7 var(--sans);color:#3c3934}
-.ledup .lb{display:inline-block;margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:400 13px var(--sans);color:#3c3934;cursor:pointer}
-.ledup.on .lb{background:#3c3934;color:#fff;border-color:#3c3934}
 .summary .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14px}
 .policy{font:300 12.5px/1.75 var(--sans);color:var(--mute);background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 .agree{display:flex;gap:10px;align-items:flex-start;font:300 13.5px/1.6 var(--sans);cursor:pointer}
@@ -145,8 +162,8 @@ body.s3{padding-bottom:170px}
   <div class="top"><a href="https://theonea.ca" class="logo" style="color:inherit;text-decoration:none">THE ONEA</a><button class="lang" id="lt" type="button">EN</button></div>
   <div class="paycard" id="invnote" hidden style="margin:4px 0 14px"></div>
   <div class="paycard" id="refnote" hidden style="margin:4px 0 14px"><span><span class="zh">朋友邀请你来 THE ONEA · 首次到店护理减 $10</span><span class="en">A friend invited you to THE ONEA · $10 off your first visit</span><small style="display:block;font-size:12px;opacity:.75;margin-top:2px"><span class="zh">邀请已自动记录，不用另外填写介绍人。仅限首次到店，不与其他优惠叠加。</span><span class="en">Your invite is saved automatically — no need to add a referral name. First visit only; can't be combined with other offers.</span></small></span></div>
-  <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
-  <div class="steplabels" id="steplabels"><span><span class="zh">选护理</span><span class="en">Treatment</span></span><span><span class="zh">选时间</span><span class="en">Time</span></span><span><span class="zh">填资料</span><span class="en">Details</span></span><span><span class="zh">付定金</span><span class="en">Deposit</span></span></div>
+  <div class="steps" id="steps"><span class="on"></span><span></span><span></span><span></span></div>
+  <div class="steplabels" id="steplabels"><span class="now"><span class="zh">选护理</span><span class="en">Treatment</span></span><span><span class="zh">选时间</span><span class="en">Time</span></span><span><span class="zh">填资料</span><span class="en">Details</span></span><span><span class="zh">付定金</span><span class="en">Deposit</span></span></div>
 
   <!-- STEP 1 -->
   <div id="s1">
@@ -176,7 +193,6 @@ body.s3{padding-bottom:170px}
     <h1><span class="zh">填写资料</span><span class="en">Your details</span></h1>
     <p class="lead"><span class="zh">只用于预约联系。</span><span class="en">Used only to arrange your visit.</span></p>
     <div class="summary" id="sum3"></div>
-    <div id="ledup"></div>
     <p id="prenote" class="sub" style="font-size:13px;margin:0 0 14px" hidden><span class="zh">已带入你在 app 里的资料，可以修改。</span><span class="en">Filled in from your app profile. You can edit it.</span></p>
     <div class="f" data-k="name"><label><span class="zh">姓名</span><span class="en">Name</span> <i>*</i></label><input id="i-name" autocomplete="name"></div>
     <div class="f" data-k="phone"><label><span class="zh">手机号</span><span class="en">Phone</span> <i>*</i></label><input id="i-phone" type="tel" autocomplete="tel" placeholder="519 555 0123"></div>
@@ -232,12 +248,50 @@ const DAYS_AHEAD = Number(CFG.memberDaysAhead) || 42, PUBLIC_DAYS = Number(CFG.p
 const HOURS = {2:["11:00","19:00"],3:["11:00","19:00"],4:["11:00","19:00"],5:["10:00","20:00"],6:["10:00","20:00"],7:["10:00","20:00"]}; // ISO 周几，周一休息
 const DEPOSIT = CFG.depositAmount || 30;
 const CATS = [
-  {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial"], note:null},
+  {k:"facial", zh:"面部护理", en:"Facials", cats:["first","facial","tbd"], note:null},
   {k:"addon", zh:"加选护理", en:"Add-ons", cats:["addon","check"], note:{zh:"加选护理可单独预约；搭配面部护理一起预约，每项立减 $10（搭配价，不算优惠，可再用一项优惠）。皮肤检测需搭配一项护理预约。专业皮肤分析：新客的初见已包含，会员每季免费一次，到店按身份结算。",en:"Add-ons can be booked on their own. With a facial, each add-on is $10 off — a pairing price, not an offer. The skin check is booked together with a treatment. Skin analysis: included in the First Visit, free once a season for members; settled at the studio."}},
   {k:"ipl", zh:"超光子", en:"IPL Photofacial", cats:["ipl"], note:{zh:"第一次做光子：请先预约免费的「光子面诊 + 光斑测试」（含专业皮肤分析），回家观察 1–2 天没有不适，再预约完整护理。定金可抵扣之后的光子护理；如果评估后皮肤暂不适合做光子，定金可转用于其他护理。时长为参考时间，实际通常更短。",en:"First time with IPL? Book the free IPL Consultation & Patch Test first (includes a professional skin analysis). If your skin is comfortable after 1–2 days, book your full treatment; your deposit goes toward it. If your skin isn’t suited to IPL, the deposit can go toward another treatment instead. Times are estimates — sessions are usually shorter."}},
   {k:"dpl", zh:"DPL 脱毛", en:"DPL hair removal", cats:["dpl"], note:{zh:"第一次做脱毛：请先单独预约免费的「DPL 脱毛光斑测试」，至少观察 48 小时没有不适，再预约正式护理。定金可抵扣之后的正式护理。可同时选多个部位。价格包含双侧（如适用）。时长为参考时间，实际通常更短。",en:"First time? Please book the free DPL Patch Test on its own first, watch your skin for at least 48 hours, then book your full session. Your deposit goes toward it. Select several areas if you like. Prices include both sides. Times are estimates — sessions are usually shorter."}},
   {k:"body", zh:"身体护理", en:"Body care", cats:["body"], note:{zh:"仅限女性客户。",en:"Female clients only."}},
 ];
+
+/* ---------- 面部护理菜单 ----------
+   分组、顺序、「适合谁」和推荐搭配在这里改；名称、价格、时长、护理内容仍在后台改。
+   顺序：每组按每小时收入（含 30 分钟整理）从高到低。没写进来的新面部护理会自动排在最后一组。 */
+const GROUPS = [
+  {zh:"第一次来", en:"First visit", ids:["first_visit"]},
+  {zh:"放松与重要日子", en:"Rest and special days", ids:["pola_black","final_frame","slow_release"]},
+  {zh:"针对性改善", en:"Focused care", ids:["microneedling","sculpture","blue_room","clearing"]},
+  {zh:"日常养护", en:"Everyday skin care", ids:["water_study","soft_focus","even_light","clean_slate"]},
+];
+const TBD_ID = "tbd_treatment";
+const FIT = {
+  first_visit:["想先了解皮肤，再决定怎么护理","Get to know your skin first, then choose the care"],
+  pola_black:["想给自己一次更完整的滋养和放松","For a fuller treat of rich care and rest"],
+  final_frame:["约会、拍照、聚会前，准备好状态","Look your best for a date, a photo day or a celebration"],
+  slow_release:["最近有点累，想安静地休息一下","For when you're tired and want quiet time"],
+  microneedling:["想有针对性地改善肤质和细纹","For focused work on texture and fine lines"],
+  sculpture:["想关注面颈紧致和轮廓线条","For firmer-looking contours on the face and neck"],
+  blue_room:["皮肤容易泛红，想要温和舒缓","For skin that flushes easily and needs gentle calm"],
+  clearing:["容易长痘，需要清洁和镇静","For breakout-prone skin that needs clearing and calm"],
+  water_study:["皮肤干燥、紧绷，上妆容易起皮","For skin that feels dry, tight or flaky under makeup"],
+  soft_focus:["想让皮肤摸起来更柔软细腻","For skin that feels softer and smoother"],
+  even_light:["想让肤色看起来更透亮均匀","For a brighter, more even look"],
+  clean_slate:["容易出油、有黑头，想更清爽","For oilier skin and blackheads, and a fresher feel"],
+  [TBD_ID]:["还不确定，到店再决定","Not sure yet? Decide in studio"],
+};
+const TIP = {   // 选中后才显示的提醒；后台填了备注的项目，备注也会显示
+  microneedling:["到店会先看看皮肤。如果今天不适合，会为你推荐更合适的护理。","We'll look at your skin first. If it isn't the right day for it, we'll suggest something that suits you better."],
+  [TBD_ID]:["做之前先和你确认项目和价格。光子需先做光斑测试，不能当天做。","We confirm the treatment and price with you before starting. IPL needs a patch test first, so it can't be done the same day."],
+};
+const PAIR = {   // 推荐搭配：护理里已包含的不重复推荐；微针当天不推眼周和唇部
+  first_visit:["add_led","add_eye","add_hand"], pola_black:["add_eye_pola","add_lip","add_hand"], final_frame:["add_led","add_lip","add_neck"],
+  slow_release:["add_eye","add_lip","add_hand"], microneedling:["add_hand","add_neck","add_neck_pola"], sculpture:["add_eye","add_lip","add_hand"],
+  blue_room:["add_led","add_neck","add_hand"], clearing:["add_eye","add_neck","add_hand"], water_study:["add_led","add_eye","add_lip"],
+  soft_focus:["add_eye","add_lip","add_neck"], even_light:["add_eye","add_neck","add_hand"], clean_slate:["add_led","add_eye","add_neck"],
+  [TBD_ID]:["add_led","add_eye","add_hand"],
+};
+const FACE = ["first","facial","tbd"];   // 一次只选一个；搭配加选每项减 $10
 
 const $ = s => document.querySelector(s);
 const h = document.documentElement;
@@ -289,7 +343,7 @@ const state = { step:1, services:[], sel:[], tab:"facial", busy:[], day:null, st
 state.sel = state.sels[0];   // state.sel 永远指向正在选的那一位
 
 /* ---------- STEP 1 ---------- */
-const facialIn = arr => arr.some(id => ["first","facial"].includes(svc(id).cat));
+const facialIn = arr => arr.some(id => FACE.includes(svc(id).cat));
 const mainIn = arr => arr.some(id => !["shelf","check"].includes(svc(id).cat));   // Shelf Edit / 皮肤检测必须搭配一项护理（加选护理可单独约）
 const shelfAloneIn = arr => arr.length>0 && !mainIn(arr);   // 只选了 Shelf Edit / 皮肤检测
 const hasFacial = () => facialIn(state.sel);
@@ -316,27 +370,62 @@ function renderTabs(){
   const c = CATS.find(c=>c.k===state.tab);
   $("#catnote").innerHTML = c.note ? `<div class="catnote">${bi(c.note.zh,c.note.en)}</div>` : "";
 }
+const nameZh = s => FIT[s.id] ? esc(s.name_zh).replace(/(?: · | (?=抗衰护理$))(.+)$/, " <em>$1</em>") : esc(s.name_zh);
+function card(s){
+  const on = state.sel.includes(s.id), p = priceOf(s), disc = p !== Number(s.price), tbd = s.id===TBD_ID;
+  const face = FACE.includes(s.cat), open = !face || on, fit = FIT[s.id], tip = TIP[s.id];   // 面部护理：选中才展开内容
+  const note = s.note_zh ? bi(esc(s.note_zh),esc(s.note_en||s.note_zh)) : "";
+  const recs = on && face ? [...new Set((PAIR[s.id]||[]).concat(state.sel.filter(id=>svc(id).cat==="addon")))].map(svc).filter(Boolean) : [];
+  return `<div class="svc ${on?"on":""} ${tbd?"tbd":""}" data-id="${esc(s.id)}" role="button" tabindex="0" aria-pressed="${on}">
+      <div><div class="n">${tbd ? bi("让 Rina 帮我选","Let Rina choose with me") : bi(nameZh(s),esc(s.name_en||s.name_zh))}</div>${fit?`<div class="fit">${bi(...fit)}</div>`:""}</div>
+      <div class="p">${disc?`<s>${money(s.price)}</s>`:""}${tbd ? bi(money(p)+" 起","From "+money(p)) : priceTag(p, s.price_from)}<div class="m">${["ipl","dpl"].includes(s.cat) ? bi(`参考 ${s.minutes} min`,`~${s.minutes} min`) : `${s.minutes} min`}</div></div>
+      ${open && !tbd && (s.desc_zh||s.desc_en)?`<div class="d ${face?"inc":""}">${bi(esc(s.desc_zh||s.desc_en),esc(s.desc_en||s.desc_zh))}</div>`:""}
+      ${note && (!face || s.cat==="first") ? `<div class="d"><span class="tag">${note}</span></div>` : note && open ? `<div class="d tip">${note}</div>` : ""}
+      ${tip && open ? `<div class="d tip ${tbd?"inc":""}">${bi(...tip)}</div>` : ""}
+    </div>${recs.length ? `<div class="pair"><small>${bi("推荐搭配 · 已减 $10","Recommended add-ons · $10 off applied")}</small>${recs.map(a => `<button type="button" data-id="${esc(a.id)}" class="${state.sel.includes(a.id)?"on":""}" aria-pressed="${state.sel.includes(a.id)}"><span>${bi(esc(a.name_zh),esc(a.name_en||a.name_zh))}</span><span><small>${a.minutes} min</small>${money(priceIn(a,state.sel))}</span></button>`).join("")}</div>` : ""}`;
+}
+/* 上次护理：只读这台手机上已登录 The ONEA app 的资料（30 天内）；光子、脱毛、微针、初见不提供一键再约 */
+function lastVisit(){
+  try {
+    const g = k => JSON.parse(localStorage.getItem("onea:" + k) || "null"), s = g("session");
+    if (!s || !s.phone || !s.at || Date.now() - s.at > 30 * 864e5) return [];
+    const h = (((g("cache") || {}).data || {}).history || []).filter(x => x && x.date && x.name);
+    const d = h.reduce((m,x) => x.date > m ? x.date : m, "");
+    const ids = h.filter(x => x.date === d).map(x => state.services.find(s => s.name_zh === x.name.zh || (s.name_en && s.name_en === x.name.en)))
+      .filter(s => s && ["facial","body","addon"].includes(s.cat) && s.id !== "microneedling").map(s => s.id);
+    const f = ids.find(id => svc(id).cat === "facial");
+    return [...new Set(ids)].filter(id => svc(id).cat !== "facial" || id === f).slice(0,6);
+  } catch (e) { return []; }
+}
+function againCard(){
+  const ids = state.who===0 ? lastVisit() : []; if (!ids.length) return "";
+  const on = ids.every(id => state.sel.includes(id)), t = totalsOf(ids);
+  return `<button type="button" class="again" data-again="1"><span><small>${bi("上次护理","Last treatment")}</small><b>${bi(ids.map(id=>esc(svc(id).name_zh.split(" · ")[0])).join(" + "),ids.map(id=>esc(svc(id).name_en||svc(id).name_zh)).join(" + "))}</b><small>${money(t.price)}${t.from?"+":""} · ${t.min} min</small></span><i>${on ? bi("已选","Selected") : bi("再约一次","Book again")}</i></button>`;
+}
 function renderSvcs(){
   const c = CATS.find(c=>c.k===state.tab);
   const list = state.services.filter(s=>c.cats.includes(s.cat));
-  $("#svcs").innerHTML = list.map(s => {
-    const on = state.sel.includes(s.id), p = priceOf(s), disc = p !== Number(s.price);
-    return `<div class="svc ${on?"on":""}" data-id="${esc(s.id)}" role="button" tabindex="0" aria-pressed="${on}">
-      <div class="n">${bi(esc(s.name_zh),esc(s.name_en))}</div>
-      <div class="p">${disc?`<s>${money(s.price)}</s>`:""}${priceTag(p, s.price_from)}</div>
-      ${s.desc_zh||s.desc_en?`<div class="d">${bi(esc(s.desc_zh||s.desc_en),esc(s.desc_en||s.desc_zh))}</div>`:""}
-      <div class="d" style="grid-column:auto">${s.note_zh?`<span class="tag">${bi(esc(s.note_zh),esc(s.note_en||s.note_zh))}</span>`:""}</div>
-      <div class="m">${["ipl","dpl"].includes(s.cat) ? bi(`参考 ${s.minutes} min`,`~${s.minutes} min`) : `${s.minutes} min`}</div>
-    </div>`;
-  }).join("") || `<div class="empty">${bi("暂无可预约项目","Nothing available here yet")}</div>`;
+  if (state.tab === "facial" && list.length) {
+    const known = GROUPS.flatMap(g=>g.ids), extra = list.filter(s=>s.id!==TBD_ID && !known.includes(s.id)), tbd = list.find(s=>s.id===TBD_ID);
+    $("#svcs").innerHTML = againCard() + GROUPS.map((g,i) => {
+      const items = g.ids.map(id=>list.find(s=>s.id===id)).filter(Boolean).concat(i===GROUPS.length-1 ? extra : []);
+      return items.length ? `<h2 class="grp">${bi(g.zh,g.en)}</h2>${items.map(card).join("")}` : "";
+    }).join("") + (tbd ? card(tbd) : "");
+    return;
+  }
+  $("#svcs").innerHTML = list.map(card).join("") || `<div class="empty">${bi("暂无可预约项目","Nothing available here yet")}</div>`;
 }
 $("#tabs").onclick = e => { const b=e.target.closest("[data-tab]"); if(!b) return; state.tab=b.dataset.tab; renderTabs(); renderSvcs(); };
 $("#svcs").onclick = e => {
-  const el = e.target.closest(".svc"); if(!el) return;
+  if (e.target.closest("[data-again]")) {   // 再约一次：直接换成上次的项目
+    state.sel = lastVisit(); state.sels[state.who] = state.sel; state.start = null;
+    renderTabs(); renderSvcs(); renderWho(); renderBar(); return;
+  }
+  const el = e.target.closest("[data-id]"); if(!el) return;
   const id = el.dataset.id, s = svc(id), i = state.sel.indexOf(id);
   if (i>-1) state.sel.splice(i,1);
   else {
-    if (["first","facial"].includes(s.cat)) state.sel = state.sel.filter(x=>!["first","facial"].includes(svc(x).cat)); // 一次一个面部护理
+    if (FACE.includes(s.cat)) state.sel = state.sel.filter(x=>!FACE.includes(svc(x).cat)); // 一次一个面部护理
     if (s.cat === "dpl") {   // 光斑测试和正式脱毛不能同一次做
       const keep = state.sel.filter(x => svc(x).cat !== "dpl" || (x === "dpl_patch") === (id === "dpl_patch"));
       if (keep.length < state.sel.length) { state.sel = keep; toast(L==="zh"?"光斑测试和正式脱毛要分两次预约":"The patch test and full session need separate visits"); }
@@ -373,7 +462,7 @@ $("#who").onclick = e => {
   state.who = +b.dataset.who; state.sel = state.sels[state.who];
   renderWho(); renderTabs(); renderSvcs(); renderBar();
 };
-$("#svcs").onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); } };
+$("#svcs").onkeydown = e => { if(!e.target.classList.contains("svc")) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.target.click(); } };
 
 /* ---------- STEP 2 ---------- */
 function dayList(){
@@ -445,35 +534,6 @@ function summaryHTML(){
     ${people().map(block).join("")}
     <div class="tot"><span>${two ? bi(`2 位 · 共约 ${t.min} 分钟`,`2 guests · about ${t.min} min`) : bi(`约 ${t.min} 分钟`,`About ${t.min} min`)}</span><span>${bi("合计","Total")} ${money(t.price)}${t.from?"+":""}</span></div>`;
 }
-/* 选了本身含 LED 的护理：结账前提醒一下，可以加选 LED 光疗延长时间 */
-const LED_ID = "add_led";
-const ledIn = arr => arr.find(id => id!==LED_ID && /LED/i.test(svc(id)?.desc_zh||""));
-function renderLedUp(){
-  const led = svc(LED_ID), two = state.party===2;
-  $("#ledup").innerHTML = !led || !led.active ? "" : people().map((arr,i) => {
-    const base = ledIn(arr); if (!base) return "";
-    const on = arr.includes(LED_ID), p = priceIn(led, arr.includes(LED_ID) ? arr : arr.concat(LED_ID));
-    return `<div class="ledup ${on?"on":""}">${two ? `<b>${i ? bi("朋友","Friend") : bi("我","Me")}</b> · ` : ""}${bi(
-      `「${esc(svc(base).name_zh)}」已包含 LED 光疗。想再延长 ${led.minutes} 分钟 LED 光疗吗？`,
-      `${esc(svc(base).name_en||svc(base).name_zh)} already includes LED light therapy. Would you like ${led.minutes} more minutes of LED?`)}<br>
-      <button type="button" class="lb" data-led="${i}">${on ? bi(`✓ 已延长 LED 光疗 · ${money(p)}（点此取消）`,`✓ LED extended · ${money(p)} (tap to remove)`) : bi(`延长 LED 光疗 · +${led.minutes} min · ${money(p)}`,`Extend LED · +${led.minutes} min · ${money(p)}`)}</button></div>`;
-  }).join("");
-}
-$("#ledup").onclick = e => {
-  const b = e.target.closest("[data-led]"); if (!b) return;
-  const arr = state.sels[+b.dataset.led], j = arr.indexOf(LED_ID);
-  if (j > -1) arr.splice(j,1);
-  else {
-    if (arr.length >= 6) return toast(L==="zh"?"一次最多选 6 项":"Up to 6 items per visit");
-    arr.push(LED_ID);
-    const d = DAYS.find(x=>x.key===state.day);
-    if (totalsOf(arr).min > 300 || !d || !slotsFor(d).includes(state.start)) {
-      arr.pop();
-      return toast(L==="zh"?"这个时间后面已有预约，延长不了。可以返回上一步换个时间。":"The time after yours is taken, so we can't extend. Go back to pick another time.");
-    }
-  }
-  renderStep3(); renderBar();
-};
 // 在 The ONEA app 里登录过（同一台设备、30 天内）：自动带入姓名、手机号、邮箱；已经填了的不覆盖
 let prefilled = false;
 function prefill(){
@@ -489,7 +549,6 @@ function prefill(){
 function renderStep3(){
   prefill();
   $("#sum3").innerHTML = summaryHTML();
-  renderLedUp();
   $("#friendf").hidden = state.party!==2;
   if (state.party===2) { $("#policy").innerHTML = bi(
     `两位各需支付 $${DEPOSIT} 定金，共 $${DEPOSIT*2}，可分别抵扣两位的护理费用。提交后请在 <b>1 小时内</b>通过 Interac e-Transfer 一次付清，否则时段会自动释放。取消或改期请提前 24 小时告知，否则定金不退、不可转让。`,
@@ -637,7 +696,7 @@ if (INV_CODE) api("rpc/invite_view", { p_code: INV_CODE }).then(r => {
 let l0=null; try{l0=localStorage.getItem("onea-lang")}catch(e){}
 setLang(l0 || ((navigator.language||"zh").toLowerCase().startsWith("en")?"en":"zh"));
 api("services?select=*&active=eq.true&order=sort").then(rows => {
-  state.services = (rows || []).filter(s => s.cat !== "tbd");   // 待定护理只在后台代约用
+  state.services = (rows || []).map(s => s.cat === "tbd" ? {...s, price_from:true} : s);   // 待定护理：$149 起
   const pre = new URLSearchParams(location.search).get("s");   // 例如 /book/?s=first_visit
   if (pre && svc(pre) && svc(pre).cat !== "shelf") { state.sels[0].push(pre); state.sel=state.sels[0]; state.tab = svc(pre).cat === "check" ? "facial" : (CATS.find(c=>c.cats.includes(svc(pre).cat))||CATS[0]).k; }
   renderParty(); renderTabs(); renderSvcs(); renderBar();
