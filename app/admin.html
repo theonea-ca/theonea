@@ -1433,9 +1433,16 @@ function gMakerUrl(g, buyer){
   const q = new URLSearchParams({ a: String(g.amount_cents/100), t: g.to_name, f: buyer?.name || "", m: g.message || "", c: g.card_code || "" });
   return "/giftcard-maker.html?" + q.toString();
 }
+// 直接制作礼卡（客人没有在 app 里申请时用）；编号接着已保存的最大编号往下排
+function gBlankUrl(){
+  const n = Math.max(0, ...gOrders.map(g => +(/^ONEA-G(\d+)$/.exec(g.card_code || "") || [])[1] || 0));
+  return "/giftcard-maker.html" + (n ? "?c=ONEA-G" + String(n + 1).padStart(3, "0") : "");
+}
 function _renderGifts(){
   const box = $("#gifts"); if (!box) return;
-  if (gErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">礼品卡订单读取失败。${gErr === "setup" ? "如果是第一次用，请先在 Supabase 运行 app/gift.sql。" : "请刷新再试。"}</p></div>`; return; }
+  const make = `<div style="margin-top:12px"><a class="btn solid sm" id="g-make" style="text-decoration:none" href="${gBlankUrl()}" target="_blank" rel="noopener">＋ 制作礼卡 ↗</a>
+      <p class="sub" style="font-size:12px;margin-top:8px">客人直接微信找你买的，点这里做。这一步只生成图片和链接，礼金还要到收礼人档案里充值。</p></div>`;
+  if (gErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">礼品卡订单读取失败。${gErr === "setup" ? "如果是第一次用，请先在 Supabase 运行 app/gift.sql。" : "请刷新再试。"}</p>${make}</div>`; return; }
   const open = gOrders.filter(g => g.status === "requested" || g.status === "paid").sort((a,b) => String(a.created_at).localeCompare(String(b.created_at)));
   const past = gOrders.filter(g => g.status === "sent" || g.status === "cancelled");
   const buyerOf = g => clients.find(c => c.id === g.buyer_id);
@@ -1460,6 +1467,7 @@ function _renderGifts(){
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>礼品卡 <span class="sub">· 新申请 ${open.filter(g=>g.status==="requested").length} · 待发卡 ${open.filter(g=>g.status==="paid").length}</span></h2><span class="eyebrow">Gift cards</span></div>
     <p class="sub" style="margin-top:6px">流程：复制付款消息发给送卡人 → 收到钱点「已收款」→ 为收礼人开账户、充值 → 制作礼卡，把链接发给送卡人 → 点「已发送」。</p>
+    ${make}
     <div style="margin-top:10px">${open.length ? open.map(row).join("") : `<p class="sub">没有待处理的申请。</p>`}</div>
     ${past.length ? `<div class="sub" style="font-size:12.5px;margin-top:14px"><b style="font-weight:500;color:var(--ink)">已完成 / 已取消 · ${past.length}</b></div>${shown.map(row).join("")}
       ${past.length > 5 && !gShowAll ? `<button type="button" class="btn ghost sm" data-g="more" style="margin-top:8px">显示全部</button>` : ""}` : ""}</div>`;
@@ -2566,7 +2574,7 @@ function renderDash(){
     + tile("inbox", "到店前问卷", intakeErr ? "—" : freshIn ? `${freshIn} 份新` : "没有新的", intakeErr ? "读取失败" : "点开查看", !!freshIn, !!freshIn)
     + tile("vcard", "生日月额度", vErr ? "—" : bdTodo ? `${bdTodo} 位待发` : bd.length ? "已发 ✓" : "本月没有", `${+t.slice(5,7)} 月生日会员 ${bd.length} 位`, !!bdTodo, !!bdTodo)
     + ((sReqs.length || sRenew.length || sEnd.length || sReqErr) ? tile("sreq", "Shelf Edit", sReqErr ? "—" : sRenew.length ? `${sRenew.length} 位想续季` : srSub ? `${srSub} 个待完成` : "等客人提交", sReqErr ? "读取失败" : sRenew.length && srSub ? `另有 ${srSub} 个待完成` : sEnd.length ? `本季将结束 · ${sEnd.length} 位没续` : `处理中 ${sReqs.length} 位`, !!(srSub || sRenew.length), !!(srSub || sRenew.length)) : "")
-    + ((gOrders.length || gErr) ? tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "都处理好了 ✓", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "App 里客人的购买申请", !!(gNew||gPaid), !!gNew) : "")
+    + tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "制作礼卡", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "没有待处理的申请", !!(gNew||gPaid), !!gNew)
     + ((ivAll.length || ivAErr) ? tile("invites", "请柬", ivAErr ? "—" : ivThank().length ? `${ivThank().length} 位待谢` : `本季送出 ${ivAll.filter(i => i.season_key === seasonOf().key && (i.kind !== "open" || i.bk)).length} 张`, ivAErr ? "读取失败" : `已预约 ${ivAll.filter(i => i.bk).length} 位`, ivThank().length > 0, ivThank().length > 0) : "")
     + tile("kitbox", "会员手册", kErr ? "—" : kFiles.length === 2 ? "已上传 ✓" : `还差 ${2 - kFiles.length} 份`, kErr === "setup" ? "请先运行 dec29-update.sql" : kErr ? "读取失败" : "中文版 · 英文版 PDF", !kErr && kFiles.length < 2, !!kErr || kFiles.length < 2)
     + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
