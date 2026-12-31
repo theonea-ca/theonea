@@ -39,6 +39,7 @@
       <div><label>面额</label><input id="f-amt" type="number" inputmode="numeric" min="50" max="1000" step="1" value="100" list="amt-list"><datalist id="amt-list"><option value="100"><option value="200"></datalist></div>
       <div><label>编号</label><input id="f-code" value="ONEA-G001" autocapitalize="characters"></div>
     </div>
+    <div id="art-row" hidden><label>图案</label><select id="f-art"></select></div>
     <label>收卡人 To</label><input id="f-to" placeholder="例如 Lily">
     <label>买卡人 From</label><input id="f-from" placeholder="例如 Grace">
     <label>祝福语（中英文都可以）</label><textarea id="f-msg" placeholder="例如：圣诞快乐！给自己留一段慢下来的时光吧。"></textarea>
@@ -65,13 +66,20 @@
 
 <canvas id="cv" width="1080" height="1440" style="display:none"></canvas>
 
+<script src="app/gift-art.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const BASE='https://theonea.ca/gift-open.html';
 const SERIF='"Songti SC","Noto Serif SC","STSong",Georgia,"Times New Roman",serif';
 const SANS='"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif';
 
+/* 节日期间自动用节日图案，也可以改回日常版；平时不显示这一栏 */
+const FEST=window.GiftArt?GiftArt.now():null;
+if(FEST){ $('f-art').innerHTML=`<option value="${FEST.id}">${FEST.zh}</option><option value="">日常版</option>`; $('art-row').hidden=false; }
 function data(){
+  const o=base(); if($('f-art').value) o.s=$('f-art').value; return o;
+}
+function base(){
   return {a:$('f-amt').value,c:$('f-code').value.trim(),t:$('f-to').value.trim(),f:$('f-from').value.trim(),m:$('f-msg').value.trim()};
 }
 function encode(o){
@@ -88,7 +96,7 @@ function refresh(){ $('b-prev').href=link(); }
   if(q.get('t')) $('f-to').value=q.get('t');
   if(q.get('f')) $('f-from').value=q.get('f');
   if(q.get('m')) $('f-msg').value=q.get('m'); })();
-['f-amt','f-code','f-to','f-from','f-msg'].forEach(i=>$(i).addEventListener('input',refresh)); refresh();
+['f-amt','f-code','f-to','f-from','f-msg','f-art'].forEach(i=>$(i).addEventListener('input',refresh)); refresh();
 
 /* ---------- copy link ---------- */
 $('b-link').addEventListener('click',async()=>{
@@ -122,7 +130,7 @@ function wrap(ctx,txt,maxW){
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
 function draw(){
-  const d=data(), cv=$('cv'), ctx=cv.getContext('2d'), W=1080, H=1440;
+  const d=data(), fest=d.s?GiftArt.byId(d.s):null, INK=fest?fest.ink:'#1E1E1E', SOFT=fest?fest.soft:'#6B655C', cv=$('cv'), ctx=cv.getContext('2d'), W=1080, H=1440;
   ctx.textBaseline='alphabetic';
   ctx.fillStyle='#F7F6F2'; ctx.fillRect(0,0,W,H);
 
@@ -135,14 +143,14 @@ function draw(){
   rr(ctx,cx,cy,cw,ch,40); const g=ctx.createLinearGradient(cx,cy,cx+cw,cy+ch);
   g.addColorStop(0,'#EFE9DF'); g.addColorStop(.7,'#D9D2C4'); g.addColorStop(1,'#CFC6B5'); ctx.fillStyle=g; ctx.fill(); ctx.restore();
   ctx.save(); rr(ctx,cx,cy,cw,ch,40); ctx.clip();
-  ctx.strokeStyle='rgba(30,30,30,.12)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx+cw-10,cy+10,260,0,Math.PI*2); ctx.stroke();
-  ctx.strokeStyle='rgba(30,30,30,.07)'; ctx.beginPath(); ctx.arc(cx+60,cy+ch+80,240,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle='rgba(30,30,30,.12)'; ctx.lineWidth=2; if(fest) GiftArt.paint(ctx,fest,cx,cy,cw); else { ctx.beginPath(); ctx.arc(cx+cw-10,cy+10,260,0,Math.PI*2); ctx.stroke(); }
+  ctx.strokeStyle=fest?fest.line:'rgba(30,30,30,.07)'; ctx.beginPath(); ctx.arc(cx+60,cy+ch+80,240,0,Math.PI*2); ctx.stroke();
   ctx.restore();
-  ctx.fillStyle='#1E1E1E'; ctx.font='34px '+SERIF; spaced(ctx,'THE ONEA',cx+60,cy+100,16,'left');
-  ctx.fillStyle='#6B655C'; ctx.font='22px '+SANS; spaced(ctx,'GIFT CARD · 礼品卡',cx+cw-60,cy+96,6,'right');
-  ctx.fillStyle='#1E1E1E'; ctx.font='150px '+SERIF; ctx.fillText('$'+d.a,cx+56,cy+340);
-  ctx.fillStyle='#6B655C'; ctx.font='24px '+SANS; ctx.fillText('Slow beauty, one ritual.',cx+60,cy+ch-56);
-  ctx.fillStyle='#1E1E1E'; ctx.font='26px Menlo,"SF Mono",monospace'; spaced(ctx,d.c,cx+cw-60,cy+ch-56,4,'right');
+  ctx.fillStyle=INK; ctx.font='34px '+SERIF; spaced(ctx,'THE ONEA',cx+60,cy+100,16,'left');
+  ctx.fillStyle=SOFT; ctx.font='22px '+SANS; spaced(ctx,'GIFT CARD · 礼品卡',cx+cw-60,cy+96,6,'right');
+  ctx.fillStyle=INK; ctx.font='150px '+SERIF; ctx.fillText('$'+d.a,cx+56,cy+340);
+  ctx.fillStyle=SOFT; ctx.font='24px '+SANS; ctx.fillText('Slow beauty, one ritual.',cx+60,cy+ch-56);
+  ctx.fillStyle=INK; ctx.font='26px Menlo,"SF Mono",monospace'; spaced(ctx,d.c,cx+cw-60,cy+ch-56,4,'right');
 
   // note
   let y=cy+ch+120;

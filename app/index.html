@@ -741,6 +741,7 @@ html[lang="en"] .wxblock .wxh{font-family:var(--serif-en);font-size:23px;line-he
 <script src="store.js?v=20261230b"></script>
 <script src="compat.js?v=20261229c"></script>
 <script src="invite-art.js?v=3"></script>
+<script src="gift-art.js?v=1"></script>
 <script src="../skintype/data.js?v=4"></script>
 <script src="../notes/notes.js?v=1"></script>
 <script src="../notes/ritual.js?v=5"></script>
@@ -2010,6 +2011,7 @@ function renderGift(){
       <div class="card">${list.length ? list.map(ord).join("") : `<div class="sub">${t("gNone")}</div>`}</div></section>
     <details class="card mrules" style="margin-top:26px"><summary>${t("gTermsH")} →</summary><ol class="bterms">${["gT1","gT2","gT3","gT4","gT5","gT6"].map(k=>`<li>${t(k)}</li>`).join("")}</ol></details>
     <div class="foot">Slow beauty, one ritual.</div>`;
+  if (window.GiftArt) GiftArt.dress(box.querySelector(".gcv"), GiftArt.now());   // 节日图案（gift-art.js）
 }
 $("#v-gift").addEventListener("input", e => {
   if (e.target.id === "g-to") gDraft.to_name = e.target.value;

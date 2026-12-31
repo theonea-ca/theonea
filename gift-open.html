@@ -110,6 +110,7 @@
 
 </div>
 
+<script src="app/gift-art.js?v=1"></script>
 <script>
 /* ---------- read gift data from the link ---------- */
 function decode(s){
@@ -123,6 +124,7 @@ try{ const q=new URLSearchParams(location.search).get('g'); if(q) d=decode(q); }
 if(!d){
   document.getElementById('app').innerHTML='<div class="head"><div class="brand serif">THE ONEA</div></div><p class="err">这个礼品卡链接不完整，请联系赠送人重新发送。<br>This gift link seems incomplete. Please ask the sender to share it again.</p>';
 }else{
+  if(window.GiftArt&&d.s) GiftArt.dress(document.querySelector('.front'),GiftArt.byId(d.s),true);   // 送出时的节日图案，一直保留
   const amt='$'+(d.a||'');
   document.getElementById('amt').textContent=amt;
   document.getElementById('amt2').textContent=amt;

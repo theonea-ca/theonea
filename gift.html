@@ -232,7 +232,9 @@
 
 </div>
 
+<script src="app/gift-art.js?v=1"></script>
 <script>
+  if(window.GiftArt) GiftArt.dress(document.querySelector('.gc'),GiftArt.now());   // 节日图案
   function setLang(l){
     document.body.className=l;
     document.documentElement.lang=l==='en'?'en':'zh-Hans';
