@@ -398,7 +398,7 @@ details.jrow>summary{display:flex;justify-content:space-between;align-items:base
 <script src="config.js?v=20261229c"></script>
 <script src="store.js?v=20261230b"></script>
 <script src="light-admin.js?v=20261225a"></script>
-<script src="../box/event.js?v=2"></script>
+<script src="../box/event.js?v=3"></script>
 <script src="compat.js?v=20261229c"></script>
 <script src="../skintype/data.js?v=4"></script>
 <script>
@@ -2577,7 +2577,7 @@ function renderDash(){
     + tile("gifts", "礼品卡", gErr ? "—" : gNew ? `${gNew} 个新申请` : gPaid ? `${gPaid} 个待发卡` : "制作礼卡", gErr ? "读取失败" : gNew && gPaid ? `另有 ${gPaid} 个待发卡` : "没有待处理的申请", !!(gNew||gPaid), !!gNew)
     + ((ivAll.length || ivAErr) ? tile("invites", "请柬", ivAErr ? "—" : ivThank().length ? `${ivThank().length} 位待谢` : `本季送出 ${ivAll.filter(i => i.season_key === seasonOf().key && (i.kind !== "open" || i.bk)).length} 张`, ivAErr ? "读取失败" : `已预约 ${ivAll.filter(i => i.bk).length} 位`, ivThank().length > 0, ivThank().length > 0) : "")
     + tile("kitbox", "会员手册", kErr ? "—" : kFiles.length === 2 ? "已上传 ✓" : `还差 ${2 - kFiles.length} 份`, kErr === "setup" ? "请先运行 dec29-update.sql" : kErr ? "读取失败" : "中文版 · 英文版 PDF", !kErr && kFiles.length < 2, !!kErr || kFiles.length < 2)
-    + (BOX && LIVE ? tile("boxcard", "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
+    + (LIVE && boxShow() ? tile("boxcard", boxOver() ? "盲盒 · 已结束" : "盲盒", bErr === "setup" ? "待设置" : bErr ? "—" : bToGive ? `${bToGive} 份待领取` : `已开 ${bDrawn} 份`, bErr === "setup" ? "请先运行 box/box.sql" : bErr ? "读取失败" : boxOver() ? `${bLive.length - bDrawn} 个码还没开` : `一人一码 · 已发 ${bLive.length} 个码`, !!bToGive, !!bErr) : "")
     + (ltDueRows.length ? tile("lightdue", "光子 / 脱毛回访", `${ltDueRows.length} 位待问`, "做完 24–72 小时的皮肤反应", true, true) : "")
     + tile("backup", "备份", last ? (days === 0 ? "今天" : `${days} 天前`) : "还没备份", due ? "建议现在备份 · 点一下下载" : "点一下下载全部数据", due, due);
   ["worry","kitbox","sreq","gifts","invites","vcard","inbox","boxcard","lightdue"].forEach(id => $("#"+id).classList.toggle("hidden", dashOpen !== id));
@@ -2593,6 +2593,9 @@ $("#dash").onclick = e => {
 
 /* ---------- 盲盒：一人一码（活动内容在 box/event.js，数据在 box/box.sql） ---------- */
 const BOX = window.ONEA_BOX || null;
+const boxOver = () => !!(BOX && BOX.last && new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" }) > BOX.last);   // 活动已结束
+// 结束后：还有没开的码或没领的礼物才显示入口，全部处理完就自动收起
+const boxShow = () => !!BOX && (!boxOver() || !!bErr || bData.codes.some(c => !c.voided_at && !c.redeemed_at));
 let bData = { prizes: [], codes: [] }, bErr = false, bPick = "";
 const boxUrl = c => "https://theonea.ca/box/?c=" + c.code;
 const boxPrize = id => BOX.prizes.find(p => p.id === id)?.zh || id;
@@ -2604,7 +2607,7 @@ async function loadBox(){
   catch(e){ bErr = /box_|schema cache|relation/.test(String(e.message||"")) ? "setup" : true; }
   renderBox();
 }
-function renderBox(){ _renderBox(); renderDash(); }
+function renderBox(){ if (dashOpen === "boxcard" && !boxShow()) dashOpen = null; _renderBox(); renderDash(); }
 function _renderBox(){
   const box = $("#boxcard"); if (!box) return;
   if (bErr) { box.innerHTML = `<div class="card" style="margin:0 0 14px"><p class="sub" style="color:var(--warn)">${bErr === "setup" ? "盲盒还没有设置：请先在 Supabase → SQL Editor 运行 box/box.sql。" : "盲盒读取失败，请刷新再试。"}</p></div>`; return; }
@@ -2623,10 +2626,10 @@ function _renderBox(){
   const num = "width:72px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)";
   box.innerHTML = `<div class="card" style="margin:0 0 14px">
     <div class="sec-head"><h2>${esc(BOX.title.zh)} <span class="sub">· 一人一码</span></h2><span class="eyebrow">Mystery box</span></div>
-    <p class="sub" style="margin-top:6px">客人累计实付满额后，选名字生成专属链接。每位客人本期只能有一个码，开过一次就不能再抽。系统不会自动核对消费金额，生成前请先确认。</p>
+    ${boxOver() ? `<p class="sub" style="margin-top:6px">活动已结束，不再生成新码。没开的码客人仍然可以打开；不想保留就点「作废」。全部领完或作废后，这一格会自动收起。</p>` : `<p class="sub" style="margin-top:6px">客人累计实付满额后，选名字生成专属链接。每位客人本期只能有一个码，开过一次就不能再抽。系统不会自动核对消费金额，生成前请先确认。</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <select id="bx-client" aria-label="选客人" style="flex:1 1 200px;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"><option value="">选客人…</option>${free.map(c => `<option value="${esc(c.id)}" ${c.id===bPick?"selected":""}>${esc(c.name || "未命名")}${c.phone ? " · " + esc(fmtPhone(c.phone)) : ""}</option>`).join("")}</select>
-      <button type="button" class="btn solid" data-bx="new">生成抽奖码</button></div>
+      <button type="button" class="btn solid" data-bx="new">生成抽奖码</button></div>`}
     <div style="margin-top:12px">${live.length ? [...live].sort((a,b) => rank(a)-rank(b)).map(row).join("") : `<p class="sub">还没有发过抽奖码。</p>`}</div>
     <details style="margin-top:14px" id="bx-stock"><summary class="sub" style="cursor:pointer;padding:8px 0">奖品库存和概率</summary>
       <p class="sub" style="font-size:12.5px">权重越大越容易抽到。库存为 0 的奖品不会再出现。改完自动保存。</p>

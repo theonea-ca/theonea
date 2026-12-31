@@ -81,6 +81,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .plist>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .plist .z{font-family:'Noto Serif SC',serif;font-weight:600}
 .plist .e{font-size:14px;color:var(--mute)}
+.over{display:none;max-width:560px;margin:0 auto;padding:56px 24px;text-align:center}.over h2{font-size:26px;line-height:1.3}.over p{margin:12px 0 34px;line-height:1.8}.over a{color:inherit}
+body.ended .over{display:block}body.ended :is(.tray,.info,.rules,.plaque .r){display:none}
 .rules{max-width:780px;margin:0 auto;padding:20px 16px 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;font-size:14px;color:var(--mute)}
 .rules h3{font-size:15px;color:var(--ink);margin:0 0 6px;font-weight:500}
 .rules ul{margin:0;padding-left:18px}
@@ -111,6 +113,14 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px calc(28
     <div class="r" id="tdates"></div>
   </div>
 </header>
+
+<section class="over" id="over">
+  <h2>这一期盲盒已经结束</h2>
+  <p>谢谢你来过。已经抽到的礼物仍然有效，用原来的专属链接就能查看。</p>
+  <h2 lang="en">This Mystery Box has ended</h2>
+  <p lang="en">Thank you for joining. Gifts already opened are still yours. Use your personal link to see them.</p>
+  <p><a href="https://theonea.ca">theonea.ca</a></p>
+</section>
 
 <section class="tray" aria-label="盲盒抽屉 Drawers">
   <div class="who">
@@ -160,11 +170,13 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:0 16px calc(28
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <script src="../app/config.js?v=20261215t"></script>
-<script src="event.js?v=2"></script>
+<script src="event.js?v=3"></script>
 <script>
 {
 const E=window.ONEA_BOX;
 const $=i=>document.getElementById(i);
+// 活动结束后只显示结束说明；带有效专属码的客人仍可看到自己的格子和礼物
+if(E.last&&new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'})>E.last)document.body.classList.add('ended');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 /* ---- theme ---- */
@@ -222,7 +234,7 @@ const enter=async raw=>{
     const r=await rpc('box_state',{p_code:code});
     if(!r.ok)say('invalid');
     else if(r.event!==E.id)say('old');
-    else{me={code,name:r.name||'',drawer:r.drawer,prize:r.prize};renderWho();renderGrid();
+    else{me={code,name:r.name||'',drawer:r.drawer,prize:r.prize};document.body.classList.remove('ended');renderWho();renderGrid();
       if(me.prize){say('done');reveal(true)}else say(`${E.pickMsg.zh} · ${E.pickMsg.en}`)}
   }catch(e){say('net')}
   busy=false;

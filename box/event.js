@@ -8,6 +8,8 @@
    ============================================================ */
 window.ONEA_BOX = {
   id: "yearend-2026",
+  last: "2026-12-31",   // 活动最后一天（含当天，多伦多时间）。第二天起活动页和后台入口自动收起；没领完的礼物仍可处理。
+                        // Last day, inclusive. New event: change id, last and the texts below.
 
   /* 文字 · Text */
   title:   { zh: "岁末盲盒", en: "Year-End Mystery Box" },
