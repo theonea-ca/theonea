@@ -193,8 +193,8 @@
       <div>✉️ <a href="mailto:hello@theonea.ca?subject=Gift%20Card%20%E7%A4%BC%E5%93%81%E5%8D%A1">hello@theonea.ca</a></div>
       <div>📷 Instagram <a href="https://instagram.com/theonea.ca">@theonea.ca</a></div>
     </div>
-    <p class="muted" style="margin-top:14px" data-lang="zh">🎄 想在圣诞节前送出，建议 12 月 23 日前下单。</p>
-    <p class="muted" style="margin-top:14px" data-lang="en">🎄 For Christmas delivery, we recommend ordering by December 23.</p>
+    <p class="muted" style="margin-top:14px" data-until="2027-02-03" data-lang="zh">🧧 想在除夕前送出，建议 2 月 3 日前下单。</p>
+    <p class="muted" style="margin-top:14px" data-until="2027-02-03" data-lang="en">🧧 To send it before Lunar New Year’s Eve, we recommend ordering by February 3.</p>
   </section>
 
   <section>
@@ -235,6 +235,8 @@
 <script src="app/gift-art.js?v=1"></script>
 <script>
   if(window.GiftArt) GiftArt.dress(document.querySelector('.gc'),GiftArt.now());   // 节日图案
+  // 节日下单提示，过了 data-until 当天就自动消失
+  document.querySelectorAll('[data-until]').forEach(e=>{ if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'})>e.dataset.until) e.remove(); });
   function setLang(l){
     document.body.className=l;
     document.documentElement.lang=l==='en'?'en':'zh-Hans';
